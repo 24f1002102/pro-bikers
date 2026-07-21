@@ -4,6 +4,5 @@
       "source": "/(.*)",
       "destination": "/index.html"
     }
-  ],
-  "_comment": "redeploy-trigger-2026-07-21"
+  ]
 }
