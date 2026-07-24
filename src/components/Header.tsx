@@ -19,7 +19,7 @@ import { bikes } from "@/data/bikes";
 import { accessoryCategories, accessoryBrands, apparelCategories, apparelBrands } from "@/data/accessories";
 import { cycleBrands } from "@/data/brands";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronRight, Menu, MessageCircle, Phone, Search, ShoppingCart, User as UserIcon, X, ChevronDown, Tag } from "lucide-react";
+import { ChevronRight, Menu, MessageCircle, Phone, Search, ShoppingCart, User as UserIcon, X, ChevronDown, Tag, UserCheck, Users, HeartHandshake, Trophy } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import AnnouncementBar from "./AnnouncementBar";
@@ -45,6 +45,13 @@ const bikeDropdownCategories = [
   { label: "Pre-owned Bikes", key: "pre-owned", href: "/shop/pre-owned" },
   { label: "Restoration Bikes", key: "restoration", href: "/shop/restoration" },
   { label: "Stock Clearance/Sale", key: "sale", href: "/sales" },
+];
+
+const aboutDropdownItems = [
+  { label: "Meet our owner", href: "/about#owner", description: "Meet Suresh & the story of Pro-Bikers", icon: UserCheck },
+  { label: "Meet our team", href: "/about#team", description: "Our master mechanics & fitting specialists", icon: Users },
+  { label: "Meet our customers", href: "/about#customers", description: "Rider stories & cycling community", icon: HeartHandshake },
+  { label: "Achievements", href: "/about#achievements", description: "50+ years of excellence & GCN recognition", icon: Trophy },
 ];
 
 const getBikesForCategory = (key: string) => {
@@ -182,7 +189,7 @@ const Header = () => {
             <nav className="hidden lg:flex items-center gap-1">
               {navLinks.map((link) => {
                 const isActive = location.pathname === link.href;
-                const hasDropdown = link.label === "Bikes" || link.label === "Apparels" || link.label === "Accessories" || link.label === "Sale";
+                const hasDropdown = link.label === "Bikes" || link.label === "Apparels" || link.label === "Accessories" || link.label === "Sale" || link.label === "About";
                 return (
                   <div
                     key={link.label}
@@ -543,6 +550,52 @@ const Header = () => {
                         </motion.div>
                       </AnimatePresence>
                     )}
+
+                    {/* About Dropdown */}
+                    {hasDropdown && activeDropdown === link.label && link.label === "About" && (
+                      <AnimatePresence>
+                        <motion.div
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: 10 }}
+                          transition={{ duration: 0.2 }}
+                          className="absolute top-full left-0 mt-0 z-50 min-w-max pt-2"
+                          onMouseEnter={keepDropdownOpen}
+                          onMouseLeave={closeDropdown}
+                        >
+                          <div className="bg-white border border-[#CCE0F5] rounded-xl shadow-2xl p-2 w-72">
+                            <p className="text-[10px] font-heading font-semibold uppercase tracking-[0.2em] text-primary mb-2 px-3 pt-2">
+                              About Us
+                            </p>
+                            <div className="flex flex-col gap-1">
+                              {aboutDropdownItems.map((item) => {
+                                const ItemIcon = item.icon;
+                                return (
+                                  <Link
+                                    key={item.label}
+                                    to={item.href}
+                                    onClick={() => setActiveDropdown(null)}
+                                    className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-[#F0F6FF] transition-all duration-150 group"
+                                  >
+                                    <div className="p-2 rounded-md bg-[#EBF4FF] text-primary group-hover:bg-primary group-hover:text-white transition-colors shrink-0">
+                                      <ItemIcon className="w-4 h-4" />
+                                    </div>
+                                    <div className="flex flex-col min-w-0">
+                                      <span className="text-xs font-heading font-bold text-[#111111] group-hover:text-primary transition-colors">
+                                        {item.label}
+                                      </span>
+                                      <span className="text-[10px] text-[#777777] font-body line-clamp-1">
+                                        {item.description}
+                                      </span>
+                                    </div>
+                                  </Link>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        </motion.div>
+                      </AnimatePresence>
+                    )}
                   </div>
                 );
               })}
@@ -624,7 +677,7 @@ const Header = () => {
             
             <nav className="flex-1 flex flex-col py-8 px-6 overflow-y-auto">
               {navLinks.map((link, i) => {
-                const hasDropdown = link.label === "Bikes" || link.label === "Apparels" || link.label === "Accessories";
+                const hasDropdown = link.label === "Bikes" || link.label === "Apparels" || link.label === "Accessories" || link.label === "About";
                 const isExpanded = !!mobileExpanded[link.label];
                 
                 return (
@@ -695,6 +748,18 @@ const Header = () => {
                                       </div>
                                     )}
                                   </div>
+                                ))
+                              }
+                              {link.label === "About" &&
+                                aboutDropdownItems.map((sub) => (
+                                  <Link
+                                    key={sub.label}
+                                    to={sub.href}
+                                    onClick={() => setMobileOpen(false)}
+                                    className="py-1 text-sm font-heading font-semibold text-muted-foreground hover:text-primary uppercase tracking-wider block"
+                                  >
+                                    {sub.label}
+                                  </Link>
                                 ))
                               }
                             </motion.div>

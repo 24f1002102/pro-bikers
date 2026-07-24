@@ -121,15 +121,35 @@ CREATE POLICY "Users can insert own profile" ON profiles
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS user_id uuid REFERENCES auth.users ON DELETE SET NULL;
 
 -- ============================================================
--- SUPABASE STORAGE SETUP (do in Dashboard)
+-- SUPABASE STORAGE BUCKET & RLS POLICIES
 -- ============================================================
--- 1. Go to Storage in the Supabase dashboard
--- 2. Create a new bucket named:  product-images
--- 3. Enable "Public bucket" so images are publicly accessible
--- 4. Add the following RLS policy to allow uploads:
---    Policy name: Allow admin uploads
---    Operation: INSERT
---    Check: true   (allow all inserts — protected by your admin auth layer)
+
+-- Create product-images bucket if it doesn't exist
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES (
+  'product-images',
+  'product-images',
+  true,
+  10485760, -- 10MB limit
+  ARRAY['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/jpg', 'application/pdf']
+)
+ON CONFLICT (id) DO UPDATE SET public = true;
+
+-- Storage RLS Policies for product-images bucket
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename='objects' AND policyname='Allow public read product-images') THEN
+    CREATE POLICY "Allow public read product-images" ON storage.objects FOR SELECT USING (bucket_id = 'product-images');
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename='objects' AND policyname='Allow public insert product-images') THEN
+    CREATE POLICY "Allow public insert product-images" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'product-images');
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename='objects' AND policyname='Allow public update product-images') THEN
+    CREATE POLICY "Allow public update product-images" ON storage.objects FOR UPDATE USING (bucket_id = 'product-images');
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename='objects' AND policyname='Allow public delete product-images') THEN
+    CREATE POLICY "Allow public delete product-images" ON storage.objects FOR DELETE USING (bucket_id = 'product-images');
+  END IF;
+END $$;
 
 -- ============================================================
 -- BIKE SERVICING REQUESTS

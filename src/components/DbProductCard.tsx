@@ -86,9 +86,7 @@ export const DbProductCard = ({ product, index, layout = "center" }: DbProductCa
           <img
             src={image}
             alt={product.name}
-            className={`w-full h-full object-contain mix-blend-multiply relative z-10 ${
-              product.type !== 'bike' ? 'scale-[1.35]' : 'scale-[1.15]'
-            }`}
+            className="w-full h-full object-contain mix-blend-multiply relative z-10"
             loading="lazy"
             draggable={false}
           />

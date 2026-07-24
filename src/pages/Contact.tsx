@@ -80,21 +80,24 @@ const Contact = () => {
               { icon: Phone, title: "Call Us", text: "+91 98765 43210", href: "tel:+919876543210" },
               { icon: Mail, title: "Email", text: "info@probikers.in", href: "mailto:info@probikers.in" },
               { icon: Clock, title: "Store Hours", text: "Mon - Sat: 9:00 AM – 8:00 PM\nSun: 10:00 AM – 6:00 PM" },
-            ].map((item) => (
-              <div key={item.title} className="flex items-start gap-4">
-                <item.icon className="w-6 h-6 text-primary flex-shrink-0 mt-1" />
-                <div>
-                  <h3 className="font-heading font-bold text-foreground mb-1">{item.title}</h3>
-                  {item.href ? (
-                    <a href={item.href} className="text-muted-foreground font-body hover:text-primary transition-colors duration-200">{item.text}</a>
-                  ) : (
-                    item.text.split("\n").map((line, i) => (
-                      <p key={i} className="text-muted-foreground font-body">{line}</p>
-                    ))
-                  )}
+            ].map((item) => {
+              const ItemIcon = item.icon;
+              return (
+                <div key={item.title} className="flex items-start gap-4">
+                  <ItemIcon className="w-6 h-6 text-primary flex-shrink-0 mt-1" />
+                  <div>
+                    <h3 className="font-heading font-bold text-foreground mb-1">{item.title}</h3>
+                    {item.href ? (
+                      <a href={item.href} className="text-muted-foreground font-body hover:text-primary transition-colors duration-200">{item.text}</a>
+                    ) : (
+                      item.text.split("\n").map((line, i) => (
+                        <p key={i} className="text-muted-foreground font-body">{line}</p>
+                      ))
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           <form className="space-y-4" onSubmit={handleSubmit}>

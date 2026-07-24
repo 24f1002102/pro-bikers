@@ -1,7 +1,7 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { motion } from "framer-motion";
-import { Check, CheckCircle2, Clock, Package, Truck, Wrench, Settings } from "lucide-react";
+import { Check, CheckCircle2, Clock, Package, Truck, Wrench, Settings, XCircle } from "lucide-react";
 
 export type ServiceStage =
   | "received"
@@ -9,7 +9,8 @@ export type ServiceStage =
   | "awaiting-approval"
   | "in-service"
   | "ready"
-  | "delivered";
+  | "delivered"
+  | "denied";
 
 interface ServiceStatusTrackerProps {
   currentStage: ServiceStage;
@@ -33,6 +34,19 @@ const stages: StageInfo[] = [
 ];
 
 const ServiceStatusTracker = ({ currentStage, showLabels = true }: ServiceStatusTrackerProps) => {
+  if (currentStage === "denied") {
+    return (
+      <div className="bg-red-50 border border-red-200 rounded-xl p-4 flex items-center gap-3 text-red-700">
+        <XCircle className="w-5 h-5 flex-shrink-0 text-red-600" />
+        <div>
+          <p className="font-heading font-bold text-sm">Service Request Denied</p>
+          <p className="text-xs font-body text-red-600 mt-0.5">
+            This service request was reviewed and denied by the workshop admin.
+          </p>
+        </div>
+      </div>
+    );
+  }
   const currentStageIndex = stages.findIndex((s) => s.id === currentStage);
 
   return (

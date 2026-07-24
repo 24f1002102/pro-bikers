@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { supabase, DbProduct } from "@/lib/supabase";
+import { uploadFileToSupabase } from "@/lib/upload";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Plus, Trash2, X, Upload, Loader2, Package, Image as ImageIcon, Pencil, Search } from "lucide-react";
@@ -144,18 +145,12 @@ const ProductsManagement = () => {
     if (!file) return;
     setUploadingImage(true);
     try {
-      const fileName = `${Date.now()}-${file.name.replace(/\s+/g, "-")}`;
-      const { data, error } = await supabase.storage
-        .from("product-images")
-        .upload(fileName, file, { upsert: true });
-      if (error) throw error;
-      const { data: urlData } = supabase.storage
-        .from("product-images")
-        .getPublicUrl(data.path);
-      setForm((f) => ({ ...f, images: [...f.images, urlData.publicUrl] }));
-      toast.success("Image uploaded");
-    } catch {
-      toast.error("Image upload failed. Paste a URL instead.");
+      const imageUrl = await uploadFileToSupabase(file, "products");
+      setForm((f) => ({ ...f, images: [...f.images, imageUrl] }));
+      toast.success("Image uploaded successfully");
+    } catch (err: any) {
+      console.error(err);
+      toast.error("Image upload failed.");
     } finally {
       setUploadingImage(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -571,7 +566,7 @@ const ProductsManagement = () => {
                     {uploadingImage ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
                     Upload File
                   </Button>
-                  <span className="text-xs text-gray-400">Requires 'product-images' bucket in Supabase Storage</span>
+                  <span className="text-xs text-gray-400">Upload image from device</span>
                 </div>
               </div>
 

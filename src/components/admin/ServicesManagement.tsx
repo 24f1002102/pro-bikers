@@ -15,10 +15,14 @@ import {
   Bike,
   ExternalLink,
   Search,
+  ZoomIn,
+  X,
+  FileText,
+  XCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-type StatusFilter = "all" | "pending" | "completed";
+type StatusFilter = "all" | "pending" | "completed" | "denied";
 
 const STATUS_OPTIONS = [
   { value: "received", label: "Received", color: "bg-blue-50 text-blue-700 border-blue-200" },
@@ -27,6 +31,7 @@ const STATUS_OPTIONS = [
   { value: "in-service", label: "In Service", color: "bg-amber-50 text-amber-700 border-amber-200" },
   { value: "ready", label: "Ready to Collect", color: "bg-green-50 text-green-700 border-green-200" },
   { value: "delivered", label: "Delivered & Done", color: "bg-gray-100 text-gray-700 border-gray-300" },
+  { value: "denied", label: "Denied / Rejected", color: "bg-red-50 text-red-700 border-red-200" },
 ];
 
 const ServicesManagement = () => {
@@ -35,6 +40,7 @@ const ServicesManagement = () => {
   const [filter, setFilter] = useState<StatusFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [expandedRequest, setExpandedRequest] = useState<string | null>(null);
+  const [previewMedia, setPreviewMedia] = useState<{ title: string; url: string } | null>(null);
 
   useEffect(() => {
     fetchRequests();
@@ -57,6 +63,30 @@ const ServicesManagement = () => {
       toast.error("Failed to load service requests from database.");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleOpenInNewTab = (url: string) => {
+    if (url.startsWith("data:")) {
+      try {
+        const parts = url.split(";base64,");
+        const contentType = parts[0].split(":")[1] || "image/png";
+        const raw = window.atob(parts[1]);
+        const uInt8Array = new Uint8Array(raw.length);
+        for (let i = 0; i < raw.length; ++i) {
+          uInt8Array[i] = raw.charCodeAt(i);
+        }
+        const blob = new Blob([uInt8Array], { type: contentType });
+        const blobUrl = URL.createObjectURL(blob);
+        window.open(blobUrl, "_blank");
+      } catch (err) {
+        const win = window.open();
+        if (win) {
+          win.document.write(`<img src="${url}" style="max-width:100%;height:auto;margin:auto;display:block;" />`);
+        }
+      }
+    } else {
+      window.open(url, "_blank");
     }
   };
 
@@ -83,11 +113,17 @@ const ServicesManagement = () => {
     updateStatus(id, "delivered");
   };
 
+  const denyService = (id: string) => {
+    if (!confirm("Are you sure you want to deny this service request?")) return;
+    updateStatus(id, "denied");
+  };
+
   // Filtering
   const filtered = requests.filter((r) => {
     // Status Filter
-    if (filter === "pending" && r.status === "delivered") return false;
+    if (filter === "pending" && (r.status === "delivered" || r.status === "denied")) return false;
     if (filter === "completed" && r.status !== "delivered") return false;
+    if (filter === "denied" && r.status !== "denied") return false;
 
     // Search query
     if (searchQuery.trim()) {
@@ -103,8 +139,9 @@ const ServicesManagement = () => {
     return true;
   });
 
-  const pendingCount = requests.filter((r) => r.status !== "delivered").length;
+  const pendingCount = requests.filter((r) => r.status !== "delivered" && r.status !== "denied").length;
   const completedCount = requests.filter((r) => r.status === "delivered").length;
+  const deniedCount = requests.filter((r) => r.status === "denied").length;
 
   return (
     <div className="space-y-6">
@@ -121,7 +158,7 @@ const ServicesManagement = () => {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white border border-gray-200 rounded-xl p-4 text-center shadow-sm">
           <p className="text-2xl font-bold text-gray-900">{requests.length}</p>
           <p className="text-xs text-gray-500 mt-0.5 font-medium uppercase tracking-wider">Total Requests</p>
@@ -134,13 +171,17 @@ const ServicesManagement = () => {
           <p className="text-2xl font-bold text-green-700">{completedCount}</p>
           <p className="text-xs text-green-600 mt-0.5 font-medium uppercase tracking-wider font-body">Completed</p>
         </div>
+        <div className="bg-red-50 border border-red-100 rounded-xl p-4 text-center shadow-sm">
+          <p className="text-2xl font-bold text-red-700">{deniedCount}</p>
+          <p className="text-xs text-red-600 mt-0.5 font-medium uppercase tracking-wider font-body">Denied / Rejected</p>
+        </div>
       </div>
 
       {/* Controls: Filter and Search */}
       <div className="flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
         {/* Filter Tabs */}
-        <div className="flex gap-2">
-          {(["all", "pending", "completed"] as StatusFilter[]).map((f) => (
+        <div className="flex flex-wrap gap-2">
+          {(["all", "pending", "completed", "denied"] as StatusFilter[]).map((f) => (
             <button
               key={f}
               onClick={() => setFilter(f)}
@@ -150,10 +191,15 @@ const ServicesManagement = () => {
                   : "bg-gray-100 text-gray-600 hover:bg-gray-200"
               }`}
             >
-              {f === "all" ? "All" : f === "pending" ? "Pending" : "Completed"}
+              {f === "all" ? "All" : f === "pending" ? "Pending" : f === "completed" ? "Completed" : "Denied"}
               {f === "pending" && pendingCount > 0 && (
                 <span className="ml-1.5 bg-blue-600 text-white text-xs rounded-full px-1.5 py-0.5">
                   {pendingCount}
+                </span>
+              )}
+              {f === "denied" && deniedCount > 0 && (
+                <span className="ml-1.5 bg-red-600 text-white text-xs rounded-full px-1.5 py-0.5">
+                  {deniedCount}
                 </span>
               )}
             </button>
@@ -329,19 +375,21 @@ const ServicesManagement = () => {
                         {req.bike_photos && req.bike_photos.length > 0 ? (
                           <div className="flex flex-wrap gap-3">
                             {req.bike_photos.map((url, idx) => (
-                              <a
+                              <button
                                 key={idx}
-                                href={url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="relative w-20 h-20 border rounded-lg overflow-hidden block bg-gray-100 hover:ring-2 hover:ring-gray-900 transition-all shadow-sm"
+                                type="button"
+                                onClick={() => setPreviewMedia({ title: `Bike Photo ${idx + 1} - ${req.customer_name}`, url })}
+                                className="relative w-20 h-20 border rounded-lg overflow-hidden block bg-gray-100 hover:ring-2 hover:ring-primary transition-all shadow-sm focus:outline-none group text-left cursor-pointer"
                               >
                                 <img
                                   src={url}
                                   alt={`Bike issue ${idx + 1}`}
-                                  className="w-full h-full object-cover"
+                                  className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                                 />
-                              </a>
+                                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                  <ZoomIn className="w-5 h-5 text-white" />
+                                </div>
+                              </button>
                             ))}
                           </div>
                         ) : (
@@ -355,14 +403,14 @@ const ServicesManagement = () => {
                           Purchase Invoice
                         </h4>
                         {req.invoice_url ? (
-                          <a
-                            href={req.invoice_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:underline bg-white border px-3.5 py-2 rounded-lg shadow-sm"
+                          <button
+                            type="button"
+                            onClick={() => setPreviewMedia({ title: `Invoice - ${req.customer_name}`, url: req.invoice_url! })}
+                            className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:underline bg-white border px-3.5 py-2 rounded-lg shadow-sm cursor-pointer"
                           >
-                            View Invoice Document <ExternalLink className="w-3.5 h-3.5" />
-                          </a>
+                            <FileText className="w-4 h-4 text-blue-600" />
+                            View Invoice Document <ZoomIn className="w-3.5 h-3.5 ml-1" />
+                          </button>
                         ) : (
                           <p className="text-xs text-gray-500 italic font-body">No invoice document attached</p>
                         )}
@@ -393,14 +441,33 @@ const ServicesManagement = () => {
                           ))}
                         </select>
 
-                        {!isCompleted && (
-                          <Button
-                            onClick={() => markAsDone(req.id!)}
-                            className="bg-green-600 hover:bg-green-700 text-white rounded-lg font-bold font-heading text-xs uppercase px-4 h-9 shadow-sm"
-                          >
-                            <CheckCircle2 className="w-4 h-4 mr-1.5" />
-                            Mark Completed
-                          </Button>
+                        {req.status === "denied" ? (
+                          <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold bg-red-100 text-red-700 border border-red-200 font-heading uppercase tracking-wider">
+                            <XCircle className="w-4 h-4" /> Marked as Denied
+                          </span>
+                        ) : isCompleted ? (
+                          <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold bg-green-100 text-green-700 border border-green-200 font-heading uppercase tracking-wider">
+                            <CheckCircle2 className="w-4 h-4" /> Completed
+                          </span>
+                        ) : (
+                          <>
+                            <Button
+                              onClick={() => denyService(req.id!)}
+                              variant="outline"
+                              className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 rounded-lg font-bold font-heading text-xs uppercase px-3.5 h-9 shadow-sm cursor-pointer"
+                            >
+                              <XCircle className="w-4 h-4 mr-1.5" />
+                              Deny Service
+                            </Button>
+
+                            <Button
+                              onClick={() => markAsDone(req.id!)}
+                              className="bg-green-600 hover:bg-green-700 text-white rounded-lg font-bold font-heading text-xs uppercase px-4 h-9 shadow-sm cursor-pointer"
+                            >
+                              <CheckCircle2 className="w-4 h-4 mr-1.5" />
+                              Mark Completed
+                            </Button>
+                          </>
                         )}
                       </div>
                     </div>
@@ -409,6 +476,60 @@ const ServicesManagement = () => {
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* Photo & Invoice Fullscreen Preview Modal */}
+      {previewMedia && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
+          onClick={() => setPreviewMedia(null)}
+        >
+          <div
+            className="relative bg-white dark:bg-gray-900 rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col shadow-2xl animate-in fade-in zoom-in-95 duration-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/80">
+              <h3 className="font-bold text-sm text-gray-900 dark:text-white truncate">
+                {previewMedia.title}
+              </h3>
+              <div className="flex items-center gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => handleOpenInNewTab(previewMedia.url)}
+                  className="gap-1.5 text-xs h-8"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" /> Open Full Tab
+                </Button>
+                <button
+                  onClick={() => setPreviewMedia(null)}
+                  className="p-1.5 text-gray-400 hover:text-gray-700 dark:hover:text-white rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+                  aria-label="Close modal"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Modal Content Body */}
+            <div className="p-4 flex-1 overflow-auto flex items-center justify-center bg-gray-950/5 min-h-[300px]">
+              {previewMedia.url.startsWith("data:application/pdf") || previewMedia.url.toLowerCase().endsWith(".pdf") ? (
+                <iframe
+                  src={previewMedia.url}
+                  className="w-full h-[70vh] border-0 rounded-lg"
+                  title="PDF Document Preview"
+                />
+              ) : (
+                <img
+                  src={previewMedia.url}
+                  alt={previewMedia.title}
+                  className="max-w-full max-h-[75vh] object-contain rounded-lg shadow-md"
+                />
+              )}
+            </div>
+          </div>
         </div>
       )}
     </div>

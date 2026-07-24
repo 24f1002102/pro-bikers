@@ -5,7 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { supabase, Enquiry, Order, ServiceRequest } from "@/lib/supabase";
 import { toast } from "sonner";
-import { ShoppingBag, Calendar, Mail, Package, ChevronDown, ChevronUp, Truck, CheckCircle2, Wrench, Clock } from "lucide-react";
+import { ShoppingBag, Calendar, Mail, Package, ChevronDown, ChevronUp, Truck, CheckCircle2, Wrench, Clock, XCircle } from "lucide-react";
 import { ServiceStatusTracker } from "@/components/services";
 
 const UserDashboard = () => {
@@ -213,6 +213,7 @@ const UserDashboard = () => {
                             {serviceRequests.map((req) => {
                                 const date = req.created_at ? new Date(req.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—";
                                 const isDelivered = req.status === "delivered";
+                                const isDenied = req.status === "denied";
                                 const statusLabel = req.status ? req.status.charAt(0).toUpperCase() + req.status.slice(1) : "Received";
                                 return (
                                     <div key={req.id} className="border border-gray-200 rounded-xl bg-white p-5 hover:border-gray-300 transition-colors shadow-sm">
@@ -235,10 +236,14 @@ const UserDashboard = () => {
                                                 <span className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full ${
                                                     isDelivered
                                                         ? "bg-green-100 text-green-700"
+                                                        : isDenied
+                                                        ? "bg-red-100 text-red-700"
                                                         : "bg-blue-100 text-blue-700"
                                                 }`}>
                                                     {isDelivered
                                                         ? <><CheckCircle2 className="w-3.5 h-3.5" /> Completed</>
+                                                        : isDenied
+                                                        ? <><XCircle className="w-3.5 h-3.5" /> Denied / Rejected</>
                                                         : <><Clock className="w-3.5 h-3.5" /> {statusLabel}</>
                                                     }
                                                 </span>

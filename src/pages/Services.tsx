@@ -35,38 +35,40 @@ const Services = () => (
 
     <section className="container mx-auto px-5 md:px-8 space-section">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {services.map((s, i) => (
-          <motion.div
-            key={s.title}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: i * 0.08, duration: 0.4 }}
-            className="p-8 border border-border rounded-lg hover:border-primary/20 transition-all duration-200 group"
-          >
-            {s.link ? (
-              <Link to={s.link} className="block">
-                <s.icon className="w-8 h-8 text-primary mb-5 group-hover:scale-110 transition-transform duration-200" />
-                <h3 className="font-heading font-bold text-foreground text-h3 mb-3">{s.title}</h3>
-                <p className="text-muted-foreground font-body text-small leading-relaxed mb-4">{s.description}</p>
-                <div className="flex items-center justify-between">
-                  <span className="font-heading font-bold text-primary text-sm">{s.price}</span>
-                  <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors duration-200" />
-                </div>
-              </Link>
-            ) : (
-              <>
-                <s.icon className="w-8 h-8 text-primary mb-5 group-hover:scale-110 transition-transform duration-200" />
-                <h3 className="font-heading font-bold text-foreground text-h3 mb-3">{s.title}</h3>
-                <p className="text-muted-foreground font-body text-small leading-relaxed mb-4">{s.description}</p>
-                <div className="flex items-center justify-between">
-                  <span className="font-heading font-bold text-primary text-sm">{s.price}</span>
-                  <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors duration-200" />
-                </div>
-              </>
-            )}
-          </motion.div>
-        ))}
+          {services.map((s, i) => {
+            const ServiceIcon = s.icon;
+            return (
+              <motion.div
+                key={s.title}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.05, duration: 0.4 }}
+                className="p-8 border border-border rounded-lg hover:border-primary/20 transition-all duration-200 group"
+              >
+                {s.link ? (
+                  <Link to={s.link} className="block">
+                    <ServiceIcon className="w-8 h-8 text-primary mb-5 group-hover:scale-110 transition-transform duration-200" />
+                    <h3 className="font-heading font-bold text-foreground text-h3 mb-3">{s.title}</h3>
+                    <p className="text-muted-foreground font-body text-small leading-relaxed mb-4">{s.description}</p>
+                    <div className="flex items-center justify-between">
+                      <span className="font-heading font-bold text-primary text-sm">{s.price}</span>
+                      <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors duration-200" />
+                    </div>
+                  </Link>
+                ) : (
+                  <>
+                    <ServiceIcon className="w-8 h-8 text-primary mb-5 group-hover:scale-110 transition-transform duration-200" />
+                    <h3 className="font-heading font-bold text-foreground text-h3 mb-3">{s.title}</h3>
+                    <p className="text-muted-foreground font-body text-small leading-relaxed mb-4">{s.description}</p>
+                    <div className="flex items-center justify-between">
+                      <span className="font-heading font-bold text-primary text-sm">{s.price}</span>
+                      <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors duration-200" />
+                    </div>
+                  </>
+                )}
+              </motion.div>
+            );
+          })}
       </div>
 
       <div className="text-center mt-16">

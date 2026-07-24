@@ -123,7 +123,7 @@ export interface ServiceRequest {
   problem_description: string;
   bike_photos?: string[];
   invoice_url?: string;
-  status?: 'received' | 'diagnosing' | 'awaiting-approval' | 'in-service' | 'ready' | 'delivered';
+  status?: 'received' | 'diagnosing' | 'awaiting-approval' | 'in-service' | 'ready' | 'delivered' | 'denied';
   created_at?: string;
 }
 

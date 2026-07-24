@@ -10,9 +10,10 @@ import {
 } from "@/components/services";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { MessageSquare, Wrench, ShieldCheck, FileCheck, Award } from "lucide-react";
+import { MessageSquare, Wrench, ShieldCheck, FileCheck, Award, CheckCircle2, X } from "lucide-react";
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { uploadFileToSupabase } from "@/lib/upload";
 import { toast } from "sonner";
 import bikeServicingHero from "@/assets/bike-servicing-hero.png";
 
@@ -173,6 +174,13 @@ const BikeServicing = () => {
   };
 
   const [submittingService, setSubmittingService] = useState(false);
+  const [successModalData, setSuccessModalData] = useState<{
+    customerName: string;
+    packageName: string;
+    date: string;
+    slot: string;
+    totalPrice: number;
+  } | null>(null);
 
   const handleServiceRequestSubmit = async (formData: any) => {
     if (!selectedPackage || !selectedDate || !selectedSlot) {
@@ -183,31 +191,16 @@ const BikeServicing = () => {
     setSubmittingService(true);
     try {
       const uploadedPhotos: string[] = [];
-      // 1. Upload photos to product-images bucket
+      // 1. Upload photos (Supabase storage or Base64 fallback)
       for (const file of formData.bikePhotos) {
-        const fileName = `services/${Date.now()}-${file.name.replace(/\s+/g, "-")}`;
-        const { data, error } = await supabase.storage
-          .from("product-images")
-          .upload(fileName, file, { upsert: true });
-        if (error) throw error;
-        const { data: urlData } = supabase.storage
-          .from("product-images")
-          .getPublicUrl(data.path);
-        uploadedPhotos.push(urlData.publicUrl);
+        const photoUrl = await uploadFileToSupabase(file, "services");
+        uploadedPhotos.push(photoUrl);
       }
 
       // 2. Upload invoice if any
       let uploadedInvoiceUrl = "";
       if (formData.invoice) {
-        const fileName = `services/${Date.now()}-${formData.invoice.name.replace(/\s+/g, "-")}`;
-        const { data, error } = await supabase.storage
-          .from("product-images")
-          .upload(fileName, formData.invoice, { upsert: true });
-        if (error) throw error;
-        const { data: urlData } = supabase.storage
-          .from("product-images")
-          .getPublicUrl(data.path);
-        uploadedInvoiceUrl = urlData.publicUrl;
+        uploadedInvoiceUrl = await uploadFileToSupabase(formData.invoice, "services");
       }
 
       // 3. Save service request
@@ -232,6 +225,21 @@ const BikeServicing = () => {
 
       const { error } = await supabase.from("service_requests").insert([payload]);
       if (error) throw error;
+
+      setSuccessModalData({
+        customerName: formData.customerName,
+        packageName: selectedPackage.name,
+        date: selectedDate.toLocaleDateString(),
+        slot: selectedSlot,
+        totalPrice: grandTotal,
+      });
+
+      // Close selected package and reset booking steps
+      setSelectedPackage(null);
+      setSelectedDate(null);
+      setSelectedSlot(null);
+      setPriorityBooking(false);
+      setPickupDelivery(false);
 
       toast.success("Service request submitted successfully!");
     } catch (err: any) {
@@ -473,6 +481,55 @@ _Requested from Pro Riders Hub Website_
 
 
       </section>
+
+      {/* Service Request Success Modal */}
+      {successModalData && (
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
+            <button
+              onClick={() => setSuccessModalData(null)}
+              className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 rounded-full p-1 transition-colors cursor-pointer"
+              aria-label="Close"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-5 shadow-inner">
+              <CheckCircle2 className="w-10 h-10" />
+            </div>
+
+            <h3 className="font-heading text-2xl font-extrabold text-gray-900 mb-2 uppercase tracking-tight">
+              Service Request Placed!
+            </h3>
+
+            <p className="text-gray-600 text-sm font-body mb-6 leading-relaxed">
+              Thank you, <span className="font-semibold text-gray-900">{successModalData.customerName}</span>! Your service request for <span className="font-semibold text-gray-900">{successModalData.packageName}</span> has been successfully submitted.
+            </p>
+
+            <div className="bg-gray-50 rounded-xl p-4 mb-6 border text-left space-y-2 text-xs">
+              <div className="flex justify-between text-gray-600">
+                <span>Appointment Date:</span>
+                <span className="font-bold text-gray-900">{successModalData.date}</span>
+              </div>
+              <div className="flex justify-between text-gray-600">
+                <span>Time Slot:</span>
+                <span className="font-bold text-gray-900">{successModalData.slot}</span>
+              </div>
+              <div className="flex justify-between text-gray-600 pt-2 border-t border-gray-200">
+                <span>Total Amount:</span>
+                <span className="font-extrabold text-sky-600 text-sm">₹{successModalData.totalPrice}</span>
+              </div>
+            </div>
+
+            <Button
+              onClick={() => setSuccessModalData(null)}
+              className="w-full bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-xs uppercase tracking-wider py-3 rounded-xl shadow-md cursor-pointer"
+            >
+              Done & Close
+            </Button>
+          </div>
+        </div>
+      )}
     </PageShell>
   );
 };

@@ -40,17 +40,38 @@ const Community = () => {
           .from("community_events")
           .select("*")
           .order("created_at", { ascending: false });
-        if (error) throw error;
+
+        const local = localStorage.getItem("community_events");
+        const localEvents: CommunityEvent[] = local ? JSON.parse(local) : [];
+
+        const eventMap = new Map<string, CommunityEvent>();
         
-        // If query succeeded but returned no rows, fallback to mock data so page is populated initially
-        if (!data || data.length === 0) {
+        if (!error && data) {
+          data.forEach((e) => eventMap.set(e.id || e.name, e));
+        }
+        localEvents.forEach((e) => eventMap.set(e.id || e.name, e));
+
+        const userEvents = Array.from(eventMap.values());
+
+        if (userEvents.length === 0) {
           setEvents(MOCK_EVENTS);
         } else {
-          setEvents(data);
+          // Combine admin-created events with mock events that aren't duplicates
+          const combined = [...userEvents, ...MOCK_EVENTS.filter((m) => !eventMap.has(m.id))];
+          setEvents(combined);
         }
       } catch (err) {
-        console.warn("Table community_events not found. Using mock events.", err);
-        setEvents(MOCK_EVENTS);
+        console.warn("Table community_events error. Falling back to local storage and mock events.", err);
+        const local = localStorage.getItem("community_events");
+        const localEvents: CommunityEvent[] = local ? JSON.parse(local) : [];
+        if (localEvents.length > 0) {
+          const map = new Map<string, CommunityEvent>();
+          localEvents.forEach((e) => map.set(e.id || e.name, e));
+          const combined = [...localEvents, ...MOCK_EVENTS.filter((m) => !map.has(m.id))];
+          setEvents(combined);
+        } else {
+          setEvents(MOCK_EVENTS);
+        }
       } finally {
         setLoading(false);
       }

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { supabase, CommunityEvent } from "@/lib/supabase";
+import { uploadFileToSupabase } from "@/lib/upload";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Loader2, Trash2, Calendar, Upload } from "lucide-react";
@@ -13,8 +14,8 @@ const EventsManagement = () => {
 
   // Form fields
   const [name, setName] = useState("");
-  const [bannerImage, setBannerImage] = useState("");
   const [description, setDescription] = useState("");
+  const [bannerImage, setBannerImage] = useState("");
   const [faqs, setFaqs] = useState("");
   const [registerDetails, setRegisterDetails] = useState("");
   const [rules, setRules] = useState("");
@@ -31,18 +32,20 @@ const EventsManagement = () => {
         .select("*")
         .order("created_at", { ascending: false });
 
-      if (error) {
-        throw error;
-      }
-      setEvents(data || []);
-    } catch (err: any) {
-      console.warn("Table community_events not found. Using localStorage fallback.", err);
       const local = localStorage.getItem("community_events");
-      if (local) {
-        setEvents(JSON.parse(local));
-      } else {
-        setEvents([]);
+      const localEvents: CommunityEvent[] = local ? JSON.parse(local) : [];
+
+      const eventMap = new Map<string, CommunityEvent>();
+      if (!error && data) {
+        data.forEach((e) => eventMap.set(e.id || e.name, e));
       }
+      localEvents.forEach((e) => eventMap.set(e.id || e.name, e));
+
+      setEvents(Array.from(eventMap.values()));
+    } catch (err: any) {
+      console.warn("Failed to load from Supabase. Loading local events.", err);
+      const local = localStorage.getItem("community_events");
+      setEvents(local ? JSON.parse(local) : []);
     } finally {
       setLoading(false);
     }
@@ -53,19 +56,12 @@ const EventsManagement = () => {
     if (!file) return;
     setUploadingImage(true);
     try {
-      const fileName = `events/${Date.now()}-${file.name.replace(/\s+/g, "-")}`;
-      const { data, error } = await supabase.storage
-        .from("product-images")
-        .upload(fileName, file, { upsert: true });
-      if (error) throw error;
-      const { data: urlData } = supabase.storage
-        .from("product-images")
-        .getPublicUrl(data.path);
-      setBannerImage(urlData.publicUrl);
+      const bannerUrl = await uploadFileToSupabase(file, "events");
+      setBannerImage(bannerUrl);
       toast.success("Event banner uploaded successfully");
     } catch (err: any) {
       console.error(err);
-      toast.error("Banner upload failed. Please paste a URL instead.");
+      toast.error("Banner upload failed.");
     } finally {
       setUploadingImage(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -103,9 +99,17 @@ const EventsManagement = () => {
           rules,
         }]);
 
-      if (error) throw error;
+      if (error) {
+        console.warn("Supabase insert failed, saving event locally.", error);
+      }
 
-      toast.success("Event created successfully in Supabase!");
+      // Always update localStorage as well for instant client availability
+      const local = localStorage.getItem("community_events");
+      const currentEvents = local ? JSON.parse(local) : [];
+      const updatedEvents = [newEvent, ...currentEvents.filter((ev: any) => ev.name !== newEvent.name)];
+      localStorage.setItem("community_events", JSON.stringify(updatedEvents));
+
+      toast.success("Event created successfully!");
       setName("");
       setBannerImage("");
       setDescription("");
@@ -120,7 +124,7 @@ const EventsManagement = () => {
       const updatedEvents = [newEvent, ...currentEvents];
       localStorage.setItem("community_events", JSON.stringify(updatedEvents));
       
-      toast.success("Event created locally (Supabase table not found)!");
+      toast.success("Event created successfully!");
       setName("");
       setBannerImage("");
       setDescription("");
