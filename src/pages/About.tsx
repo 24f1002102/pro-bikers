@@ -4,9 +4,9 @@ import sureshEcrArticle from "@/assets/about/suresh_ecr_article.jpg";
 import sureshAwards from "@/assets/about/suresh_awards.jpg";
 import probikersTeamModern from "@/assets/about/probikers_team_modern.jpg";
 import PageShell from "@/components/PageShell";
-import { motion, AnimatePresence } from "framer-motion";
-import { Award, Clock, Shield, Users, UserCheck, HeartHandshake, Trophy, Star, CheckCircle, Wrench, Newspaper, Quote, ShieldCheck, ChevronLeft, ChevronRight } from "lucide-react";
-import { useEffect, useState, useRef } from "react";
+import { motion } from "framer-motion";
+import { Award, Clock, Shield, Users, UserCheck, HeartHandshake, Trophy, Star, CheckCircle, Wrench, Newspaper, Quote, ShieldCheck } from "lucide-react";
+import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
 const stats = [
@@ -64,82 +64,20 @@ const achievementsList = [
 
 const About = () => {
   const location = useLocation();
-  const [activeIdx, setActiveIdx] = useState(0);
-  const [isScrolling, setIsScrolling] = useState(false);
-  const scrollTimeout = useRef<NodeJS.Timeout | null>(null);
-
-  // Sync hash links from header dropdown to the wheel active index
+  // Sync hash links from header dropdown to scroll to the correct section
   useEffect(() => {
     if (location.hash) {
       const hash = location.hash;
-      let targetIdx = -1;
-      if (hash === "#owner") targetIdx = 0;
-      else if (hash === "#achievements") targetIdx = 1;
-      else if (hash === "#customers") targetIdx = 2;
-
-      if (targetIdx !== -1) {
-        setActiveIdx(targetIdx);
-        const element = document.getElementById("heritage-wheel-section");
-        if (element) {
-          setTimeout(() => {
-            element.scrollIntoView({ behavior: "smooth", block: "start" });
-          }, 150);
-        }
+      const element = document.querySelector(hash);
+      if (element) {
+        setTimeout(() => {
+          element.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 150);
       }
     } else {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   }, [location.hash, location.pathname]);
-
-  // Autoplay auto-rotation effect: rotates every 6 seconds, resetting timer on manual changes
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setActiveIdx((prev) => (prev + 1) % 3);
-    }, 6000);
-
-    return () => clearInterval(timer);
-  }, [activeIdx]);
-
-  // Throttled scroll listener to rotate the wheel on mouse scroll
-  const handleWheel = (e: React.WheelEvent) => {
-    if (Math.abs(e.deltaY) < 30) return; // Skip minor jitter
-    if (isScrolling) return;
-
-    setIsScrolling(true);
-    if (scrollTimeout.current) clearTimeout(scrollTimeout.current);
-    scrollTimeout.current = setTimeout(() => setIsScrolling(false), 900); // 900ms scroll cooldown
-
-    if (e.deltaY > 0) {
-      // Scroll down -> go next
-      setActiveIdx((prev) => Math.min(prev + 1, 2));
-    } else {
-      // Scroll up -> go prev
-      setActiveIdx((prev) => Math.max(0, prev - 1));
-    }
-  };
-
-  // Generate spokes for the custom interactive SVG wheel
-  const generateSpokes = () => {
-    const spokes = [];
-    for (let i = 0; i < 36; i++) {
-      const angle = (i * 10 * Math.PI) / 180;
-      const x2 = 400 + 340 * Math.cos(angle);
-      const y2 = 480 + 340 * Math.sin(angle);
-      spokes.push(
-        <line
-          key={i}
-          x1="400"
-          y1="480"
-          x2={x2}
-          y2={y2}
-          stroke="#94a3b8"
-          strokeWidth="1.2"
-          opacity="0.5"
-        />
-      );
-    }
-    return spokes;
-  };
 
   // Setup the slide content data
   const wheelSlides = [
@@ -229,7 +167,7 @@ const About = () => {
   return (
     <PageShell>
       {/* Hero Section */}
-      <section className="relative min-h-[75vh] flex items-center overflow-hidden bg-slate-950 py-16 md:py-24">
+      <section id="journey" className="relative min-h-[75vh] flex items-center overflow-hidden bg-slate-950 py-16 md:py-24 scroll-mt-24">
         <div className="absolute inset-0 opacity-25">
           <img src={balajiStoreVintage} alt="Original Balaji Cycle Store 1975" className="w-full h-full object-cover filter contrast-125 blur-sm" />
           <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/90 to-slate-950/80" />
@@ -296,7 +234,7 @@ const About = () => {
       </section>
 
       {/* Stats Counter Bar */}
-      <section className="bg-white border-y border-gray-200 py-10 shadow-sm">
+      <section id="stats" className="bg-white border-y border-gray-200 py-10 shadow-sm scroll-mt-24">
         <div className="container mx-auto px-5 md:px-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {stats.map((stat, i) => {
@@ -321,200 +259,81 @@ const About = () => {
       </section>
 
       {/* Interactive Rotating Wheel Heritage Section */}
-      <section
-        id="heritage-wheel-section"
-        onWheel={handleWheel}
-        className="py-20 bg-slate-50 border-b border-gray-200/70 overflow-hidden relative select-none scroll-mt-24"
-      >
-        <div className="container mx-auto px-5 md:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center min-h-[600px]">
-            {/* Left Dynamic Text Panel */}
-            <div className="lg:col-span-6 flex flex-col justify-center space-y-6">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeIdx}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
-                  transition={{ duration: 0.5 }}
-                  className="space-y-4"
-                >
-                  <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-primary/10 text-primary rounded-full text-xs font-heading font-bold uppercase tracking-wider">
-                    {activeIdx === 0 && <UserCheck className="w-4 h-4" />}
-                    {activeIdx === 1 && <Trophy className="w-4 h-4" />}
-                    {activeIdx === 2 && <HeartHandshake className="w-4 h-4" />}
-                    {wheelSlides[activeIdx].badge}
-                  </div>
-                  <h2 className="text-3xl md:text-4xl font-heading font-bold text-slate-900 leading-tight">
-                    {wheelSlides[activeIdx].title}
-                  </h2>
-                  <p className="text-sm md:text-base font-heading font-bold text-primary tracking-wide">
-                    {wheelSlides[activeIdx].subtitle}
-                  </p>
-                  <div className="mt-4">
-                    {wheelSlides[activeIdx].description}
-                  </div>
-                </motion.div>
-              </AnimatePresence>
-
-              {/* Navigation Indicators */}
-              <div className="flex items-center gap-4 pt-6">
-                <button
-                  onClick={() => setActiveIdx((prev) => Math.max(0, prev - 1))}
-                  disabled={activeIdx === 0}
-                  className="p-3 bg-white border border-slate-200 text-slate-600 rounded-full hover:bg-primary hover:text-white hover:border-primary disabled:opacity-30 disabled:hover:bg-white disabled:hover:text-slate-600 disabled:hover:border-slate-200 transition-all shadow-sm"
-                  aria-label="Previous Section"
-                >
-                  <ChevronLeft className="w-5 h-5" />
-                </button>
-                <div className="flex items-center gap-2">
-                  {wheelSlides.map((_, idx) => (
-                    <button
-                      key={idx}
-                      onClick={() => setActiveIdx(idx)}
-                      className={`h-2.5 rounded-full transition-all duration-300 ${
-                        activeIdx === idx ? "w-8 bg-primary" : "w-2.5 bg-slate-300 hover:bg-slate-400"
-                      }`}
-                      aria-label={`Go to slide ${idx + 1}`}
-                    />
-                  ))}
-                </div>
-                <button
-                  onClick={() => setActiveIdx((prev) => Math.min(2, prev + 1))}
-                  disabled={activeIdx === 2}
-                  className="p-3 bg-white border border-slate-200 text-slate-600 rounded-full hover:bg-primary hover:text-white hover:border-primary disabled:opacity-30 disabled:hover:bg-white disabled:hover:text-slate-600 disabled:hover:border-slate-200 transition-all shadow-sm"
-                  aria-label="Next Section"
-                >
-                  <ChevronRight className="w-5 h-5" />
-                </button>
-              </div>
-            </div>
-
-            {/* Right Interactive Wheel Panel */}
-            <div className="lg:col-span-6 flex flex-col items-center justify-end relative h-[500px] overflow-hidden">
-              <p className="absolute top-2 text-xs font-heading font-semibold text-slate-400 uppercase tracking-widest text-center">
-                Scroll Section or Drag wheel to rotate stories
-              </p>
-
-              {/* The Wheel Arc Outer Wrapper */}
-              <div className="relative w-[800px] h-[500px] flex justify-center items-end select-none">
-                {/* Custom SVG Bicycle Wheel */}
-                <div
-                  className="absolute bottom-[-340px] w-[800px] h-[800px] transition-transform duration-[800ms] ease-[cubic-bezier(0.25,1,0.5,1)]"
-                  style={{ transform: `rotate(${(1 - activeIdx) * 35}deg)` }}
-                >
-                  <svg
-                    viewBox="0 0 800 800"
-                    className="w-full h-full text-slate-900 pointer-events-none drop-shadow-2xl"
+      <section className="scroll-mt-24">
+        {wheelSlides.map((slide, idx) => {
+          const isEven = idx % 2 === 0;
+          return (
+            <div
+              key={slide.id}
+              id={slide.id}
+              className={`py-20 border-b border-slate-100 last:border-b-0 scroll-mt-24 transition-all duration-300 ${
+                idx % 2 === 1 ? "bg-slate-50/70" : "bg-white"
+              }`}
+            >
+              <div className="container mx-auto px-5 md:px-8">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                  {/* Image Column */}
+                  <motion.div
+                    initial={{ opacity: 0, x: isEven ? -50 : 50 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true, margin: "-100px" }}
+                    transition={{ duration: 0.6, ease: "easeOut" }}
+                    className={`lg:col-span-5 flex justify-center ${
+                      isEven ? "lg:order-first" : "lg:order-last"
+                    }`}
                   >
-                    {/* Spokes */}
-                    {generateSpokes()}
-
-                    {/* Outer Tire Tread (Details) */}
-                    <circle cx="400" cy="480" r="375" stroke="#1e293b" strokeWidth="2" fill="none" />
-                    <circle cx="400" cy="480" r="370" stroke="#0f172a" strokeWidth="26" strokeDasharray="6 4" fill="none" />
-                    <circle cx="400" cy="480" r="357" stroke="#1e293b" strokeWidth="2" fill="none" />
-
-                    {/* Rim (Alloy/Silver) */}
-                    <circle cx="400" cy="480" r="350" stroke="#cbd5e1" strokeWidth="12" fill="none" />
-                    <circle cx="400" cy="480" r="344" stroke="#64748b" strokeWidth="2" fill="none" />
-
-                    {/* Hub (Center) */}
-                    <circle cx="400" cy="480" r="35" fill="#334155" stroke="#0f172a" strokeWidth="4" />
-                    <circle cx="400" cy="480" r="10" fill="#f8fafc" />
-                  </svg>
-                </div>
-
-                {/* Rotating Cards Container (Rotates with the wheel parent) */}
-                <div
-                  className="absolute bottom-[-340px] w-[800px] h-[800px] transition-transform duration-[800ms] ease-[cubic-bezier(0.25,1,0.5,1)]"
-                  style={{
-                    transform: `rotate(${(1 - activeIdx) * 35}deg)`,
-                    transformOrigin: "400px 480px",
-                  }}
-                >
-                  {/* Card 0: Meet Our Owner */}
-                  <div
-                    onClick={() => setActiveIdx(0)}
-                    className="absolute cursor-pointer select-none"
-                    style={{
-                      left: "110px",
-                      top: "119px",
-                      transformOrigin: "center center",
-                    }}
-                  >
-                    <div
-                      className={`w-[180px] h-[230px] rounded-2xl overflow-hidden bg-white border border-slate-200 shadow-lg flex flex-col justify-between p-3 transition-all duration-[800ms] ${
-                        activeIdx === 0 ? "scale-110 opacity-100 ring-4 ring-primary/40 border-primary" : "scale-90 opacity-40 hover:opacity-75"
-                      }`}
-                      style={{
-                        transform: `rotate(${(activeIdx - 0) * 35}deg)`,
-                      }}
-                    >
-                      <img src={balajiInsideStore} alt="Suresh Store vintage" className="w-full h-[120px] object-cover rounded-lg" />
-                      <div className="text-center pt-2 flex-1 flex flex-col justify-center">
-                        <p className="text-[11px] font-heading font-black text-slate-800 leading-tight">L. B. Suresh Kumar</p>
-                        <p className="text-[9px] text-slate-400 font-body uppercase mt-0.5 tracking-wider">Founder & Owner</p>
+                    <div className="relative rounded-2xl overflow-hidden shadow-xl border border-slate-200/80 bg-white group max-w-md lg:max-w-none w-full">
+                      <div className="aspect-[4/3] w-full overflow-hidden">
+                        <img
+                          src={slide.image}
+                          alt={slide.title}
+                          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                        />
                       </div>
+                      <div className="absolute inset-0 bg-gradient-to-t from-slate-900/10 to-transparent pointer-events-none" />
                     </div>
-                  </div>
+                  </motion.div>
 
-                  {/* Card 1: Achievements */}
-                  <div
-                    onClick={() => setActiveIdx(1)}
-                    className="absolute cursor-pointer select-none"
-                    style={{
-                      left: "310px",
-                      top: "65px",
-                      transformOrigin: "center center",
-                    }}
+                  {/* Content Column */}
+                  <motion.div
+                    initial={{ opacity: 0, x: isEven ? 50 : -50 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true, margin: "-100px" }}
+                    transition={{ duration: 0.6, ease: "easeOut" }}
+                    className={`lg:col-span-7 space-y-5 ${
+                      isEven ? "lg:order-last" : "lg:order-first"
+                    }`}
                   >
-                    <div
-                      className={`w-[180px] h-[230px] rounded-2xl overflow-hidden bg-white border border-slate-200 shadow-lg flex flex-col justify-between p-3 transition-all duration-[800ms] ${
-                        activeIdx === 1 ? "scale-110 opacity-100 ring-4 ring-primary/40 border-primary" : "scale-90 opacity-40 hover:opacity-75"
-                      }`}
-                      style={{
-                        transform: `rotate(${(activeIdx - 1) * 35}deg)`,
-                      }}
-                    >
-                      <img src={sureshEcrArticle} alt="Achievements Article" className="w-full h-[120px] object-cover rounded-lg" />
-                      <div className="text-center pt-2 flex-1 flex flex-col justify-center">
-                        <p className="text-[11px] font-heading font-black text-slate-800 leading-tight">National Recognition</p>
-                        <p className="text-[9px] text-slate-400 font-body uppercase mt-0.5 tracking-wider">Awards & Media</p>
-                      </div>
+                    <div className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-heading font-bold uppercase tracking-wider ${
+                      slide.id === "owner" 
+                        ? "bg-primary/10 text-primary border border-primary/20" 
+                        : slide.id === "achievements"
+                        ? "bg-amber-500/10 text-amber-700 border border-amber-500/20"
+                        : "bg-rose-500/10 text-rose-700 border border-rose-500/20"
+                    }`}>
+                      {slide.id === "owner" && <UserCheck className="w-4 h-4" />}
+                      {slide.id === "achievements" && <Trophy className="w-4 h-4 text-amber-500" />}
+                      {slide.id === "customers" && <HeartHandshake className="w-4 h-4 text-rose-500" />}
+                      {slide.badge}
                     </div>
-                  </div>
 
-                  {/* Card 2: Meet Our Customers */}
-                  <div
-                    onClick={() => setActiveIdx(2)}
-                    className="absolute cursor-pointer select-none"
-                    style={{
-                      left: "510px",
-                      top: "119px",
-                      transformOrigin: "center center",
-                    }}
-                  >
-                    <div
-                      className={`w-[180px] h-[230px] rounded-2xl overflow-hidden bg-white border border-slate-200 shadow-lg flex flex-col justify-between p-3 transition-all duration-[800ms] ${
-                        activeIdx === 2 ? "scale-110 opacity-100 ring-4 ring-primary/40 border-primary" : "scale-90 opacity-40 hover:opacity-75"
-                      }`}
-                      style={{
-                        transform: `rotate(${(activeIdx - 2) * 35}deg)`,
-                      }}
-                    >
-                      <img src={balajiStoreVintage} alt="Customers Store heritage" className="w-full h-[120px] object-cover rounded-lg" />
-                      <div className="text-center pt-2 flex-1 flex flex-col justify-center">
-                        <p className="text-[11px] font-heading font-black text-slate-800 leading-tight">Customer Stories</p>
-                        <p className="text-[9px] text-slate-400 font-body uppercase mt-0.5 tracking-wider">Decades of Trust</p>
-                      </div>
+                    <h2 className="text-3xl md:text-4xl font-heading font-bold text-slate-900 leading-tight">
+                      {slide.title}
+                    </h2>
+                    
+                    <p className="text-sm md:text-base font-heading font-semibold text-primary tracking-wide">
+                      {slide.subtitle}
+                    </p>
+
+                    <div className="mt-4">
+                      {slide.description}
                     </div>
-                  </div>
+                  </motion.div>
                 </div>
               </div>
             </div>
-          </div>
-        </div>
+          );
+        })}
       </section>
 
       {/* Our Team Section */}

@@ -3,7 +3,7 @@ import PageShell from "@/components/PageShell";
 import { motion } from "framer-motion";
 import { supabase, CommunityEvent } from "@/lib/supabase";
 import communityHeroImage from "@/assets/community-ride.jpg";
-import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
+import { Calendar, ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 
 // Mock data matching the layout and text in the provided screenshots
 const MOCK_EVENTS: CommunityEvent[] = [
@@ -26,6 +26,46 @@ const MOCK_EVENTS: CommunityEvent[] = [
     rules: `1. Only rides made on work/educational commuting days will count.\n2. Rides must be logged via Strava or verified manual logs.\n3. Safe riding practices and traffic compliance are mandatory.`
   }
 ];
+
+// Fallback image handling component for broken event images
+const EventImage = ({ src, alt }: { src?: string; alt: string }) => {
+  const [hasError, setHasError] = useState(false);
+
+  if (!src || hasError) {
+    return (
+      <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 flex flex-col items-center justify-center p-6 text-center select-none min-h-[180px]">
+        <Calendar className="w-10 h-10 text-primary/30 mb-2" />
+        <span className="text-[10px] font-heading font-black text-slate-400 uppercase tracking-widest">
+          Pro-Bikers Event
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      onError={() => setHasError(true)}
+      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+    />
+  );
+};
+
+const getEventTag = (name: string) => {
+  if (name.toLowerCase().includes("enduro")) return "Enduro Series";
+  if (name.toLowerCase().includes("commute")) return "Commute Challenge";
+  return "Community Ride";
+};
+
+const formatDate = (dateString?: string) => {
+  if (!dateString) return "Upcoming Event";
+  return new Date(dateString).toLocaleDateString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric"
+  });
+};
 
 const Community = () => {
   const [events, setEvents] = useState<CommunityEvent[]>([]);
@@ -92,33 +132,32 @@ const Community = () => {
     <PageShell>
       {selectedEvent ? (
         /* Detailed Event Page (Second Image Layout) */
-        <div className="bg-[#FFFFFF] min-h-screen py-10">
+        <div className="bg-[#F8FAFC] min-h-screen py-12">
           <div className="container mx-auto px-5 md:px-8 max-w-4xl">
             {/* Back Button and Title */}
             <div className="flex items-center mb-6">
               <button
                 onClick={handleCloseDetails}
-                className="flex items-center gap-1.5 text-xs font-semibold text-gray-500 hover:text-black uppercase tracking-wider transition-colors cursor-pointer font-heading"
+                className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-black uppercase tracking-wider transition-colors cursor-pointer font-heading"
               >
                 <ChevronLeft className="w-4 h-4" /> Back to Events
               </button>
             </div>
             
-            <h1 className="text-center font-heading text-xl md:text-2xl font-bold text-black uppercase tracking-wide mb-6">
+            <h1 className="text-center font-heading text-2xl md:text-3xl font-black text-slate-900 uppercase tracking-wide mb-6">
               {selectedEvent.name}
             </h1>
 
             {/* Banner Image */}
-            <div className="w-full rounded-xl overflow-hidden shadow-md mb-8 aspect-[21/9]">
-              <img
+            <div className="w-full rounded-2xl overflow-hidden shadow-lg mb-8 aspect-[21/9] border border-slate-200 bg-white">
+              <EventImage
                 src={selectedEvent.banner_image}
                 alt={selectedEvent.name}
-                className="w-full h-full object-cover"
               />
             </div>
 
             {/* Horizontal Tabs */}
-            <div className="border-b border-gray-200 mb-6">
+            <div className="border-b border-slate-200 mb-8">
               <div className="flex gap-8 overflow-x-auto pb-px">
                 {(["description", "faqs", "register", "rules"] as const).map((tab) => {
                   const label =
@@ -138,8 +177,8 @@ const Community = () => {
                       onClick={() => setActiveTab(tab)}
                       className={`pb-3.5 text-xs font-heading font-bold uppercase tracking-wider transition-all border-b-2 cursor-pointer whitespace-nowrap ${
                         isActive
-                          ? "border-black text-black"
-                          : "border-transparent text-gray-500 hover:text-gray-900"
+                          ? "border-primary text-primary"
+                          : "border-transparent text-slate-400 hover:text-slate-700"
                       }`}
                     >
                       {label}
@@ -149,9 +188,9 @@ const Community = () => {
               </div>
             </div>
 
-            {/* Tab Contents */}
-            <div className="p-2 rounded-xl min-h-[300px]">
-              <div className="text-gray-800 text-sm md:text-[15px] font-body whitespace-pre-wrap leading-relaxed text-left">
+            {/* Tab Contents inside a Paper-like Box */}
+            <div className="bg-white border border-slate-200/80 shadow-[0_15px_40px_-15px_rgba(0,0,0,0.06),0_5px_12px_rgba(0,0,0,0.02)] rounded-[4px] p-8 md:p-12 min-h-[350px] relative overflow-hidden">
+              <div className="text-slate-700 text-sm md:text-[15px] font-body whitespace-pre-wrap leading-relaxed text-left">
                 {activeTab === "description" && selectedEvent.description}
                 {activeTab === "faqs" && selectedEvent.faqs}
                 {activeTab === "register" && selectedEvent.register_details}
@@ -179,46 +218,83 @@ const Community = () => {
           </section>
 
           {/* Events list */}
-          <section className="container mx-auto px-5 md:px-8 py-16 max-w-4xl space-y-12">
+          <section className="container mx-auto px-5 md:px-8 py-16 max-w-5xl">
             {loading ? (
-              <div className="text-center py-12 text-gray-400 font-heading">
+              <div className="text-center py-12 text-slate-400 font-heading">
                 Loading community events...
               </div>
             ) : events.length === 0 ? (
-              <div className="text-center py-16 bg-white border border-gray-150 rounded-2xl shadow-sm text-gray-400">
-                <p className="font-medium text-gray-700 font-heading">No upcoming events at this moment.</p>
+              <div className="text-center py-16 bg-white border border-slate-200 rounded-2xl shadow-sm text-slate-400">
+                <p className="font-medium text-slate-700 font-heading">No upcoming events at this moment.</p>
                 <p className="text-sm mt-1">Check back later for updates!</p>
               </div>
             ) : (
-              <div className="space-y-12">
-                {events.map((event) => (
-                  <div
-                    key={event.id}
-                    className="flex flex-col md:flex-row gap-6 md:gap-10 items-center bg-transparent border-0 p-0"
-                  >
-                    {/* Left Event Image - Rectangular */}
-                    <div className="w-full md:w-[480px] aspect-[1.8/1] rounded-lg overflow-hidden bg-gray-100 shadow-sm shrink-0 border border-gray-150">
-                      <img
-                        src={event.banner_image}
-                        alt={event.name}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-
-                    {/* Right Content */}
-                    <div className="flex-1 min-w-0 flex flex-col justify-center space-y-4 text-left w-full">
-                      <h3 className="font-heading text-lg md:text-xl font-bold text-black leading-tight">
-                        {event.name}
-                      </h3>
-                      <button
+              <div className="grid grid-cols-1 gap-8">
+                {events.map((event, idx) => {
+                  const descSnippet = event.description
+                    ? event.description.replace(/\n+/g, " ").slice(0, 140) + "..."
+                    : "";
+                  return (
+                    <motion.div
+                      key={event.id}
+                      initial={{ opacity: 0, y: 25 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, margin: "-50px" }}
+                      transition={{ duration: 0.5, delay: idx * 0.05 }}
+                      className="group bg-white border border-slate-200/60 rounded-2xl shadow-sm hover:shadow-xl hover:border-slate-200 transition-all duration-300 overflow-hidden flex flex-col md:flex-row items-stretch"
+                    >
+                      {/* Left Event Image Card */}
+                      <div 
                         onClick={() => handleOpenDetails(event)}
-                        className="text-cyan-500 hover:text-cyan-600 font-heading font-semibold text-xs uppercase tracking-wider transition-colors w-fit cursor-pointer hover:underline flex items-center gap-1"
+                        className="relative w-full md:w-[320px] aspect-[16/10] md:aspect-auto overflow-hidden shrink-0 bg-slate-100 border-b md:border-b-0 md:border-r border-slate-100 cursor-pointer"
                       >
-                        Details
-                      </button>
-                    </div>
-                  </div>
-                ))}
+                        <EventImage
+                          src={event.banner_image}
+                          alt={event.name}
+                        />
+                        <div className="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+                      </div>
+
+                      {/* Right Details Panel */}
+                      <div className="p-6 md:p-8 flex-1 flex flex-col justify-between text-left">
+                        <div>
+                          {/* Event Badging */}
+                          <div className="flex flex-wrap items-center gap-3 mb-3">
+                            <span className="inline-flex items-center px-2.5 py-0.5 bg-primary/10 text-primary border border-primary/20 rounded-md text-[10px] font-heading font-black uppercase tracking-wider">
+                              {getEventTag(event.name)}
+                            </span>
+                            <div className="flex items-center gap-1.5 text-xs text-slate-400 font-heading font-medium">
+                              <Calendar className="w-3.5 h-3.5" />
+                              <span>{formatDate(event.created_at)}</span>
+                            </div>
+                          </div>
+
+                          {/* Event Title */}
+                          <h3 
+                            onClick={() => handleOpenDetails(event)}
+                            className="font-heading text-lg md:text-xl font-bold text-slate-900 hover:text-primary transition-colors cursor-pointer leading-tight mb-3"
+                          >
+                            {event.name}
+                          </h3>
+
+                          {/* Description Snippet */}
+                          <p className="text-slate-500 font-body text-xs md:text-sm leading-relaxed mb-6">
+                            {descSnippet}
+                          </p>
+                        </div>
+
+                        {/* CTA View Details Button */}
+                        <button
+                          onClick={() => handleOpenDetails(event)}
+                          className="px-4 py-2 bg-slate-900 text-white rounded-lg text-xs font-heading font-bold uppercase tracking-wider hover:bg-primary hover:text-white transition-all w-fit cursor-pointer flex items-center gap-1.5 shadow-sm group/btn"
+                        >
+                          View Details 
+                          <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover/btn:translate-x-1" />
+                        </button>
+                      </div>
+                    </motion.div>
+                  );
+                })}
               </div>
             )}
           </section>

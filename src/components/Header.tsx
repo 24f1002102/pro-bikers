@@ -19,7 +19,7 @@ import { bikes } from "@/data/bikes";
 import { accessoryCategories, accessoryBrands, apparelCategories, apparelBrands } from "@/data/accessories";
 import { cycleBrands } from "@/data/brands";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronRight, Menu, MessageCircle, Phone, Search, ShoppingCart, User as UserIcon, X, ChevronDown, Tag, UserCheck, Users, HeartHandshake, Trophy } from "lucide-react";
+import { ChevronRight, Menu, MessageCircle, Phone, Search, ShoppingCart, User as UserIcon, X, ChevronDown, Tag, UserCheck, Users, HeartHandshake, Trophy, Clock, Shield } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import AnnouncementBar from "./AnnouncementBar";
@@ -48,10 +48,12 @@ const bikeDropdownCategories = [
 ];
 
 const aboutDropdownItems = [
+  { label: "Our Journey", href: "/about#journey", description: "50 years of cycling heritage in Chennai", icon: Clock },
+  { label: "Our Impact", href: "/about#stats", description: "Decades of service & happy riders", icon: Shield },
   { label: "Meet our owner", href: "/about#owner", description: "Meet Suresh & the story of Pro-Bikers", icon: UserCheck },
-  { label: "Meet our team", href: "/about#team", description: "Our master mechanics & fitting specialists", icon: Users },
-  { label: "Meet our customers", href: "/about#customers", description: "Rider stories & cycling community", icon: HeartHandshake },
   { label: "Achievements", href: "/about#achievements", description: "50+ years of excellence & GCN recognition", icon: Trophy },
+  { label: "Meet our customers", href: "/about#customers", description: "Rider stories & cycling community", icon: HeartHandshake },
+  { label: "Meet our team", href: "/about#team", description: "Our master mechanics & fitting specialists", icon: Users },
 ];
 
 const getBikesForCategory = (key: string) => {
@@ -115,6 +117,19 @@ const Header = () => {
   const navigate = useNavigate();
   const { totalItems, setIsOpen } = useCart();
   const { user, signOut } = useAuth();
+
+  const handleAboutLinkClick = (href: string) => {
+    setActiveDropdown(null);
+    setMobileOpen(false);
+    const hashIndex = href.indexOf('#');
+    if (hashIndex !== -1 && location.pathname === '/about') {
+      const hash = href.slice(hashIndex);
+      const element = document.querySelector(hash);
+      if (element) {
+        element.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+  };
 
   const openDropdown = useCallback((key: string) => {
     if (dropdownTimeout.current) clearTimeout(dropdownTimeout.current);
@@ -574,7 +589,7 @@ const Header = () => {
                                   <Link
                                     key={item.label}
                                     to={item.href}
-                                    onClick={() => setActiveDropdown(null)}
+                                    onClick={() => handleAboutLinkClick(item.href)}
                                     className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-[#F0F6FF] transition-all duration-150 group"
                                   >
                                     <div className="p-2 rounded-md bg-[#EBF4FF] text-primary group-hover:bg-primary group-hover:text-white transition-colors shrink-0">
@@ -755,7 +770,7 @@ const Header = () => {
                                   <Link
                                     key={sub.label}
                                     to={sub.href}
-                                    onClick={() => setMobileOpen(false)}
+                                    onClick={() => handleAboutLinkClick(sub.href)}
                                     className="py-1 text-sm font-heading font-semibold text-muted-foreground hover:text-primary uppercase tracking-wider block"
                                   >
                                     {sub.label}
