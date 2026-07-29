@@ -1,4 +1,5 @@
 import balajiStoreVintage from "@/assets/about/balaji_store_vintage.jpg";
+import probikersStory from "@/assets/about/probikers_story.jpg";
 import balajiInsideStore from "@/assets/about/balaji_inside_store.jpg";
 import sureshEcrArticle from "@/assets/about/suresh_ecr_article.jpg";
 import sureshAwards from "@/assets/about/suresh_awards.jpg";
@@ -230,7 +231,7 @@ const achievementsList = [
   },
   {
     title: "50+ Years Legacy (Balaji Cycles)",
-    description: "Growing from Chennai's humble Balaji Cycle Store in 1975 to the benchmark Pro-Bikers premier boutique today.",
+    description: "Growing from Chennai's humble Balaji Cycles in 1975 to the benchmark Pro-Bikers premier boutique today.",
   },
   {
     title: "Times of India & GCN Features",
@@ -259,27 +260,27 @@ const About = () => {
   const wheelSlides = [
     {
       id: "owner",
-      badge: "Meet Our Owner",
-      title: "L. B. Suresh Kumar",
-      subtitle: "The Pioneer of Chennai's Cycling Movement",
+      badge: "Meet Our Leaders",
+      title: "L. B. Suresh Kumar & Viswanath (Vissu)",
+      subtitle: "Carrying Forward a 50-Year Legacy",
       image: balajiInsideStore,
       description: (
         <div className="space-y-4 text-slate-700 font-body text-sm md:text-base leading-relaxed">
           <p>
-            Suresh's passion for cycling started in the heart of <strong>Balaji Cycle Store</strong>, working directly with riders, repairing hubs, and assembling traditional bicycles by hand.
+            The foundation of our journey was laid in 1975 by <strong>Mr. L Bala Sundaram</strong>, who established <strong>Balaji Cycles</strong>, which pioneered the distribution of original bicycle spares in India.
           </p>
           <p>
-            Over the decades, Suresh traveled worldwide to visit leading international cycling exhibitions and manufacturing facilities. He brought high-end carbon road bikes, precision bike fitting, and professional race preparation to Chennai long before they became mainstream.
+            <strong>Mr. Suresh</strong> joined in 1994, bringing hands-on passion for repairing hubs and building custom setups. In 2000, after graduation, <strong>Mr. Viswanath (Vissu)</strong> joined, cementing the core leadership team.
           </p>
           <p>
-            As an avid endurance cyclist riding thousands of kilometers on the East Coast Road (ECR), Suresh has been an active voice advocating for cyclist safety, helmet awareness, and dedicated cycling infrastructure in South India.
+            Together, Suresh and Vissu co-founded the <strong>Tamil Nadu Cycling Club</strong> in 2010 to nurture the local community, and launched <strong>Pro-Bikers</strong> in 2012. Under their joint leadership, Pro-Bikers became a global hub for cycling excellence and won the GCN Best Bike Shop in the World award.
           </p>
           <div className="p-5 bg-blue-50/70 rounded-2xl border border-blue-100 relative shadow-sm mt-4">
             <Quote className="w-8 h-8 text-primary/20 absolute top-4 right-4" />
             <p className="italic text-slate-800 font-body text-xs md:text-sm leading-relaxed mb-2">
-              "The very idea of cycling landscape what we see in Chennai and beyond started right from fixed-gear commuters to high-end carbon racers. We treat every bike that comes to our shop with genuine craftsmanship and dedication."
+              "We treat every bike that comes to our shop with genuine craftsmanship and dedication. From commuter cycles to high-end carbon racers, cycling is truly in our blood."
             </p>
-            <p className="text-[11px] font-heading font-bold text-primary uppercase tracking-wider">— L. B. Suresh Kumar, Founder & Owner</p>
+            <p className="text-[11px] font-heading font-bold text-primary uppercase tracking-wider">— Suresh & Vissu, Leaders & Co-owners</p>
           </div>
         </div>
       ),
@@ -318,7 +319,7 @@ const About = () => {
       description: (
         <div className="space-y-5">
           <p className="text-slate-700 font-body text-sm md:text-base leading-relaxed">
-            For 50 years, generations of riders have trusted us. From parents buying their child's very first cycle at Balaji Cycle Store to endurance athletes riding 1,000 km Brevets on Pro-Bikers setups.
+            For 50 years, generations of riders have trusted us. From parents buying their child's very first cycle at Balaji Cycles to endurance athletes riding 1,000 km Brevets on Pro-Bikers setups.
           </p>
           <div className="grid grid-cols-1 gap-4">
             {customerStories.slice(0, 2).map((story, i) => (
@@ -362,10 +363,10 @@ const About = () => {
               </h1>
               <div className="space-y-4 text-slate-300 font-body text-sm md:text-base leading-relaxed">
                 <p>
-                  Founded in 1975 as <strong>Balaji Cycle Store</strong>, our story began as a modest neighborhood shop in Chennai selling commuter bicycles, Hartex tyres, and handcrafted spare parts.
+                  Our story began in 1975 with the inception of <strong>Balaji Cycles</strong> by Mr. L Bala Sundaram, establishing Chennai's first organization to deal with original spares in India.
                 </p>
                 <p>
-                  For over five decades, through relentless passion and hands-on dedication, we evolved into <strong>Pro-Bikers</strong> — India's premier destination for world-class bicycles, Retül bike fitting, and master workshop service.
+                  Over five decades of growth, co-owners Mr. Suresh (who joined in 1994) and Mr. Viswanath (Vissu, who joined in 2000) evolved the business into <strong>Pro-Bikers</strong> in 2012. Today, we stand as one of India's largest and most trusted premium cycling destinations.
                 </p>
               </div>
 
@@ -430,6 +431,85 @@ const About = () => {
                 </motion.div>
               );
             })}
+          </div>
+        </div>
+      </section>
+
+      {/* Heritage Timeline Section */}
+      <section id="timeline" className="py-20 bg-slate-50/50 border-b border-gray-200/60 scroll-mt-24">
+        <div className="container mx-auto px-5 md:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-16 space-y-3">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-primary/10 text-primary rounded-full text-xs font-heading font-bold uppercase tracking-wider">
+              <Trophy className="w-4 h-4 text-primary" />
+              Our Timeline
+            </div>
+            <h2 className="text-3xl md:text-4xl font-heading font-bold text-[#111111] uppercase tracking-tight">
+              Heritage & Key Milestones
+            </h2>
+            <p className="text-slate-600 text-sm md:text-base font-body">
+              How we grew from a single local cycle shop to the Best Bike Shop in the World.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+            {/* Left: The Timeline Image */}
+            <motion.div
+              initial={{ opacity: 0, x: -30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+              className="lg:col-span-6 flex justify-center"
+            >
+              <div className="relative rounded-2xl overflow-hidden shadow-2xl border-4 border-white bg-white group w-full max-w-lg">
+                <img
+                  src={probikersStory}
+                  alt="The Story of Pro-Bikers Timeline Poster"
+                  className="w-full h-auto object-cover"
+                />
+              </div>
+            </motion.div>
+
+            {/* Right: Chronological List of Milestones */}
+            <motion.div
+              initial={{ opacity: 0, x: 30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+              className="lg:col-span-6 space-y-6"
+            >
+              <div className="relative border-l-2 border-primary/30 pl-6 ml-2 space-y-8">
+                {[
+                  { year: "1975", title: "Inception of Balaji Cycles", desc: "Founded by Mr. L Bala Sundaram as a pioneering neighborhood cycle shop in Chennai." },
+                  { year: "1980", title: "Original Spares Pioneer", desc: "Balaji Cycles became the first organization to deal with original spares in India, setting a benchmark for quality." },
+                  { year: "1994", title: "Mr. Suresh Joins", desc: "Mr. Suresh joined Balaji Cycles, bringing handcrafting expertise and hands-on dedication to local riders." },
+                  { year: "2000", title: "Mr. Viswanath (Vissu) Joins", desc: "After graduation, Mr. Viswanath (aka Vissu) joined Balaji Cycles, strengthening the leadership team." },
+                  { year: "2005", title: "Premium International Bikes", desc: "Launched premium international bikes in India, later becoming a trendsetter in the country's high-end cycling scene." },
+                  { year: "2010", title: "Co-founded Tamil Nadu Cycling Club", desc: "Co-founded the Tamil Nadu Cycling Club (TCC) to foster and encourage the local cycling community." },
+                  { year: "2012", title: "Launch of Pro-Bikers", desc: "Officially launched Pro-Bikers in India as a premium boutique for high-performance biking." },
+                  { year: "2015", title: "World Travelers Hub", desc: "Recognized as a premier cycling hub for international and world travelers passing through South India." },
+                  { year: "2019", title: "Scale Expansion", desc: "Grew to become one of the largest and most successful premium cycling businesses in India." },
+                  { year: "2022", title: "GCN Award Winner", desc: "Won the prestigious Global Cycling Network (GCN) Award for 'The Best Bike Shop in the World'." },
+                ].map((milestone, idx) => (
+                  <div key={idx} className="relative group">
+                    {/* Circle Bullet */}
+                    <div className="absolute -left-[31px] top-1.5 w-4 h-4 rounded-full border-2 border-primary bg-white group-hover:bg-primary transition-colors duration-300 z-10" />
+                    
+                    {/* Content */}
+                    <div className="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all hover:border-primary/30">
+                      <span className="inline-block text-xs font-heading font-black text-primary tracking-widest uppercase mb-1">
+                        {milestone.year}
+                      </span>
+                      <h4 className="font-heading font-bold text-base text-slate-900 leading-snug">
+                        {milestone.title}
+                      </h4>
+                      <p className="text-slate-600 font-body text-xs md:text-sm mt-1 leading-relaxed">
+                        {milestone.desc}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
           </div>
         </div>
       </section>
