@@ -275,7 +275,6 @@ const ProductPage = () => {
             <div className="product-info">
               {/* 1. Brand / category badge */}
               <div className="product-brand-row">
-                <span className="product-brand-badge">{bike.brand}</span>
                 <span className="product-category">{categoryLabel}</span>
               </div>
 

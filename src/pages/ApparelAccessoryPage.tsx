@@ -198,7 +198,6 @@ const ApparelAccessoryPage = () => {
             <div className="product-info">
               {/* 1. Brand / category badge */}
               <div className="product-brand-row">
-                <span className="product-brand-badge">{product.brand}</span>
                 <span className="product-category">{categoryLabel}</span>
               </div>
 

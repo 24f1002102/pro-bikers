@@ -202,7 +202,6 @@ const DBProductPage = () => {
             {/* RIGHT: Product info */}
             <div className="product-info">
               <div className="product-brand-row">
-                <span className="product-brand-badge">{product.brand}</span>
                 <span className="product-category capitalize">{categoryLabel}</span>
               </div>
 
