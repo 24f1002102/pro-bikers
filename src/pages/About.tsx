@@ -3,10 +3,18 @@ import balajiInsideStore from "@/assets/about/balaji_inside_store.jpg";
 import sureshEcrArticle from "@/assets/about/suresh_ecr_article.jpg";
 import sureshAwards from "@/assets/about/suresh_awards.jpg";
 import probikersTeamModern from "@/assets/about/probikers_team_modern.jpg";
+import ajithCustomer from "@/assets/about/ajith.jpg";
+import stalinCustomer from "@/assets/about/stalin.jpg";
+import sivaCustomer from "@/assets/about/siva.jpg";
+import trishaCustomer from "@/assets/about/trisha.jpg";
+import scottAwards2026 from "@/assets/about/scott_awards_2026.jpg";
+import raleighMeet2026 from "@/assets/about/raleigh_meet_2026.jpg";
+import cannondaleLab71 from "@/assets/about/cannondale_lab71.jpg";
+import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext, type CarouselApi } from "@/components/ui/carousel";
 import PageShell from "@/components/PageShell";
 import { motion } from "framer-motion";
 import { Award, Clock, Shield, Users, UserCheck, HeartHandshake, Trophy, Star, CheckCircle, Wrench, Newspaper, Quote, ShieldCheck } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 
 const stats = [
@@ -43,22 +51,190 @@ const customerStories = [
   },
 ];
 
+const celebrityCustomers = [
+  {
+    name: "Ajith Kumar",
+    subtitle: "Actor & Professional Racer",
+    bike: "Scott Addict RC Road Bike",
+    image: ajithCustomer,
+  },
+  {
+    name: "M.K. Stalin",
+    subtitle: "ex CM of Tamil Nadu",
+    bike: "Pedaleze Electric Bike",
+    image: stalinCustomer,
+  },
+  {
+    name: "Siva",
+    subtitle: "Filmmaker & Director",
+    bike: "Trek Marlin Mountain Bike",
+    image: sivaCustomer,
+  },
+  {
+    name: "Trisha Krishnan",
+    subtitle: "Actress",
+    bike: "Trek FX Hybrid Bike",
+    image: trishaCustomer,
+  },
+];
+
+const CustomerCarousel = () => {
+  const [api, setApi] = useState<CarouselApi>();
+  const [isHovered, setIsHovered] = useState(false);
+
+  useEffect(() => {
+    if (!api || isHovered) return;
+    const interval = setInterval(() => {
+      api.scrollNext();
+    }, 4000);
+    return () => clearInterval(interval);
+  }, [api, isHovered]);
+
+  return (
+    <div 
+      className="relative w-full max-w-md lg:max-w-none px-4 md:px-0"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
+      <Carousel setApi={setApi} className="w-full" opts={{ loop: true }}>
+        <CarouselContent>
+          {celebrityCustomers.map((customer, idx) => (
+            <CarouselItem key={idx}>
+              <div className="relative rounded-2xl overflow-hidden shadow-xl border border-slate-200/80 bg-white group w-full">
+                <div className="aspect-[1/1] w-full overflow-hidden relative">
+                  <img
+                    src={customer.image}
+                    alt={customer.name}
+                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
+                </div>
+                
+                <div className="absolute bottom-0 left-0 right-0 p-5 text-white z-10">
+                  <h4 className="font-heading font-bold text-lg md:text-xl text-white mb-0.5">
+                    {customer.name}
+                  </h4>
+                  <p className="text-[11px] font-heading font-semibold uppercase tracking-wider text-slate-300 mb-2">
+                    {customer.subtitle}
+                  </p>
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-primary text-primary-foreground rounded-full text-[10px] font-heading font-bold uppercase tracking-widest">
+                    <span>Bought: {customer.bike}</span>
+                  </div>
+                </div>
+              </div>
+            </CarouselItem>
+          ))}
+        </CarouselContent>
+        <div className="absolute -bottom-14 left-1/2 -translate-x-1/2 flex items-center gap-4 z-20">
+          <CarouselPrevious className="static translate-y-0 h-9 w-9 bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 shadow-sm" />
+          <CarouselNext className="static translate-y-0 h-9 w-9 bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 shadow-sm" />
+        </div>
+      </Carousel>
+    </div>
+  );
+};
+
+const achievementsData = [
+  {
+    title: "Scott Week 2026 National Awards",
+    subtitle: "Best Overall Performance & Best Concept Dealer",
+    description: "Honored at the Scott Week 2026 National Dealer Awards, celebrating technical mastery, elite store presentation, and consumer satisfaction.",
+    image: scottAwards2026,
+  },
+  {
+    title: "Raleigh & Suncross Milestone 2026",
+    subtitle: "Award for Retail Excellence & Brand Support",
+    description: "Recognized at the Raleigh Annual Partners Meet 2026 for outstanding customer loyalty, workshop quality, and brand advocacy.",
+    image: raleighMeet2026,
+  },
+  {
+    title: "Cannondale LAB71 Elite Partner",
+    subtitle: "Exclusive Premium Dealership Launch",
+    description: "Inducted as one of Chennai's premier partners for Cannondale's ultra-limited LAB71 elite tier road frames and custom builds.",
+    image: cannondaleLab71,
+  },
+];
+
+const AchievementsCarousel = () => {
+  const [api, setApi] = useState<CarouselApi>();
+  const [isHovered, setIsHovered] = useState(false);
+
+  useEffect(() => {
+    if (!api || isHovered) return;
+    const interval = setInterval(() => {
+      api.scrollNext();
+    }, 4500);
+    return () => clearInterval(interval);
+  }, [api, isHovered]);
+
+  return (
+    <div 
+      className="relative w-full max-w-md lg:max-w-none px-4 md:px-0"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
+      <Carousel setApi={setApi} className="w-full" opts={{ loop: true }}>
+        <CarouselContent>
+          {achievementsData.map((item, idx) => (
+            <CarouselItem key={idx}>
+              <div className="relative rounded-2xl overflow-hidden shadow-xl border border-slate-200/80 bg-white group w-full">
+                <div className="aspect-[1/1] w-full overflow-hidden relative">
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
+                </div>
+                
+                <div className="absolute bottom-0 left-0 right-0 p-5 text-white z-10">
+                  <h4 className="font-heading font-bold text-lg md:text-xl text-white mb-0.5">
+                    {item.title}
+                  </h4>
+                  <p className="text-[11px] font-heading font-semibold uppercase tracking-wider text-slate-300 mb-2">
+                    {item.subtitle}
+                  </p>
+                  <p className="text-[10px] text-slate-200 font-body leading-relaxed max-w-sm">
+                    {item.description}
+                  </p>
+                </div>
+              </div>
+            </CarouselItem>
+          ))}
+        </CarouselContent>
+        <div className="absolute -bottom-14 left-1/2 -translate-x-1/2 flex items-center gap-4 z-20">
+          <CarouselPrevious className="static translate-y-0 h-9 w-9 bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 shadow-sm" />
+          <CarouselNext className="static translate-y-0 h-9 w-9 bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 shadow-sm" />
+        </div>
+      </Carousel>
+    </div>
+  );
+};
+
 const achievementsList = [
   {
+    title: "Scott Week 2026 Awards",
+    description: "Winner of 'Best Overall Performance' and 'Best Concept Dealer' awards at the Scott Week 2026 National Dealer Meet.",
+  },
+  {
+    title: "Raleigh & Suncross Milestone 2026",
+    description: "Recognized for retail excellence and brand commitment at the Raleigh Annual Partners Meet 2026.",
+  },
+  {
+    title: "Cannondale LAB71 Elite Partner",
+    description: "Inducted as one of Chennai's exclusive authorized dealers for Cannondale's ultra-premium LAB71 custom builds and framesets.",
+  },
+  {
     title: "5x Trek Dealer Awards 2025",
-    description: "Awarded Top Performer in Diamond Category, Road Category, Consumer Campaigns, Retail Incentive, and G.A.R.T Athlete Seeding for Balaji Cycle Agencies / Pro-Bikers.",
+    description: "Awarded Top Performer in Diamond Category, Road Category, Consumer Campaigns, Retail Incentive, and G.A.R.T Athlete Seeding.",
   },
   {
-    title: "Times of India Feature",
-    description: "Featured in national news media for advocating cyclist safety, helmet awareness, and route safety on the ECR (East Coast Road).",
+    title: "50+ Years Legacy (Balaji Cycles)",
+    description: "Growing from Chennai's humble Balaji Cycle Store in 1975 to the benchmark Pro-Bikers premier boutique today.",
   },
   {
-    title: "50+ Years Legacy (Founded as Balaji Cycles)",
-    description: "Established in 1975 as Balaji Cycle Store, growing from a humble neighborhood bike shop into Chennai's premier cycling destination.",
-  },
-  {
-    title: "GCN (Global Cycling Network) Recognition",
-    description: "Recognized internationally as one of India's benchmark independent bicycle boutiques and expert service hubs.",
+    title: "Times of India & GCN Features",
+    description: "Recognized nationally and internationally for ECR rider safety advocacy and benchmark technical service quality.",
   },
 ];
 
@@ -272,7 +448,6 @@ const About = () => {
             >
               <div className="container mx-auto px-5 md:px-8">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-                  {/* Image Column */}
                   <motion.div
                     initial={{ opacity: 0, x: isEven ? -50 : 50 }}
                     whileInView={{ opacity: 1, x: 0 }}
@@ -282,16 +457,22 @@ const About = () => {
                       isEven ? "lg:order-first" : "lg:order-last"
                     }`}
                   >
-                    <div className="relative rounded-2xl overflow-hidden shadow-xl border border-slate-200/80 bg-white group max-w-md lg:max-w-none w-full">
-                      <div className="aspect-[4/3] w-full overflow-hidden">
-                        <img
-                          src={slide.image}
-                          alt={slide.title}
-                          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                        />
+                    {slide.id === "customers" ? (
+                      <CustomerCarousel />
+                    ) : slide.id === "achievements" ? (
+                      <AchievementsCarousel />
+                    ) : (
+                      <div className="relative rounded-2xl overflow-hidden shadow-xl border border-slate-200/80 bg-white group max-w-md lg:max-w-none w-full">
+                        <div className="aspect-[4/3] w-full overflow-hidden">
+                          <img
+                            src={slide.image}
+                            alt={slide.title}
+                            className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                          />
+                        </div>
+                        <div className="absolute inset-0 bg-gradient-to-t from-slate-900/10 to-transparent pointer-events-none" />
                       </div>
-                      <div className="absolute inset-0 bg-gradient-to-t from-slate-900/10 to-transparent pointer-events-none" />
-                    </div>
+                    )}
                   </motion.div>
 
                   {/* Content Column */}

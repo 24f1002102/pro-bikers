@@ -7,11 +7,18 @@ import avantiLogo from "@/assets/brands/logo images/download.png";
 import bianchiLogo from "@/assets/brands/logo images/Bianchi_logo.svg.png";
 import bmcLogo from "@/assets/brands/logo images/BMC_Switzerland_logo.svg.png";
 import cannondaleLogo from "@/assets/brands/logo images/Cannondale_logo.svg.png";
-import giantLogo from "@/assets/brands/logo images/Giant_bycicles_logo.svg.png";
 import lapierreLogo from "@/assets/brands/logo images/Lapierre_logo.svg.png";
 import scottLogo from "@/assets/brands/logo images/Scott_Sports_logo.svg.png";
 import specializedLogo from "@/assets/brands/logo images/specialized-logoquake_54a369.png";
 import trekLogo from "@/assets/brands/logo images/Trek_Bicycle_Corporation_logo.svg.png";
+import cerveloLogo from "@/assets/brands/logo images/cervelo.jpg";
+import wilierLogo from "@/assets/brands/logo images/wilier.jpg";
+import polygonLogo from "@/assets/brands/logo images/polygon.jpg";
+import surlyLogo from "@/assets/brands/logo images/surly.jpg";
+import pinarelloLogo from "@/assets/brands/logo images/pinarello.jpg";
+import lookLogo from "@/assets/brands/logo images/look.jpg";
+import marinLogo from "@/assets/brands/logo images/marin.jpg";
+import meridaLogo from "@/assets/brands/logo images/merida.jpg";
 
 type Bucket = "A" | "B" | "C";
 
@@ -23,7 +30,7 @@ const bucketStyles: Record<Bucket, string> = {
 
 const brands: { name: string; slug: string; logo: string; bucket: Bucket }[] = [
   { name: "Lapierre", slug: "lapierre", logo: lapierreLogo, bucket: "A" },
-  { name: "Giant", slug: "giant", logo: giantLogo, bucket: "B" },
+  { name: "Merida", slug: "merida", logo: meridaLogo, bucket: "A" },
   { name: "Trek", slug: "trek", logo: trekLogo, bucket: "A" },
   { name: "Argon 18", slug: "argon-18", logo: argon18Logo, bucket: "A" },
   { name: "Avanti", slug: "avanti", logo: avantiLogo, bucket: "B" },
@@ -32,6 +39,13 @@ const brands: { name: string; slug: string; logo: string; bucket: Bucket }[] = [
   { name: "Scott", slug: "scott", logo: scottLogo, bucket: "B" },
   { name: "Bianchi", slug: "bianchi", logo: bianchiLogo, bucket: "C" },
   { name: "BMC", slug: "bmc", logo: bmcLogo, bucket: "A" },
+  { name: "Cervelo", slug: "cervelo", logo: cerveloLogo, bucket: "A" },
+  { name: "Wilier", slug: "wilier", logo: wilierLogo, bucket: "A" },
+  { name: "Polygon", slug: "polygon", logo: polygonLogo, bucket: "A" },
+  { name: "Surly", slug: "surly", logo: surlyLogo, bucket: "A" },
+  { name: "Pinarello", slug: "pinarello", logo: pinarelloLogo, bucket: "A" },
+  { name: "Look", slug: "look", logo: lookLogo, bucket: "A" },
+  { name: "Marin", slug: "marin", logo: marinLogo, bucket: "A" },
 ];
 
 const FeaturedBrands = () => {

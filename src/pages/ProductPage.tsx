@@ -629,6 +629,7 @@ const ProductPage = () => {
                 alt={bike.name}
                 className="max-h-full max-w-full w-auto h-auto object-contain"
                 style={{ mixBlendMode: 'multiply' }}
+                zoomOnDoubleClick={true}
               />
             </div>
 

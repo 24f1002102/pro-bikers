@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 
 interface TrimmedProductImageProps {
   src: string;
   alt: string;
   className?: string;
   style?: React.CSSProperties;
+  zoomOnDoubleClick?: boolean;
 }
 
 const ALPHA_THRESHOLD = 10;
@@ -13,16 +14,28 @@ const RGB_THRESHOLD = 253;
 const isBackgroundPixel = (r: number, g: number, b: number, a: number) =>
   a <= ALPHA_THRESHOLD || (r >= RGB_THRESHOLD && g >= RGB_THRESHOLD && b >= RGB_THRESHOLD);
 
-const TrimmedProductImage = ({ src, alt, className, style }: TrimmedProductImageProps) => {
+const TrimmedProductImage = ({ src, alt, className, style, zoomOnDoubleClick = false }: TrimmedProductImageProps) => {
   const [displaySrc, setDisplaySrc] = useState(src);
-  const [isHovered, setIsHovered] = useState(false);
-  const [zoomPos, setZoomPos] = useState({ x: 50, y: 50 });
+
+  // Zoom & Drag State
+  const [isZoomed, setIsZoomed] = useState(false);
+  const [zoomOrigin, setZoomOrigin] = useState({ x: 50, y: 50 });
+  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
+  const [isDraggingState, setIsDraggingState] = useState(false); // To trigger cursor updates during dragging
+
+  const dragStartRef = useRef({ x: 0, y: 0 });
+  const isDraggingRef = useRef(false);
+  const lastTapRef = useRef(0);
 
   useEffect(() => {
     let isMounted = true;
     let objectUrlToRevoke: string | null = null;
 
     setDisplaySrc(src);
+
+    // Reset zoom state when src changes
+    setIsZoomed(false);
+    setDragOffset({ x: 0, y: 0 });
 
     const image = new Image();
     image.crossOrigin = "anonymous";
@@ -141,28 +154,121 @@ const TrimmedProductImage = ({ src, alt, className, style }: TrimmedProductImage
     };
   }, [src]);
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const { left, top, width, height } = e.currentTarget.getBoundingClientRect();
-    const x = ((e.clientX - left) / width) * 100;
-    const y = ((e.clientY - top) / height) * 100;
-    setZoomPos({ x, y });
+  const handleDoubleSelect = (e: React.MouseEvent<HTMLDivElement> | React.TouchEvent<HTMLDivElement>) => {
+    if (!zoomOnDoubleClick) return;
+    e.preventDefault();
+    if (isZoomed) {
+      setIsZoomed(false);
+      setDragOffset({ x: 0, y: 0 });
+    } else {
+      const rect = e.currentTarget.getBoundingClientRect();
+      let clientX = 0;
+      let clientY = 0;
+      if ("clientX" in e) {
+        clientX = e.clientX;
+      } else if (e.touches && e.touches.length > 0) {
+        clientX = e.touches[0].clientX;
+      } else if (e.changedTouches && e.changedTouches.length > 0) {
+        clientX = e.changedTouches[0].clientX;
+      } else {
+        clientX = rect.left + rect.width / 2;
+      }
+
+      if ("clientY" in e) {
+        clientY = e.clientY;
+      } else if (e.touches && e.touches.length > 0) {
+        clientY = e.touches[0].clientY;
+      } else if (e.changedTouches && e.changedTouches.length > 0) {
+        clientY = e.changedTouches[0].clientY;
+      } else {
+        clientY = rect.top + rect.height / 2;
+      }
+
+      const x = ((clientX - rect.left) / rect.width) * 100;
+      const y = ((clientY - rect.top) / rect.height) * 100;
+
+      setZoomOrigin({ x, y });
+      setIsZoomed(true);
+      setDragOffset({ x: 0, y: 0 });
+    }
+  };
+
+  const startDrag = (clientX: number, clientY: number) => {
+    if (!isZoomed || !zoomOnDoubleClick) return;
+    isDraggingRef.current = true;
+    setIsDraggingState(true);
+    dragStartRef.current = {
+      x: clientX - dragOffset.x,
+      y: clientY - dragOffset.y,
+    };
+  };
+
+  const moveDrag = (clientX: number, clientY: number) => {
+    if (!isDraggingRef.current || !zoomOnDoubleClick) return;
+    const newX = clientX - dragStartRef.current.x;
+    const newY = clientY - dragStartRef.current.y;
+    setDragOffset({ x: newX, y: newY });
+  };
+
+  const endDrag = () => {
+    isDraggingRef.current = false;
+    setIsDraggingState(false);
   };
 
   return (
     <div
-      className="relative w-full h-full overflow-hidden cursor-zoom-in flex items-center justify-center"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      onMouseMove={handleMouseMove}
+      className={`relative w-full h-full overflow-hidden flex items-center justify-center ${
+        zoomOnDoubleClick ? (isZoomed ? "cursor-grab" : "cursor-zoom-in") : ""
+      }`}
+      onDoubleClick={(e) => {
+        if (zoomOnDoubleClick) {
+          handleDoubleSelect(e);
+        }
+      }}
+      onMouseDown={(e) => {
+        if (zoomOnDoubleClick && isZoomed) {
+          startDrag(e.clientX, e.clientY);
+        }
+      }}
+      onMouseMove={(e) => {
+        if (zoomOnDoubleClick && isZoomed && isDraggingRef.current) {
+          moveDrag(e.clientX, e.clientY);
+        }
+      }}
+      onMouseUp={endDrag}
+      onMouseLeave={endDrag}
+      onTouchStart={(e) => {
+        if (zoomOnDoubleClick) {
+          const now = Date.now();
+          if (now - lastTapRef.current < 300) {
+            handleDoubleSelect(e);
+          } else {
+            if (isZoomed && e.touches.length === 1) {
+              startDrag(e.touches[0].clientX, e.touches[0].clientY);
+            }
+          }
+          lastTapRef.current = now;
+        }
+      }}
+      onTouchMove={(e) => {
+        if (zoomOnDoubleClick && isZoomed && isDraggingRef.current && e.touches.length === 1) {
+          moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }}
+      onTouchEnd={endDrag}
     >
       <img
         src={displaySrc}
         alt={alt}
-        className={`${className} transition-transform duration-100 ease-out`}
+        className={className}
         style={{
           ...style,
-          transform: isHovered ? "scale(2.2)" : "scale(1)",
-          transformOrigin: `${zoomPos.x}% ${zoomPos.y}%`,
+          transform: isZoomed
+            ? `translate(${dragOffset.x}px, ${dragOffset.y}px) scale(3)`
+            : "scale(1)",
+          transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
+          cursor: isZoomed ? (isDraggingState ? "grabbing" : "grab") : "default",
+          transition: isDraggingState ? "none" : "transform 0.2s ease-out",
         }}
         loading="eager"
         draggable={false}

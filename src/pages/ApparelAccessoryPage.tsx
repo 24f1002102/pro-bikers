@@ -510,6 +510,7 @@ const ApparelAccessoryPage = () => {
                 alt={product.name}
                 className="max-h-full max-w-full w-auto h-auto object-contain"
                 style={{ mixBlendMode: 'multiply' }}
+                zoomOnDoubleClick={true}
               />
             </div>
 
