@@ -11,6 +11,7 @@ import trishaCustomer from "@/assets/about/trisha.jpg";
 import scottAwards2026 from "@/assets/about/scott_awards_2026.jpg";
 import raleighMeet2026 from "@/assets/about/raleigh_meet_2026.jpg";
 import cannondaleLab71 from "@/assets/about/cannondale_lab71.jpg";
+import aboutVideo from "@/assets/about/sudhir_video.mp4";
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext, type CarouselApi } from "@/components/ui/carousel";
 import PageShell from "@/components/PageShell";
 import { motion } from "framer-motion";
@@ -118,9 +119,6 @@ const CustomerCarousel = () => {
                   <p className="text-[11px] font-heading font-semibold uppercase tracking-wider text-slate-300 mb-2">
                     {customer.subtitle}
                   </p>
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-primary text-primary-foreground rounded-full text-[10px] font-heading font-bold uppercase tracking-widest">
-                    <span>Bought: {customer.bike}</span>
-                  </div>
                 </div>
               </div>
             </CarouselItem>
@@ -137,21 +135,21 @@ const CustomerCarousel = () => {
 
 const achievementsData = [
   {
-    title: "Scott Week 2026 National Awards",
-    subtitle: "Best Overall Performance & Best Concept Dealer",
-    description: "Honored at the Scott Week 2026 National Dealer Awards, celebrating technical mastery, elite store presentation, and consumer satisfaction.",
+    title: "Scott Week 2026 Awards",
+    subtitle: "Best Overall Performance and Best Content Creator",
+    description: "Best Overall Performance and Best Content Creator - at Scott Week, 2026.",
     image: scottAwards2026,
   },
   {
-    title: "Raleigh & Suncross Milestone 2026",
-    subtitle: "Award for Retail Excellence & Brand Support",
-    description: "Recognized at the Raleigh Annual Partners Meet 2026 for outstanding customer loyalty, workshop quality, and brand advocacy.",
+    title: "Suncross Bikes Milestone 2026",
+    subtitle: "Top Performer Award",
+    description: "Top Performer Award from Suncross bikes for achieving the milestone of selling 100 pairs of Original 3T Carbon Wheels.",
     image: raleighMeet2026,
   },
   {
-    title: "Cannondale LAB71 Elite Partner",
-    subtitle: "Exclusive Premium Dealership Launch",
-    description: "Inducted as one of Chennai's premier partners for Cannondale's ultra-limited LAB71 elite tier road frames and custom builds.",
+    title: "Cannondale LAB71 Limited Edition",
+    subtitle: "Elite Toolkit Box Award",
+    description: "Probikers received the The Limited Edition Cannondale Lab 71 Toolkit Box - No. 24 out of 30 worldwide.",
     image: cannondaleLab71,
   },
 ];
@@ -215,15 +213,15 @@ const AchievementsCarousel = () => {
 const achievementsList = [
   {
     title: "Scott Week 2026 Awards",
-    description: "Winner of 'Best Overall Performance' and 'Best Concept Dealer' awards at the Scott Week 2026 National Dealer Meet.",
+    description: "Best Overall Performance and Best Content Creator - at Scott Week, 2026.",
   },
   {
-    title: "Raleigh & Suncross Milestone 2026",
-    description: "Recognized for retail excellence and brand commitment at the Raleigh Annual Partners Meet 2026.",
+    title: "Suncross Bikes Milestone 2026",
+    description: "Top Performer Award from Suncross bikes for achieving the milestone of selling 100 pairs of Original 3T Carbon Wheels.",
   },
   {
-    title: "Cannondale LAB71 Elite Partner",
-    description: "Inducted as one of Chennai's exclusive authorized dealers for Cannondale's ultra-premium LAB71 custom builds and framesets.",
+    title: "Cannondale LAB71 Limited Edition",
+    description: "Probikers received the The Limited Edition Cannondale Lab 71 Toolkit Box - No. 24 out of 30 worldwide.",
   },
   {
     title: "5x Trek Dealer Awards 2025",
@@ -431,6 +429,41 @@ const About = () => {
                 </motion.div>
               );
             })}
+          </div>
+        </div>
+      </section>
+
+      {/* Video Section */}
+      <section className="py-20 bg-slate-900 text-white scroll-mt-24">
+        <div className="container mx-auto px-5 md:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            {/* Left side: Video info */}
+            <div className="lg:col-span-5 space-y-6">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-primary/20 text-primary border border-primary/30 rounded-full text-xs font-heading font-bold uppercase tracking-widest">
+                <Clock className="w-3.5 h-3.5" />
+                Experience Pro-Bikers
+              </div>
+              <h2 className="text-3xl md:text-5xl font-heading font-bold text-white leading-tight uppercase tracking-tight">
+                Our Workshop <br />
+                <span className="text-primary">In Action</span>
+              </h2>
+              <p className="text-slate-300 text-sm md:text-base font-body leading-relaxed">
+                Take a virtual tour of our state-of-the-art workshop and store in Chennai. Witness our master mechanics building, truing, and tuning precision setups for riders across India.
+              </p>
+            </div>
+            
+            {/* Right side: Video player */}
+            <div className="lg:col-span-7 flex justify-center w-full">
+              <div className="relative rounded-2xl overflow-hidden shadow-2xl border-4 border-slate-800 bg-slate-950 w-full max-w-2xl aspect-[16/9]">
+                <video
+                  src={aboutVideo}
+                  controls
+                  className="w-full h-full object-cover"
+                  preload="metadata"
+                  playsInline
+                />
+              </div>
+            </div>
           </div>
         </div>
       </section>
