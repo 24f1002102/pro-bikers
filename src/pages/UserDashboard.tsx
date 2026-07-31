@@ -7,6 +7,16 @@ import { supabase, Enquiry, Order, ServiceRequest } from "@/lib/supabase";
 import { toast } from "sonner";
 import { ShoppingBag, Calendar, Mail, Package, ChevronDown, ChevronUp, Truck, CheckCircle2, Wrench, Clock, XCircle } from "lucide-react";
 import { ServiceStatusTracker } from "@/components/services";
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const UserDashboard = () => {
     const { user, loading: authLoading, signOut } = useAuth();
@@ -16,6 +26,7 @@ const UserDashboard = () => {
     const [serviceRequests, setServiceRequests] = useState<ServiceRequest[]>([]);
     const [loading, setLoading] = useState(true);
     const [expandedOrder, setExpandedOrder] = useState<string | null>(null);
+    const [showClearConfirm, setShowClearConfirm] = useState(false);
 
     useEffect(() => {
         if (!authLoading && !user) {
@@ -63,6 +74,25 @@ const UserDashboard = () => {
         await signOut();
         navigate("/");
         toast.success("Logged out successfully");
+    };
+
+    const handleClearAllServices = async () => {
+        if (!user?.email) return;
+        try {
+            const { error } = await supabase
+                .from("service_requests")
+                .delete()
+                .eq("customer_email", user.email);
+
+            if (error) throw error;
+
+            setServiceRequests([]);
+            toast.success("All service requests cleared successfully.");
+            setShowClearConfirm(false);
+        } catch (error) {
+            console.error("Error clearing service requests:", error);
+            toast.error("Failed to clear service requests.");
+        }
     };
 
     if (authLoading || loading) {
@@ -192,15 +222,27 @@ const UserDashboard = () => {
 
                 {/* My Service Requests */}
                 <div className="mb-14">
-                    <h2 className="text-2xl font-heading font-bold mb-6 flex items-center gap-2">
-                        <Wrench className="w-5 h-5 text-primary" />
-                        My Service Requests
+                    <div className="flex justify-between items-center mb-6">
+                        <h2 className="text-2xl font-heading font-bold flex items-center gap-2">
+                            <Wrench className="w-5 h-5 text-primary" />
+                            My Service Requests
+                            {serviceRequests.length > 0 && (
+                                <span className="ml-2 bg-primary/10 text-primary text-sm font-semibold px-2.5 py-0.5 rounded-full font-body">
+                                    {serviceRequests.length}
+                                </span>
+                            )}
+                        </h2>
                         {serviceRequests.length > 0 && (
-                            <span className="ml-2 bg-primary/10 text-primary text-sm font-semibold px-2.5 py-0.5 rounded-full font-body">
-                                {serviceRequests.length}
-                            </span>
+                            <Button 
+                                variant="destructive" 
+                                size="sm" 
+                                onClick={() => setShowClearConfirm(true)}
+                                className="font-heading font-semibold text-xs shadow-sm"
+                            >
+                                Clear All
+                            </Button>
                         )}
-                    </h2>
+                    </div>
 
                     {serviceRequests.length === 0 ? (
                         <div className="text-center py-12 px-4 border border-gray-200 rounded-xl bg-white shadow-sm">
@@ -301,6 +343,26 @@ const UserDashboard = () => {
                     )}
                 </div>
             </div>
+
+            <AlertDialog open={showClearConfirm} onOpenChange={setShowClearConfirm}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            This action will permanently delete all your service requests from our system. This cannot be undone.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction 
+                            onClick={handleClearAllServices}
+                            className="bg-destructive hover:bg-destructive/90 text-destructive-foreground font-heading font-bold"
+                        >
+                            Yes, Clear All
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </PageShell>
     );
 };

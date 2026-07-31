@@ -1,13 +1,5 @@
 import logo from "@/assets/logo.png";
 import {
-  CommandDialog,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "@/components/ui/command";
-import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -618,12 +610,45 @@ const Header = () => {
 
             {/* Right icons */}
             <div className="flex items-center gap-2">
-              <button
-                onClick={() => setSearchOpen(true)}
-                className="p-2 text-[#111111] hover:text-primary transition-colors duration-200"
-              >
-                <Search className="w-5 h-5" />
-              </button>
+              {searchOpen ? (
+                <form 
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const formData = new FormData(e.currentTarget);
+                    const q = formData.get("q") as string;
+                    if (q.trim()) {
+                      navigate(`/shop?q=${encodeURIComponent(q.trim())}`);
+                      setSearchOpen(false);
+                    }
+                  }}
+                  className="flex items-center gap-2 bg-slate-100/90 rounded-full pl-3 pr-2 py-1 border border-slate-200/80 focus-within:ring-2 focus-within:ring-primary/20 transition-all"
+                >
+                  <input
+                    type="text"
+                    name="q"
+                    placeholder="Search..."
+                    autoFocus
+                    className="bg-transparent border-none outline-none text-xs text-slate-800 w-32 sm:w-48 font-body placeholder:text-slate-400"
+                  />
+                  <button type="submit" className="text-slate-500 hover:text-primary p-1">
+                    <Search className="w-4 h-4" />
+                  </button>
+                  <button 
+                    type="button" 
+                    onClick={() => setSearchOpen(false)}
+                    className="text-slate-400 hover:text-red-500 p-1 border-l border-slate-200"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </form>
+              ) : (
+                <button
+                  onClick={() => setSearchOpen(true)}
+                  className="p-2 text-[#111111] hover:text-primary transition-colors duration-200"
+                >
+                  <Search className="w-5 h-5" />
+                </button>
+              )}
               
               {user ? (
                 <DropdownMenu>
@@ -808,33 +833,6 @@ const Header = () => {
           </motion.div>
         )}
       </AnimatePresence>
-
-      <CommandDialog open={searchOpen} onOpenChange={setSearchOpen}>
-        <CommandInput placeholder="Search bikes, brands, categories..." />
-        <CommandList className="max-h-[70vh]">
-          <CommandEmpty>No results found.</CommandEmpty>
-          <CommandGroup heading="Bikes">
-            {bikes.map((bike) => (
-              <CommandItem
-                key={bike.id}
-                onSelect={() => {
-                  setSearchOpen(false);
-                  navigate(`/product/${bike.id}`);
-                }}
-                className="flex items-center gap-4 cursor-pointer py-3"
-              >
-                <div className="w-12 h-12 bg-[#F0F6FF] rounded-lg flex items-center justify-center flex-shrink-0">
-                  <img src={bike.image} alt={bike.name} className="w-10 h-10 object-contain" />
-                </div>
-                <div className="flex flex-col">
-                  <span className="font-heading font-bold text-[#111111] text-sm">{bike.name}</span>
-                  <span className="text-[10px] text-[#888888] uppercase tracking-wider font-heading mt-0.5">{bike.brand} · {bike.category}</span>
-                </div>
-              </CommandItem>
-            ))}
-          </CommandGroup>
-        </CommandList>
-      </CommandDialog>
     </header>
   );
 };

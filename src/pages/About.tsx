@@ -3,7 +3,7 @@ import probikersStory from "@/assets/about/probikers_story.jpg";
 import balajiInsideStore from "@/assets/about/balaji_inside_store.jpg";
 import sureshEcrArticle from "@/assets/about/suresh_ecr_article.jpg";
 import sureshAwards from "@/assets/about/suresh_awards.jpg";
-import probikersTeamModern from "@/assets/about/probikers_team_modern.jpg";
+import probikersTeamModern from "@/assets/about/probikers_team_modern.png";
 import ajithCustomer from "@/assets/about/ajith.jpg";
 import stalinCustomer from "@/assets/about/stalin.jpg";
 import sivaCustomer from "@/assets/about/siva.jpg";

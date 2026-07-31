@@ -2,22 +2,19 @@ import ScrollReveal from "@/components/ScrollReveal";
 import { motion } from "framer-motion";
 
 import argon18Logo from "@/assets/brands/logo images/argon-logo.jpg";
-import avantiLogo from "@/assets/brands/logo images/download.png";
-import bianchiLogo from "@/assets/brands/logo images/Bianchi_logo.svg.png";
-import bmcLogo from "@/assets/brands/logo images/BMC_Switzerland_logo.svg.png";
 import cannondaleLogo from "@/assets/brands/logo images/Cannondale_logo.svg.png";
-import lapierreLogo from "@/assets/brands/logo images/Lapierre_logo.svg.png";
 import scottLogo from "@/assets/brands/logo images/Scott_Sports_logo.svg.png";
 import specializedLogo from "@/assets/brands/logo images/specialized-logoquake_54a369.png";
 import trekLogo from "@/assets/brands/logo images/Trek_Bicycle_Corporation_logo.svg.png";
 import cerveloLogo from "@/assets/brands/logo images/cervelo.jpg";
-import wilierLogo from "@/assets/brands/logo images/wilier.jpg";
 import polygonLogo from "@/assets/brands/logo images/polygon.jpg";
 import surlyLogo from "@/assets/brands/logo images/surly.jpg";
 import pinarelloLogo from "@/assets/brands/logo images/pinarello.jpg";
 import lookLogo from "@/assets/brands/logo images/look.jpg";
-import marinLogo from "@/assets/brands/logo images/marin.jpg";
 import meridaLogo from "@/assets/brands/logo images/merida.jpg";
+import colnagoLogo from "@/assets/brands/logo images/colnago.png";
+import bergamontLogo from "@/assets/brands/logo images/bergamont.jpg";
+import corratecLogo from "@/assets/brands/logo images/corratec.png";
 import { Link } from "react-router-dom";
 
 // Bucket A: Wide wordmarks — max-h 47%, max-w 85%
@@ -26,29 +23,26 @@ import { Link } from "react-router-dom";
 type Bucket = "A" | "B" | "C";
 
 const brands: { name: string; slug: string; logo: string; bucket: Bucket; plate: boolean }[] = [
-  { name: "Lapierre", slug: "lapierre", logo: lapierreLogo, bucket: "A", plate: false },
-  { name: "Merida", slug: "merida", logo: meridaLogo, bucket: "A", plate: false },
-  { name: "Trek", slug: "trek", logo: trekLogo, bucket: "A", plate: false },
-  { name: "Argon 18", slug: "argon-18", logo: argon18Logo, bucket: "A", plate: false },
-  { name: "Avanti", slug: "avanti", logo: avantiLogo, bucket: "B", plate: false },
-  { name: "Specialized", slug: "specialized", logo: specializedLogo, bucket: "A", plate: false },
-  { name: "Cannondale", slug: "cannondale", logo: cannondaleLogo, bucket: "A", plate: false },
+  { name: "Trek", slug: "trek", logo: trekLogo, bucket: "B", plate: false },
   { name: "Scott", slug: "scott", logo: scottLogo, bucket: "B", plate: false },
-  { name: "Bianchi", slug: "bianchi", logo: bianchiLogo, bucket: "C", plate: false },
-  { name: "BMC", slug: "bmc", logo: bmcLogo, bucket: "A", plate: false },
-  { name: "Cervelo", slug: "cervelo", logo: cerveloLogo, bucket: "A", plate: false },
-  { name: "Wilier", slug: "wilier", logo: wilierLogo, bucket: "A", plate: false },
-  { name: "Polygon", slug: "polygon", logo: polygonLogo, bucket: "A", plate: false },
-  { name: "Surly", slug: "surly", logo: surlyLogo, bucket: "A", plate: false },
+  { name: "Cannondale", slug: "cannondale", logo: cannondaleLogo, bucket: "A", plate: false },
   { name: "Pinarello", slug: "pinarello", logo: pinarelloLogo, bucket: "A", plate: false },
+  { name: "Cervelo", slug: "cervelo", logo: cerveloLogo, bucket: "A", plate: false },
+  { name: "Colnago", slug: "colnago", logo: colnagoLogo, bucket: "A", plate: false },
   { name: "Look", slug: "look", logo: lookLogo, bucket: "A", plate: false },
-  { name: "Marin", slug: "marin", logo: marinLogo, bucket: "A", plate: false },
+  { name: "Specialized", slug: "specialized", logo: specializedLogo, bucket: "A", plate: false },
+  { name: "Merida", slug: "merida", logo: meridaLogo, bucket: "A", plate: false },
+  { name: "Bergamont", slug: "bergamont", logo: bergamontLogo, bucket: "A", plate: false },
+  { name: "Polygon", slug: "polygon", logo: polygonLogo, bucket: "A", plate: false },
+  { name: "Argon 18", slug: "argon-18", logo: argon18Logo, bucket: "A", plate: false },
+  { name: "Surly", slug: "surly", logo: surlyLogo, bucket: "A", plate: false },
+  { name: "Corratec", slug: "corratec", logo: corratecLogo, bucket: "A", plate: false },
 ];
 
 const bucketStyles: Record<Bucket, string> = {
-  A: "max-h-[47%] max-w-[85%]",
-  B: "max-h-[55%] max-w-[76%]",
-  C: "max-h-[63%] max-w-[73%]",
+  A: "max-h-[68%] max-w-[88%]",
+  B: "max-h-[50%] max-w-[76%]",
+  C: "max-h-[68%] max-w-[88%]",
 };
 
 const BrandTile = ({ brand, i }: { brand: typeof brands[number]; i: number }) => {

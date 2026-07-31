@@ -110,12 +110,17 @@ const Shop = () => {
   // Sync parameters from URL
   useEffect(() => {
     const catParam = searchParams.get("category");
-    const isMainHeaderClick = !category && !catParam && !brandParam && !isSale;
+    const qParam = searchParams.get("q") || searchParams.get("search");
+    const isMainHeaderClick = !category && !catParam && !brandParam && !isSale && !qParam;
 
     if (isMainHeaderClick) {
       setSearchQuery("");
       setPriceRange([0, 450000]);
       setSortBy("featured");
+    }
+
+    if (qParam) {
+      setSearchQuery(qParam);
     }
 
     if (category) {
@@ -194,7 +199,10 @@ const Shop = () => {
       // 1. Search Query
       const matchesSearch =
         item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.brand.toLowerCase().includes(searchQuery.toLowerCase());
+        item.brand.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (item.category || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (item.bikeType || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (item.frameMaterial || "").toLowerCase().includes(searchQuery.toLowerCase());
 
       // 2. Category
       const matchesCategory = matchesSidebarCategory(item);
