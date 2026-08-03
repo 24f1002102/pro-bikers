@@ -11,6 +11,7 @@ import {
 } from "@/data/bikes";
 import { products, Product } from "@/data/products";
 import { supabase, DbProduct } from "@/lib/supabase";
+import { computeSearchRelevance } from "@/lib/search";
 import { useCart } from "@/contexts/CartContext";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
@@ -62,7 +63,7 @@ const topCategories = [
 const Shop = () => {
   const { addItem } = useCart();
   const { category } = useParams<{ category?: string }>();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const isSale = searchParams.get("sale") === "true";
   const brandParam = searchParams.get("brand");
 
@@ -94,7 +95,6 @@ const Shop = () => {
       .from("db_products")
       .select("*")
       .eq("is_active", true)
-      .eq("type", "bike")
       .order("created_at", { ascending: false })
       .then(({ data }) => setDbProducts(data || []));
   }, []);
@@ -195,14 +195,30 @@ const Shop = () => {
   };
 
   const combinedItems = useMemo(() => {
-    const filterItem = (item: any) => {
-      // 1. Search Query
-      const matchesSearch =
-        item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.brand.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (item.category || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (item.bikeType || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (item.frameMaterial || "").toLowerCase().includes(searchQuery.toLowerCase());
+    // If we have a search query, calculate relevance scores for all items
+    const scoredItems = [...bikes, ...products, ...dbProducts].map(item => {
+      // Default: if no search query, relevance is 1 and all match
+      if (!searchQuery.trim()) {
+        const isBike = item.type === "bike" || !item.type; // fallback for hardcoded bikes
+        return {
+          item,
+          relevance: 1,
+          isSearchMatch: isBike // if no search, only show bikes by default
+        };
+      }
+      const rel = computeSearchRelevance(item, searchQuery);
+      return {
+        item,
+        relevance: rel.score,
+        isSearchMatch: rel.isMatch
+      };
+    });
+
+    const filterItem = (scored: any) => {
+      const { item, isSearchMatch } = scored;
+      
+      // 1. Search Match
+      if (!isSearchMatch) return false;
 
       // 2. Category
       const matchesCategory = matchesSidebarCategory(item);
@@ -244,25 +260,36 @@ const Shop = () => {
       const isDbOnSale = item.original_price && item.original_price > item.price;
       const matchesSale = !isSale || item.tag === "Sale" || item.tag === "Stock Clearance/Sale" || isOnSale || isDbOnSale;
 
-      return matchesSearch && matchesCategory && matchesBrand && matchesPrice && matchesWheelSize && matchesColor && matchesFrameMaterial && matchesSale;
+      return matchesCategory && matchesBrand && matchesPrice && matchesWheelSize && matchesColor && matchesFrameMaterial && matchesSale;
     };
 
-    const filteredDb = dbProducts.filter(filterItem);
-    const filteredBikes = bikes.filter(filterItem);
-    const filteredProducts = products.filter(filterItem);
-
-    const result = [...filteredBikes, ...filteredProducts, ...filteredDb];
+    const filtered = scoredItems.filter(filterItem);
 
     // Sorting
-    switch (sortBy) {
-      case "price-low": result.sort((a, b) => a.price - b.price); break;
-      case "price-high": result.sort((a, b) => b.price - a.price); break;
-      case "best-selling": result.sort((a, b) => (('reviews' in b ? b.reviews : 0) || 0) - (('reviews' in a ? a.reviews : 0) || 0)); break;
-      case "newest": result.sort((a, b) => (typeof b.id === 'number' ? b.id : 0) - (typeof a.id === 'number' ? a.id : 0)); break;
-      default: break;
+    // Default sorting when a search query is active should be "relevance" if sortBy is "featured"
+    const actualSortBy = searchQuery.trim() && sortBy === "featured" ? "relevance" : sortBy;
+
+    switch (actualSortBy) {
+      case "relevance":
+        filtered.sort((a, b) => b.relevance - a.relevance);
+        break;
+      case "price-low":
+        filtered.sort((a, b) => a.item.price - b.item.price);
+        break;
+      case "price-high":
+        filtered.sort((a, b) => b.item.price - a.item.price);
+        break;
+      case "best-selling":
+        filtered.sort((a, b) => (('reviews' in b.item ? b.item.reviews : 0) || 0) - (('reviews' in a.item ? a.item.reviews : 0) || 0));
+        break;
+      case "newest":
+        filtered.sort((a, b) => (typeof b.item.id === 'number' ? b.item.id : 0) - (typeof a.item.id === 'number' ? a.item.id : 0));
+        break;
+      default:
+        break;
     }
 
-    return result;
+    return filtered.map(f => f.item);
   }, [
     searchQuery,
     selectedCategory,
@@ -342,6 +369,16 @@ const Shop = () => {
     setSelectedColors([]);
     setSelectedFrameMaterials([]);
     setSearchQuery("");
+    setSearchParams({});
+    setCurrentPage(1);
+  };
+
+  const clearSearch = () => {
+    setSearchQuery("");
+    const newParams = new URLSearchParams(searchParams);
+    newParams.delete("q");
+    newParams.delete("search");
+    setSearchParams(newParams);
     setCurrentPage(1);
   };
 
@@ -655,6 +692,14 @@ const Shop = () => {
                 </span>
               </>
             )}
+            {searchQuery && (
+              <>
+                <span className="opacity-60 text-[9px]">&gt;</span>
+                <span className="text-[#111111] font-black">
+                  Search: "{searchQuery}"
+                </span>
+              </>
+            )}
           </div>
 
           {/* Sorting and Layout Toggles */}
@@ -710,6 +755,22 @@ const Shop = () => {
 
           {/* Main Product Area */}
           <div className="flex-1">
+            {/* Search query description and status */}
+            {searchQuery && (
+              <div className="mb-6 p-4 bg-[#F0F6FF] rounded-2xl flex items-center justify-between border border-[#00A8DC]/20">
+                <p className="text-[13px] text-[#555555]">
+                  Search results for "<span className="font-bold text-[#111111]">{searchQuery}</span>"
+                  <span className="ml-2 text-xs text-[#888888]">({combinedItems.length} products found)</span>
+                </p>
+                <button
+                  onClick={clearSearch}
+                  className="text-xs font-heading font-black text-[#111111] uppercase tracking-wider hover:text-primary transition-colors flex items-center gap-1"
+                >
+                  Clear Search <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
+
             {/* Mobile Filter Button */}
             <div className="lg:hidden flex items-center justify-between mb-6">
               <p className="text-[13px] text-[#666666]">

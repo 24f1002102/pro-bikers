@@ -76,7 +76,7 @@ export interface Order {
   items: OrderItem[];
   total_amount: number;
   payment_method: 'cod' | 'upi';
-  order_status?: 'to_be_delivered' | 'delivered';
+  order_status?: 'order placed' | 'ready for dispatch' | 'out for delivery' | 'delivered' | 'to_be_delivered';
   created_at?: string;
 }
 

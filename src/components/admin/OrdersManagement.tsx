@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { Loader2, ShoppingBag, CheckCircle2, Clock, ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-type StatusFilter = "all" | "to_be_delivered" | "delivered";
+type StatusFilter = "all" | "order placed" | "ready for dispatch" | "out for delivery" | "delivered";
 
 const OrdersManagement = () => {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -27,61 +27,84 @@ const OrdersManagement = () => {
     setLoading(false);
   };
 
-  const markDelivered = async (order: Order) => {
+  const updateOrderStatus = async (orderId: string, newStatus: string) => {
     const { error } = await supabase
       .from("orders")
-      .update({ order_status: "delivered" })
-      .eq("id", order.id!);
+      .update({ order_status: newStatus })
+      .eq("id", orderId);
     if (error) {
-      toast.error("Failed to update order");
+      toast.error("Failed to update order status");
     } else {
-      toast.success("Order marked as delivered");
+      toast.success(`Order status updated to "${newStatus}"`);
       setOrders((prev) =>
-        prev.map((o) => o.id === order.id ? { ...o, order_status: "delivered" } : o)
+        prev.map((o) => o.id === orderId ? { ...o, order_status: newStatus as any } : o)
       );
     }
   };
 
-  const filtered = orders.filter((o) => filter === "all" || o.order_status === filter);
-  const pendingCount = orders.filter((o) => o.order_status === "to_be_delivered").length;
-  const deliveredCount = orders.filter((o) => o.order_status === "delivered").length;
+  const filtered = orders.filter((o) => {
+    if (filter === "all") return true;
+    if (filter === "order placed") {
+      return o.order_status === "order placed" || o.order_status === "to_be_delivered" || !o.order_status;
+    }
+    return o.order_status === filter;
+  });
+
+  const countByStatus = (status: string) => {
+    return orders.filter((o) => {
+      if (status === "order placed") {
+        return o.order_status === "order placed" || o.order_status === "to_be_delivered" || !o.order_status;
+      }
+      return o.order_status === status;
+    }).length;
+  };
 
   return (
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-bold text-gray-900">Orders</h2>
-        <p className="text-sm text-gray-500 mt-0.5">{orders.length} total — {pendingCount} pending, {deliveredCount} delivered</p>
+        <p className="text-sm text-gray-500 mt-0.5">
+          {orders.length} total — {countByStatus("order placed")} placed, {countByStatus("ready for dispatch")} ready, {countByStatus("out for delivery")} out, {countByStatus("delivered")} delivered
+        </p>
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
         <div className="bg-white border border-gray-200 rounded-xl p-4 text-center">
           <p className="text-2xl font-bold text-gray-900">{orders.length}</p>
-          <p className="text-xs text-gray-500 mt-0.5 font-medium">Total Orders</p>
+          <p className="text-xs text-gray-500 mt-0.5 font-medium font-heading">Total Orders</p>
+        </div>
+        <div className="bg-blue-50 border border-blue-100 rounded-xl p-4 text-center">
+          <p className="text-2xl font-bold text-blue-700">{countByStatus("order placed")}</p>
+          <p className="text-xs text-blue-600 mt-0.5 font-medium font-heading">Order Placed</p>
+        </div>
+        <div className="bg-purple-50 border border-purple-100 rounded-xl p-4 text-center">
+          <p className="text-2xl font-bold text-purple-700">{countByStatus("ready for dispatch")}</p>
+          <p className="text-xs text-purple-600 mt-0.5 font-medium font-heading font-semibold">Ready for Dispatch</p>
         </div>
         <div className="bg-amber-50 border border-amber-100 rounded-xl p-4 text-center">
-          <p className="text-2xl font-bold text-amber-700">{pendingCount}</p>
-          <p className="text-xs text-amber-600 mt-0.5 font-medium">To Be Delivered</p>
+          <p className="text-2xl font-bold text-amber-700">{countByStatus("out for delivery")}</p>
+          <p className="text-xs text-amber-600 mt-0.5 font-medium font-heading font-semibold">Out for Delivery</p>
         </div>
         <div className="bg-green-50 border border-green-100 rounded-xl p-4 text-center">
-          <p className="text-2xl font-bold text-green-700">{deliveredCount}</p>
-          <p className="text-xs text-green-600 mt-0.5 font-medium">Delivered</p>
+          <p className="text-2xl font-bold text-green-700">{countByStatus("delivered")}</p>
+          <p className="text-xs text-green-600 mt-0.5 font-medium font-heading font-semibold">Delivered</p>
         </div>
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex gap-2">
-        {(["all", "to_be_delivered", "delivered"] as StatusFilter[]).map((f) => (
+      <div className="flex flex-wrap gap-2">
+        {(["all", "order placed", "ready for dispatch", "out for delivery", "delivered"] as StatusFilter[]).map((f) => (
           <button
             key={f}
             onClick={() => setFilter(f)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors capitalize ${
               filter === f
                 ? "bg-gray-900 text-white"
                 : "bg-gray-100 text-gray-600 hover:bg-gray-200"
             }`}
           >
-            {f === "all" ? "All" : f === "to_be_delivered" ? "Pending" : "Delivered"}
+            {f === "all" ? "All" : f}
           </button>
         ))}
       </div>
@@ -112,16 +135,29 @@ const OrdersManagement = () => {
                     ? "border-gray-200 bg-gray-50 opacity-60"
                     : "border-amber-200 bg-white shadow-sm"
                 }`}
-              >
-                {/* Order Header */}
+              >                {/* Order Header */}
                 <div className="p-4 flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3 min-w-0">
                     <div className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
-                      isDelivered ? "bg-green-100" : "bg-amber-100"
+                      order.order_status === "delivered"
+                        ? "bg-green-100"
+                        : order.order_status === "out for delivery"
+                        ? "bg-amber-100"
+                        : order.order_status === "ready for dispatch"
+                        ? "bg-purple-100"
+                        : "bg-blue-100"
                     }`}>
-                      {isDelivered
-                        ? <CheckCircle2 className="w-5 h-5 text-green-600" />
-                        : <Clock className="w-5 h-5 text-amber-600" />}
+                      {order.order_status === "delivered" ? (
+                        <CheckCircle2 className="w-5 h-5 text-green-600" />
+                      ) : (
+                        <Clock className={`w-5 h-5 ${
+                          order.order_status === "out for delivery"
+                            ? "text-amber-600"
+                            : order.order_status === "ready for dispatch"
+                            ? "text-purple-600"
+                            : "text-blue-600"
+                        }`} />
+                      )}
                     </div>
                     <div className="min-w-0">
                       <p className="font-semibold text-gray-900 truncate">{order.customer_name}</p>
@@ -138,20 +174,33 @@ const OrdersManagement = () => {
                       <p className="text-xs text-gray-500 uppercase">{order.payment_method}</p>
                     </div>
                     <span className={`hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                      isDelivered ? "bg-green-100 text-green-700" : "bg-amber-100 text-amber-700"
+                      order.order_status === "delivered"
+                        ? "bg-green-100 text-green-700"
+                        : order.order_status === "out for delivery"
+                        ? "bg-amber-100 text-amber-700"
+                        : order.order_status === "ready for dispatch"
+                        ? "bg-purple-100 text-purple-700"
+                        : "bg-blue-100 text-blue-700"
                     }`}>
-                      {isDelivered ? "Delivered" : "Pending"}
+                      {order.order_status === "delivered"
+                        ? "Delivered"
+                        : order.order_status === "out for delivery"
+                        ? "Out for Delivery"
+                        : order.order_status === "ready for dispatch"
+                        ? "Ready for Dispatch"
+                        : "Order Placed"}
                     </span>
                     <div className="flex items-center gap-2">
-                      {!isDelivered && (
-                        <Button
-                          size="sm"
-                          onClick={() => markDelivered(order)}
-                          className="bg-green-600 hover:bg-green-700 text-white text-xs gap-1.5 h-8"
-                        >
-                          <CheckCircle2 className="w-3.5 h-3.5" /> Delivered
-                        </Button>
-                      )}
+                      <select
+                        value={order.order_status === "to_be_delivered" ? "order placed" : (order.order_status || "order placed")}
+                        onChange={(e) => updateOrderStatus(order.id!, e.target.value)}
+                        className="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer"
+                      >
+                        <option value="order placed">Order Placed</option>
+                        <option value="ready for dispatch">Ready for Dispatch</option>
+                        <option value="out for delivery">Out for Delivery</option>
+                        <option value="delivered">Delivered</option>
+                      </select>
                       <button
                         onClick={() => setExpandedOrder(isExpanded ? null : order.id!)}
                         className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100"

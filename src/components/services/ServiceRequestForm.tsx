@@ -6,7 +6,9 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { motion } from "framer-motion";
 import { Camera, FileText, Upload, X, Loader2 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
+import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/lib/supabase";
 
 interface ServiceRequestFormProps {
   onSubmit?: (data: ServiceRequestData) => void;
@@ -36,6 +38,31 @@ const ServiceRequestForm = ({ onSubmit, loading }: ServiceRequestFormProps) => {
   
   const photoInputRef = useRef<HTMLInputElement>(null);
   const invoiceInputRef = useRef<HTMLInputElement>(null);
+
+  const { user } = useAuth();
+
+  useEffect(() => {
+    if (user) {
+      if (user.email && !customerEmail) {
+        setCustomerEmail(user.email);
+      }
+      const fetchProfile = async () => {
+        try {
+          const { data, error } = await supabase
+            .from("profiles")
+            .select("full_name")
+            .eq("id", user.id)
+            .maybeSingle();
+          if (data && data.full_name && !customerName) {
+            setCustomerName(data.full_name);
+          }
+        } catch (e) {
+          console.error("Error fetching profile:", e);
+        }
+      };
+      fetchProfile();
+    }
+  }, [user]);
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
@@ -99,6 +126,7 @@ const ServiceRequestForm = ({ onSubmit, loading }: ServiceRequestFormProps) => {
               value={customerName}
               onChange={(e) => setCustomerName(e.target.value)}
               disabled={loading}
+              className="text-black"
             />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -111,6 +139,7 @@ const ServiceRequestForm = ({ onSubmit, loading }: ServiceRequestFormProps) => {
                 value={customerEmail}
                 onChange={(e) => setCustomerEmail(e.target.value)}
                 disabled={loading}
+                className="text-black"
               />
             </div>
             <div className="space-y-2">
@@ -122,6 +151,7 @@ const ServiceRequestForm = ({ onSubmit, loading }: ServiceRequestFormProps) => {
                 value={customerPhone}
                 onChange={(e) => setCustomerPhone(e.target.value)}
                 disabled={loading}
+                className="text-black"
               />
             </div>
           </div>
@@ -137,6 +167,7 @@ const ServiceRequestForm = ({ onSubmit, loading }: ServiceRequestFormProps) => {
               value={bikeBrand}
               onChange={(e) => setBikeBrand(e.target.value)}
               disabled={loading}
+              className="text-black"
             />
           </div>
           <div className="space-y-2">
@@ -147,6 +178,7 @@ const ServiceRequestForm = ({ onSubmit, loading }: ServiceRequestFormProps) => {
               value={bikeModel}
               onChange={(e) => setBikeModel(e.target.value)}
               disabled={loading}
+              className="text-black"
             />
           </div>
         </div>

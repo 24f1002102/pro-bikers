@@ -70,7 +70,7 @@ const Footer = () => {
             <ul className="space-y-2">
               {["Bike Fitting", "Servicing", "Suspension Tuning", "Custom Builds", "Pickup & Delivery"].map((item) => (
                 <li key={item}>
-                  <Link to="/services" className="text-small text-[#000000] hover:text-primary transition-colors duration-200 font-body inline-block relative group">
+                  <Link to="/servicing" className="text-small text-[#000000] hover:text-primary transition-colors duration-200 font-body inline-block relative group">
                     {item}
                     <span className="absolute bottom-0 left-1/2 -translate-x-1/2 h-px bg-primary w-0 group-hover:w-full transition-all duration-200" />
                   </Link>

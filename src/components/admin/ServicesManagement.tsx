@@ -296,7 +296,7 @@ const ServicesManagement = () => {
 
                     <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
                       {/* Done Button */}
-                      {!isCompleted && (
+                      {!isCompleted && req.status !== "denied" && (
                         <Button
                           onClick={() => markAsDone(req.id!)}
                           size="sm"

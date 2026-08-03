@@ -92,7 +92,7 @@ const CheckoutModal = ({ open, onClose }: Props) => {
       items: orderItems,
       total_amount: total,
       payment_method: payment,
-      order_status: "to_be_delivered",
+      order_status: "order placed",
       ...(user?.id ? { user_id: user.id } : {}),
     };
 

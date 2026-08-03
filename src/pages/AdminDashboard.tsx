@@ -69,7 +69,7 @@ const AdminDashboard = () => {
     const [productsRes, salesRes, ordersRes, queriesRes, servicesRes] = await Promise.all([
       supabase.from("db_products").select("id", { count: "exact" }),
       supabase.from("sales").select("id", { count: "exact" }).eq("is_active", true),
-      supabase.from("orders").select("id", { count: "exact" }).eq("order_status", "to_be_delivered"),
+      supabase.from("orders").select("id", { count: "exact" }).neq("order_status", "delivered"),
       supabase.from("product_queries").select("id", { count: "exact" }).eq("status", "pending"),
       supabase.from("service_requests").select("id", { count: "exact" }).neq("status", "delivered"),
     ]);
