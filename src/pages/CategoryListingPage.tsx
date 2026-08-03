@@ -277,11 +277,25 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
 
   // Derive available categories from products
   const availableCategories = useMemo(() => {
+    // For apparels: always show the full predefined category list
+    if (type === "apparel") {
+      return [
+        "jerseys",
+        "shorts",
+        "bib-shorts",
+        "gloves",
+        "arm-covers",
+        "leg-covers",
+        "shoes",
+        "shoe-covers",
+      ];
+    }
+    // For accessories: derive dynamically from actual products
     const catSet = new Set<string>();
     typeProducts.forEach((p) => catSet.add(p.category));
     dbProducts.forEach((p) => catSet.add(p.category));
     return Array.from(catSet).sort();
-  }, [typeProducts, dbProducts]);
+  }, [type, typeProducts, dbProducts]);
 
   // Derive available brands from products
   const availableBrands = useMemo(() => {
