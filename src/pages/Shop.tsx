@@ -12,6 +12,7 @@ import {
 import { products, Product } from "@/data/products";
 import { supabase, DbProduct } from "@/lib/supabase";
 import { computeSearchRelevance } from "@/lib/search";
+import { getProductBrand } from "@/lib/utils";
 import { useCart } from "@/contexts/CartContext";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
@@ -33,6 +34,24 @@ import { useState, useMemo, useEffect } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Slider } from "@/components/ui/slider";
 import sidebarBikerBanner from "@/assets/sidebar_biker_banner.png";
+
+// Bike brands to show in the BIKES filter sidebar (only cycle/bike brands)
+const BIKE_FILTER_BRANDS = [
+  "Argon 18",
+  "Bergamont",
+  "Cannondale",
+  "Cervelo",
+  "Colnago",
+  "Corratec",
+  "Look",
+  "Merida",
+  "Pinarello",
+  "Polygon",
+  "Scott",
+  "Specialized",
+  "Surly",
+  "Trek",
+];
 
 const sidebarCategories = [
   { label: "Electric Bikes", key: "electric" },
@@ -224,7 +243,7 @@ const Shop = () => {
       const matchesCategory = matchesSidebarCategory(item);
 
       // 3. Brand
-      const matchesBrand = selectedBrand.length === 0 || selectedBrand.includes(item.brand);
+      const matchesBrand = selectedBrand.length === 0 || selectedBrand.includes(getProductBrand(item));
 
       // 4. Price Slider
       const matchesPrice = item.price >= priceRange[0] && item.price <= priceRange[1];
@@ -459,7 +478,7 @@ const Shop = () => {
           </button>
           {expandedSections.brand && (
             <div className="mt-4 space-y-2.5 max-h-48 overflow-y-auto pr-1 no-scrollbar">
-              {allBrands.map((brand) => {
+              {BIKE_FILTER_BRANDS.map((brand) => {
                 const checked = selectedBrand.includes(brand);
                 return (
                   <div 
@@ -478,46 +497,6 @@ const Shop = () => {
                       checked ? "text-[#111111] font-bold" : "text-[#555555] group-hover:text-[#111111]"
                     }`}>
                       {brand}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        {/* Wheel Size */}
-        <div className="border-b border-gray-100 pb-5">
-          <button 
-            onClick={() => toggleSection("wheelSize")}
-            className="flex items-center justify-between w-full text-left font-heading font-black text-xs uppercase tracking-widest text-[#111111]"
-          >
-            <span>Wheel Size</span>
-            <div className="w-5 h-5 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 transition-colors hover:border-gray-400">
-              {expandedSections.wheelSize ? <Minus className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
-            </div>
-          </button>
-          {expandedSections.wheelSize && (
-            <div className="mt-4 grid grid-cols-2 gap-y-3 gap-x-4">
-              {["24\"", "26\"", "26.5\"", "27\"", "27.5\"", "29\""].map((size) => {
-                const checked = selectedWheelSizes.includes(size);
-                return (
-                  <div 
-                    key={size} 
-                    onClick={() => toggleWheelSize(size)}
-                    className="flex items-center gap-2.5 cursor-pointer group py-0.5"
-                  >
-                    <div className={`w-4 h-4 rounded border flex items-center justify-center transition-all ${
-                      checked 
-                        ? "bg-[#111111] border-[#111111] text-white" 
-                        : "border-gray-300 group-hover:border-gray-400"
-                    }`}>
-                      {checked && <Check className="w-2.5 h-2.5 stroke-[3]" />}
-                    </div>
-                    <span className={`text-[13px] transition-colors ${
-                      checked ? "text-[#111111] font-bold" : "text-[#555555] group-hover:text-[#111111]"
-                    }`}>
-                      {size}
                     </span>
                   </div>
                 );

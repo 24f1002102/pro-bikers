@@ -2,7 +2,10 @@ import { Link, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { motion } from "framer-motion";
 import PageShell from "@/components/PageShell";
-import { bikes } from "@/data/bikes";
+import { supabase, DbProduct } from "@/lib/supabase";
+import { useState, useEffect } from "react";
+import { getProductBrand } from "@/lib/utils";
+import { DbProductCard } from "@/components/DbProductCard";
 
 // Maps URL slug → exact brand name in bikes data
 const slugToBrand: Record<string, string> = {
@@ -41,16 +44,36 @@ const slugToBrand: Record<string, string> = {
   schwinn: "Schwinn",
   urban: "Urban",
   titanium: "Titanium",
+  corratec: "Corratec",
 };
 
 const BrandGallery = () => {
   const { brandSlug } = useParams<{ brandSlug: string }>();
   const brandName = slugToBrand[brandSlug ?? ""] ?? brandSlug ?? "Brand";
-  const brandBikes = bikes.filter((b) => b.brand === brandName);
+  const [brandBikes, setBrandBikes] = useState<DbProduct[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    setIsLoading(true);
+    supabase
+      .from("db_products")
+      .select("*")
+      .eq("is_active", true)
+      .eq("type", "bike")
+      .order("created_at", { ascending: false })
+      .then(({ data, error }) => {
+        if (!error && data) {
+          // Client-side filtering by parsed brand name
+          const filtered = data.filter(bike => getProductBrand(bike) === brandName);
+          setBrandBikes(filtered);
+        }
+        setIsLoading(false);
+      });
+  }, [brandName]);
 
   return (
     <PageShell>
-      <section className="container mx-auto px-5 md:px-8 space-section">
+      <section className="container mx-auto px-5 md:px-8 pt-6 pb-16">
         {/* Back button */}
         <Link
           to="/"
@@ -75,63 +98,34 @@ const BrandGallery = () => {
           transition={{ delay: 0.08, duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
           className="text-muted-foreground font-body text-body mb-10"
         >
-          {brandBikes.length > 0
+          {!isLoading && brandBikes.length > 0
             ? `${brandBikes.length} bike${brandBikes.length > 1 ? "s" : ""} available`
             : "Explore our curated selection"}
         </motion.p>
 
         {/* Gallery grid */}
-        {brandBikes.length > 0 ? (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+        {isLoading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {[...Array(4)].map((_, i) => (
+              <div key={i} className="animate-pulse bg-white border border-gray-200 rounded-lg overflow-hidden h-[350px]">
+                <div className="aspect-[4/3] bg-gray-100" />
+                <div className="p-5 space-y-3">
+                  <div className="h-4 bg-gray-100 rounded w-1/4" />
+                  <div className="h-5 bg-gray-100 rounded w-3/4" />
+                  <div className="h-4 bg-gray-100 rounded w-1/2" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : brandBikes.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             {brandBikes.map((bike, i) => (
-              <motion.div
+              <DbProductCard
                 key={bike.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                whileHover={{ y: -8, scale: 1.02 }}
-                transition={{ delay: i * 0.07, duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
-              >
-                <Link
-                  to={`/product/${bike.id}`}
-                  className="group relative rounded-lg overflow-hidden bg-white border border-gray-200 transition-all duration-300 block cursor-pointer"
-                >
-                  {/* Tag */}
-                  {bike.tag && (
-                    <span className="absolute top-4 left-4 z-10 bg-primary text-primary-foreground text-[10px] font-heading font-bold uppercase tracking-widest px-3 py-1 rounded-md">
-                      {bike.tag}
-                    </span>
-                  )}
-
-                  {/* Image */}
-                  <div className="relative aspect-[4/3] flex items-center justify-center p-8 bg-gray-50">
-                    <img
-                      src={bike.image}
-                      alt={bike.name}
-                      className="max-h-full max-w-full object-contain transition-transform duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-105"
-                      loading="lazy"
-                      draggable={false}
-                    />
-                  </div>
-
-                  {/* Info */}
-                  <div className="p-5">
-                    <p className="text-muted-foreground text-xs uppercase tracking-widest font-heading mb-1">
-                      {bike.brand}
-                    </p>
-                    <h3 className="font-heading font-bold text-primary text-lg mb-2 transition-colors duration-200">
-                      {bike.name}
-                    </h3>
-                    <div className="flex items-center gap-3 text-muted-foreground text-xs font-micro mb-2">
-                      <span>{bike.color}</span>
-                      <span className="w-1 h-1 rounded-full bg-border" />
-                      <span>Size: {bike.size}</span>
-                    </div>
-                    <p className="text-primary font-body text-sm font-medium">
-                      ₹{bike.price.toLocaleString("en-IN")}
-                    </p>
-                  </div>
-                </Link>
-              </motion.div>
+                product={bike}
+                index={i}
+                layout="left"
+              />
             ))}
           </div>
         ) : (

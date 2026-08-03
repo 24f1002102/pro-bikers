@@ -13,6 +13,9 @@ import {
   ArrowRight,
   X,
   HelpCircle,
+  Plus,
+  Minus,
+  Check,
 } from "lucide-react";
 import { useState, useMemo, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -35,6 +38,226 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
   const [showFilters, setShowFilters] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [dbProducts, setDbProducts] = useState<DbProduct[]>([]);
+  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
+    category: true,
+    brand: true,
+    size: true,
+    gender: true,
+  });
+
+  const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
+  const [selectedGenders, setSelectedGenders] = useState<string[]>([]);
+
+  const toggleSection = (section: string) => {
+    setExpandedSections((prev) => ({ ...prev, [section]: !prev[section] }));
+  };
+
+  const toggleSize = (size: string) => {
+    setSelectedSizes((prev) =>
+      prev.includes(size) ? prev.filter((s) => s !== size) : [...prev, size]
+    );
+  };
+
+  const toggleGender = (gender: string) => {
+    setSelectedGenders((prev) =>
+      prev.includes(gender) ? prev.filter((g) => g !== gender) : [...prev, gender]
+    );
+  };
+
+  const renderSidebarFilters = () => {
+    return (
+      <div className="space-y-6">
+        {/* Category */}
+        <div className="border-b border-gray-100 pb-5">
+          <button 
+            type="button"
+            onClick={() => toggleSection("category")}
+            className="flex items-center justify-between w-full text-left font-heading font-black text-xs uppercase tracking-widest text-[#111111]"
+          >
+            <span>Category</span>
+            <div className="w-5 h-5 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 transition-colors hover:border-gray-400">
+              {expandedSections.category ? <Minus className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
+            </div>
+          </button>
+          {expandedSections.category && (
+            <div className="mt-4 space-y-2.5">
+              <div 
+                onClick={() => setSelectedCategory("all")}
+                className="flex items-center gap-3 cursor-pointer group py-1"
+              >
+                <div className={`w-4 h-4 rounded-full border flex items-center justify-center transition-all ${
+                  selectedCategory === "all"
+                    ? "bg-[#111111] border-[#111111] text-white" 
+                    : "border-gray-300 group-hover:border-gray-400"
+                }`}>
+                  {selectedCategory === "all" && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+                </div>
+                <span className={`text-[13px] transition-colors ${
+                  selectedCategory === "all" ? "text-[#111111] font-bold" : "text-[#555555] group-hover:text-[#111111]"
+                }`}>
+                  All {title}
+                </span>
+              </div>
+              {availableCategories.map((cat) => {
+                const active = selectedCategory === cat;
+                return (
+                  <div 
+                    key={cat} 
+                    onClick={() => handleSubcategoryClick(cat)}
+                    className="flex items-center gap-3 cursor-pointer group py-1"
+                  >
+                    <div className={`w-4 h-4 rounded-full border flex items-center justify-center transition-all ${
+                      active 
+                        ? "bg-[#111111] border-[#111111] text-white" 
+                        : "border-gray-300 group-hover:border-gray-400"
+                    }`}>
+                      {active && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+                    </div>
+                    <span className={`text-[13px] transition-colors ${
+                      active ? "text-[#111111] font-bold" : "text-[#555555] group-hover:text-[#111111]"
+                    } capitalize`}>
+                      {cat.replace(/-/g, " ")}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Size (Only for Apparels) */}
+        {type === "apparel" && (
+          <div className="border-b border-gray-100 pb-5">
+            <button 
+              type="button"
+              onClick={() => toggleSection("size")}
+              className="flex items-center justify-between w-full text-left font-heading font-black text-xs uppercase tracking-widest text-[#111111]"
+            >
+              <span>Size</span>
+              <div className="w-5 h-5 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 transition-colors hover:border-gray-400">
+                {expandedSections.size ? <Minus className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
+              </div>
+            </button>
+            {expandedSections.size && (
+              <div className="mt-4 grid grid-cols-2 gap-y-3 gap-x-4">
+                {["XXS", "XS", "S", "M", "L", "XL", "XXL"].map((size) => {
+                  const checked = selectedSizes.includes(size);
+                  return (
+                    <div 
+                      key={size} 
+                      onClick={() => toggleSize(size)}
+                      className="flex items-center gap-2.5 cursor-pointer group py-0.5"
+                    >
+                      <div className={`w-4 h-4 rounded border flex items-center justify-center transition-all ${
+                        checked 
+                          ? "bg-[#111111] border-[#111111] text-white" 
+                          : "border-gray-300 group-hover:border-gray-400"
+                      }`}>
+                        {checked && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+                      </div>
+                      <span className={`text-[13px] transition-colors ${
+                        checked ? "text-[#111111] font-bold" : "text-[#555555] group-hover:text-[#111111]"
+                      }`}>
+                        {size}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Gender (Only for Apparels) */}
+        {type === "apparel" && (
+          <div className="border-b border-gray-100 pb-5">
+            <button 
+              type="button"
+              onClick={() => toggleSection("gender")}
+              className="flex items-center justify-between w-full text-left font-heading font-black text-xs uppercase tracking-widest text-[#111111]"
+            >
+              <span>Gender</span>
+              <div className="w-5 h-5 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 transition-colors hover:border-gray-400">
+                {expandedSections.gender ? <Minus className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
+              </div>
+            </button>
+            {expandedSections.gender && (
+              <div className="mt-4 space-y-2.5">
+                {[
+                  { label: "Male", value: "male" },
+                  { label: "Female", value: "female" },
+                  { label: "Unisex", value: "unisex" },
+                ].map((g) => {
+                  const checked = selectedGenders.includes(g.value);
+                  return (
+                    <div 
+                      key={g.value} 
+                      onClick={() => toggleGender(g.value)}
+                      className="flex items-center gap-3 cursor-pointer group py-1"
+                    >
+                      <div className={`w-4 h-4 rounded border flex items-center justify-center transition-all ${
+                        checked 
+                          ? "bg-[#111111] border-[#111111] text-white" 
+                          : "border-gray-300 group-hover:border-gray-400"
+                      }`}>
+                        {checked && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+                      </div>
+                      <span className={`text-[13px] transition-colors ${
+                        checked ? "text-[#111111] font-bold" : "text-[#555555] group-hover:text-[#111111]"
+                      }`}>
+                        {g.label}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Brand */}
+        <div className="border-b border-gray-100 pb-5">
+          <button 
+            type="button"
+            onClick={() => toggleSection("brand")}
+            className="flex items-center justify-between w-full text-left font-heading font-black text-xs uppercase tracking-widest text-[#111111]"
+          >
+            <span>Brand</span>
+            <div className="w-5 h-5 rounded-full border border-[#EAECEF] flex items-center justify-center text-gray-500 transition-colors hover:border-gray-400">
+              {expandedSections.brand ? <Minus className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
+            </div>
+          </button>
+          {expandedSections.brand && (
+            <div className="mt-4 space-y-2.5 max-h-48 overflow-y-auto pr-1 no-scrollbar">
+              {availableBrands.map((brand) => {
+                const checked = selectedBrand.includes(brand);
+                return (
+                  <div 
+                    key={brand} 
+                    onClick={() => toggleBrand(brand)}
+                    className="flex items-center gap-3 cursor-pointer group py-1"
+                  >
+                    <div className={`w-4 h-4 rounded border flex items-center justify-center transition-all ${
+                      checked 
+                        ? "bg-[#111111] border-[#111111] text-white" 
+                        : "border-gray-300 group-hover:border-gray-400"
+                    }`}>
+                      {checked && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+                    </div>
+                    <span className={`text-[13px] transition-colors ${
+                      checked ? "text-[#111111] font-bold" : "text-[#555555] group-hover:text-[#111111]"
+                    }`}>
+                      {brand}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
 
   useEffect(() => {
     supabase
@@ -148,11 +371,50 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
       return pCat === selCat;
     };
 
-    const filter = (p: { name: string; brand: string; category: string }) =>
-      (p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.brand.toLowerCase().includes(searchQuery.toLowerCase())) &&
-      matchesCategory(p.category) &&
-      (selectedBrand.length === 0 || selectedBrand.includes(p.brand));
+    const filter = (p: any) => {
+      const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                            p.brand.toLowerCase().includes(searchQuery.toLowerCase());
+      if (!matchesSearch) return false;
+
+      if (!matchesCategory(p.category)) return false;
+
+      const matchesBrand = selectedBrand.length === 0 || selectedBrand.includes(p.brand);
+      if (!matchesBrand) return false;
+
+      // Size match
+      if (type === "apparel" && selectedSizes.length > 0) {
+        if (!p.size) return false;
+        const itemSizes = p.size.split("/").map((s: string) => s.trim().toLowerCase());
+        const hasMatchingSize = selectedSizes.some((selectedSize) =>
+          itemSizes.includes(selectedSize.toLowerCase())
+        );
+        if (!hasMatchingSize) return false;
+      }
+
+      // Gender match
+      if (type === "apparel" && selectedGenders.length > 0) {
+        const nameLower = p.name.toLowerCase();
+        const descLower = (p.description || "").toLowerCase();
+        
+        const hasMaleKeywords = /\b(men|mens|men's|male|man|gentlemen)\b/.test(nameLower) || /\b(men|mens|men's|male|man|gentlemen)\b/.test(descLower);
+        const hasFemaleKeywords = /\b(women|womens|women's|female|woman|lady|ladies)\b/.test(nameLower) || /\b(women|womens|women's|female|woman|lady|ladies)\b/.test(descLower);
+        
+        let itemGender = "unisex";
+        if (nameLower.includes("unisex") || descLower.includes("unisex")) {
+          itemGender = "unisex";
+        } else if (hasMaleKeywords && !hasFemaleKeywords) {
+          itemGender = "male";
+        } else if (hasFemaleKeywords && !hasMaleKeywords) {
+          itemGender = "female";
+        } else {
+          itemGender = "unisex";
+        }
+
+        if (!selectedGenders.includes(itemGender)) return false;
+      }
+
+      return true;
+    };
 
     const staticFiltered = typeProducts.filter(filter);
     const dbFiltered = dbProducts.filter(filter);
@@ -167,7 +429,7 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
     }
 
     return combined;
-  }, [typeProducts, dbProducts, searchQuery, selectedCategory, selectedSubType, selectedBrand, sortBy]);
+  }, [typeProducts, dbProducts, searchQuery, selectedCategory, selectedSubType, selectedBrand, selectedSizes, selectedGenders, sortBy]);
 
   const toggleBrand = (brand: string) => {
     setSelectedBrand((prev) =>
@@ -178,6 +440,8 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
   const clearFilters = () => {
     setSelectedCategory("all");
     setSelectedBrand([]);
+    setSelectedSizes([]);
+    setSelectedGenders([]);
     setSearchQuery("");
   };
 
@@ -228,13 +492,13 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
             {/* Filter Toggle Button */}
             <button
               onClick={() => setShowFilters(true)}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-primary text-primary hover:bg-primary hover:text-white font-heading font-black text-[11px] uppercase tracking-widest transition-all duration-300 shadow-sm flex-shrink-0"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-primary text-primary hover:bg-primary hover:text-white font-heading font-black text-[11px] uppercase tracking-widest transition-all duration-300 shadow-sm flex-shrink-0 lg:hidden"
             >
               <Filter className="w-3.5 h-3.5" />
               Filter Options
             </button>
 
-            <div className="h-6 w-px bg-[#CCE0F5] flex-shrink-0" />
+            <div className="h-6 w-px bg-[#CCE0F5] flex-shrink-0 lg:hidden" />
 
             {/* Category Buttons */}
             <div className="flex items-center justify-start md:justify-center gap-4 flex-1">
@@ -268,69 +532,78 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
 
       {/* Product Grid */}
       <div id="shop-listings" className="container mx-auto px-4 md:px-6 pt-8 pb-16">
-        <div className="w-full">
-          <main className="w-full">
-            {/* Results Info */}
-            <div className="flex items-center justify-between mb-8">
-              <p className="text-[13px] text-[#666666]">
-                Showing{" "}
-                <span className="font-bold text-[#111111]">
-                  {filteredItems.length}
-                </span>{" "}
-                items
-                {selectedCategory !== "all" && (
-                  <span>
-                    {" "}
-                    in{" "}
-                    <span className="text-primary font-bold uppercase tracking-wider">
-                      {selectedCategory.replace(/-/g, " ")}
-                    </span>
-                  </span>
-                )}
-              </p>
-
-              {(selectedCategory !== "all" ||
-                selectedBrand.length > 0 ||
-                searchQuery !== "") && (
-                <button
-                  onClick={clearFilters}
-                  className="text-[11px] font-heading font-black text-[#111111] uppercase tracking-[0.15em] flex items-center gap-1 hover:text-primary transition-colors"
-                >
-                  Clear All <X className="w-3.5 h-3.5" />
-                </button>
-              )}
+        <div className="flex flex-col lg:flex-row gap-8">
+          {/* Desktop Sidebar */}
+          <aside className="hidden lg:block w-64 xl:w-72 flex-shrink-0">
+            <div className="bg-white border border-[#EAECEF] rounded-2xl p-6 shadow-sm sticky top-28">
+              {renderSidebarFilters()}
             </div>
+          </aside>
 
-            {/* Grid */}
-            <AnimatePresence mode="wait">
-              {isLoading ? (
-                <motion.div
-                  key="skeleton"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
-                >
-                  {[...Array(6)].map((_, i) => (
-                    <div
-                      key={i}
-                      className="bg-white p-4 h-auto flex flex-col items-center select-none py-2"
-                    >
-                      <div className="w-full aspect-square bg-[#f5f5f5] rounded-xl animate-pulse mb-4" />
-                      <div className="h-5 w-3/4 bg-[#F9FBFF] rounded animate-pulse mb-2.5" />
-                      <div className="h-4 w-1/2 bg-[#F9FBFF] rounded animate-pulse mb-3" />
-                      <div className="h-4 w-1/3 bg-[#F9FBFF] rounded animate-pulse mb-2.5" />
-                      <div className="h-3.5 w-1/2 bg-[#F9FBFF] rounded animate-pulse" />
-                    </div>
-                  ))}
-                </motion.div>
-              ) : filteredItems.length > 0 ? (
-                <motion.div
-                  key="grid"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
-                >
+          {/* Main Product Area */}
+          <div className="flex-1">
+            <main className="w-full">
+              {/* Results Info */}
+              <div className="flex items-center justify-between mb-8">
+                <p className="text-[13px] text-[#666666]">
+                  Showing{" "}
+                  <span className="font-bold text-[#111111]">
+                    {filteredItems.length}
+                  </span>{" "}
+                  items
+                  {selectedCategory !== "all" && (
+                    <span>
+                      {" "}
+                      in{" "}
+                      <span className="text-primary font-bold uppercase tracking-wider">
+                        {selectedCategory.replace(/-/g, " ")}
+                      </span>
+                    </span>
+                  )}
+                </p>
+
+                {(selectedCategory !== "all" ||
+                  selectedBrand.length > 0 ||
+                  searchQuery !== "") && (
+                  <button
+                    onClick={clearFilters}
+                    className="text-[11px] font-heading font-black text-[#111111] uppercase tracking-[0.15em] flex items-center gap-1 hover:text-primary transition-colors"
+                  >
+                    Clear All <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+
+              {/* Grid */}
+              <AnimatePresence mode="wait">
+                {isLoading ? (
+                  <motion.div
+                    key="skeleton"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6"
+                  >
+                    {[...Array(6)].map((_, i) => (
+                      <div
+                        key={i}
+                        className="bg-white p-4 h-auto flex flex-col items-center select-none py-2"
+                      >
+                        <div className="w-full aspect-square bg-[#f5f5f5] rounded-xl animate-pulse mb-4" />
+                        <div className="h-5 w-3/4 bg-[#F9FBFF] rounded animate-pulse mb-2.5" />
+                        <div className="h-4 w-1/2 bg-[#F9FBFF] rounded animate-pulse mb-3" />
+                        <div className="h-4 w-1/3 bg-[#F9FBFF] rounded animate-pulse mb-2.5" />
+                        <div className="h-3.5 w-1/2 bg-[#F9FBFF] rounded animate-pulse" />
+                      </div>
+                    ))}
+                  </motion.div>
+                ) : filteredItems.length > 0 ? (
+                  <motion.div
+                    key="grid"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6"
+                  >
                    {filteredItems.map((item, index) =>
                     'stock_status' in item ? (
                       <DbProductCard
@@ -379,6 +652,7 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
           </main>
         </div>
       </div>
+    </div>
 
       {/* Filter Drawer */}
       <AnimatePresence>
@@ -407,62 +681,7 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
                 </button>
               </div>
               <div className="flex-1 overflow-y-auto p-6 space-y-10 custom-scrollbar">
-                {/* Categories */}
-                <div>
-                  <h4 className="font-heading font-bold text-[#111111] text-[12px] uppercase tracking-widest mb-6 border-b border-primary/20 pb-2">
-                    Categories
-                  </h4>
-                  <div className="space-y-4">
-                    <label className="flex items-center gap-3">
-                      <input
-                        type="radio"
-                        name="category-filter"
-                        className="w-5 h-5 accent-primary"
-                        checked={selectedCategory === "all"}
-                        onChange={() => setSelectedCategory("all")}
-                      />
-                      <span className="text-[14px] text-[#555555]">
-                        All {title}
-                      </span>
-                    </label>
-                    {availableCategories.map((cat) => (
-                      <label key={cat} className="flex items-center gap-3">
-                        <input
-                          type="radio"
-                          name="category-filter"
-                          className="w-5 h-5 accent-primary"
-                          checked={selectedCategory === cat}
-                          onChange={() => setSelectedCategory(cat)}
-                        />
-                        <span className="text-[14px] text-[#555555] capitalize">
-                          {cat.replace(/-/g, " ")}
-                        </span>
-                      </label>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Brands */}
-                <div>
-                  <h4 className="font-heading font-bold text-[#111111] text-[12px] uppercase tracking-widest mb-6 border-b border-primary/20 pb-2">
-                    Brands
-                  </h4>
-                  <div className="space-y-4">
-                    {availableBrands.map((brand) => (
-                      <label key={brand} className="flex items-center gap-3">
-                        <input
-                          type="checkbox"
-                          className="w-5 h-5 accent-primary border-[#CCE0F5] rounded"
-                          checked={selectedBrand.includes(brand)}
-                          onChange={() => toggleBrand(brand)}
-                        />
-                        <span className="text-[14px] text-[#555555]">
-                          {brand}
-                        </span>
-                      </label>
-                    ))}
-                  </div>
-                </div>
+                {renderSidebarFilters()}
 
                 {/* Need Advice */}
                 <div className="p-6 bg-primary/5 rounded-2xl border border-primary/10">
