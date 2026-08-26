@@ -6,7 +6,7 @@ export interface Product {
   brand: string;
   category: string;
   subcategory?: string;
-  type: "apparel" | "accessory";
+  type: "apparel" | "accessory" | "component";
   image: string;
   images: string[];
   price: number;

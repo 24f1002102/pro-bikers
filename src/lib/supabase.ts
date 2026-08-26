@@ -20,14 +20,14 @@ export interface DbProduct {
   name: string;
   brand: string;
   category: string;
-  type: 'bike' | 'apparel' | 'accessory';
+  type: 'bike' | 'apparel' | 'accessory' | 'component';
   price: number;
   original_price?: number;
   description?: string;
   images: string[];
   specifications: Record<string, string>;
   stock_quantity: number;
-  stock_status: 'In Stock' | 'Limited Stock' | 'Out of Stock';
+  stock_status: 'In Stock' | 'Arriving Soon' | 'Available on Order' | 'Out of Stock' | 'Limited Stock' | '1 left' | '2 left' | '3 left' | string;
   tag?: string;
   size?: string;
   color?: string;

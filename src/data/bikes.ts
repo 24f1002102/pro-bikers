@@ -13,6 +13,10 @@ export const bikeCategories = [
     { key: "mtb", label: "MTB (XC & Trail)" },
     { key: "city-fitness", label: "City & Fitness" },
     { key: "hybrid", label: "Hybrid" },
+    { key: "triathlon", label: "Triathlon / TT Bikes" },
+    { key: "track", label: "Track Bikes" },
+    { key: "ebikes", label: "E-Bikes" },
+    { key: "framesets", label: "Frame Sets" },
     { key: "kids", label: "Kids Bikes" },
     { key: "pre-owned", label: "Pre-Owned Bikes" },
     { key: "restoration", label: "Restoration Bikes" },
@@ -21,7 +25,7 @@ export const bikeCategories = [
 export type BikeCategory = (typeof bikeCategories)[number]["key"];
 
 // Filter options
-export const bikeTypes = ["Race Road", "Endurance Road", "Gravel", "MTB", "City & Fitness", "Hybrid"];
+export const bikeTypes = ["Race Road", "Endurance Road", "Gravel", "MTB", "City & Fitness", "Hybrid", "Triathlon / TT", "Track Bike", "E-Bike", "Frame Set"];
 export const bikeSizes = ["XXS", "XXXS", "XS", "S", "M", "L", "XL", "XXL", "48", "50", "51", "52", "54", "M / L", "S / M", "M / L / XL", "20", "24"];
 export const bikeGears = ["8 Speed", "9 Speed", "10 Speed", "11 Speed", "12 Speed", "16 Speed", "18 Speed", "20 Speed", "21 Speed", "22 Speed", "24 Speed", "27 Speed"];
 export const frameMaterials = ["Carbon", "Aluminum", "Steel", "Titanium", "Carbon Fiber"];
@@ -551,6 +555,35 @@ const existingBikes: Bike[] = [
             "Gears": "18 Speed",
             "Color": "Lithium Grey",
             "Warranty": "Lifetime warranty on frame"
+        }
+    },
+
+    // Track Bikes
+    {
+        id: 17, name: "Look AL 464 Pista Track", brand: "Look", category: "track", image: lapierre, images: [lapierre, lapierre], color: "Pro Team Matte Black", size: "M / L", tag: "Velodrome", price: 145000, bikeType: "Track Bike", gears: "1 Speed", frameMaterial: "Aluminum", groupset: "Campagnolo Record", brakeType: "Rim Brakes", wheelSize: "700c", rating: 5, reviews: 8, stockStatus: "In Stock",
+        features: [
+            "Look 6061 high-end aluminum track frame with aerodynamic tubing and oversized chainstays",
+            "Full carbon track fork designed for extreme velodrome stiffness and razor-sharp steering",
+            "Fixed-gear pure track setup with Campagnolo Record Pista crankset",
+            "700c aerodynamic track wheelset with high-flange hubs",
+            "Professional assembly and track fit by Pro-Bikers Chennai specialists"
+        ],
+        specifications: {
+            "Intended Use": "Track / Velodrome / Fixed Gear",
+            "Wheel Size": "700c",
+            "Braking System": "Track (Rim compatible front)",
+            "Frame Material": "Aluminum / Carbon Fork",
+            "Groupset": "Campagnolo Record Pista",
+            "Gears": "1 Speed (Fixed)",
+            "Color": "Pro Team Matte Black",
+            "Warranty": "Lifetime warranty on frame"
+        },
+        components: {
+            "Frame": "Look AL 464 Pista 6061 hydroformed aluminum",
+            "Fork": "Look Full Carbon Track Aero Fork",
+            "Crankset": "Campagnolo Record Pista 49T",
+            "Cog": "Miche Pista 15T fixed",
+            "Wheels": "Mavic Ellipse Track 700c"
         }
     },
 ];

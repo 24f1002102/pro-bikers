@@ -13,10 +13,25 @@ const formatPrice = (price: number) =>
 
 const getStockBadgeClass = (status?: string) => {
   switch (status) {
-    case "In Stock":      return "text-emerald-600 bg-emerald-50 border-emerald-100";
-    case "Limited Stock": return "text-amber-600 bg-amber-50 border-amber-100";
-    case "Out of Stock":  return "text-red-600 bg-red-50 border-red-100";
-    default:              return "text-emerald-600 bg-emerald-50 border-emerald-100";
+    case "In Stock":
+    case "In stock":
+      return "text-emerald-600 bg-emerald-50 border-emerald-100";
+    case "Limited Stock":
+    case "1 left":
+    case "2 left":
+    case "3 left":
+      return "text-amber-600 bg-amber-50 border-amber-200 font-bold";
+    case "Arriving Soon":
+    case "Arriving soon":
+    case "Available on Order":
+    case "Available on order":
+    case "Preorder":
+      return "text-sky-600 bg-sky-50 border-sky-200";
+    case "Out of Stock":
+    case "Out of stock":
+      return "text-red-600 bg-red-50 border-red-200";
+    default:
+      return "text-emerald-600 bg-emerald-50 border-emerald-100";
   }
 };
 

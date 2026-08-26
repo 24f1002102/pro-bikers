@@ -120,9 +120,8 @@ const DBProductPage = () => {
   const discount = product.original_price && product.original_price > product.price
     ? Math.round(((product.original_price - product.price) / product.price) * 100)
     : null;
-  const categoryLabel = (product.category || "").replace(/-/g, " ");
-  const typeLabel = product.type === "bike" ? "Bikes" : product.type === "apparel" ? "Apparels" : "Accessories";
-  const viewAllLink = product.type === "bike" ? "/shop" : product.type === "apparel" ? "/apparels" : "/accessories";
+  const typeLabel = product.type === "bike" ? "Bikes" : product.type === "component" ? "Components" : product.type === "apparel" ? "Apparels" : "Accessories";
+  const viewAllLink = product.type === "bike" ? "/shop" : product.type === "component" ? "/components" : product.type === "apparel" ? "/apparels" : "/accessories";
 
 
   return (
@@ -214,7 +213,25 @@ const DBProductPage = () => {
                     ₹{product.original_price.toLocaleString("en-IN")}
                   </span>
                 )}
-                <span className="stock-badge">{product.stock_status}</span>
+                <span
+                  className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-heading font-bold uppercase tracking-wider ${
+                    product.stock_status === "In Stock" || product.stock_status === "In stock"
+                      ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                      : product.stock_status === "1 left" || product.stock_status === "2 left" || product.stock_status === "3 left" || product.stock_status === "Limited Stock"
+                      ? "bg-amber-50 text-amber-700 border border-amber-200 font-extrabold animate-pulse"
+                      : product.stock_status === "Arriving Soon" || product.stock_status === "Available on Order"
+                      ? "bg-sky-50 text-sky-700 border border-sky-200"
+                      : "bg-red-50 text-red-700 border border-red-200"
+                  }`}
+                >
+                  {product.stock_status === "1 left"
+                    ? "Only 1 left in stock"
+                    : product.stock_status === "2 left"
+                    ? "Only 2 left in stock"
+                    : product.stock_status === "3 left"
+                    ? "Only 3 left in stock"
+                    : product.stock_status || "In Stock"}
+                </span>
               </div>
 
               {product.description && (
@@ -281,7 +298,13 @@ const DBProductPage = () => {
                       disabled={product.stock_status === "Out of Stock"}
                     >
                       <ShoppingBag className="w-4 h-4 mr-2" />
-                      {product.stock_status === "Out of Stock" ? "Out of Stock" : "Add to Cart"}
+                      {product.stock_status === "Out of Stock"
+                        ? "Out of Stock"
+                        : product.stock_status === "Arriving Soon"
+                        ? "Pre-Order Now"
+                        : product.stock_status === "Available on Order"
+                        ? "Order on Request"
+                        : "Add to Cart"}
                     </button>
                     <button
                       className="buy-now-button transition-all cursor-pointer flex items-center justify-center hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -289,7 +312,7 @@ const DBProductPage = () => {
                       disabled={product.stock_status === "Out of Stock"}
                     >
                       <CreditCard className="w-4 h-4 mr-2" />
-                      Buy Now
+                      {product.stock_status === "Arriving Soon" || product.stock_status === "Available on Order" ? "Reserve Now" : "Buy Now"}
                     </button>
                   </div>
                   <button

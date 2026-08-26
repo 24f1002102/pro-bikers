@@ -21,7 +21,7 @@ import { useState, useMemo, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 
 interface CategoryListingPageProps {
-  type: "apparel" | "accessory";
+  type: "apparel" | "accessory" | "component";
   title: string;
   description: string;
 }
@@ -277,24 +277,72 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
 
   // Derive available categories from products
   const availableCategories = useMemo(() => {
-    // For apparels: always show the full predefined category list
+    // For apparels: predefined list + any dynamic
     if (type === "apparel") {
-      return [
+      const predefined = [
         "jerseys",
         "shorts",
         "bib-shorts",
         "gloves",
+        "socks",
+        "eyewear",
+        "jackets-rainwear",
+        "triathlon",
         "arm-covers",
         "leg-covers",
         "shoes",
         "shoe-covers",
       ];
+      const catSet = new Set<string>(predefined);
+      typeProducts.forEach((p) => catSet.add(p.category));
+      dbProducts.forEach((p) => catSet.add(p.category));
+      return Array.from(catSet);
     }
-    // For accessories: derive dynamically from actual products
-    const catSet = new Set<string>();
+    // For components: predefined list + any dynamic
+    if (type === "component") {
+      const predefined = [
+        "groupsets",
+        "drivetrain",
+        "brakes",
+        "wheels",
+        "tyres-tubes",
+        "pedals",
+        "saddles",
+        "handlebars",
+        "stems",
+        "seat-posts",
+        "chains",
+        "cockpit",
+        "cassettes",
+        "bottom-brackets",
+        "small-parts",
+        "shimano",
+        "sram",
+      ];
+      const catSet = new Set<string>(predefined);
+      typeProducts.forEach((p) => catSet.add(p.category));
+      dbProducts.forEach((p) => catSet.add(p.category));
+      return Array.from(catSet);
+    }
+    // For accessories: predefined list + any dynamic
+    const predefined = [
+      "helmets",
+      "lights",
+      "pumps",
+      "locks",
+      "tools",
+      "bike-care",
+      "bike-storage",
+      "bags",
+      "hydration",
+      "car-racks",
+      "training-tech",
+      "indoor-training",
+    ];
+    const catSet = new Set<string>(predefined);
     typeProducts.forEach((p) => catSet.add(p.category));
     dbProducts.forEach((p) => catSet.add(p.category));
-    return Array.from(catSet).sort();
+    return Array.from(catSet);
   }, [type, typeProducts, dbProducts]);
 
   // Derive available brands from products
@@ -345,44 +393,53 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
 
   const filteredItems = useMemo(() => {
     const matchesCategory = (pCategory: string) => {
-      const pCat = pCategory ? pCategory.toLowerCase() : "";
-      const selCat = selectedCategory ? selectedCategory.toLowerCase() : "all";
-      const subType = selectedSubType ? selectedSubType.toLowerCase() : null;
+      const pCat = pCategory ? pCategory.toLowerCase().trim() : "";
+      const selCat = selectedCategory ? selectedCategory.toLowerCase().trim() : "all";
+      const subType = selectedSubType ? selectedSubType.toLowerCase().trim() : null;
 
       if (selCat === "all") return true;
 
       // 1. Helmets
       if (selCat === "helmets") {
         if (subType) {
-          if (subType === "road") return pCat === "road-helmets";
-          if (subType === "mtb") return pCat === "mtb-helmets";
-          if (subType === "aero") return pCat === "aero-helmets";
-          if (subType === "kids") return pCat === "kids-helmets";
+          if (subType === "road") return pCat === "road-helmets" || pCat.includes("road");
+          if (subType === "mtb") return pCat === "mtb-helmets" || pCat.includes("mtb");
+          if (subType === "aero") return pCat === "aero-helmets" || pCat.includes("aero");
+          if (subType === "kids") return pCat === "kids-helmets" || pCat.includes("kids");
           return pCat.includes("helmets");
         }
         return pCat.includes("helmets");
       }
 
       // 2. Handlebars & Grips
-      if (selCat === "handlebars-grips") {
+      if (selCat === "handlebars" || selCat === "handlebars-grips") {
         if (subType) {
-          if (subType === "bar-tape") return pCat === "bar-tape";
-          if (subType === "grips") return pCat === "grips";
+          if (subType === "bar-tape") return pCat.includes("bar-tape") || pCat.includes("tape");
+          if (subType === "grips") return pCat.includes("grips");
         }
-        return pCat === "bar-tape" || pCat === "grips";
+        return pCat.includes("handlebar") || pCat === "bar-tape" || pCat === "grips";
       }
 
       // 3. Record Your Training / Training Tech
       if (selCat === "training-tech") {
         if (subType) {
-          if (subType === "mounts") return pCat === "mounts";
-          if (subType === "hrm") return pCat === "hrm";
+          if (subType === "mounts") return pCat.includes("mounts");
+          if (subType === "hrm") return pCat.includes("hrm") || pCat.includes("heart rate");
+          if (subType === "computers") return pCat.includes("computer") || pCat.includes("gps");
+          if (subType === "power") return pCat.includes("power");
         }
-        return pCat === "training-tech" || pCat === "mounts" || pCat === "hrm";
+        return pCat === "training-tech" || pCat.includes("computer") || pCat.includes("sensor") || pCat.includes("mount") || pCat.includes("hrm");
       }
 
-      // 4. Default case-insensitive match
-      return pCat === selCat;
+      if (subType) {
+        if (pCat.includes(subType) || subType.includes(pCat)) return true;
+      }
+
+      // 4. Default case-insensitive & hyphen-tolerant match
+      return pCat === selCat || 
+             pCat.replace(/[^a-z0-9]/g, "") === selCat.replace(/[^a-z0-9]/g, "") ||
+             pCat.includes(selCat) || 
+             selCat.includes(pCat);
     };
 
     const filter = (p: any) => {

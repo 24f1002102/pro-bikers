@@ -7,9 +7,10 @@ import HotDealsGrid from "@/components/home/HotDealsGrid";
 import ShopByCategory from "@/components/home/ShopByCategory";
 import FeaturedBrands from "@/components/home/FeaturedBrands";
 import NewArrivalsGrid from "@/components/home/NewArrivalsGrid";
-
+import StoreShowcaseSection from "@/components/home/StoreShowcaseSection";
 import WhyChoose from "@/components/home/WhyChoose";
 import CustomerTestimonials from "@/components/home/CustomerTestimonials";
+import ContactCardsSection from "@/components/home/ContactCardsSection";
 import { motion } from "framer-motion";
 
 const Index = () => {
@@ -24,46 +25,47 @@ const Index = () => {
     <div className="min-h-screen bg-white">
       <Header />
       <main>
-        {/* 1. Announcement Bar is inside Header */}
-
-        {/* 2. Hero Section */}
+        {/* 1. Hero Section (Image 2: Content + Right Floating White Contact Cards) */}
         <HomeHero />
 
-        {/* 3. Hot Deals Grid */}
+        {/* 2. Hot Deals Grid */}
         <motion.div {...revealProps}>
           <HotDealsGrid />
         </motion.div>
 
-        {/* 4. Trust Bar */}
-        <motion.div {...revealProps}>
-          <TrustBar />
-        </motion.div>
-        
-        {/* 6. Shop by Category */}
+        {/* 3. Shop by Category */}
         <motion.div {...revealProps}>
           <ShopByCategory />
         </motion.div>
         
-        {/* 7. Featured Brands */}
+        {/* 4. Featured Brands */}
         <motion.div {...revealProps}>
           <FeaturedBrands />
         </motion.div>
         
-        {/* 8. New Arrivals Grid */}
+        {/* 5. New Arrivals Grid */}
         <motion.div {...revealProps}>
           <NewArrivalsGrid />
         </motion.div>
-        
 
+        {/* 6. Store Showcase Section (Image 3: Visit Our Store + Storefront Photo + Info Pill Bar) */}
+        <motion.div {...revealProps}>
+          <StoreShowcaseSection />
+        </motion.div>
         
-        {/* 10. Why Choose Pro-Bikers */}
+        {/* 7. Why Choose Pro-Bikers */}
         <motion.div {...revealProps}>
           <WhyChoose />
         </motion.div>
         
-        {/* 11. Customer Testimonials */}
+        {/* 8. Customer Testimonials */}
         <motion.div {...revealProps}>
           <CustomerTestimonials />
+        </motion.div>
+
+        {/* 9. Contact Info Cards (Image 1: We're Here To Help - WhatsApp, Call, Email, Visit Cards) */}
+        <motion.div {...revealProps}>
+          <ContactCardsSection />
         </motion.div>
         
       </main>

@@ -50,6 +50,7 @@ const App = () => {
                 <Route path="/shop" element={<Shop />} />
                 <Route path="/shop/:category" element={<Shop />} />
                 <Route path="/sales" element={<SalesPage />} />
+                <Route path="/components" element={<CategoryListingPage type="component" title="Components" description="High-performance bike components, drivetrains, wheels, and upgrades." />} />
                 <Route path="/apparels" element={<CategoryListingPage type="apparel" title="Apparels" description="Cycling apparel built for comfort, performance, and every ride." />} />
                 <Route path="/accessories" element={<CategoryListingPage type="accessory" title="Accessories" description="Essential cycling accessories for safer, smoother, and smarter rides." />} />
                 <Route path="/services" element={<Services />} />
@@ -65,6 +66,7 @@ const App = () => {
                 <Route path="/dashboard" element={<UserDashboard />} />
                 <Route path="*" element={<NotFound />} />
                 <Route path="/product/:id" element={<ProductPage />} />
+                <Route path="/product/component/:id" element={<ApparelAccessoryPage />} />
                 <Route path="/product/apparel/:id" element={<ApparelAccessoryPage />} />
                 <Route path="/product/accessory/:id" element={<ApparelAccessoryPage />} />
                 <Route path="/brand/:brandSlug" element={<BrandGallery />} />

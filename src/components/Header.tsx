@@ -9,6 +9,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useCart } from "@/contexts/CartContext";
 import { bikes } from "@/data/bikes";
 import { accessoryCategories, accessoryBrands, apparelCategories, apparelBrands } from "@/data/accessories";
+import { componentCategories, componentBrands } from "@/data/components";
+import { saleSubcategories } from "@/data/saleCategories";
 import { cycleBrands } from "@/data/brands";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronRight, Menu, MessageCircle, Phone, Search, ShoppingCart, User as UserIcon, X, ChevronDown, Tag, UserCheck, Users, HeartHandshake, Trophy, Clock, Shield } from "lucide-react";
@@ -20,6 +22,7 @@ import { supabase, Sale } from "@/lib/supabase";
 const navLinks = [
   { label: "Sale", href: "/sales" },
   { label: "Bikes", href: "/shop" },
+  { label: "Components", href: "/components" },
   { label: "Apparels", href: "/apparels" },
   { label: "Accessories", href: "/accessories" },
   { label: "Service", href: "/servicing" },
@@ -33,6 +36,10 @@ const bikeDropdownCategories = [
   { label: "Gravel Bikes", key: "gravel", href: "/shop/gravel" },
   { label: "Mountain Bikes", key: "mtb", href: "/shop/mtb" },
   { label: "Hybrid Bikes", key: "hybrid", href: "/shop/city-fitness" },
+  { label: "Triathlon / TT bikes", key: "triathlon", href: "/shop?category=triathlon" },
+  { label: "Track Bikes", key: "track", href: "/shop?category=track" },
+  { label: "E-bikes", key: "ebikes", href: "/shop?category=ebikes" },
+  { label: "Frame sets", key: "framesets", href: "/shop?category=framesets" },
   { label: "Kids Bikes", key: "kids", href: "/shop/kids" },
   { label: "Pre-owned Bikes", key: "pre-owned", href: "/shop/pre-owned" },
   { label: "Restoration Bikes", key: "restoration", href: "/shop/restoration" },
@@ -60,6 +67,18 @@ const getBikesForCategory = (key: string) => {
   }
   if (key === "hybrid") {
     return bikes.filter(b => b.category === "city-fitness" || b.category === "hybrid");
+  }
+  if (key === "triathlon") {
+    return bikes.filter(b => b.category === "race-road" && (b.tag === "Triathlon" || b.name.toLowerCase().includes("plasma") || b.name.toLowerCase().includes("tt")));
+  }
+  if (key === "track") {
+    return bikes.filter(b => b.category === "track" || b.bikeType?.toLowerCase().includes("track") || b.name.toLowerCase().includes("track") || b.name.toLowerCase().includes("pista"));
+  }
+  if (key === "ebikes") {
+    return bikes.filter(b => b.bikeType?.toLowerCase().includes("electric") || b.bikeType?.toLowerCase().includes("e-bike") || b.category === "hybrid");
+  }
+  if (key === "framesets") {
+    return bikes.filter(b => b.frameMaterial === "Carbon" || b.tag === "Pro");
   }
   if (key === "sale") {
     return bikes.filter(b => b.tag === "Sale" || b.tag === "Stock Clearance/Sale" || (b.originalPrice && b.originalPrice > b.price));
@@ -196,7 +215,7 @@ const Header = () => {
             <nav className="hidden lg:flex items-center gap-1">
               {navLinks.map((link) => {
                 const isActive = location.pathname === link.href;
-                const hasDropdown = link.label === "Bikes" || link.label === "Apparels" || link.label === "Accessories" || link.label === "Sale" || link.label === "About";
+                const hasDropdown = link.label === "Bikes" || link.label === "Components" || link.label === "Apparels" || link.label === "Accessories" || link.label === "Sale" || link.label === "About";
                 return (
                   <div
                     key={link.label}
@@ -206,7 +225,7 @@ const Header = () => {
                   >
                     <Link
                       to={link.href}
-                      className={`relative px-4 py-2 text-[13px] font-heading font-bold uppercase tracking-[0.1em] transition-colors duration-300 ease-out flex items-center gap-1
+                      className={`relative px-3.5 py-2 text-[12px] lg:text-[13px] font-heading font-bold uppercase tracking-[0.08em] transition-colors duration-300 ease-out flex items-center gap-1
                         ${isActive ? "text-primary" : link.label === "Sale" ? "text-red-500 hover:text-red-600" : "text-[#111111] hover:text-primary"}
                       `}
                     >
@@ -237,9 +256,9 @@ const Header = () => {
                           onMouseEnter={keepDropdownOpen}
                           onMouseLeave={closeDropdown}
                         >
-                          <div className="bg-white border border-[#CCE0F5] rounded-xl shadow-2xl p-1 inline-flex min-h-[200px]">
+                          <div className="bg-white border border-[#CCE0F5] rounded-xl shadow-2xl p-1 inline-flex min-h-[220px]">
                             {/* Category list */}
-                            <div className="w-56 border-r border-[#CCE0F5] p-3">
+                            <div className="w-56 border-r border-[#CCE0F5] p-3 max-h-[460px] overflow-y-auto no-scrollbar">
                               <p className="text-[10px] font-heading font-semibold uppercase tracking-[0.2em] text-primary mb-2 px-3">Bikes</p>
                               {bikeDropdownCategories.map((cat) => (
                                 <div
@@ -250,9 +269,9 @@ const Header = () => {
                                   <Link
                                     to={cat.href}
                                     onClick={() => setActiveDropdown(null)}
-                                    className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-heading font-medium uppercase tracking-wider transition-all duration-150
+                                    className={`flex items-center justify-between px-3 py-2 rounded-lg text-xs font-heading font-medium uppercase tracking-wider transition-all duration-150
                                       ${hoveredCategory === cat.key
-                                        ? "bg-[#EBF4FF] text-primary"
+                                        ? "bg-[#EBF4FF] text-primary font-bold"
                                         : "text-[#111111] hover:bg-[#F0F6FF]"
                                       }
                                     `}
@@ -265,7 +284,7 @@ const Header = () => {
                             </div>
 
                             {/* Bikes sub-panel */}
-                            <div className="w-64 p-4">
+                            <div className="w-64 p-4 max-h-[460px] overflow-y-auto no-scrollbar">
                               <AnimatePresence mode="wait">
                                 {hoveredCategory ? (
                                   <motion.div
@@ -314,6 +333,109 @@ const Header = () => {
                       </AnimatePresence>
                     )}
 
+                    {/* Components Mega Dropdown */}
+                    {hasDropdown && activeDropdown === link.label && link.label === "Components" && (
+                      <AnimatePresence>
+                        <motion.div
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: 10 }}
+                          transition={{ duration: 0.2 }}
+                          className="absolute top-full left-0 mt-0 z-50 min-w-max pt-2"
+                          onMouseEnter={keepDropdownOpen}
+                          onMouseLeave={closeDropdown}
+                        >
+                          <div className="bg-white border border-[#CCE0F5] rounded-xl shadow-2xl p-1 inline-flex min-h-[220px]">
+                            {/* Category list */}
+                            <div className="w-56 border-r border-[#CCE0F5] p-3 max-h-[460px] overflow-y-auto no-scrollbar">
+                              <p className="text-[10px] font-heading font-semibold uppercase tracking-[0.2em] text-primary mb-2 px-3">Components</p>
+                              {componentCategories.map((cat) => (
+                                <div
+                                  key={cat.name}
+                                  onMouseEnter={() => openSub(cat.name, "category")}
+                                  onMouseLeave={() => closeSub("category")}
+                                >
+                                  <Link
+                                    to={cat.href}
+                                    onClick={() => setActiveDropdown(null)}
+                                    className={`flex items-center justify-between px-3 py-2 rounded-lg text-xs font-heading font-medium uppercase tracking-wider transition-all duration-150
+                                      ${hoveredCategory === cat.name
+                                        ? "bg-[#EBF4FF] text-primary font-bold"
+                                        : "text-[#111111] hover:bg-[#F0F6FF]"
+                                      }
+                                    `}
+                                  >
+                                    {cat.name}
+                                    <ChevronRight className="w-3.5 h-3.5 opacity-80" />
+                                  </Link>
+                                </div>
+                              ))}
+                            </div>
+
+                            {/* Subcategories & Brands sub-panel */}
+                            <div className="w-80 p-4 max-h-[460px] overflow-y-auto no-scrollbar">
+                              <AnimatePresence mode="wait">
+                                {hoveredCategory ? (
+                                  <motion.div
+                                    key={hoveredCategory}
+                                    initial={{ opacity: 0, x: 5 }}
+                                    animate={{ opacity: 1, x: 0 }}
+                                    exit={{ opacity: 0, x: 5 }}
+                                    transition={{ duration: 0.15 }}
+                                    onMouseEnter={keepSubOpen}
+                                    onMouseLeave={() => closeSub("category")}
+                                    className="space-y-4"
+                                  >
+                                    {/* Subcategories */}
+                                    {componentCategories.find(c => c.name === hoveredCategory)?.subcategories && (
+                                      <div>
+                                        <p className="text-[9px] font-heading font-bold text-primary/70 uppercase tracking-widest mb-1.5">Types & Subcategories</p>
+                                        <div className="grid grid-cols-2 gap-1">
+                                          {componentCategories.find(c => c.name === hoveredCategory)?.subcategories?.map((subcat) => (
+                                            <Link
+                                              key={subcat.name}
+                                              to={subcat.href}
+                                              onClick={() => setActiveDropdown(null)}
+                                              className="px-2 py-1.5 rounded-md text-[11px] font-heading font-semibold text-[#111111] hover:text-primary hover:bg-[#F0F6FF] transition-all uppercase tracking-wider"
+                                            >
+                                              {subcat.name}
+                                            </Link>
+                                          ))}
+                                        </div>
+                                      </div>
+                                    )}
+
+                                    {/* Brands */}
+                                    {componentBrands[hoveredCategory] && (
+                                      <div>
+                                        <p className="text-[9px] font-heading font-bold text-primary/70 uppercase tracking-widest mb-1.5">Top Brands</p>
+                                        <div className="grid grid-cols-2 gap-1">
+                                          {componentBrands[hoveredCategory].map((brand) => (
+                                            <Link
+                                              key={brand}
+                                              to={`/components?category=${componentCategories.find(c => c.name === hoveredCategory)?.href.split('category=')[1] || hoveredCategory}&brand=${encodeURIComponent(brand)}`}
+                                              onClick={() => setActiveDropdown(null)}
+                                              className="px-2 py-1.5 rounded-lg text-[10px] font-heading font-semibold text-muted-foreground hover:text-primary hover:bg-[#F0F6FF] transition-all duration-150 uppercase tracking-wider"
+                                            >
+                                              {brand}
+                                            </Link>
+                                          ))}
+                                        </div>
+                                      </div>
+                                    )}
+                                  </motion.div>
+                                ) : (
+                                  <div className="h-full min-h-[160px] flex items-center justify-center text-center">
+                                    <p className="text-[10px] text-[#888888] font-heading uppercase tracking-widest leading-relaxed">Hover a component<br/>to view options</p>
+                                  </div>
+                                )}
+                              </AnimatePresence>
+                            </div>
+                          </div>
+                        </motion.div>
+                      </AnimatePresence>
+                    )}
+
                     {/* Apparels Mega Dropdown */}
                     {hasDropdown && activeDropdown === link.label && link.label === "Apparels" && (
                       <AnimatePresence>
@@ -326,9 +448,9 @@ const Header = () => {
                           onMouseEnter={keepDropdownOpen}
                           onMouseLeave={closeDropdown}
                         >
-                          <div className="bg-white border border-[#CCE0F5] rounded-xl shadow-2xl p-1 inline-flex min-h-[200px]">
+                          <div className="bg-white border border-[#CCE0F5] rounded-xl shadow-2xl p-1 inline-flex min-h-[220px]">
                             {/* Category list */}
-                            <div className="w-56 border-r border-[#CCE0F5] p-3">
+                            <div className="w-56 border-r border-[#CCE0F5] p-3 max-h-[460px] overflow-y-auto no-scrollbar">
                               <p className="text-[10px] font-heading font-semibold uppercase tracking-[0.2em] text-primary mb-2 px-3">Apparels</p>
                               {apparelCategories.map((cat) => (
                                 <div
@@ -339,9 +461,9 @@ const Header = () => {
                                   <Link
                                     to={cat.href}
                                     onClick={() => setActiveDropdown(null)}
-                                    className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-heading font-medium uppercase tracking-wider transition-all duration-150
+                                    className={`flex items-center justify-between px-3 py-2 rounded-lg text-xs font-heading font-medium uppercase tracking-wider transition-all duration-150
                                       ${hoveredCategory === cat.name
-                                        ? "bg-[#EBF4FF] text-primary"
+                                        ? "bg-[#EBF4FF] text-primary font-bold"
                                         : "text-[#111111] hover:bg-[#F0F6FF]"
                                       }
                                     `}
@@ -354,7 +476,7 @@ const Header = () => {
                             </div>
 
                             {/* Brands sub-panel */}
-                            <div className="w-64 p-4">
+                            <div className="w-64 p-4 max-h-[460px] overflow-y-auto no-scrollbar">
                               <AnimatePresence mode="wait">
                                 {hoveredCategory ? (
                                   <motion.div
@@ -383,7 +505,7 @@ const Header = () => {
                                     </div>
                                   </motion.div>
                                 ) : (
-                                  <div className="h-full flex items-center justify-center text-center">
+                                  <div className="h-full min-h-[160px] flex items-center justify-center text-center">
                                     <p className="text-[10px] text-[#888888] font-heading uppercase tracking-widest leading-relaxed">Hover an apparel type<br/>to see brands</p>
                                   </div>
                                 )}
@@ -406,9 +528,9 @@ const Header = () => {
                           onMouseEnter={keepDropdownOpen}
                           onMouseLeave={closeDropdown}
                         >
-                          <div className="bg-white border border-[#CCE0F5] rounded-xl shadow-2xl p-1 inline-flex min-h-[200px]">
+                          <div className="bg-white border border-[#CCE0F5] rounded-xl shadow-2xl p-1 inline-flex min-h-[220px]">
                             {/* Category list */}
-                            <div className="w-56 border-r border-[#CCE0F5] p-3">
+                            <div className="w-56 border-r border-[#CCE0F5] p-3 max-h-[460px] overflow-y-auto no-scrollbar">
                               <p className="text-[10px] font-heading font-semibold uppercase tracking-[0.2em] text-primary mb-2 px-3">Accessories</p>
                               {accessoryCategories.map((cat) => (
                                 <div
@@ -419,9 +541,9 @@ const Header = () => {
                                   <Link
                                     to={cat.href}
                                     onClick={() => setActiveDropdown(null)}
-                                    className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-heading font-medium uppercase tracking-wider transition-all duration-150
+                                    className={`flex items-center justify-between px-3 py-2 rounded-lg text-xs font-heading font-medium uppercase tracking-wider transition-all duration-150
                                       ${hoveredCategory === cat.name
-                                        ? "bg-[#EBF4FF] text-primary"
+                                        ? "bg-[#EBF4FF] text-primary font-bold"
                                         : "text-[#111111] hover:bg-[#F0F6FF]"
                                       }
                                     `}
@@ -434,7 +556,7 @@ const Header = () => {
                             </div>
 
                             {/* Subcategories & Brands sub-panel */}
-                            <div className="w-72 p-4">
+                            <div className="w-72 p-4 max-h-[460px] overflow-y-auto no-scrollbar">
                               <AnimatePresence mode="wait">
                                 {hoveredCategory ? (
                                   <motion.div
@@ -484,7 +606,7 @@ const Header = () => {
                                     </div>
                                   </motion.div>
                                 ) : (
-                                  <div className="h-full flex items-center justify-center text-center">
+                                  <div className="h-full min-h-[160px] flex items-center justify-center text-center">
                                     <p className="text-[10px] text-[#888888] font-heading uppercase tracking-widest leading-relaxed">Hover an accessory<br/>to view details</p>
                                   </div>
                                 )}
@@ -496,7 +618,7 @@ const Header = () => {
                     )}
 
                     {/* Sale Dropdown */}
-                    {hasDropdown && activeDropdown === link.label && link.label === "Sale" && activeSales.length > 0 && (
+                    {hasDropdown && activeDropdown === link.label && link.label === "Sale" && (
                       <AnimatePresence>
                         <motion.div
                           initial={{ opacity: 0, y: 10 }}
@@ -507,52 +629,84 @@ const Header = () => {
                           onMouseEnter={keepDropdownOpen}
                           onMouseLeave={closeDropdown}
                         >
-                          <div className="bg-white border border-red-100 rounded-xl shadow-2xl p-4 w-80">
-                            <p className="text-[10px] font-heading font-semibold uppercase tracking-[0.2em] text-red-500 mb-3 flex items-center gap-1.5">
-                              <Tag className="w-3 h-3" /> Active Sales
-                            </p>
-                            <div className="flex flex-col gap-3">
-                              {activeSales.slice(0, 3).map((sale) => (
+                          <div className="bg-white border border-red-100 rounded-xl shadow-2xl p-1 inline-flex min-h-[220px]">
+                            {/* Sale Categories List */}
+                            <div className="w-56 border-r border-red-100 p-3 max-h-[460px] overflow-y-auto no-scrollbar">
+                              <p className="text-[10px] font-heading font-semibold uppercase tracking-[0.2em] text-red-500 mb-2 px-3 flex items-center gap-1.5">
+                                <Tag className="w-3 h-3" /> Sale Categories
+                              </p>
+                              {saleSubcategories.map((cat) => (
                                 <Link
-                                  key={sale.id}
-                                  to="/sales"
+                                  key={cat.key}
+                                  to={cat.href}
                                   onClick={() => setActiveDropdown(null)}
-                                  className="flex items-center gap-3 p-2 rounded-lg hover:bg-red-50 transition-all duration-150 group"
+                                  className="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-heading font-medium uppercase tracking-wider text-[#111111] hover:bg-red-50 hover:text-red-600 transition-all duration-150 group"
                                 >
-                                  {sale.banner_image ? (
-                                    <img
-                                      src={sale.banner_image}
-                                      alt={sale.title}
-                                      className="w-16 h-10 object-cover rounded-md border border-gray-100 shrink-0"
-                                    />
+                                  <span>{cat.label}</span>
+                                  {cat.badge ? (
+                                    <span className="text-[8px] px-1.5 py-0.5 rounded bg-red-100 text-red-600 font-bold leading-none">
+                                      {cat.badge}
+                                    </span>
                                   ) : (
-                                    <div className="w-16 h-10 bg-gradient-to-br from-red-400 to-red-600 rounded-md shrink-0 flex items-center justify-center">
-                                      <Tag className="w-4 h-4 text-white" />
-                                    </div>
+                                    <ChevronRight className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
                                   )}
-                                  <div className="flex-1 min-w-0">
-                                    <p className="text-xs font-heading font-bold text-[#111111] truncate">{sale.title}</p>
-                                    {sale.discount_percentage && (
-                                      <span className="text-[10px] font-heading font-semibold text-red-500 uppercase tracking-wider">
-                                        {sale.discount_percentage}% OFF
-                                      </span>
-                                    )}
-                                  </div>
                                 </Link>
                               ))}
                             </div>
-                            {activeSales.length > 3 && (
-                              <p className="text-[10px] text-[#888888] font-heading uppercase tracking-wider mt-2 text-center">
-                                +{activeSales.length - 3} more active sale{activeSales.length - 3 > 1 ? "s" : ""}
-                              </p>
-                            )}
-                            <Link
-                              to="/sales"
-                              onClick={() => setActiveDropdown(null)}
-                              className="mt-3 w-full flex items-center justify-center gap-2 bg-red-500 hover:bg-red-600 text-white font-heading font-bold uppercase tracking-[0.1em] text-[11px] px-4 py-2.5 rounded-lg transition-colors"
-                            >
-                              Shop All Sales
-                            </Link>
+
+                            {/* Active Sales / Promo Panel */}
+                            <div className="w-72 p-4 flex flex-col justify-between max-h-[460px] overflow-y-auto no-scrollbar">
+                              <div>
+                                <p className="text-[10px] font-heading font-semibold uppercase tracking-[0.2em] text-red-500 mb-2.5">
+                                  Current Promotions
+                                </p>
+                                {activeSales.length > 0 ? (
+                                  <div className="flex flex-col gap-2.5">
+                                    {activeSales.slice(0, 2).map((sale) => (
+                                      <Link
+                                        key={sale.id}
+                                        to="/sales"
+                                        onClick={() => setActiveDropdown(null)}
+                                        className="flex items-center gap-3 p-2 rounded-lg bg-red-50/50 hover:bg-red-50 border border-red-100 transition-all duration-150 group"
+                                      >
+                                        {sale.banner_image ? (
+                                          <img
+                                            src={sale.banner_image}
+                                            alt={sale.title}
+                                            className="w-14 h-10 object-cover rounded-md border border-red-100 shrink-0"
+                                          />
+                                        ) : (
+                                          <div className="w-14 h-10 bg-gradient-to-br from-red-500 to-red-600 rounded-md shrink-0 flex items-center justify-center">
+                                            <Tag className="w-4 h-4 text-white" />
+                                          </div>
+                                        )}
+                                        <div className="flex-1 min-w-0">
+                                          <p className="text-xs font-heading font-bold text-[#111111] truncate">{sale.title}</p>
+                                          {sale.discount_percentage && (
+                                            <span className="text-[10px] font-heading font-bold text-red-600 uppercase tracking-wider">
+                                              {sale.discount_percentage}% OFF
+                                            </span>
+                                          )}
+                                        </div>
+                                      </Link>
+                                    ))}
+                                  </div>
+                                ) : (
+                                  <div className="p-3 bg-red-50/60 rounded-lg border border-red-100">
+                                    <p className="text-xs font-heading font-bold text-[#111111] mb-1">Seasonal Clearance Live</p>
+                                    <p className="text-[10px] text-[#666666] font-body">Save up to 40% on certified bikes, components, open box gear, and demo models.</p>
+                                  </div>
+                                )}
+                              </div>
+
+                              <Link
+                                to="/sales"
+                                onClick={() => setActiveDropdown(null)}
+                                className="mt-3 w-full flex items-center justify-center gap-2 bg-red-500 hover:bg-red-600 text-white font-heading font-bold uppercase tracking-[0.1em] text-[11px] px-4 py-2.5 rounded-lg transition-colors shadow-sm"
+                              >
+                                View All Sale Deals
+                              </Link>
+                            </div>
                           </div>
                         </motion.div>
                       </AnimatePresence>
@@ -717,7 +871,7 @@ const Header = () => {
             
             <nav className="flex-1 flex flex-col py-8 px-6 overflow-y-auto">
               {navLinks.map((link, i) => {
-                const hasDropdown = link.label === "Bikes" || link.label === "Apparels" || link.label === "Accessories" || link.label === "About";
+                const hasDropdown = link.label === "Sale" || link.label === "Bikes" || link.label === "Components" || link.label === "Apparels" || link.label === "Accessories" || link.label === "About";
                 const isExpanded = !!mobileExpanded[link.label];
                 
                 return (
@@ -726,9 +880,16 @@ const Header = () => {
                       <div>
                         <button
                           onClick={() => toggleMobileExpanded(link.label)}
-                          className="w-full flex items-center justify-between py-2 text-lg font-heading font-bold uppercase tracking-widest text-[#111111]"
+                          className={`w-full flex items-center justify-between py-2 text-lg font-heading font-bold uppercase tracking-widest ${link.label === "Sale" ? "text-red-500" : "text-[#111111]"}`}
                         >
-                          {link.label}
+                          <span className="flex items-center gap-2">
+                            {link.label}
+                            {link.label === "Sale" && (
+                              <span className="bg-red-500 text-white text-[9px] px-1.5 py-0.5 rounded-full font-bold uppercase">
+                                Sale
+                              </span>
+                            )}
+                          </span>
                           <ChevronDown className={`w-5 h-5 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`} />
                         </button>
                         <AnimatePresence>
@@ -739,6 +900,23 @@ const Header = () => {
                               exit={{ opacity: 0, height: 0 }}
                               className="pl-4 pb-2 flex flex-col gap-2 overflow-hidden"
                             >
+                              {link.label === "Sale" &&
+                                saleSubcategories.map((sub) => (
+                                  <Link
+                                    key={sub.key}
+                                    to={sub.href}
+                                    onClick={() => setMobileOpen(false)}
+                                    className="py-1 text-sm font-heading font-semibold text-muted-foreground hover:text-red-500 uppercase tracking-wider flex items-center justify-between pr-4"
+                                  >
+                                    <span>{sub.label}</span>
+                                    {sub.badge && (
+                                      <span className="text-[9px] px-1.5 py-0.5 rounded bg-red-100 text-red-600 font-bold">
+                                        {sub.badge}
+                                      </span>
+                                    )}
+                                  </Link>
+                                ))
+                              }
                               {link.label === "Bikes" &&
                                 bikeDropdownCategories.map((sub) => (
                                   <Link
@@ -749,6 +927,33 @@ const Header = () => {
                                   >
                                     {sub.label}
                                   </Link>
+                                ))
+                              }
+                              {link.label === "Components" &&
+                                componentCategories.map((sub) => (
+                                  <div key={sub.name} className="py-1">
+                                    <Link
+                                      to={sub.href}
+                                      onClick={() => setMobileOpen(false)}
+                                      className="text-sm font-heading font-bold text-muted-foreground hover:text-primary uppercase tracking-wider block"
+                                    >
+                                      {sub.name}
+                                    </Link>
+                                    {sub.subcategories && (
+                                      <div className="pl-3 mt-1 flex flex-col gap-1 border-l border-primary/10">
+                                        {sub.subcategories.map((subcat) => (
+                                          <Link
+                                            key={subcat.name}
+                                            to={subcat.href}
+                                            onClick={() => setMobileOpen(false)}
+                                            className="text-xs font-heading font-semibold text-muted-foreground/80 hover:text-primary uppercase tracking-wider"
+                                          >
+                                            {subcat.name}
+                                          </Link>
+                                        ))}
+                                      </div>
+                                    )}
+                                  </div>
                                 ))
                               }
                               {link.label === "Apparels" &&

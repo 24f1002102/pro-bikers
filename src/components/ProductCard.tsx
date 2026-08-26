@@ -36,7 +36,7 @@ export const ProductCard = ({ product, index, layout = "center" }: ProductCardPr
     }
   };
 
-  const routePrefix = product.type === "apparel" ? "apparel" : "accessory";
+  const routePrefix = product.type === "apparel" ? "apparel" : product.type === "component" ? "component" : "accessory";
 
   return (
     <motion.div

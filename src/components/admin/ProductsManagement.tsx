@@ -5,9 +5,18 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Plus, Trash2, X, Upload, Loader2, Package, Image as ImageIcon, Pencil, Search } from "lucide-react";
 
-const STOCK_STATUSES = ["In Stock", "Limited Stock", "Out of Stock"] as const;
-const PRODUCT_TYPES = ["bike", "apparel", "accessory"] as const;
-const TAGS = ["", "New Arrival", "Sale", "Pre-Owned"];
+const STOCK_STATUSES = [
+  "In Stock",
+  "1 left",
+  "2 left",
+  "3 left",
+  "Limited Stock",
+  "Arriving Soon",
+  "Available on Order",
+  "Out of Stock",
+] as const;
+const PRODUCT_TYPES = ["bike", "component", "apparel", "accessory"] as const;
+const TAGS = ["", "New Arrival", "Sale", "Pre-Owned", "Triathlon", "Track", "Frameset", "E-Bike"];
 
 const CATEGORIES_BY_TYPE: Record<string, { key: string; label: string }[]> = {
   bike: [
@@ -17,47 +26,56 @@ const CATEGORIES_BY_TYPE: Record<string, { key: string; label: string }[]> = {
     { key: "mtb",            label: "MTB" },
     { key: "city-fitness",   label: "City / Fitness" },
     { key: "hybrid",         label: "Hybrid" },
+    { key: "triathlon",      label: "Triathlon / TT" },
+    { key: "track",          label: "Track Bikes" },
+    { key: "ebikes",         label: "E-Bikes" },
+    { key: "framesets",      label: "Frame Sets" },
     { key: "kids",           label: "Kids" },
     { key: "pre-owned",      label: "Pre-Owned" },
     { key: "restoration",    label: "Restoration" },
   ],
+  component: [
+    { key: "groupsets",       label: "Group sets" },
+    { key: "drivetrain",      label: "Drivetrain" },
+    { key: "brakes",          label: "Brakes" },
+    { key: "wheels",          label: "Wheels" },
+    { key: "tyres-tubes",     label: "Tyres & Tubes" },
+    { key: "pedals",          label: "Pedals" },
+    { key: "saddles",         label: "Saddles" },
+    { key: "handlebars",      label: "Handlebars" },
+    { key: "stems",           label: "Stems" },
+    { key: "seat-posts",      label: "Seat posts" },
+    { key: "chains",          label: "Chains" },
+    { key: "cockpit",         label: "Cockpit" },
+    { key: "cassettes",       label: "Cassettes" },
+    { key: "bottom-brackets", label: "Bottom Brackets" },
+    { key: "small-parts",     label: "Small parts" },
+    { key: "shimano",         label: "Shimano" },
+    { key: "sram",            label: "SRAM" },
+  ],
   apparel: [
-    { key: "jerseys",    label: "Jerseys" },
-    { key: "shorts",     label: "Shorts" },
-    { key: "bib-shorts", label: "Bib Shorts" },
-    { key: "gloves",     label: "Gloves" },
-    { key: "arm-covers", label: "Arm Covers" },
-    { key: "leg-covers", label: "Leg Covers" },
-    { key: "shoes",      label: "Shoes" },
-    { key: "shoe-covers",label: "Shoe Covers" },
+    { key: "jerseys",          label: "Jerseys" },
+    { key: "shorts",           label: "Shorts" },
+    { key: "bib-shorts",       label: "Bib Shorts" },
+    { key: "gloves",           label: "Gloves" },
+    { key: "socks",            label: "Socks" },
+    { key: "eyewear",          label: "Eyewear" },
+    { key: "jackets-rainwear", label: "Jackets / Rainwear" },
+    { key: "triathlon",        label: "Triathlon" },
+    { key: "arm-covers",       label: "Arm Covers" },
+    { key: "leg-covers",       label: "Leg Covers" },
+    { key: "shoes",            label: "Shoes" },
+    { key: "shoe-covers",      label: "Shoe Covers" },
   ],
   accessory: [
-    // helmets
-    { key: "road-helmets",    label: "Road Helmets" },
-    { key: "mtb-helmets",     label: "MTB Helmets" },
-    { key: "aero-helmets",    label: "Aero Helmets" },
-    { key: "kids-helmets",    label: "Kids Helmets" },
-    { key: "helmets",         label: "Helmets (General)" },
-    // bar tape & grips
-    { key: "bar-tape",        label: "Bar Tape" },
-    { key: "grips",           label: "Grips" },
-    // cockpit / components
-    { key: "skewers",         label: "Skewers" },
-    { key: "fenders",         label: "Fenders" },
-    // lighting & safety
+    { key: "helmets",         label: "Helmets" },
     { key: "lights",          label: "Lights" },
-    // carrying & storage
-    { key: "bags",            label: "Bags" },
-    { key: "mounts",          label: "Mounts" },
-    // security
-    { key: "locks",           label: "Locks" },
-    { key: "clamps",          label: "Clamps" },
-    // utility
     { key: "pumps",           label: "Pumps" },
+    { key: "locks",           label: "Locks" },
     { key: "tools",           label: "Tools" },
-    { key: "mirrors",         label: "Mirrors" },
-    { key: "bells",           label: "Bells" },
-    // other
+    { key: "bike-care",       label: "Bike Care" },
+    { key: "bike-storage",    label: "Bike Storage" },
+    { key: "bags",            label: "Bags" },
     { key: "hydration",       label: "Hydration" },
     { key: "car-racks",       label: "Car Racks" },
     { key: "training-tech",   label: "Training Tech" },
@@ -86,6 +104,7 @@ const emptyForm = (): Omit<DbProduct, "id" | "created_at"> => ({
 const TYPE_FILTERS = [
   { key: "all",       label: "All" },
   { key: "bike",      label: "Bikes" },
+  { key: "component", label: "Components" },
   { key: "apparel",   label: "Apparels" },
   { key: "accessory", label: "Accessories" },
 ] as const;
@@ -106,6 +125,63 @@ const ProductsManagement = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
+  const [customSize, setCustomSize] = useState("");
+
+  const addSize = (val: string) => {
+    const trimmed = val.trim();
+    if (!trimmed) return;
+    const sizes = (form.size || "").split(" / ").filter(Boolean);
+    if (!sizes.includes(trimmed)) {
+      sizes.push(trimmed);
+      setForm((f) => ({ ...f, size: sizes.join(" / ") }));
+    }
+    setCustomSize("");
+  };
+
+  const removeSize = (idx: number) => {
+    const sizes = (form.size || "").split(" / ").filter(Boolean);
+    sizes.splice(idx, 1);
+    setForm((f) => ({ ...f, size: sizes.join(" / ") }));
+  };
+
+  const handleQuantityChange = (qty: number) => {
+    setForm((f) => {
+      let nextStatus = f.stock_status;
+      if (qty === 0) {
+        if (f.stock_status !== "Arriving Soon" && f.stock_status !== "Available on Order") {
+          nextStatus = "Out of Stock";
+        }
+      } else if (qty === 1) {
+        nextStatus = "1 left";
+      } else if (qty === 2) {
+        nextStatus = "2 left";
+      } else if (qty === 3) {
+        nextStatus = "3 left";
+      } else if (qty > 3) {
+        if (
+          f.stock_status === "1 left" ||
+          f.stock_status === "2 left" ||
+          f.stock_status === "3 left" ||
+          f.stock_status === "Out of Stock"
+        ) {
+          nextStatus = "In Stock";
+        }
+      }
+      return { ...f, stock_quantity: qty, stock_status: nextStatus };
+    });
+  };
+
+  const handleStockStatusChange = (status: string) => {
+    setForm((f) => {
+      let nextQty = f.stock_quantity;
+      if (status === "1 left" && nextQty !== 1) nextQty = 1;
+      if (status === "2 left" && nextQty !== 2) nextQty = 2;
+      if (status === "3 left" && nextQty !== 3) nextQty = 3;
+      if (status === "Out of Stock" && nextQty > 0) nextQty = 0;
+      if (status === "In Stock" && nextQty === 0) nextQty = 5;
+      return { ...f, stock_status: status, stock_quantity: nextQty };
+    });
+  };
 
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -404,21 +480,18 @@ const ProductsManagement = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-gray-600 mb-2">Size</label>
-                  <div className="flex flex-wrap gap-1.5 mb-2 p-2 border border-gray-200 rounded-lg min-h-[42px] bg-gray-50">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {/* Size Manager */}
+                <div className="md:col-span-1">
+                  <label className="block text-xs font-semibold text-gray-600 mb-1.5">Size (Select or Type)</label>
+                  <div className="flex flex-wrap gap-1.5 mb-2 p-2 border border-gray-200 rounded-lg min-h-[42px] bg-gray-50 max-h-28 overflow-y-auto">
                     {(form.size || "").split(" / ").filter(Boolean).length > 0 ? (
                       (form.size || "").split(" / ").filter(Boolean).map((s, idx) => (
-                        <span key={idx} className="inline-flex items-center gap-1 bg-white px-2 py-1 rounded text-xs font-medium text-gray-800 border border-gray-200 shadow-sm">
+                        <span key={idx} className="inline-flex items-center gap-1 bg-white px-2 py-1 rounded text-xs font-semibold text-gray-800 border border-gray-200 shadow-sm">
                           {s}
                           <button
                             type="button"
-                            onClick={() => {
-                              const sizes = (form.size || "").split(" / ").filter(Boolean);
-                              sizes.splice(idx, 1);
-                              setForm(f => ({ ...f, size: sizes.join(" / ") }));
-                            }}
+                            onClick={() => removeSize(idx)}
                             className="text-gray-400 hover:text-red-500 transition-colors"
                           >
                             <X className="w-3 h-3" />
@@ -429,35 +502,94 @@ const ProductsManagement = () => {
                       <span className="text-xs text-gray-400 my-auto ml-1">No sizes added</span>
                     )}
                   </div>
+
+                  {/* Preset Dropdown */}
                   <select
                     onChange={(e) => {
                       const val = e.target.value;
                       if (!val) return;
-                      const sizes = (form.size || "").split(" / ").filter(Boolean);
-                      if (!sizes.includes(val)) {
-                        sizes.push(val);
-                        setForm((f) => ({ ...f, size: sizes.join(" / ") }));
-                      }
+                      addSize(val);
                       e.target.value = "";
                     }}
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-gray-500 bg-white"
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-gray-500 bg-white mb-2"
                   >
-                    <option value="">Select size to add...</option>
-                    <option value="XS">XS</option>
-                    <option value="S">S</option>
-                    <option value="M">M</option>
-                    <option value="L">L</option>
-                    <option value="XL">XL</option>
-                    <option value="XXL">XXL</option>
-                    <option value="48">48</option>
-                    <option value="50">50</option>
-                    <option value="52">52</option>
-                    <option value="54">54</option>
-                    <option value="56">56</option>
-                    <option value="58">58</option>
-                    <option value="60">60</option>
+                    <option value="">+ Select standard size...</option>
+                    <optgroup label="Apparel & Standard Sizes">
+                      <option value="XXXS">XXXS</option>
+                      <option value="XXS">XXS</option>
+                      <option value="XS">XS</option>
+                      <option value="S">S</option>
+                      <option value="M">M</option>
+                      <option value="L">L</option>
+                      <option value="XL">XL</option>
+                      <option value="XXL">XXL</option>
+                      <option value="XXXL">XXXL</option>
+                      <option value="XXXXL">XXXXL</option>
+                      <option value="One Size">One Size</option>
+                    </optgroup>
+                    <optgroup label="Dual Sizes">
+                      <option value="XXS / XS">XXS / XS</option>
+                      <option value="XS / S">XS / S</option>
+                      <option value="S / M">S / M</option>
+                      <option value="M / L">M / L</option>
+                      <option value="L / XL">L / XL</option>
+                      <option value="XL / XXL">XL / XXL</option>
+                    </optgroup>
+                    <optgroup label="Bike Frame Sizes (cm)">
+                      <option value="44">44</option>
+                      <option value="46">46</option>
+                      <option value="48">48</option>
+                      <option value="49">49</option>
+                      <option value="50">50</option>
+                      <option value="51">51</option>
+                      <option value="52">52</option>
+                      <option value="53">53</option>
+                      <option value="54">54</option>
+                      <option value="55">55</option>
+                      <option value="56">56</option>
+                      <option value="58">58</option>
+                      <option value="60">60</option>
+                      <option value="62">62</option>
+                    </optgroup>
+                    <optgroup label="Wheel / Youth Sizes">
+                      <option value="12&quot;">12&quot;</option>
+                      <option value="16&quot;">16&quot;</option>
+                      <option value="20&quot;">20&quot;</option>
+                      <option value="24&quot;">24&quot;</option>
+                      <option value="26&quot;">26&quot;</option>
+                      <option value="27.5&quot;">27.5&quot;</option>
+                      <option value="29&quot;">29&quot;</option>
+                      <option value="700c">700c</option>
+                      <option value="650b">650b</option>
+                    </optgroup>
                   </select>
+
+                  {/* Custom Size Input */}
+                  <div className="flex gap-1.5">
+                    <input
+                      type="text"
+                      value={customSize}
+                      onChange={(e) => setCustomSize(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          addSize(customSize);
+                        }
+                      }}
+                      placeholder="Custom size..."
+                      className="w-full border border-gray-300 rounded-lg px-2.5 py-1 text-xs focus:outline-none focus:border-gray-500"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => addSize(customSize)}
+                      className="px-2.5 py-1 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-xs font-semibold shrink-0"
+                    >
+                      + Add
+                    </button>
+                  </div>
                 </div>
+
+                {/* Color */}
                 <div>
                   <label className="block text-xs font-semibold text-gray-600 mb-1.5">Color</label>
                   <input
@@ -465,9 +597,11 @@ const ProductsManagement = () => {
                     value={form.color || ""}
                     onChange={(e) => setForm((f) => ({ ...f, color: e.target.value }))}
                     className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-gray-500"
-                    placeholder="e.g. Matte Black"
+                    placeholder="e.g. Matte Black / Red"
                   />
                 </div>
+
+                {/* Tag */}
                 <div>
                   <label className="block text-xs font-semibold text-gray-600 mb-1.5">Tag</label>
                   <select
@@ -480,25 +614,50 @@ const ProductsManagement = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              {/* Stock Quantity & Availability */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50/80 p-4 rounded-xl border border-gray-200">
                 <div>
-                  <label className="block text-xs font-semibold text-gray-600 mb-1.5">Stock Quantity</label>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-xs font-semibold text-gray-700">Stock Quantity *</label>
+                    <span className="text-[10px] text-gray-500">Auto-updates availability</span>
+                  </div>
                   <input
                     type="number"
                     min={0}
                     value={form.stock_quantity}
-                    onChange={(e) => setForm((f) => ({ ...f, stock_quantity: parseInt(e.target.value) || 0 }))}
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-gray-500"
+                    onChange={(e) => handleQuantityChange(parseInt(e.target.value) || 0)}
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm font-semibold focus:outline-none focus:border-gray-500 bg-white"
+                    placeholder="0"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-gray-600 mb-1.5">Stock Status</label>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-xs font-semibold text-gray-700">Availability / Stock Status *</label>
+                    {form.stock_quantity > 0 && form.stock_quantity <= 3 && (
+                      <span className="text-[10px] font-bold text-amber-600 uppercase">
+                        {form.stock_quantity} left based on qty
+                      </span>
+                    )}
+                  </div>
                   <select
                     value={form.stock_status}
-                    onChange={(e) => setForm((f) => ({ ...f, stock_status: e.target.value as DbProduct["stock_status"] }))}
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-gray-500 bg-white"
+                    onChange={(e) => handleStockStatusChange(e.target.value)}
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm font-semibold focus:outline-none focus:border-gray-500 bg-white"
                   >
-                    {STOCK_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+                    <optgroup label="Available / In Stock">
+                      <option value="In Stock">In stock</option>
+                      <option value="1 left">1 left (Only 1 item left)</option>
+                      <option value="2 left">2 left (Only 2 items left)</option>
+                      <option value="3 left">3 left (Only 3 items left)</option>
+                      <option value="Limited Stock">Limited Stock</option>
+                    </optgroup>
+                    <optgroup label="On Order / Future">
+                      <option value="Arriving Soon">Arriving soon</option>
+                      <option value="Available on Order">Available on order</option>
+                    </optgroup>
+                    <optgroup label="Unavailable">
+                      <option value="Out of Stock">Out of stock</option>
+                    </optgroup>
                   </select>
                 </div>
               </div>
@@ -678,14 +837,16 @@ const ProductsManagement = () => {
                     </td>
                     <td className="p-4 text-gray-700">{p.stock_quantity}</td>
                     <td className="p-4">
-                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                        p.stock_status === "In Stock"
-                          ? "bg-green-50 text-green-700"
-                          : p.stock_status === "Limited Stock"
-                          ? "bg-yellow-50 text-yellow-700"
-                          : "bg-red-50 text-red-700"
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                        p.stock_status === "In Stock" || p.stock_status === "In stock"
+                          ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                          : p.stock_status === "1 left" || p.stock_status === "2 left" || p.stock_status === "3 left" || p.stock_status === "Limited Stock"
+                          ? "bg-amber-50 text-amber-700 border border-amber-200 font-bold"
+                          : p.stock_status === "Arriving Soon" || p.stock_status === "Available on Order"
+                          ? "bg-sky-50 text-sky-700 border border-sky-200"
+                          : "bg-red-50 text-red-700 border border-red-200"
                       }`}>
-                        {p.stock_status}
+                        {p.stock_status || "In Stock"}
                       </span>
                     </td>
                     <td className="p-4 text-right">

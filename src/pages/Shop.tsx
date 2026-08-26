@@ -54,14 +54,18 @@ const BIKE_FILTER_BRANDS = [
 ];
 
 const sidebarCategories = [
-  { label: "Electric Bikes", key: "electric" },
   { label: "Road Bikes", key: "road" },
-  { label: "Hybrid Bikes", key: "hybrid" },
+  { label: "Gravel Bikes", key: "gravel" },
   { label: "Mountain Bikes", key: "mtb" },
+  { label: "Hybrid Bikes", key: "hybrid" },
+  { label: "Triathlon / TT Bikes", key: "triathlon" },
+  { label: "Track Bikes", key: "track" },
+  { label: "E-Bikes", key: "ebikes" },
+  { label: "Frame Sets", key: "framesets" },
+  { label: "Electric Bikes", key: "electric" },
   { label: "Folding Bikes", key: "folding" },
   { label: "BMX Bikes", key: "bmx" },
   { label: "Single Speed Bikes", key: "single-speed" },
-  { label: "Road & Time Trial Bikes", key: "road-tt" },
   { label: "Kids Bikes", key: "kids" },
   { label: "Junior Bikes", key: "junior" },
   { label: "Womens Bikes", key: "womens" }
@@ -75,6 +79,10 @@ const topCategories = [
   { key: "mtb", label: "MTB (XC & Trail)" },
   { key: "city-fitness", label: "City & Fitness" },
   { key: "hybrid", label: "Hybrid" },
+  { key: "triathlon", label: "Triathlon / TT" },
+  { key: "track", label: "Track Bikes" },
+  { key: "ebikes", label: "E-Bikes" },
+  { key: "framesets", label: "Frame Sets" },
   { key: "kids", label: "Kids Bikes" },
   { key: "pre-owned", label: "Pre-Owned Bikes" },
 ];
@@ -169,10 +177,35 @@ const Shop = () => {
   const matchesSidebarCategory = (item: any) => {
     if (selectedCategory === "all") return true;
 
-    if (selectedCategory === "electric") {
-      const name = item.name.toLowerCase();
+    if (selectedCategory === "triathlon") {
+      const name = (item.name || "").toLowerCase();
+      const tag = (item.tag || "").toLowerCase();
       const desc = (item.description || "").toLowerCase();
-      return name.includes("electric") || name.includes("e-bike") || desc.includes("electric") || desc.includes("e-bike");
+      const bikeType = (item.bikeType || "").toLowerCase();
+      const pCat = (item.category || "").toLowerCase();
+      return pCat === "triathlon" || tag.includes("triathlon") || name.includes("triathlon") || name.includes("plasma") || name.includes("tt") || name.includes("time trial") || bikeType.includes("triathlon") || bikeType.includes("time trial") || desc.includes("triathlon") || desc.includes("time trial");
+    }
+    if (selectedCategory === "track") {
+      const name = (item.name || "").toLowerCase();
+      const desc = (item.description || "").toLowerCase();
+      const tag = (item.tag || "").toLowerCase();
+      const bikeType = (item.bikeType || "").toLowerCase();
+      const pCat = (item.category || "").toLowerCase();
+      return pCat === "track" || tag.includes("track") || tag.includes("velodrome") || name.includes("track") || name.includes("pista") || bikeType.includes("track") || desc.includes("track") || desc.includes("velodrome") || desc.includes("fixed gear");
+    }
+    if (selectedCategory === "ebikes" || selectedCategory === "electric") {
+      const name = (item.name || "").toLowerCase();
+      const desc = (item.description || "").toLowerCase();
+      const bikeType = (item.bikeType || "").toLowerCase();
+      const pCat = (item.category || "").toLowerCase();
+      return pCat === "ebikes" || pCat === "electric" || name.includes("electric") || name.includes("e-bike") || desc.includes("electric") || desc.includes("e-bike") || bikeType.includes("electric") || bikeType.includes("e-bike");
+    }
+    if (selectedCategory === "framesets") {
+      const name = (item.name || "").toLowerCase();
+      const desc = (item.description || "").toLowerCase();
+      const tag = (item.tag || "").toLowerCase();
+      const pCat = (item.category || "").toLowerCase();
+      return pCat === "framesets" || pCat === "frameset" || tag.includes("frame") || name.includes("frame") || desc.includes("frameset") || desc.includes("frame set");
     }
     if (selectedCategory === "folding") {
       const name = item.name.toLowerCase();
@@ -186,11 +219,6 @@ const Shop = () => {
       const gears = (item.gears || "").toLowerCase();
       return gears.includes("1 speed") || gears.includes("single speed") || name.includes("single speed") || name.includes("fixed gear");
     }
-    if (selectedCategory === "road-tt") {
-      const name = item.name.toLowerCase();
-      const isRoad = item.category === "race-road" || item.category === "endurance-road" || (item.category && item.category.toLowerCase().includes("road"));
-      return isRoad && (name.includes("time trial") || name.includes("tt") || name.includes("aero"));
-    }
     if (selectedCategory === "junior") {
       const name = item.name.toLowerCase();
       return item.category === "kids" || item.size === "24" || name.includes("junior");
@@ -202,6 +230,7 @@ const Shop = () => {
     
     const pCat = item.category ? item.category.toLowerCase() : "";
     return pCat === selectedCategory ||
+      (selectedCategory === "road" && (pCat === "road" || pCat === "race-road" || pCat === "endurance-road" || pCat === "race road" || pCat === "endurance road")) ||
       (selectedCategory === "city-fitness" && (pCat === "hybrid" || pCat === "city & fitness" || pCat === "city fitness" || pCat === "city-fitness")) ||
       (selectedCategory === "hybrid" && (pCat === "hybrid" || pCat === "city-fitness")) ||
       (selectedCategory === "race-road" && (pCat === "road" || pCat === "race-road" || pCat === "race road")) ||

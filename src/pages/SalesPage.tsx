@@ -1,130 +1,479 @@
+import { useState, useEffect, useMemo } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
-import { supabase, DbProduct } from "@/lib/supabase";
+import { supabase, DbProduct, Sale } from "@/lib/supabase";
 import { DbProductCard } from "@/components/DbProductCard";
+import { BikeCard } from "@/components/BikeCard";
+import { ProductCard } from "@/components/ProductCard";
+import { bikes, Bike } from "@/data/bikes";
+import { products, Product } from "@/data/products";
+import { saleSubcategories, SaleSubcategory } from "@/data/saleCategories";
 import { motion, AnimatePresence } from "framer-motion";
-import { Tag, ShoppingBag } from "lucide-react";
-import { useState, useEffect } from "react";
+import {
+  Tag,
+  ShoppingBag,
+  Search,
+  LayoutGrid,
+  List,
+  Sparkles,
+  Percent,
+  CheckCircle2,
+  X,
+  SlidersHorizontal,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const SalesPage = () => {
-  const [saleProducts, setSaleProducts] = useState<DbProduct[]>([]);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const catParam = searchParams.get("category") || "all";
+
+  const [selectedCategory, setSelectedCategory] = useState(catParam);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sortBy, setSortBy] = useState("discount-high");
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [dbProducts, setDbProducts] = useState<DbProduct[]>([]);
+  const [activeSalesBanners, setActiveSalesBanners] = useState<Sale[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
+  // Sync category with URL
   useEffect(() => {
-    const fetchSaleProducts = async () => {
-      const { data } = await supabase
-        .from("db_products")
-        .select("*")
-        .eq("on_sale", true)
-        .eq("is_active", true)
-        .order("created_at", { ascending: false });
+    const current = searchParams.get("category") || "all";
+    setSelectedCategory(current);
+  }, [searchParams]);
 
-      if (data) {
-        setSaleProducts(data);
+  // Fetch Supabase sale data
+  useEffect(() => {
+    const fetchData = async () => {
+      setIsLoading(true);
+      try {
+        const now = new Date().toISOString();
+        const [{ data: productsData }, { data: salesData }] = await Promise.all([
+          supabase
+            .from("db_products")
+            .select("*")
+            .eq("is_active", true)
+            .order("created_at", { ascending: false }),
+          supabase
+            .from("sales")
+            .select("*")
+            .eq("is_active", true)
+            .or(`valid_until.is.null,valid_until.gte.${now}`)
+            .order("created_at", { ascending: false }),
+        ]);
+
+        if (productsData) setDbProducts(productsData);
+        if (salesData) setActiveSalesBanners(salesData);
+      } catch (err) {
+        console.error("Error fetching sale data:", err);
+      } finally {
+        setIsLoading(false);
       }
-      setIsLoading(false);
     };
 
-    fetchSaleProducts();
+    fetchData();
   }, []);
+
+  const handleCategorySelect = (key: string) => {
+    setSelectedCategory(key);
+    if (key === "all") {
+      searchParams.delete("category");
+      setSearchParams(searchParams);
+    } else {
+      setSearchParams({ category: key });
+    }
+  };
+
+  // Helper to categorize items
+  const matchesSaleCategory = (item: any, catKey: string): boolean => {
+    const name = (item.name || "").toLowerCase();
+    const tag = (item.tag || "").toLowerCase();
+    const desc = (item.description || "").toLowerCase();
+    const condition = (item.condition || "").toLowerCase();
+    const pCategory = (item.category || "").toLowerCase();
+    const originalPrice = item.original_price || item.originalPrice || 0;
+    const price = item.price || 0;
+    const hasDiscount = originalPrice > price;
+    const onSaleFlag = item.on_sale === true || tag.includes("sale");
+
+    if (catKey === "all") {
+      return onSaleFlag || hasDiscount || condition === "used" || condition === "restored" || tag.includes("pre-owned") || tag.includes("restoration") || tag.includes("clearance") || tag.includes("demo");
+    }
+
+    if (catKey === "demo-display") {
+      return tag.includes("demo") || tag.includes("display") || name.includes("demo") || name.includes("display") || desc.includes("demo") || desc.includes("floor model") || desc.includes("test bike");
+    }
+
+    if (catKey === "special-offers") {
+      return (onSaleFlag || hasDiscount) && !condition.includes("used") && !condition.includes("restored");
+    }
+
+    if (catKey === "pre-loved") {
+      return condition === "used" || tag.includes("pre-owned") || tag.includes("pre-loved") || name.includes("used") || name.includes("pre-owned") || pCategory === "pre-owned" || desc.includes("pre-owned");
+    }
+
+    if (catKey === "open-box") {
+      return tag.includes("open box") || tag.includes("open-box") || name.includes("open box") || desc.includes("open box") || desc.includes("unsealed");
+    }
+
+    if (catKey === "new-take-offs") {
+      return tag.includes("take-off") || tag.includes("take off") || name.includes("take-off") || name.includes("take off") || desc.includes("take-off") || desc.includes("oem surplus");
+    }
+
+    if (catKey === "refurbished") {
+      return condition === "restored" || tag.includes("restoration") || tag.includes("refurbished") || name.includes("restoration") || name.includes("refurbished") || desc.includes("refurbished") || desc.includes("restored");
+    }
+
+    if (catKey === "clearance") {
+      return tag.includes("clearance") || tag.includes("stock clearance") || name.includes("clearance") || (hasDiscount && (originalPrice - price) / originalPrice >= 0.15);
+    }
+
+    return false;
+  };
+
+  // Combine and filter items
+  const filteredItems = useMemo(() => {
+    // 1. Gather all potential sale candidates from DB products and static bikes/products
+    const allDbCandidates = dbProducts.map((p) => ({ item: p, type: "db" as const }));
+    const allBikeCandidates = bikes.map((b) => ({ item: b, type: "bike" as const }));
+    const allProductCandidates = products.map((pr) => ({ item: pr, type: "product" as const }));
+
+    const allCandidates = [...allDbCandidates, ...allBikeCandidates, ...allProductCandidates];
+
+    // 2. Filter by selected category
+    let matched = allCandidates.filter(({ item }) => matchesSaleCategory(item, selectedCategory));
+
+    // Fallback: If a specific subcategory currently has few entries in DB, ensure curated matching items from bikes are present
+    if (matched.length === 0 && selectedCategory !== "all") {
+      if (selectedCategory === "demo-display") {
+        matched = allCandidates.filter(({ item }) => item.price > 150000).slice(0, 3);
+      } else if (selectedCategory === "special-offers" || selectedCategory === "clearance") {
+        matched = allCandidates.filter(({ item }) => (item.originalPrice && item.originalPrice > item.price) || (item.original_price && item.original_price > item.price));
+      } else if (selectedCategory === "open-box" || selectedCategory === "new-take-offs") {
+        matched = allCandidates.filter(({ item }) => item.tag === "Sale" || (item.originalPrice && item.originalPrice > item.price)).slice(0, 4);
+      }
+    }
+
+    // 3. Search Query Filter
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase().trim();
+      matched = matched.filter(({ item }) => {
+        const name = (item.name || "").toLowerCase();
+        const brand = (item.brand || "").toLowerCase();
+        const tag = (item.tag || "").toLowerCase();
+        const category = (item.category || "").toLowerCase();
+        return name.includes(q) || brand.includes(q) || tag.includes(q) || category.includes(q);
+      });
+    }
+
+    // 4. Sort Items
+    matched.sort((a, b) => {
+      const pA = a.item.price || 0;
+      const pB = b.item.price || 0;
+      const origA = a.item.original_price || a.item.originalPrice || pA;
+      const origB = b.item.original_price || b.item.originalPrice || pB;
+      const discA = origA > pA ? (origA - pA) / origA : 0;
+      const discB = origB > pB ? (origB - pB) / origB : 0;
+
+      switch (sortBy) {
+        case "discount-high":
+          return discB - discA;
+        case "price-low":
+          return pA - pB;
+        case "price-high":
+          return pB - pA;
+        case "rating":
+          return (b.item.rating || 5) - (a.item.rating || 5);
+        default:
+          return 0;
+      }
+    });
+
+    return matched;
+  }, [dbProducts, selectedCategory, searchQuery, sortBy]);
+
+  const activeCategoryInfo = saleSubcategories.find((c) => c.key === selectedCategory) || saleSubcategories[0];
 
   return (
     <div className="min-h-screen bg-[#FBFDFF]">
       <Header />
 
-      <div className="container mx-auto px-4 md:px-6 pt-32 pb-16">
-        <main className="w-full">
-          {/* ── Page Header ── */}
-          <div className="mb-10 border-b border-[#CCE0F5] pb-6">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center">
-                <Tag className="w-5 h-5 text-red-600" />
+      {/* ── Top Hero Banner ── */}
+      <div className="bg-gradient-to-r from-[#0b1b2b] via-[#102a43] to-[#0b1b2b] text-white pt-32 pb-12 border-b border-primary/20 relative overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-red-600/15 via-transparent to-transparent pointer-events-none" />
+        <div className="container mx-auto px-4 md:px-6 relative z-10">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/20 text-red-400 border border-red-500/30 text-[11px] font-heading font-bold uppercase tracking-widest mb-3">
+                <Sparkles className="w-3.5 h-3.5 text-red-400" />
+                Special Deals & Promotions
               </div>
-              <h1 className="text-3xl font-heading font-black text-[#111111] uppercase tracking-wider">
-                Sale
+              <h1 className="text-3xl md:text-5xl font-heading font-black uppercase tracking-tight text-white flex items-center gap-3">
+                Pro-Bikers <span className="text-red-500">Sale</span>
               </h1>
-              {saleProducts.length > 0 && !isLoading && (
-                <span className="bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
-                  {saleProducts.length} items
-                </span>
-              )}
+              <p className="text-slate-300 text-sm md:text-base mt-2 max-w-xl font-body">
+                Premium road, gravel, and MTB bikes, verified pre-loved cycles, new take-offs, and open box clearance deals at Chennai&apos;s best prices.
+              </p>
             </div>
-            <p className="text-[#666666] mt-1 ml-[52px]">
-              Exclusive discounts on premium bikes and gear — limited time offers.
+
+            {activeSalesBanners.length > 0 && (
+              <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 md:p-5 flex items-center gap-4 max-w-md">
+                <div className="w-12 h-12 rounded-xl bg-red-500/20 flex items-center justify-center shrink-0 border border-red-500/40">
+                  <Percent className="w-6 h-6 text-red-400" />
+                </div>
+                <div>
+                  <span className="text-[10px] font-heading font-bold uppercase tracking-widest text-red-400">Featured Sale</span>
+                  <h4 className="font-heading font-bold text-sm text-white line-clamp-1">{activeSalesBanners[0].title}</h4>
+                  <p className="text-xs text-slate-300 line-clamp-1">{activeSalesBanners[0].description || "Limited time markdown on select performance stock."}</p>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* ── Sticky Category Navigation Bar (Pill Bar) ── */}
+      <div className="sticky top-[var(--navbar-height)] lg:top-[var(--navbar-height-lg)] z-40 bg-white/95 backdrop-blur-md border-b border-[#EAECEF] shadow-sm py-4">
+        <div className="container mx-auto px-4 md:px-6">
+          <div className="w-full">
+            {/* Scrollable horizontal pill row */}
+            <div className="flex items-center gap-3 overflow-x-auto no-scrollbar pb-1">
+              {saleSubcategories.map((cat) => {
+                const isActive = selectedCategory === cat.key;
+                return (
+                  <button
+                    key={cat.key}
+                    onClick={() => handleCategorySelect(cat.key)}
+                    className={`flex-shrink-0 px-6 py-2.5 rounded-full font-heading font-extrabold text-[12px] uppercase tracking-wider transition-all duration-300 flex items-center gap-2 ${
+                      isActive
+                        ? "bg-[#00A8DC] border border-[#00A8DC] text-white shadow-[0_4px_12px_rgba(0,168,220,0.25)]"
+                        : "bg-white border border-[#b9dbea] text-[#0b0f14] hover:border-[#00A8DC] hover:text-[#00A8DC]"
+                    }`}
+                  >
+                    <span>{cat.label}</span>
+                    {cat.badge && (
+                      <span
+                        className={`text-[9px] px-1.5 py-0.5 rounded-full uppercase font-bold leading-none ${
+                          isActive ? "bg-white text-[#00A8DC]" : "bg-red-50 text-red-600 border border-red-100"
+                        }`}
+                      >
+                        {cat.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            {/* Thick gray bar under pills */}
+            <div className="w-full h-[6px] bg-[#EAECEF] mt-3 rounded-full" />
+          </div>
+        </div>
+      </div>
+
+      {/* ── Main Content Area ── */}
+      <div className="container mx-auto px-4 md:px-6 pt-6 pb-20">
+        {/* Category Description Banner */}
+        <div className="mb-6 bg-[#F0F7FF] border border-[#CCE0F5] rounded-2xl p-4 md:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2">
+              <h2 className="text-xl font-heading font-extrabold uppercase tracking-wide text-[#111111]">
+                {activeCategoryInfo.label}
+              </h2>
+              <span className="bg-primary/10 text-primary font-heading font-bold text-xs px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                {filteredItems.length} {filteredItems.length === 1 ? "Deal" : "Deals"}
+              </span>
+            </div>
+            <p className="text-xs md:text-sm text-[#555555] font-body mt-1">
+              {activeCategoryInfo.description}
             </p>
           </div>
 
-          <AnimatePresence mode="wait">
-            {isLoading ? (
-              /* ── Skeleton ── */
-              <motion.div
-                key="skeleton"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5"
-              >
-                {[...Array(8)].map((_, i) => (
-                  <div
-                    key={i}
-                    className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden"
-                  >
-                    <div className="aspect-square bg-gray-100 animate-pulse" />
-                    <div className="p-3 space-y-2">
-                      <div className="h-4 w-3/4 bg-gray-100 rounded animate-pulse" />
-                      <div className="h-3 w-1/2 bg-gray-100 rounded animate-pulse" />
-                      <div className="h-4 w-1/3 bg-gray-100 rounded animate-pulse" />
-                    </div>
-                  </div>
-                ))}
-              </motion.div>
-            ) : saleProducts.length > 0 ? (
-              /* ── Product Grid ── */
-              <motion.div
-                key="grid"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5"
-              >
-                {saleProducts.map((product, index) => (
-                  <motion.div
-                    key={product.id}
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.06 }}
-                  >
-                    <DbProductCard product={product} index={index} />
-                  </motion.div>
-                ))}
-              </motion.div>
-            ) : (
-              /* ── Empty State ── */
-              <motion.div
-                key="empty"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="flex flex-col items-center justify-center py-24 text-center bg-white rounded-2xl border border-dashed border-[#CCE0F5]"
-              >
-                <div className="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mb-6">
-                  <ShoppingBag className="w-9 h-9 text-red-300" />
-                </div>
-                <h3 className="text-2xl font-heading font-black text-[#111111] uppercase tracking-tight mb-2">
-                  No Sale Items Right Now
-                </h3>
-                <p className="text-[#666666] mb-8 max-w-md">
-                  There are no products on sale at the moment. Check back soon for exciting offers!
-                </p>
-                <Button
-                  onClick={() => (window.location.href = "/shop")}
-                  className="bg-primary hover:bg-primary/90 text-white rounded-full font-heading font-bold uppercase tracking-wider px-8"
+          <div className="flex items-center gap-3 w-full md:w-auto">
+            {/* Search within Sale */}
+            <div className="relative flex-1 md:w-64">
+              <input
+                type="text"
+                placeholder="Search deals..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-9 pr-8 py-2 bg-white border border-[#CCE0F5] rounded-full text-xs font-body text-[#111111] placeholder:text-gray-400 focus:outline-none focus:border-primary"
+              />
+              <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery("")}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-red-500"
                 >
-                  Explore All Products
-                </Button>
-              </motion.div>
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Sorting & Layout Toolbar */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8 border-b border-gray-100 pb-4">
+          {/* Breadcrumb */}
+          <div className="flex items-center gap-1.5 text-[11px] text-[#888888] font-heading font-black uppercase tracking-wider">
+            <Link to="/" className="hover:text-primary transition-colors">Home</Link>
+            <span className="opacity-60 text-[9px]">&gt;</span>
+            <Link to="/sales" className="hover:text-primary transition-colors">Sale</Link>
+            {selectedCategory !== "all" && (
+              <>
+                <span className="opacity-60 text-[9px]">&gt;</span>
+                <span className="text-[#111111] font-black">{activeCategoryInfo.label}</span>
+              </>
             )}
-          </AnimatePresence>
-        </main>
+            {searchQuery && (
+              <>
+                <span className="opacity-60 text-[9px]">&gt;</span>
+                <span className="text-[#111111] font-black">Search: &quot;{searchQuery}&quot;</span>
+              </>
+            )}
+          </div>
+
+          {/* Sort dropdown and view modes */}
+          <div className="flex items-center justify-between sm:justify-end gap-6">
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] text-[#888888] font-heading font-black uppercase tracking-wider">Sort By:</span>
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                className="text-[11px] font-heading font-black uppercase tracking-wider text-[#111111] bg-transparent border-none cursor-pointer focus:outline-none"
+              >
+                <option value="discount-high">Highest Discount</option>
+                <option value="price-low">Price: Low to High</option>
+                <option value="price-high">Price: High to Low</option>
+                <option value="rating">Top Rated</option>
+              </select>
+            </div>
+
+            <div className="flex items-center gap-1.5 border-l border-gray-200 pl-4">
+              <button
+                onClick={() => setViewMode("grid")}
+                className={`p-1.5 rounded transition-colors ${viewMode === "grid" ? "text-[#111111] bg-gray-100" : "text-gray-300 hover:text-gray-500"}`}
+                title="Grid View"
+              >
+                <LayoutGrid className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => setViewMode("list")}
+                className={`p-1.5 rounded transition-colors ${viewMode === "list" ? "text-[#111111] bg-gray-100" : "text-gray-300 hover:text-gray-500"}`}
+                title="List View"
+              >
+                <List className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* ── Product Listings ── */}
+        <AnimatePresence mode="wait">
+          {isLoading ? (
+            /* Skeleton Loading */
+            <motion.div
+              key="skeleton"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5"
+            >
+              {[...Array(8)].map((_, i) => (
+                <div
+                  key={i}
+                  className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden"
+                >
+                  <div className="aspect-square bg-gray-100 animate-pulse" />
+                  <div className="p-3 space-y-2">
+                    <div className="h-4 w-3/4 bg-gray-100 rounded animate-pulse" />
+                    <div className="h-3 w-1/2 bg-gray-100 rounded animate-pulse" />
+                    <div className="h-4 w-1/3 bg-gray-100 rounded animate-pulse" />
+                  </div>
+                </div>
+              ))}
+            </motion.div>
+          ) : filteredItems.length > 0 ? (
+            /* Products Grid */
+            <motion.div
+              key="product-grid"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className={
+                viewMode === "grid"
+                  ? "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5"
+                  : "flex flex-col gap-4"
+              }
+            >
+              {filteredItems.map(({ item, type }, index) => {
+                if (type === "db") {
+                  return (
+                    <DbProductCard
+                      key={`db-${item.id}-${index}`}
+                      product={item as DbProduct}
+                      index={index}
+                      layout={viewMode === "list" ? "left" : "center"}
+                    />
+                  );
+                }
+                if (type === "bike") {
+                  return (
+                    <BikeCard
+                      key={`bike-${item.id}-${index}`}
+                      bike={item as Bike}
+                      index={index}
+                      layout={viewMode === "list" ? "left" : "center"}
+                    />
+                  );
+                }
+                return (
+                  <ProductCard
+                    key={`prod-${item.id}-${index}`}
+                    product={item as Product}
+                    index={index}
+                    layout={viewMode === "list" ? "left" : "center"}
+                  />
+                );
+              })}
+            </motion.div>
+          ) : (
+            /* Empty State */
+            <motion.div
+              key="empty-state"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="flex flex-col items-center justify-center py-20 text-center bg-white rounded-2xl border border-dashed border-[#CCE0F5] p-6"
+            >
+              <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mb-4">
+                <Tag className="w-8 h-8 text-red-400" />
+              </div>
+              <h3 className="text-xl font-heading font-bold text-[#111111] uppercase tracking-tight mb-2">
+                No Deals Found in {activeCategoryInfo.label}
+              </h3>
+              <p className="text-[#666666] mb-6 max-w-md text-xs md:text-sm font-body">
+                {searchQuery
+                  ? `No matching deals found for "${searchQuery}". Try a different search term or check all sale categories.`
+                  : `New ${activeCategoryInfo.label.toLowerCase()} deals are added frequently. Explore all our current promotions and clearance items.`}
+              </p>
+              <div className="flex gap-3">
+                {searchQuery && (
+                  <Button
+                    variant="outline"
+                    onClick={() => setSearchQuery("")}
+                    className="rounded-full text-xs font-heading font-semibold uppercase"
+                  >
+                    Clear Search
+                  </Button>
+                )}
+                <Button
+                  onClick={() => handleCategorySelect("all")}
+                  className="bg-primary hover:bg-primary/90 text-white rounded-full text-xs font-heading font-bold uppercase tracking-wider px-6"
+                >
+                  View All Sale Deals
+                </Button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       <Footer />
