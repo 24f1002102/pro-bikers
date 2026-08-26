@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { Check, Calendar, MessageCircle, Clock, ShieldCheck, Sparkles, Plus, Minus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -5,412 +8,342 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
-  DialogTitle
+  DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  getBikesByCategory,
-  rentalCategories,
-  type RentalBike,
-  type RentalCategory
-} from "@/data/rentalBikes";
-import { AnimatePresence, motion } from "framer-motion";
-import { Bike, Calendar, Check, Minus, Plus } from "lucide-react";
-import { useState } from "react";
+import { rentalOptions, type RentalOption } from "@/data/rentalBikes";
 
-interface RentalBikeCardProps {
-  bike: RentalBike;
-  onBookNow: (bike: RentalBike) => void;
-  index: number;
-}
+const WHATSAPP_PHONE = "919884057575";
 
-const RentalBikeCard = ({ bike, onBookNow, index }: RentalBikeCardProps) => {
-  const [quantity, setQuantity] = useState(0);
-
-  const decreaseQuantity = () => {
-    if (quantity > 0) setQuantity(quantity - 1);
-  };
-
-  const increaseQuantity = () => {
-    if (quantity < bike.available) setQuantity(quantity + 1);
-  };
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      whileHover={{ y: -8, scale: 1.02 }}
-      transition={{ duration: 0.4, delay: index * 0.06, ease: [0.4, 0, 0.2, 1] }}
-      className="group relative rounded-lg overflow-hidden bg-white border border-gray-200 transition-all duration-300 cursor-pointer"
-    >
-      {/* Price Tag */}
-      <span className="absolute top-4 right-4 z-10 bg-primary text-primary-foreground text-[10px] font-heading font-bold uppercase tracking-widest px-3 py-1 rounded-md">
-        ₹{bike.pricePerDay}/day
-      </span>
-
-      {/* Available Tag */}
-      <span className="absolute top-4 left-4 z-10 bg-green-600 text-white text-[10px] font-heading font-bold uppercase tracking-widest px-3 py-1 rounded-md">
-        {bike.available} available
-      </span>
-
-      {/* Image */}
-      <div className="relative aspect-[4/3] flex items-center justify-center p-8 bg-gray-50">
-        <img
-          src={bike.image}
-          alt={bike.name}
-          className="max-h-full max-w-full object-contain transition-transform duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-105"
-          loading="lazy"
-        />
-      </div>
-
-      {/* Content */}
-      <div className="p-5">
-        <p className="text-muted-foreground text-xs uppercase tracking-widest font-heading mb-1">
-          {bike.brand}
-        </p>
-        <h3 className="font-heading font-bold text-primary text-lg mb-2 transition-colors duration-200">
-          {bike.name}
-        </h3>
-        
-        {/* Description */}
-        <p className="text-muted-foreground text-xs font-micro mb-3 line-clamp-2">
-          {bike.description}
-        </p>
-        
-        {/* Features - grey background with white text */}
-        <div className="flex flex-wrap gap-2 mb-4">
-          {bike.features.slice(0, 3).map((feature, idx) => (
-            <span
-              key={idx}
-              className="text-[10px] bg-gray-600 text-white px-2 py-1 rounded flex items-center gap-1"
-            >
-              <Check className="w-3 h-3 text-green-400" />
-              {feature}
-            </span>
-          ))}
-        </div>
-
-        {/* Quantity Selector - grey background buttons with white icons */}
-        <div className="flex items-center justify-between mb-3">
-          <span className="text-sm font-medium text-gray-600">Qty:</span>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="icon"
-              className="h-8 w-8 bg-gray-600 border-gray-600 hover:bg-gray-700 hover:border-gray-700"
-              onClick={(e) => {
-                e.stopPropagation();
-                decreaseQuantity();
-              }}
-              disabled={quantity <= 0}
-            >
-              <Minus className="h-4 w-4 text-white" />
-            </Button>
-            <span className="w-8 text-center font-medium text-gray-600">{quantity}</span>
-            <Button
-              variant="outline"
-              size="icon"
-              className="h-8 w-8 bg-gray-600 border-gray-600 hover:bg-gray-700 hover:border-gray-700"
-              onClick={(e) => {
-                e.stopPropagation();
-                increaseQuantity();
-              }}
-              disabled={quantity >= bike.available}
-            >
-              <Plus className="h-4 w-4 text-white" />
-            </Button>
-          </div>
-        </div>
-
-        {/* Book Button */}
-        <Button 
-          className="w-full text-xs bg-primary text-primary-foreground hover:bg-primary/70 hover:outline hover:outline-2 hover:outline-primary/40 transition-all duration-200"
-          onClick={(e) => {
-            e.stopPropagation();
-            onBookNow(bike);
-          }}
-        >
-          <Calendar className="w-4 h-4 mr-2" />
-          Book Now - ₹{bike.pricePerDay * quantity}/day
-        </Button>
-      </div>
-    </motion.div>
-  );
-};
-
-interface BookingDialogProps {
-  bike: RentalBike | null;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}
-
-const BookingDialog = ({ bike, open, onOpenChange }: BookingDialogProps) => {
+export const RentalBikes = () => {
+  const [selectedOption, setSelectedOption] = useState<RentalOption | null>(null);
   const [days, setDays] = useState(1);
-  const [quantity, setQuantity] = useState(1);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
-  const [message, setMessage] = useState("");
-
-  if (!bike) return null;
-
-  const totalPrice = bike.pricePerDay * days * quantity;
-
-  const handleSubmit = () => {
-    const bookingDetails = `
-🚴 *Rental Bike Booking Request*
-
-*Bike:* ${bike.name}
-*Brand:* ${bike.brand}
-*Category:* ${bike.category.toUpperCase()}
-
-*Rental Details:*
-- Number of Days: ${days}
-- Quantity: ${quantity}
-- Price per Day: ₹${bike.pricePerDay}
-- *Total: ₹${totalPrice}*
-
-*Customer Details:*
-- Name: ${name}
-- Phone: ${phone}
-- Email: ${email}
-- Message: ${message || "N/A"}
-
-_Requested from Pro Riders Hub Website_
-    `.trim();
-
-    const encodedMessage = encodeURIComponent(bookingDetails);
-    const whatsappUrl = `https://wa.me/919876543210?text=${encodedMessage}`;
-    window.open(whatsappUrl, "_blank");
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Bike className="w-5 h-5" />
-            Book Rental Bike
-          </DialogTitle>
-          <DialogDescription>
-            Fill in the details below to book your rental bike. We'll contact you shortly.
-          </DialogDescription>
-        </DialogHeader>
-
-        {/* Selected Bike Summary */}
-        <div className="bg-gray-50 rounded-lg p-4 flex gap-4">
-          <img
-            src={bike.image}
-            alt={bike.name}
-            className="w-20 h-20 object-cover rounded"
-          />
-          <div>
-            <h4 className="font-heading font-bold text-primary">{bike.name}</h4>
-            <p className="text-sm text-muted-foreground">{bike.brand}</p>
-            <p className="text-primary font-medium">₹{bike.pricePerDay}/day</p>
-          </div>
-        </div>
-
-        <div className="grid gap-4 py-4">
-          {/* Days and Quantity */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="days">Number of Days</Label>
-              <Input
-                id="days"
-                type="number"
-                min="1"
-                max="30"
-                value={days}
-                onChange={(e) => setDays(parseInt(e.target.value) || 1)}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="quantity">Quantity</Label>
-              <Input
-                id="quantity"
-                type="number"
-                min="1"
-                max={bike.available}
-                value={quantity}
-                onChange={(e) => setQuantity(parseInt(e.target.value) || 1)}
-              />
-            </div>
-          </div>
-
-          {/* Price Calculation */}
-          <div className="bg-primary/10 rounded-lg p-4 space-y-2">
-            <div className="flex justify-between text-sm">
-              <span>Price per day:</span>
-              <span>₹{bike.pricePerDay}</span>
-            </div>
-            <div className="flex justify-between text-sm">
-              <span>Days:</span>
-              <span>× {days}</span>
-            </div>
-            <div className="flex justify-between text-sm">
-              <span>Quantity:</span>
-              <span>× {quantity}</span>
-            </div>
-            <div className="border-t pt-2 flex justify-between font-semibold text-lg">
-              <span>Total:</span>
-              <span className="text-primary">₹{totalPrice}</span>
-            </div>
-          </div>
-
-          {/* Customer Details */}
-          <div className="space-y-2">
-            <Label htmlFor="name">Full Name</Label>
-            <Input
-              id="name"
-              placeholder="Enter your name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="phone">Phone Number</Label>
-            <Input
-              id="phone"
-              type="tel"
-              placeholder="Enter your phone number"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
-            <Input
-              id="email"
-              type="email"
-              placeholder="Enter your email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="message">Additional Message (Optional)</Label>
-            <Textarea
-              id="message"
-              placeholder="Any special requirements or questions?"
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-            />
-          </div>
-        </div>
-
-        <DialogFooter>
-          <Button 
-            variant="default" 
-            onClick={() => onOpenChange(false)}
-            className="bg-primary text-white hover:bg-primary/90 hover:scale-105 active:scale-95 transition-all duration-200"
-          >
-            Cancel
-          </Button>
-          <Button 
-            onClick={handleSubmit} 
-            className="bg-primary text-white hover:bg-primary/90 hover:scale-105 active:scale-95 transition-all duration-200"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              className="w-4 h-4 mr-2"
-            >
-              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/>
-            </svg>
-            Book via WhatsApp
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-};
-
-const RentalBikes = () => {
-  const [activeCategory, setActiveCategory] = useState<RentalCategory>("road");
-  const [selectedBike, setSelectedBike] = useState<RentalBike | null>(null);
+  const [startDate, setStartDate] = useState("");
+  const [notes, setNotes] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-  const handleBookNow = (bike: RentalBike) => {
-    setSelectedBike(bike);
+  const handleOpenDialog = (option: RentalOption) => {
+    setSelectedOption(option);
+    setDays(1);
     setIsDialogOpen(true);
   };
 
+  const handleDirectWhatsApp = (option: RentalOption) => {
+    const message = `Hello Pro-Bikers! 👋\n\nI would like to enquire about renting the *${option.name}* at ₹${option.pricePerDay}/day.\n\nPlease let me know availability and booking details. Thank you!`;
+    const url = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(message)}`;
+    window.open(url, "_blank");
+  };
+
+  const handleDialogWhatsAppSubmit = () => {
+    if (!selectedOption) return;
+    const total = selectedOption.pricePerDay * days;
+    const message = `🚴 *Rental Booking Enquiry - Pro-Bikers*\n\n` +
+      `• *Bike:* ${selectedOption.name}\n` +
+      `• *Rate:* ₹${selectedOption.pricePerDay}/day\n` +
+      `• *Duration:* ${days} day(s)\n` +
+      (startDate ? `• *Start Date:* ${startDate}\n` : "") +
+      `• *Estimated Total:* ₹${total}\n\n` +
+      `*Customer Details:*\n` +
+      (name ? `• *Name:* ${name}\n` : "") +
+      (phone ? `• *Phone:* ${phone}\n` : "") +
+      (notes ? `• *Notes:* ${notes}\n` : "") +
+      `\n_Enquired via Pro-Bikers Website_`;
+
+    const url = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(message)}`;
+    window.open(url, "_blank");
+    setIsDialogOpen(false);
+  };
+
   return (
-    <div className="space-y-16">
-      {/* Section Header - Bold like other pages */}
-      <div className="container mx-auto px-5 md:px-8">
-        <div className="text-center">
-          <h2 className="font-heading font-bold text-hero-sm md:text-section text-foreground mb-3">
-            Rental Bikes
-          </h2>
-          <p className="text-[#000000] max-w-2xl mx-auto">
-            Choose from our premium selection of rental bikes. Whether you're planning a 
-            weekend ride or a cycling vacation, we have the perfect bike for you.
+    <div className="py-12 md:py-20 bg-white">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl">
+        {/* Section Header */}
+        <div className="text-center max-w-2xl mx-auto mb-14 md:mb-16">
+          <p className="text-[12px] md:text-[13px] font-heading font-extrabold uppercase tracking-[0.25em] text-primary mb-2">
+            5. SERVICE & RENTAL
           </p>
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-heading font-black text-[#111111] tracking-tight mb-4">
+            Rental
+          </h1>
+          <p className="text-sm sm:text-base text-[#666666] font-body leading-relaxed">
+            Premium, certified cycles available for daily, weekend, and travel rentals. Experience the joy of riding with top-condition gear.
+          </p>
+        </div>
+
+        {/* 2 Rental Cards: Hybrid cycle - ₹400/day & Road bike - ₹600/day */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto mb-16">
+          {rentalOptions.map((option, index) => {
+            return (
+              <motion.div
+                key={option.id}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.4, delay: index * 0.1, ease: "easeOut" }}
+                className="group relative bg-white border-2 border-[#CCE0F5] hover:border-primary rounded-3xl p-6 sm:p-8 flex flex-col justify-between transition-all duration-300 hover:shadow-[0_16px_36px_rgba(0,142,204,0.14)] hover:-translate-y-1.5"
+              >
+                {/* Top Card Header with Title and Price */}
+                <div>
+                  <div className="flex items-start justify-between gap-4 mb-2">
+                    <h2 className="text-2xl sm:text-3xl font-heading font-black text-[#111111]">
+                      {option.name}
+                    </h2>
+
+                    <div className="text-right shrink-0 bg-[#F0F6FF] px-3.5 py-1.5 rounded-xl border border-[#CCE0F5]/60">
+                      <span className="text-xl sm:text-2xl font-heading font-black text-[#111111]">
+                        ₹{option.pricePerDay}
+                      </span>
+                      <span className="text-[11px] font-heading font-semibold text-[#666666] uppercase tracking-wider ml-1">
+                        / day
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Subtitle / Ideal For */}
+                  <p className="text-xs sm:text-sm text-primary font-heading font-semibold uppercase tracking-wider mb-5">
+                    {option.idealFor}
+                  </p>
+
+                  {/* Cycle Image Stage */}
+                  <div className="relative w-full aspect-[16/10] bg-gradient-to-b from-slate-50 to-[#F0F6FF]/60 rounded-2xl p-6 flex items-center justify-center mb-6 overflow-hidden border border-slate-100">
+                    <img
+                      src={option.image}
+                      alt={option.name}
+                      className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-500 ease-out drop-shadow-md"
+                      loading="lazy"
+                    />
+                  </div>
+
+                  {/* Description */}
+                  <p className="text-xs sm:text-sm text-[#555555] font-body leading-relaxed mb-6">
+                    {option.description}
+                  </p>
+
+                  {/* Feature Checklist */}
+                  <div className="space-y-2.5 mb-8">
+                    <p className="text-[11px] font-heading font-bold uppercase tracking-wider text-[#888888]">
+                      Included Features & Highlights:
+                    </p>
+                    {option.features.map((feature, i) => (
+                      <div key={i} className="flex items-center gap-2.5 text-xs sm:text-[13px] text-[#222222]">
+                        <div className="w-4 h-4 rounded-full bg-[#EBF4FF] text-primary flex items-center justify-center shrink-0">
+                          <Check className="w-2.5 h-2.5 stroke-[3]" />
+                        </div>
+                        <span className="font-body">{feature}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Actions: Direct WhatsApp Enquiry & Custom Day Booking */}
+                <div className="space-y-2.5 pt-4 border-t border-slate-100">
+                  <Button
+                    onClick={() => handleDirectWhatsApp(option)}
+                    className="w-full bg-[#25D366] hover:bg-[#20ba5a] text-white font-heading font-bold text-xs sm:text-sm uppercase tracking-wider py-6 rounded-xl shadow-[0_4px_14px_rgba(37,211,102,0.3)] transition-all duration-200 flex items-center justify-center gap-2"
+                  >
+                    <MessageCircle className="w-5 h-5 fill-current" />
+                    Enquire Now (WhatsApp)
+                  </Button>
+
+                  <Button
+                    variant="outline"
+                    onClick={() => handleOpenDialog(option)}
+                    className="w-full border-slate-200 hover:border-primary hover:text-primary font-heading font-semibold text-xs uppercase tracking-wider py-5 rounded-xl transition-all duration-200"
+                  >
+                    <Calendar className="w-4 h-4 mr-1.5" />
+                    Calculate Total & Book
+                  </Button>
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+
+        {/* Rental Assurance Pill Bar */}
+        <div className="bg-[#F8FAFC] border border-[#CCE0F5]/80 rounded-2xl p-6 md:p-8 max-w-4xl mx-auto">
+          <h3 className="text-center font-heading font-bold text-sm uppercase tracking-widest text-[#111111] mb-6">
+            Pro-Bikers Rental Guidelines
+          </h3>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-center">
+            <div className="flex flex-col items-center">
+              <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-2.5">
+                <ShieldCheck className="w-5 h-5" />
+              </div>
+              <p className="font-heading font-bold text-xs text-[#111111] uppercase tracking-wider mb-1">ID Verification</p>
+              <p className="text-[11px] text-[#666666]">Valid Govt ID (Aadhaar / Passport) required at pickup.</p>
+            </div>
+
+            <div className="flex flex-col items-center">
+              <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-2.5">
+                <Clock className="w-5 h-5" />
+              </div>
+              <p className="font-heading font-bold text-xs text-[#111111] uppercase tracking-wider mb-1">Flexible Timings</p>
+              <p className="text-[11px] text-[#666666]">Pickup and return during store working hours in Chennai.</p>
+            </div>
+
+            <div className="flex flex-col items-center">
+              <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-2.5">
+                <Sparkles className="w-5 h-5" />
+              </div>
+              <p className="font-heading font-bold text-xs text-[#111111] uppercase tracking-wider mb-1">Workshop Tuned</p>
+              <p className="text-[11px] text-[#666666]">Every cycle is fully serviced, sanitized, and safety-checked.</p>
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Category Tabs - Perfect styling */}
-      <div className="container mx-auto px-5 md:px-8">
-        <Tabs
-          defaultValue="road"
-          value={activeCategory}
-          onValueChange={(value) => setActiveCategory(value as RentalCategory)}
-          className="w-full"
-        >
-          <div className="flex justify-center mb-8 px-4 md:px-0">
-            <TabsList className="grid grid-cols-3 w-full max-w-md bg-muted p-1 h-auto items-stretch rounded-lg">
-              {rentalCategories.map((category) => (
-                <TabsTrigger 
-                  key={category.key} 
-                  value={category.key}
-                  className="font-heading font-semibold text-xs sm:text-sm py-2.5 px-2 sm:px-4 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-md transition-all h-full whitespace-normal sm:whitespace-nowrap flex items-center justify-center"
-                >
-                  {category.label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </div>
+      {/* Booking / Calculation Dialog */}
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 font-heading font-bold text-xl">
+              <MessageCircle className="w-5 h-5 text-[#25D366] fill-current" />
+              Rent {selectedOption?.name}
+            </DialogTitle>
+            <DialogDescription>
+              Select your rental duration to calculate total cost and send your booking enquiry directly via WhatsApp.
+            </DialogDescription>
+          </DialogHeader>
 
-          {rentalCategories.map((category) => (
-            <TabsContent key={category.key} value={category.key} className="mt-0">
-              <div className="text-center mb-6">
-                <p className="text-gray-700">
-                  {category.description}
-                </p>
+          {selectedOption && (
+            <div className="space-y-5 py-2">
+              {/* Bike Summary Card */}
+              <div className="bg-[#F0F6FF] rounded-xl p-4 flex items-center gap-4 border border-[#CCE0F5]">
+                <div className="w-20 h-16 bg-white rounded-lg p-2 flex items-center justify-center shrink-0 border border-slate-100">
+                  <img src={selectedOption.image} alt={selectedOption.name} className="max-h-full object-contain" />
+                </div>
+                <div>
+                  <h4 className="font-heading font-bold text-[#111111] text-base">{selectedOption.name}</h4>
+                  <p className="text-xs text-primary font-heading font-semibold">₹{selectedOption.pricePerDay} / day</p>
+                </div>
               </div>
-              {/* Grid with proper spacing - like Shop.tsx */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                <AnimatePresence mode="wait">
-                  {getBikesByCategory(category.key).map((bike, idx) => (
-                    <RentalBikeCard 
-                      key={bike.id} 
-                      bike={bike} 
-                      onBookNow={handleBookNow}
-                      index={idx}
-                    />
-                  ))}
-                </AnimatePresence>
-              </div>
-            </TabsContent>
-          ))}
-        </Tabs>
-      </div>
 
-      {/* Booking Dialog */}
-      <BookingDialog
-        bike={selectedBike}
-        open={isDialogOpen}
-        onOpenChange={setIsDialogOpen}
-      />
+              {/* Number of Days Counter */}
+              <div>
+                <Label className="text-xs font-heading font-semibold uppercase tracking-wider text-[#555555] mb-2 block">
+                  Rental Duration (Days)
+                </Label>
+                <div className="flex items-center gap-3">
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="h-10 w-10 rounded-lg border-slate-200"
+                    onClick={() => setDays(prev => Math.max(1, prev - 1))}
+                    disabled={days <= 1}
+                  >
+                    <Minus className="w-4 h-4" />
+                  </Button>
+                  <span className="w-16 text-center font-heading font-bold text-lg text-[#111111]">
+                    {days} {days === 1 ? "Day" : "Days"}
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="h-10 w-10 rounded-lg border-slate-200"
+                    onClick={() => setDays(prev => prev + 1)}
+                  >
+                    <Plus className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+
+              {/* Start Date */}
+              <div>
+                <Label htmlFor="rental-date" className="text-xs font-heading font-semibold uppercase tracking-wider text-[#555555] mb-2 block">
+                  Expected Start Date (Optional)
+                </Label>
+                <Input
+                  id="rental-date"
+                  type="date"
+                  value={startDate}
+                  onChange={e => setStartDate(e.target.value)}
+                  className="rounded-lg"
+                />
+              </div>
+
+              {/* Price Calculation Box */}
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+                <div className="flex justify-between text-xs text-[#666666]">
+                  <span>Daily Rate:</span>
+                  <span>₹{selectedOption.pricePerDay}</span>
+                </div>
+                <div className="flex justify-between text-xs text-[#666666]">
+                  <span>Duration:</span>
+                  <span>{days} {days === 1 ? "Day" : "Days"}</span>
+                </div>
+                <div className="border-t border-slate-200 pt-2 flex justify-between font-heading font-bold text-base text-[#111111]">
+                  <span>Total Rental:</span>
+                  <span className="text-primary text-lg">₹{selectedOption.pricePerDay * days}</span>
+                </div>
+              </div>
+
+              {/* Customer Info */}
+              <div className="space-y-3">
+                <div>
+                  <Label htmlFor="name" className="text-xs font-heading font-semibold uppercase tracking-wider text-[#555555] mb-1 block">
+                    Your Name (Optional)
+                  </Label>
+                  <Input
+                    id="name"
+                    placeholder="Enter your name"
+                    value={name}
+                    onChange={e => setName(e.target.value)}
+                    className="rounded-lg text-sm"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="phone" className="text-xs font-heading font-semibold uppercase tracking-wider text-[#555555] mb-1 block">
+                    Phone Number (Optional)
+                  </Label>
+                  <Input
+                    id="phone"
+                    placeholder="Enter your phone number"
+                    value={phone}
+                    onChange={e => setPhone(e.target.value)}
+                    className="rounded-lg text-sm"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="notes" className="text-xs font-heading font-semibold uppercase tracking-wider text-[#555555] mb-1 block">
+                    Additional Notes / Rider Height
+                  </Label>
+                  <Textarea
+                    id="notes"
+                    placeholder="e.g. Rider height, helmet required, weekend trip..."
+                    value={notes}
+                    onChange={e => setNotes(e.target.value)}
+                    className="rounded-lg text-sm"
+                    rows={2}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          <DialogFooter className="gap-2 sm:gap-0 pt-2">
+            <Button
+              variant="outline"
+              onClick={() => setIsDialogOpen(false)}
+              className="rounded-lg"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleDialogWhatsAppSubmit}
+              className="bg-[#25D366] hover:bg-[#20ba5a] text-white font-heading font-bold uppercase tracking-wider text-xs rounded-lg gap-1.5"
+            >
+              <MessageCircle className="w-4 h-4 fill-current" />
+              Send Enquiry via WhatsApp
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
 
 export default RentalBikes;
-
