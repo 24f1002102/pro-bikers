@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase, ServiceRequest } from "@/lib/supabase";
+import { logAdminActivity } from "@/lib/activityLogger";
 import { toast } from "sonner";
 import {
   Loader2,
@@ -100,6 +101,9 @@ const ServicesManagement = () => {
       if (error) throw error;
 
       toast.success(`Status updated to ${newStatus}`);
+      const targetReq = requests.find((r) => r.id === id);
+      const nameLabel = targetReq ? `for customer "${targetReq.customer_name}" (${targetReq.bike_brand} ${targetReq.bike_model})` : `ID ${id}`;
+      await logAdminActivity("UPDATE_SERVICE", `Updated service request status to "${newStatus}" ${nameLabel}`);
       setRequests((prev) =>
         prev.map((r) => (r.id === id ? { ...r, status: newStatus as any } : r))
       );

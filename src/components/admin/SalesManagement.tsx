@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase, DbProduct } from "@/lib/supabase";
+import { logAdminActivity } from "@/lib/activityLogger";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -130,6 +131,7 @@ const SalesManagement = () => {
       toast.error("Failed to add product to sale");
     } else {
       toast.success(`${selected.name} added to sale at ${pct}% off!`);
+      await logAdminActivity("CREATE_SALE", `Added product "${selected.name}" to sale with ${pct}% discount (Sale Price: ₹${salePrice})`);
       setSelected(null);
       setOfferPercent("");
       fetchSaleProducts();
@@ -158,7 +160,9 @@ const SalesManagement = () => {
     if (error) {
       toast.error("Failed to remove sale");
     } else {
-      toast.success(`Sale removed from ${product.name}. Price restored.`);
+      toast.success("Sale removed successfully");
+      await logAdminActivity("DELETE_SALE", `Removed product "${product.name}" from sale, restored original price to ₹${restoredPrice}`);
+      fetchSaleProducts();
       setSaleProducts((prev) => prev.filter((p) => p.id !== product.id));
     }
     setRemovingId(null);

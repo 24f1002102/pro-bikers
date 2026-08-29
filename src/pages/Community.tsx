@@ -15,7 +15,6 @@ import {
   Clock,
   Compass,
   MapPin,
-  Map,
   Shield,
   Activity,
   Heart,

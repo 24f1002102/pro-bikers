@@ -247,7 +247,7 @@ const Shop = () => {
     const scoredItems = [...bikes, ...products, ...dbProducts].map(item => {
       // Default: if no search query, relevance is 1 and all match
       if (!searchQuery.trim()) {
-        const isBike = item.type === "bike" || !item.type; // fallback for hardcoded bikes
+        const isBike = (item as any).type === "bike" || !(item as any).type; // fallback for hardcoded bikes
         return {
           item,
           relevance: 1,

@@ -19,6 +19,7 @@ import {
   Star,
   Wrench,
   Calendar,
+  ClipboardList,
 } from "lucide-react";
 import ProductsManagement from "@/components/admin/ProductsManagement";
 import SalesManagement from "@/components/admin/SalesManagement";
@@ -27,8 +28,9 @@ import QueriesManagement from "@/components/admin/QueriesManagement";
 import ReviewsManagement from "@/components/admin/ReviewsManagement";
 import ServicesManagement from "@/components/admin/ServicesManagement";
 import EventsManagement from "@/components/admin/EventsManagement";
+import LogsManagement from "@/components/admin/LogsManagement";
 
-type Section = "overview" | "products" | "sales" | "orders" | "queries" | "reviews" | "services" | "events";
+type Section = "overview" | "products" | "sales" | "orders" | "queries" | "reviews" | "services" | "events" | "logs";
 
 interface Stats {
   products: number;
@@ -47,6 +49,7 @@ const NAV = [
   { id: "queries" as Section, label: "Queries", icon: MessageSquare },
   { id: "reviews" as Section, label: "Reviews", icon: Star },
   { id: "events" as Section, label: "Community Events", icon: Calendar },
+  { id: "logs" as Section, label: "Activity Logs", icon: ClipboardList },
 ];
 
 const AdminDashboard = () => {
@@ -66,21 +69,26 @@ const AdminDashboard = () => {
 
   const fetchStats = async () => {
     setLoadingStats(true);
-    const [productsRes, salesRes, ordersRes, queriesRes, servicesRes] = await Promise.all([
-      supabase.from("db_products").select("id", { count: "exact" }),
-      supabase.from("sales").select("id", { count: "exact" }).eq("is_active", true),
-      supabase.from("orders").select("id", { count: "exact" }).neq("order_status", "delivered"),
-      supabase.from("product_queries").select("id", { count: "exact" }).eq("status", "pending"),
-      supabase.from("service_requests").select("id", { count: "exact" }).neq("status", "delivered"),
-    ]);
-    setStats({
-      products: productsRes.count ?? 0,
-      activeSales: salesRes.count ?? 0,
-      pendingOrders: ordersRes.count ?? 0,
-      openQueries: queriesRes.count ?? 0,
-      pendingServices: servicesRes.count ?? 0,
-    });
-    setLoadingStats(false);
+    try {
+      const [productsRes, salesRes, ordersRes, queriesRes, servicesRes] = await Promise.allSettled([
+        supabase.from("db_products").select("id", { count: "exact", head: true }),
+        supabase.from("sales").select("id", { count: "exact", head: true }).eq("is_active", true),
+        supabase.from("orders").select("id", { count: "exact", head: true }).neq("order_status", "delivered"),
+        supabase.from("product_queries").select("id", { count: "exact", head: true }).eq("status", "pending"),
+        supabase.from("service_requests").select("id", { count: "exact", head: true }).neq("status", "delivered"),
+      ]);
+      setStats({
+        products: (productsRes.status === "fulfilled" ? productsRes.value.count : 0) ?? 0,
+        activeSales: (salesRes.status === "fulfilled" ? salesRes.value.count : 0) ?? 0,
+        pendingOrders: (ordersRes.status === "fulfilled" ? ordersRes.value.count : 0) ?? 0,
+        openQueries: (queriesRes.status === "fulfilled" ? queriesRes.value.count : 0) ?? 0,
+        pendingServices: (servicesRes.status === "fulfilled" ? servicesRes.value.count : 0) ?? 0,
+      });
+    } catch (err) {
+      console.error("Failed to fetch stats:", err);
+    } finally {
+      setLoadingStats(false);
+    }
   };
 
   const handleLogout = () => {
@@ -202,6 +210,7 @@ const AdminDashboard = () => {
           {section === "queries" && <QueriesManagement />}
           {section === "reviews" && <ReviewsManagement />}
           {section === "events" && <EventsManagement />}
+          {section === "logs" && <LogsManagement />}
         </main>
       </div>
     </div>

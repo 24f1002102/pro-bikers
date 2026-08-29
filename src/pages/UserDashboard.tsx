@@ -70,7 +70,7 @@ const UserDashboard = () => {
 
     const fetchData = async (email: string, userId: string) => {
         try {
-            const [enquiryRes, orderRes, servicesRes] = await Promise.all([
+            const [enquiryRes, orderRes, servicesRes] = await Promise.allSettled([
                 supabase
                     .from("enquiries")
                     .select("*")
@@ -87,16 +87,18 @@ const UserDashboard = () => {
                     .eq("customer_email", email)
                     .order("created_at", { ascending: false }),
             ]);
-            if (enquiryRes.error) throw enquiryRes.error;
-            if (orderRes.error && orderRes.error.code !== "42703" && !orderRes.error.message?.includes("user_id")) throw orderRes.error;
-            if (servicesRes.error) throw servicesRes.error;
 
-            setEnquiries(enquiryRes.data || []);
-            setOrders(orderRes.data || []);
-            setServiceRequests(servicesRes.data || []);
+            if (enquiryRes.status === "fulfilled" && !enquiryRes.value.error) {
+                setEnquiries(enquiryRes.value.data || []);
+            }
+            if (orderRes.status === "fulfilled" && !orderRes.value.error) {
+                setOrders(orderRes.value.data || []);
+            }
+            if (servicesRes.status === "fulfilled" && !servicesRes.value.error) {
+                setServiceRequests(servicesRes.value.data || []);
+            }
         } catch (error) {
             console.error("Error fetching data:", error);
-            toast.error("Failed to load your profile data.");
         } finally {
             setLoading(false);
         }

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase, ProductQuery } from "@/lib/supabase";
+import { logAdminActivity } from "@/lib/activityLogger";
 import { sendReplyEmail } from "@/lib/emailjs";
 import { toast } from "sonner";
 import { Loader2, MessageSquare, Send, CheckCircle2, Clock, ChevronDown, ChevronUp } from "lucide-react";
@@ -66,6 +67,7 @@ const QueriesManagement = () => {
     }
 
     toast.success("Reply sent!");
+    await logAdminActivity("REPLY_QUERY", `Replied to query from "${query.customer_name}" about "${query.product_name}"`);
     setQueries((prev) =>
       prev.map((q) =>
         q.id === query.id

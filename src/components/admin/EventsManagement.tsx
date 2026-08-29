@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { supabase, CommunityEvent } from "@/lib/supabase";
 import { uploadFileToSupabase } from "@/lib/upload";
+import { logAdminActivity } from "@/lib/activityLogger";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Loader2, Trash2, Calendar, Upload } from "lucide-react";
@@ -57,7 +58,7 @@ const EventsManagement = () => {
     setUploadingImage(true);
     try {
       const bannerUrl = await uploadFileToSupabase(file, "events");
-      setBannerImage(bannerUrl);
+      setBannerImage(bannerUrl.url);
       toast.success("Event banner uploaded successfully");
     } catch (err: any) {
       console.error(err);
@@ -110,6 +111,7 @@ const EventsManagement = () => {
       localStorage.setItem("community_events", JSON.stringify(updatedEvents));
 
       toast.success("Event created successfully!");
+      await logAdminActivity("CREATE_EVENT", `Created community event "${name}"`);
       setName("");
       setBannerImage("");
       setDescription("");
@@ -149,6 +151,9 @@ const EventsManagement = () => {
       if (error) throw error;
 
       toast.success("Event removed successfully from Supabase.");
+      const deletedEvent = events.find((ev) => ev.id === id);
+      const eventLabel = deletedEvent ? `"${deletedEvent.name}"` : `ID ${id}`;
+      await logAdminActivity("DELETE_EVENT", `Deleted community event ${eventLabel}`);
       setEvents((prev) => prev.filter((ev) => ev.id !== id));
     } catch (err: any) {
       console.warn("Failed to delete from Supabase. Deleting from localStorage.", err);

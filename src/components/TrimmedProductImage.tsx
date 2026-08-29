@@ -14,14 +14,21 @@ const RGB_THRESHOLD = 253;
 const isBackgroundPixel = (r: number, g: number, b: number, a: number) =>
   a <= ALPHA_THRESHOLD || (r >= RGB_THRESHOLD && g >= RGB_THRESHOLD && b >= RGB_THRESHOLD);
 
-const TrimmedProductImage = ({ src, alt, className, style, zoomOnDoubleClick = false }: TrimmedProductImageProps) => {
+const TrimmedProductImage = ({
+  src,
+  alt,
+  className,
+  style,
+  zoomOnDoubleClick = false,
+}: TrimmedProductImageProps) => {
   const [displaySrc, setDisplaySrc] = useState(src);
+  const [hasError, setHasError] = useState(false);
 
   // Zoom & Drag State
   const [isZoomed, setIsZoomed] = useState(false);
   const [zoomOrigin, setZoomOrigin] = useState({ x: 50, y: 50 });
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
-  const [isDraggingState, setIsDraggingState] = useState(false); // To trigger cursor updates during dragging
+  const [isDraggingState, setIsDraggingState] = useState(false);
 
   const dragStartRef = useRef({ x: 0, y: 0 });
   const isDraggingRef = useRef(false);
@@ -32,13 +39,18 @@ const TrimmedProductImage = ({ src, alt, className, style, zoomOnDoubleClick = f
     let objectUrlToRevoke: string | null = null;
 
     setDisplaySrc(src);
-
-    // Reset zoom state when src changes
+    setHasError(false);
     setIsZoomed(false);
     setDragOffset({ x: 0, y: 0 });
 
+    if (!src || typeof src !== "string") return;
+
+    // If it's a data URL or local URL or external URL, attempt trimming gracefully
     const image = new Image();
-    image.crossOrigin = "anonymous";
+    // Don't set crossOrigin for data URLs to avoid canvas taint false-positives
+    if (!src.startsWith("data:")) {
+      image.crossOrigin = "anonymous";
+    }
 
     image.onload = () => {
       try {
@@ -120,7 +132,7 @@ const TrimmedProductImage = ({ src, alt, className, style, zoomOnDoubleClick = f
           0,
           0,
           cropWidth,
-          cropHeight,
+          cropHeight
         );
 
         const trimmedDataUrl = trimmedCanvas.toDataURL("image/png");
@@ -132,6 +144,7 @@ const TrimmedProductImage = ({ src, alt, className, style, zoomOnDoubleClick = f
         objectUrlToRevoke = trimmedDataUrl.startsWith("blob:") ? trimmedDataUrl : null;
         setDisplaySrc(trimmedDataUrl);
       } catch {
+        // Fallback silently to original src on any CORS or canvas restriction
         if (isMounted) {
           setDisplaySrc(src);
         }
@@ -154,7 +167,9 @@ const TrimmedProductImage = ({ src, alt, className, style, zoomOnDoubleClick = f
     };
   }, [src]);
 
-  const handleDoubleSelect = (e: React.MouseEvent<HTMLDivElement> | React.TouchEvent<HTMLDivElement>) => {
+  const handleDoubleSelect = (
+    e: React.MouseEvent<HTMLDivElement> | React.TouchEvent<HTMLDivElement>
+  ) => {
     if (!zoomOnDoubleClick) return;
     e.preventDefault();
     if (isZoomed) {
@@ -215,6 +230,16 @@ const TrimmedProductImage = ({ src, alt, className, style, zoomOnDoubleClick = f
     setIsDraggingState(false);
   };
 
+  if (hasError || !displaySrc) {
+    return (
+      <div className="w-full h-full flex flex-col items-center justify-center text-[#ccc]">
+        <span className="text-[12px] font-heading font-black uppercase tracking-widest text-[#999] opacity-50">
+          Image Not Available
+        </span>
+      </div>
+    );
+  }
+
   return (
     <div
       className={`relative w-full h-full overflow-hidden flex items-center justify-center ${
@@ -272,6 +297,7 @@ const TrimmedProductImage = ({ src, alt, className, style, zoomOnDoubleClick = f
         }}
         loading="eager"
         draggable={false}
+        onError={() => setHasError(true)}
       />
     </div>
   );

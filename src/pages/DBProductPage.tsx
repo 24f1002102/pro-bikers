@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import PageShell from "@/components/PageShell";
 import { supabase, DbProduct } from "@/lib/supabase";
+import { bikes } from "@/data/bikes";
 import { useCart } from "@/contexts/CartContext";
 import ReviewSection from "@/components/ReviewSection";
 import { DbProductCard } from "@/components/DbProductCard";
@@ -49,38 +50,146 @@ const DBProductPage = () => {
     window.scrollTo({ top: 0, behavior: "instant" });
     const fetchProduct = async () => {
       setLoading(true);
-      const { data, error } = await supabase
-        .from("db_products")
-        .select("*")
-        .eq("id", id)
-        .eq("is_active", true)
-        .maybeSingle();
-      if (error || !data) {
-        toast.error("Product not found");
-        navigate("/shop");
-      } else {
-        setProduct(data);
-        if (data.size) setSelectedSize(data.size.split(" / ")[0]);
-        // fetch similar
-        const { data: sim } = await supabase
+
+      // Check static bikes first if numeric ID
+      const numId = parseInt(id || "");
+      if (!isNaN(numId)) {
+        const foundBike = bikes.find(b => b.id === numId);
+        if (foundBike) {
+          const converted: DbProduct = {
+            id: String(foundBike.id),
+            name: foundBike.name,
+            brand: foundBike.brand,
+            category: foundBike.category,
+            type: "bike",
+            price: foundBike.price,
+            original_price: foundBike.originalPrice,
+            description: foundBike.description || `${foundBike.brand} ${foundBike.name} high-performance bicycle.`,
+            images: foundBike.images?.length ? foundBike.images : [foundBike.image],
+            specifications: foundBike.specifications || {
+              "Wheel Size": foundBike.wheelSize,
+              "Frame": foundBike.frameMaterial,
+              "Groupset": foundBike.groupset,
+              "Gears": foundBike.gears,
+              "Brakes": foundBike.brakeType
+            },
+            stock_quantity: 5,
+            stock_status: foundBike.stockStatus || "In Stock",
+            tag: foundBike.tag,
+            size: foundBike.size,
+            color: foundBike.color,
+            is_active: true,
+            on_sale: Boolean(foundBike.originalPrice && foundBike.originalPrice > foundBike.price)
+          };
+          setProduct(converted);
+          if (converted.size) setSelectedSize(String(converted.size).split(" / ")[0]);
+          setLoading(false);
+          return;
+        }
+      }
+
+      // Fetch from Supabase db_products
+      try {
+        const { data, error } = await supabase
           .from("db_products")
           .select("*")
-          .eq("is_active", true)
-          .eq("type", data.type)
-          .eq("category", data.category)
-          .neq("id", data.id)
-          .limit(4);
-        setSimilarProducts(sim || []);
+          .eq("id", id)
+          .maybeSingle();
+
+        if (error || !data) {
+          toast.error("Product not found");
+          navigate("/shop");
+        } else {
+          setProduct(data);
+          if (data.size) setSelectedSize(String(data.size).split(" / ")[0]);
+          // fetch similar
+          const { data: sim } = await supabase
+            .from("db_products")
+            .select("*")
+            .eq("type", data.type)
+            .neq("id", data.id)
+            .limit(4);
+          setSimilarProducts(sim || []);
+        }
+      } catch (e) {
+        console.error(e);
+        toast.error("Failed to load product");
+        navigate("/shop");
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     };
     if (id) fetchProduct();
   }, [id, navigate]);
 
+  // Safely normalize images array
+  const images: string[] = useMemo(() => {
+    if (!product) return [];
+    const raw = product.images as any;
+    if (Array.isArray(raw)) {
+      return raw.filter((img) => typeof img === "string" && img.trim().length > 0);
+    }
+    if (typeof raw === "string" && raw.trim().length > 0) {
+      const str = raw.trim();
+      if (str.startsWith("[") && str.endsWith("]")) {
+        try {
+          const parsed = JSON.parse(str);
+          if (Array.isArray(parsed)) return parsed.filter(Boolean);
+        } catch {
+          // ignore
+        }
+      }
+      if (str.startsWith("{") && str.endsWith("}")) {
+        const parts = str
+          .slice(1, -1)
+          .split(",")
+          .map((p) => p.replace(/^"|"$/g, "").trim())
+          .filter(Boolean);
+        if (parts.length > 0) return parts;
+      }
+      return [str];
+    }
+    return [];
+  }, [product]);
+
+  // Safely parse specifications if it is JSON or object
+  const specsObj = useMemo(() => {
+    if (!product || !product.specifications) return {};
+    const specs = product.specifications;
+    if (typeof specs === "object" && !Array.isArray(specs)) {
+      return specs;
+    }
+    if (typeof specs === "string") {
+      try {
+        const parsed = JSON.parse(specs);
+        if (typeof parsed === "object" && !Array.isArray(parsed)) {
+          return parsed;
+        }
+      } catch {}
+    }
+    return {};
+  }, [product]);
+
+  const allSpecs = useMemo(() => Object.entries(specsObj), [specsObj]);
+
+  const keyFeatures = useMemo(() => {
+    const keyFeaturesEntry = allSpecs.find(([k]) => k === "Key Features");
+    if (!keyFeaturesEntry) return [];
+    const val = keyFeaturesEntry[1];
+    if (typeof val === "string") {
+      return val.split("|").map((f) => f.trim()).filter(Boolean);
+    }
+    if (Array.isArray(val)) {
+      return val.map((f) => String(f).trim()).filter(Boolean);
+    }
+    return [];
+  }, [allSpecs]);
+
+  const specs = useMemo(() => allSpecs.filter(([k]) => k !== "Key Features"), [allSpecs]);
+
   const handleAddToCart = () => {
     if (!product) return;
     const numId = hashId(product.id!);
-    const images = product.images.length > 0 ? product.images : [];
     addItem({
       id: numId,
       name: product.name,
@@ -109,20 +218,22 @@ const DBProductPage = () => {
 
   if (!product) return null;
 
-  const images = product.images.length > 0 ? product.images : [];
-  const sizes = product.size ? product.size.split(" / ") : [];
-  const allSpecs = Object.entries(product.specifications || {});
-  const keyFeaturesEntry = allSpecs.find(([k]) => k === "Key Features");
-  const keyFeatures = keyFeaturesEntry
-    ? keyFeaturesEntry[1].split("|").map((f) => f.trim()).filter(Boolean)
-    : [];
-  const specs = allSpecs.filter(([k]) => k !== "Key Features");
+  const sizes = product.size ? String(product.size).split(" / ") : [];
+
+  const renderSpecValue = (val: any) => {
+    if (val === null || val === undefined) return "";
+    if (typeof val === "object") {
+      return JSON.stringify(val);
+    }
+    return String(val);
+  };
+
   const discount = product.original_price && product.original_price > product.price
     ? Math.round(((product.original_price - product.price) / product.price) * 100)
     : null;
+  const categoryLabel = product.category || product.type || "Product";
   const typeLabel = product.type === "bike" ? "Bikes" : product.type === "component" ? "Components" : product.type === "apparel" ? "Apparels" : "Accessories";
   const viewAllLink = product.type === "bike" ? "/shop" : product.type === "component" ? "/components" : product.type === "apparel" ? "/apparels" : "/accessories";
-
 
   return (
     <PageShell>
@@ -130,7 +241,7 @@ const DBProductPage = () => {
       <div className="container mx-auto px-4 md:px-6 pt-5">
         <button
           onClick={() => navigate(-1)}
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" /> Back
         </button>
@@ -150,7 +261,7 @@ const DBProductPage = () => {
                       onClick={() => setCurrentImg(idx)}
                       className={`product-thumbnail ${idx === currentImg ? "active" : ""}`}
                     >
-                      <img src={img} alt={`View ${idx + 1}`} />
+                      <img src={img} alt={`View ${idx + 1}`} className="w-full h-full object-contain" />
                     </div>
                   ))}
                 </div>
@@ -170,7 +281,7 @@ const DBProductPage = () => {
                     -{discount}%
                   </span>
                 )}
-                {images.length > 0 ? (
+                {images.length > 0 && images[currentImg] ? (
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={currentImg}
@@ -182,9 +293,8 @@ const DBProductPage = () => {
                     >
                       <TrimmedProductImage
                         src={images[currentImg]}
-                        alt={product.name}
+                        alt={product.name || "Product"}
                         className="product-main-image"
-                        style={{ mixBlendMode: 'multiply' }}
                       />
                     </motion.div>
                   </AnimatePresence>
@@ -364,7 +474,7 @@ const DBProductPage = () => {
                     {specs.map(([key, val]) => (
                       <div className="product-spec-row" key={key}>
                         <span className="product-spec-label">{key}</span>
-                        <span className="product-spec-value">{val}</span>
+                        <span className="product-spec-value">{renderSpecValue(val)}</span>
                       </div>
                     ))}
                   </div>

@@ -57,7 +57,7 @@ const ApparelAccessoryPage = () => {
   // Set default size and scroll to top once product is loaded
   useEffect(() => {
     if (product) {
-      const sizes = product.size.split(" / ");
+      const sizes = (product.size || "Standard").split(" / ");
       setSelectedSize(sizes[0]);
       window.scrollTo({ top: 0, behavior: "instant" });
     }
@@ -82,9 +82,9 @@ const ApparelAccessoryPage = () => {
       id: product.id,
       name: product.name,
       brand: product.brand,
-      image: product.image,
-      color: product.color,
-      size: selectedSize || product.size.split(" / ")[0],
+      image: product.image || (images[0] || ""),
+      color: product.color || "Default",
+      size: selectedSize || (product.size ? product.size.split(" / ")[0] : "Standard"),
     });
     
     // Update quantity in the cart if more than 1 is selected
@@ -228,7 +228,7 @@ const ApparelAccessoryPage = () => {
                   <div className="option-group">
                     <span className="option-label block tracking-[0.25em]">S I Z E</span>
                     <div className="size-selector">
-                      {product.size.split(" / ").map((s) => (
+                      {(product.size || "Standard").split(" / ").map((s) => (
                         <button
                           key={s}
                           onClick={() => setSelectedSize(s)}
@@ -453,7 +453,7 @@ const ApparelAccessoryPage = () => {
               <div className="flex items-center gap-2 mr-2 sticky-size">
                 <span className="text-[11px] font-semibold uppercase text-[#666] tracking-wider hidden md:inline">Size:</span>
                 <span className="bg-[#f0f4f8] text-[#0b0f14] text-xs font-semibold px-3 py-1.5 rounded-lg border border-[#e5eaf0]">
-                  {selectedSize || product.size.split(" / ")[0]}
+                  {selectedSize || (product.size ? product.size.split(" / ")[0] : "Standard")}
                 </span>
               </div>
 

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase, ProductReview } from "@/lib/supabase";
+import { logAdminActivity } from "@/lib/activityLogger";
 import { sendReplyEmail } from "@/lib/emailjs";
 import { toast } from "sonner";
 import { Star, Loader2, Send, RefreshCw } from "lucide-react";
@@ -68,6 +69,7 @@ const ReviewsManagement = () => {
     }
 
     toast.success("Reply sent!");
+    await logAdminActivity("REPLY_REVIEW", `Replied to review by "${review.customer_name}" on product "${review.product_name}" (Rating: ${review.rating} Stars)`);
     setReplyText((r) => ({ ...r, [review.id!]: "" }));
     setSending((s) => ({ ...s, [review.id!]: false }));
     fetchReviews();

@@ -193,14 +193,15 @@ const BikeServicing = () => {
       const uploadedPhotos: string[] = [];
       // 1. Upload photos (Supabase storage or Base64 fallback)
       for (const file of formData.bikePhotos) {
-        const photoUrl = await uploadFileToSupabase(file, "services");
-        uploadedPhotos.push(photoUrl);
+        const uploadRes = await uploadFileToSupabase(file, "services");
+        uploadedPhotos.push(uploadRes.url);
       }
 
       // 2. Upload invoice if any
       let uploadedInvoiceUrl = "";
       if (formData.invoice) {
-        uploadedInvoiceUrl = await uploadFileToSupabase(formData.invoice, "services");
+        const uploadRes = await uploadFileToSupabase(formData.invoice, "services");
+        uploadedInvoiceUrl = uploadRes.url;
       }
 
       // 3. Save service request

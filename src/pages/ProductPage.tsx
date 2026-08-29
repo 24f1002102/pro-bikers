@@ -4,8 +4,9 @@ import TrimmedProductImage from "@/components/TrimmedProductImage";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/contexts/CartContext";
 import { useAuth } from "@/contexts/AuthContext";
-import { bikes, bikeCategories } from "@/data/bikes";
+import { bikes, Bike, bikeCategories } from "@/data/bikes";
 import { BikeCard } from "@/components/BikeCard";
+import { supabase, DbProduct } from "@/lib/supabase";
 import {
   ShoppingBag,
   ArrowRight,
@@ -20,19 +21,128 @@ import {
   Plus,
   Minus,
   X,
+  Loader2,
 } from "lucide-react";
 import { useState, useMemo, useEffect } from "react";
 import { Navigate, useNavigate, useParams, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 
+const hashId = (id: string) =>
+  Math.abs(id.split("").reduce((a, c) => a + c.charCodeAt(0), 0)) % 900000 + 100000;
+
 const ProductPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { addItem, updateQuantity } = useCart();
-  const { user, loading: authLoading } = useAuth();
+  const { user } = useAuth();
 
-  const bike = bikes.find((b) => b.id === parseInt(id || "0"));
-  const images: string[] = bike?.images?.length ? bike.images : bike ? [bike.image] : [];
+  const staticBike = useMemo(() => {
+    const numId = parseInt(id || "0");
+    return bikes.find((b) => b.id === numId || String(b.id) === id);
+  }, [id]);
+
+  const [dbBike, setDbBike] = useState<Bike | null>(null);
+  const [loadingDb, setLoadingDb] = useState(false);
+
+  useEffect(() => {
+    if (!staticBike && id) {
+      const fetchDbBike = async () => {
+        setLoadingDb(true);
+        try {
+          const { data, error } = await supabase
+            .from("db_products")
+            .select("*")
+            .eq("id", id)
+            .maybeSingle();
+
+          if (data && !error) {
+            let bikeImages: string[] = [];
+            if (Array.isArray(data.images)) {
+              bikeImages = data.images.filter(Boolean);
+            } else if (typeof data.images === "string" && data.images.trim()) {
+              const str = data.images.trim();
+              if (str.startsWith("[") && str.endsWith("]")) {
+                try {
+                  const parsed = JSON.parse(str);
+                  if (Array.isArray(parsed)) bikeImages = parsed.filter(Boolean);
+                } catch {}
+              } else if (str.startsWith("{") && str.endsWith("}")) {
+                const parts = str
+                  .slice(1, -1)
+                  .split(",")
+                  .map((p) => p.replace(/^"|"$/g, "").trim())
+                  .filter(Boolean);
+                if (parts.length > 0) bikeImages = parts;
+              } else {
+                bikeImages = [str];
+              }
+            }
+
+            const converted: Bike = {
+              id: hashId(data.id || "0"),
+              name: data.name,
+              brand: data.brand,
+              price: data.price,
+              originalPrice: data.original_price,
+              category: data.category as any,
+              bikeType: data.category,
+              wheelSize: data.specifications?.["Wheel Size"] || data.specifications?.["wheels"] || "700c",
+              brakeType: data.specifications?.["Brakes"] || data.specifications?.["braking"] || "Disc Brakes",
+              frameMaterial: data.specifications?.["Frame"] || data.specifications?.["frame"] || "Alloy",
+              groupset: data.specifications?.["Groupset"] || data.specifications?.["drivetrain"] || "Shimano",
+              gears: data.specifications?.["Gears"] || data.specifications?.["shifters"] || "16 Speed",
+              color: data.color || "Standard",
+              size: data.size || "M",
+              image: bikeImages[0] || "",
+              images: bikeImages,
+              stockStatus: (data.stock_status || "In Stock") as any,
+              tag: data.tag,
+              description: data.description,
+              specifications: data.specifications,
+              rating: 5,
+              reviews: 3,
+            };
+            setDbBike(converted);
+          }
+        } catch (e) {
+          console.error(e);
+        } finally {
+          setLoadingDb(false);
+        }
+      };
+      fetchDbBike();
+    }
+  }, [staticBike, id]);
+
+  const bike = staticBike || dbBike;
+  
+  const images: string[] = useMemo(() => {
+    if (!bike) return [];
+    const raw = bike.images as any;
+    if (Array.isArray(raw)) {
+      return raw.filter((img) => typeof img === "string" && img.trim().length > 0);
+    }
+    if (typeof raw === "string" && raw.trim().length > 0) {
+      const str = raw.trim();
+      if (str.startsWith("[") && str.endsWith("]")) {
+        try {
+          const parsed = JSON.parse(str);
+          if (Array.isArray(parsed)) return parsed.filter(Boolean);
+        } catch {}
+      }
+      if (str.startsWith("{") && str.endsWith("}")) {
+        const parts = str
+          .slice(1, -1)
+          .split(",")
+          .map((p) => p.replace(/^"|"$/g, "").trim())
+          .filter(Boolean);
+        if (parts.length > 0) return parts;
+      }
+      return [str];
+    }
+    if (bike.image) return [bike.image];
+    return [];
+  }, [bike]);
   
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedSize, setSelectedSize] = useState("");
@@ -58,7 +168,7 @@ const ProductPage = () => {
   // Set default size and scroll to top once bike is loaded
   useEffect(() => {
     if (bike) {
-      const sizes = bike.size.split(" / ");
+      const sizes = (bike.size || "M").split(" / ");
       setSelectedSize(sizes[0]);
       window.scrollTo({ top: 0, behavior: "instant" });
     }
@@ -83,9 +193,11 @@ const ProductPage = () => {
       id: bike.id,
       name: bike.name,
       brand: bike.brand,
-      image: bike.image,
-      color: bike.color,
-      size: selectedSize || bike.size.split(" / ")[0],
+      image: bike.image || (images[0] || ""),
+      color: bike.color || "Default",
+      size: selectedSize || (bike.size ? bike.size.split(" / ")[0] : "Standard"),
+      price: bike.price,
+      dbProductId: !staticBike && id ? id : undefined,
     });
     
     // Update quantity in the cart if more than 1 is selected
@@ -124,14 +236,28 @@ const ProductPage = () => {
   const specifications = useMemo(() => {
     if (!bike) return [];
     const list: { label: string; value: string }[] = [];
-    const addIfExist = (label: string, val: string | undefined) => {
-      if (val) list.push({ label, value: val });
+    const addIfExist = (label: string, val: any) => {
+      if (val !== null && val !== undefined) {
+        if (typeof val === "object") {
+          list.push({ label, value: JSON.stringify(val) });
+        } else {
+          list.push({ label, value: String(val) });
+        }
+      }
     };
 
     if (bike.specifications) {
-      Object.entries(bike.specifications).forEach(([k, v]) => {
-        addIfExist(k, v);
-      });
+      let specsObj = bike.specifications;
+      if (typeof specsObj === "string") {
+        try {
+          specsObj = JSON.parse(specsObj);
+        } catch {}
+      }
+      if (typeof specsObj === "object" && specsObj !== null) {
+        Object.entries(specsObj).forEach(([k, v]) => {
+          addIfExist(k, v);
+        });
+      }
     } else {
       addIfExist("Intended Use", bike.bikeType);
       addIfExist("Wheel Size", bike.wheelSize);
@@ -148,29 +274,44 @@ const ProductPage = () => {
   const components = useMemo(() => {
     if (!bike) return [];
     const list: { label: string; value: string }[] = [];
-    const addIfExist = (label: string, val: string | undefined) => {
-      if (val) list.push({ label, value: val });
+    const addIfExist = (label: string, val: any) => {
+      if (val !== null && val !== undefined) {
+        if (typeof val === "object") {
+          list.push({ label, value: JSON.stringify(val) });
+        } else {
+          list.push({ label, value: String(val) });
+        }
+      }
     };
 
     if (bike.components) {
-      Object.entries(bike.components).forEach(([k, v]) => {
-        addIfExist(k, v);
-      });
+      let compsObj = bike.components;
+      if (typeof compsObj === "string") {
+        try {
+          compsObj = JSON.parse(compsObj);
+        } catch {}
+      }
+      if (typeof compsObj === "object" && compsObj !== null) {
+        Object.entries(compsObj).forEach(([k, v]) => {
+          addIfExist(k, v);
+        });
+      }
     } else {
-      addIfExist("Frame", `${bike.brand} custom ${bike.frameMaterial.toLowerCase()} frame`);
-      addIfExist("Drivetrain", `${bike.groupset} components`);
-      addIfExist("Shifters", `${bike.gears} integrated gearing`);
-      addIfExist("Brakes", bike.brakeType);
-      addIfExist("Wheels", `${bike.wheelSize} double-wall alloy rims`);
+      addIfExist("Frame", `${bike.brand} custom ${(bike.frameMaterial || "alloy").toLowerCase()} frame`);
+      addIfExist("Drivetrain", `${bike.groupset || "Shimano"} components`);
+      addIfExist("Shifters", `${bike.gears || "16 Speed"} integrated gearing`);
+      addIfExist("Brakes", bike.brakeType || "Disc Brakes");
+      addIfExist("Wheels", `${bike.wheelSize || "700c"} double-wall alloy rims`);
     }
     return list;
   }, [bike]);
 
-  if (authLoading) {
+  if (loadingDb) {
     return (
       <PageShell>
         <div className="min-h-[60vh] flex items-center justify-center text-muted-foreground font-body">
-          Loading...
+          <Loader2 className="w-8 h-8 animate-spin text-primary mr-3" />
+          Loading bike details...
         </div>
       </PageShell>
     );
@@ -178,36 +319,10 @@ const ProductPage = () => {
 
   if (!bike) return <Navigate to="/shop" />;
 
-  if (!user) {
-    return (
-      <PageShell>
-        <div className="min-h-[70vh] flex items-center justify-center px-4">
-          <div className="text-center max-w-sm">
-            <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-5">
-              <ShoppingBag className="w-8 h-8 text-primary" />
-            </div>
-            <h2 className="text-2xl font-heading font-bold mb-2">Sign in to Continue</h2>
-            <p className="text-muted-foreground font-body text-sm mb-6">
-              Create a free account or log in to browse product details and place orders.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <Button onClick={() => navigate(`/auth?redirect=/product/${id}`)}>
-                Sign In / Sign Up
-              </Button>
-              <Button variant="outline" onClick={() => navigate("/shop")}>
-                Back to Shop
-              </Button>
-            </div>
-          </div>
-        </div>
-      </PageShell>
-    );
-  }
-
-  const categoryLabel = bikeCategories.find((c) => c.key === bike.category)?.label || bike.bikeType;
+  const categoryLabel = (bike.category && bikeCategories.find((c) => c.key === bike.category)?.label) || bike.bikeType || "Bicycle";
 
   const stockStatus = bike.stockStatus || "In Stock";
-  const discount = bike.originalPrice
+  const discount = bike.originalPrice && bike.price && bike.originalPrice > bike.price
     ? Math.round(((bike.originalPrice - bike.price) / bike.originalPrice) * 100)
     : 0;
 
@@ -251,23 +366,29 @@ const ProductPage = () => {
                     -{discount}%
                   </span>
                 )}
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={currentIndex}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.2 }}
-                    className="w-full h-full flex items-center justify-center"
-                  >
-                    <TrimmedProductImage
-                      src={images[currentIndex]}
-                      alt={bike.name}
-                      className="product-main-image"
-                      style={{ mixBlendMode: 'multiply' }}
-                    />
-                  </motion.div>
-                </AnimatePresence>
+                {images.length > 0 && images[currentIndex] ? (
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={currentIndex}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.2 }}
+                      className="w-full h-full flex items-center justify-center"
+                    >
+                      <TrimmedProductImage
+                        src={images[currentIndex]}
+                        alt={bike.name || "Bike"}
+                        className="product-main-image"
+                        style={{ mixBlendMode: 'multiply' }}
+                      />
+                    </motion.div>
+                  </AnimatePresence>
+                ) : (
+                  <div className="w-full h-[400px] flex items-center justify-center text-gray-400">
+                    <span>No image available</span>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -283,8 +404,8 @@ const ProductPage = () => {
               
               {/* 3. Price + stock badge */}
               <div className="product-price-row">
-                <span className="product-price">₹{bike.price.toLocaleString("en-IN")}</span>
-                {bike.originalPrice && (
+                <span className="product-price">₹{(bike.price || 0).toLocaleString("en-IN")}</span>
+                {bike.originalPrice && bike.originalPrice > bike.price && (
                   <span className="text-xl text-[#999] line-through font-medium">
                     ₹{bike.originalPrice.toLocaleString("en-IN")}
                   </span>
@@ -296,7 +417,7 @@ const ProductPage = () => {
 
               {/* 4. Short description */}
               <p className="product-description">
-                The {bike.name} is engineered to deliver peak performance. Combining a robust {bike.frameMaterial.toLowerCase()} frame with a premium {bike.groupset} drivetrain, it provides an exceptionally responsive and comfortable ride on every journey.
+                {bike.description || `The ${bike.name} is engineered to deliver peak performance. Combining a robust ${(bike.frameMaterial || "alloy").toLowerCase()} frame with a premium ${bike.groupset || "Shimano"} drivetrain, it provides an exceptionally responsive and comfortable ride on every journey.`}
               </p>
 
               {/* PURCHASE PANEL */}
@@ -312,7 +433,7 @@ const ProductPage = () => {
                   <div className="option-group">
                     <span className="option-label block tracking-[0.25em]">S I Z E</span>
                     <div className="size-selector">
-                      {bike.size.split(" / ").map((s) => (
+                      {(bike.size || "Standard").split(" / ").map((s) => (
                         <button
                           key={s}
                           onClick={() => setSelectedSize(s)}
@@ -440,7 +561,7 @@ const ProductPage = () => {
               </h2>
               <div className="space-y-5">
                 {[
-                  { label: "Best For", val: `Performance ${bike.bikeType.toLowerCase()} riding, fitness, and daily exploration.` },
+                  { label: "Best For", val: `Performance ${(bike.bikeType || "cycling").toLowerCase()} riding, fitness, and daily exploration.` },
                   { label: "Rider Type", val: "Enthusiasts seeking a balanced blend of speed, comfort, and reliability." },
                   { label: "Terrain", val: "Optimized for road, tarmac, and light gravel paths depending on tire choice." },
                 ].map((item, i) => (
@@ -560,7 +681,7 @@ const ProductPage = () => {
             className="sticky-cart-bar"
           >
             <div className="sticky-product-info">
-              <img src={bike.image} alt={bike.name} />
+              <img src={bike.image || (images[0] || "")} alt={bike.name} />
               <div>
                 <span className="sticky-product-name block">{bike.name}</span>
                 <span className="sticky-product-brand block">{bike.brand}</span>
@@ -572,7 +693,7 @@ const ProductPage = () => {
               <div className="flex items-center gap-2 mr-2 sticky-size">
                 <span className="text-[11px] font-semibold uppercase text-[#666] tracking-wider hidden md:inline">Size:</span>
                 <span className="bg-[#f0f4f8] text-[#0b0f14] text-xs font-semibold px-3 py-1.5 rounded-lg border border-[#e5eaf0]">
-                  {selectedSize || bike.size.split(" / ")[0]}
+                  {selectedSize || (bike.size ? bike.size.split(" / ")[0] : "Standard")}
                 </span>
               </div>
 
@@ -597,7 +718,7 @@ const ProductPage = () => {
 
               <div className="flex items-center gap-3">
                 <span className="text-sm font-semibold text-[#0b0f14] mr-1 sticky-price">
-                  ₹{bike.price.toLocaleString("en-IN")}
+                  ₹{(bike.price || 0).toLocaleString("en-IN")}
                 </span>
                 <Button
                   onClick={handleAddToCart}

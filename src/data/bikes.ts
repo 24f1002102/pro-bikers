@@ -77,6 +77,7 @@ export interface Bike {
     components?: Record<string, string>;
     condition?: "new" | "used" | "restored";
     year?: number;
+    description?: string;
 }
 
 // ─────────────────────────────────────────────────────

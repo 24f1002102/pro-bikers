@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase, Order, OrderItem } from "@/lib/supabase";
+import { logAdminActivity } from "@/lib/activityLogger";
 import { toast } from "sonner";
 import { Loader2, ShoppingBag, CheckCircle2, Clock, ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -36,6 +37,9 @@ const OrdersManagement = () => {
       toast.error("Failed to update order status");
     } else {
       toast.success(`Order status updated to "${newStatus}"`);
+      const targetOrder = orders.find((o) => o.id === orderId);
+      const customerLabel = targetOrder ? `for customer "${targetOrder.customer_name}"` : `ID ${orderId}`;
+      await logAdminActivity("UPDATE_ORDER", `Updated order status to "${newStatus}" ${customerLabel}`);
       setOrders((prev) =>
         prev.map((o) => o.id === orderId ? { ...o, order_status: newStatus as any } : o)
       );

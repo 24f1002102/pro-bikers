@@ -148,9 +148,15 @@ const SalesPage = () => {
       if (selectedCategory === "demo-display") {
         matched = allCandidates.filter(({ item }) => item.price > 150000).slice(0, 3);
       } else if (selectedCategory === "special-offers" || selectedCategory === "clearance") {
-        matched = allCandidates.filter(({ item }) => (item.originalPrice && item.originalPrice > item.price) || (item.original_price && item.original_price > item.price));
+        matched = allCandidates.filter(({ item }) => {
+          const itemAny = item as any;
+          return (itemAny.originalPrice && itemAny.originalPrice > itemAny.price) || (itemAny.original_price && itemAny.original_price > itemAny.price);
+        });
       } else if (selectedCategory === "open-box" || selectedCategory === "new-take-offs") {
-        matched = allCandidates.filter(({ item }) => item.tag === "Sale" || (item.originalPrice && item.originalPrice > item.price)).slice(0, 4);
+        matched = allCandidates.filter(({ item }) => {
+          const itemAny = item as any;
+          return itemAny.tag === "Sale" || (itemAny.originalPrice && itemAny.originalPrice > itemAny.price);
+        }).slice(0, 4);
       }
     }
 
@@ -158,20 +164,23 @@ const SalesPage = () => {
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase().trim();
       matched = matched.filter(({ item }) => {
-        const name = (item.name || "").toLowerCase();
-        const brand = (item.brand || "").toLowerCase();
-        const tag = (item.tag || "").toLowerCase();
-        const category = (item.category || "").toLowerCase();
+        const itemAny = item as any;
+        const name = (itemAny.name || "").toLowerCase();
+        const brand = (itemAny.brand || "").toLowerCase();
+        const tag = (itemAny.tag || "").toLowerCase();
+        const category = (itemAny.category || "").toLowerCase();
         return name.includes(q) || brand.includes(q) || tag.includes(q) || category.includes(q);
       });
     }
 
     // 4. Sort Items
     matched.sort((a, b) => {
-      const pA = a.item.price || 0;
-      const pB = b.item.price || 0;
-      const origA = a.item.original_price || a.item.originalPrice || pA;
-      const origB = b.item.original_price || b.item.originalPrice || pB;
+      const itemA = a.item as any;
+      const itemB = b.item as any;
+      const pA = itemA.price || 0;
+      const pB = itemB.price || 0;
+      const origA = itemA.original_price || itemA.originalPrice || pA;
+      const origB = itemB.original_price || itemB.originalPrice || pB;
       const discA = origA > pA ? (origA - pA) / origA : 0;
       const discB = origB > pB ? (origB - pB) / origB : 0;
 
@@ -183,7 +192,7 @@ const SalesPage = () => {
         case "price-high":
           return pB - pA;
         case "rating":
-          return (b.item.rating || 5) - (a.item.rating || 5);
+          return (itemB.rating || 5) - (itemA.rating || 5);
         default:
           return 0;
       }
