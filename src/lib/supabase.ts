@@ -33,6 +33,7 @@ export interface DbProduct {
   color?: string;
   is_active?: boolean;
   on_sale?: boolean;
+  variant_stock?: Record<string, number>;
   created_at?: string;
 }
 
@@ -135,6 +136,10 @@ export interface CommunityEvent {
   faqs: string;
   register_details: string;
   rules: string;
+  event_count?: string;
+  date_range?: string;
+  location?: string;
+  reward?: string;
   created_at?: string;
 }
 

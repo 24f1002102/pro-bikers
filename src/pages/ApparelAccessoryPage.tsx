@@ -217,11 +217,6 @@ const ApparelAccessoryPage = () => {
                 </span>
               </div>
 
-              {/* 4. Short description */}
-              <p className="product-description">
-                {product.description}
-              </p>
-
               {/* PURCHASE PANEL */}
               <div className="purchase-panel">
                 <div className="product-options">
@@ -299,6 +294,11 @@ const ApparelAccessoryPage = () => {
                   ))}
                 </div>
               </div>
+
+              {/* 4. Short description */}
+              <p className="product-description">
+                {product.description}
+              </p>
 
               {/* 5. FEATURES */}
               {features.length > 0 && (

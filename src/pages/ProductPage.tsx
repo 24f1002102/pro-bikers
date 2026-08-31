@@ -99,6 +99,7 @@ const ProductPage = () => {
               tag: data.tag,
               description: data.description,
               specifications: data.specifications,
+              variant_stock: data.variant_stock,
               rating: 5,
               reviews: 3,
             };
@@ -146,6 +147,7 @@ const ProductPage = () => {
   
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedSize, setSelectedSize] = useState("");
+  const [selectedColor, setSelectedColor] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [showStickyBar, setShowStickyBar] = useState(false);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
@@ -165,14 +167,57 @@ const ProductPage = () => {
     }
   };
 
-  // Set default size and scroll to top once bike is loaded
+  // Set default size, color and scroll to top once bike is loaded
   useEffect(() => {
     if (bike) {
       const sizes = (bike.size || "M").split(" / ");
       setSelectedSize(sizes[0]);
+      const colors = (bike.color || "Standard").split(" / ");
+      setSelectedColor(colors[0]);
       window.scrollTo({ top: 0, behavior: "instant" });
     }
   }, [bike, id]);
+
+  const isSizeAvailable = (s: string) => {
+    if (!bike || !bike.variant_stock || Object.keys(bike.variant_stock).length === 0) {
+      return true;
+    }
+    const colors = (bike.color || "").split(" / ").filter(Boolean);
+    if (colors.length === 0) {
+      return (bike.variant_stock[s] ?? 0) > 0;
+    }
+    if (selectedColor) {
+      return (bike.variant_stock[`${s} / ${selectedColor}`] ?? 0) > 0;
+    }
+    return colors.some(c => (bike.variant_stock?.[`${s} / ${c}`] ?? 0) > 0);
+  };
+
+  const isColorAvailable = (c: string) => {
+    if (!bike || !bike.variant_stock || Object.keys(bike.variant_stock).length === 0) {
+      return true;
+    }
+    const sizes = (bike.size || "").split(" / ").filter(Boolean);
+    if (sizes.length === 0) {
+      return (bike.variant_stock[c] ?? 0) > 0;
+    }
+    if (selectedSize) {
+      return (bike.variant_stock[`${selectedSize} / ${c}`] ?? 0) > 0;
+    }
+    return sizes.some(s => (bike.variant_stock?.[`${s} / ${c}`] ?? 0) > 0);
+  };
+
+  const isSelectedVariantInStock = () => {
+    if (!bike) return false;
+    if (!bike.variant_stock || Object.keys(bike.variant_stock).length === 0) {
+      return bike.stockStatus !== "Out of Stock";
+    }
+    const key = selectedSize && selectedColor 
+      ? `${selectedSize} / ${selectedColor}`
+      : selectedSize 
+      ? selectedSize 
+      : selectedColor;
+    return (bike.variant_stock[key] ?? 0) > 0;
+  };
 
   // Handle sticky purchase bar scroll trigger
   useEffect(() => {
@@ -194,7 +239,7 @@ const ProductPage = () => {
       name: bike.name,
       brand: bike.brand,
       image: bike.image || (images[0] || ""),
-      color: bike.color || "Default",
+      color: selectedColor || (bike.color ? bike.color.split(" / ")[0] : "Standard"),
       size: selectedSize || (bike.size ? bike.size.split(" / ")[0] : "Standard"),
       price: bike.price,
       dbProductId: !staticBike && id ? id : undefined,
@@ -415,11 +460,6 @@ const ProductPage = () => {
                 </span>
               </div>
 
-              {/* 4. Short description */}
-              <p className="product-description">
-                {bike.description || `The ${bike.name} is engineered to deliver peak performance. Combining a robust ${(bike.frameMaterial || "alloy").toLowerCase()} frame with a premium ${bike.groupset || "Shimano"} drivetrain, it provides an exceptionally responsive and comfortable ride on every journey.`}
-              </p>
-
               {/* PURCHASE PANEL */}
               <div className="purchase-panel">
                 <div className="emi-options-block">
@@ -430,20 +470,49 @@ const ProductPage = () => {
                 </div>
 
                 <div className="product-options">
-                  <div className="option-group">
-                    <span className="option-label block tracking-[0.25em]">S I Z E</span>
-                    <div className="size-selector">
-                      {(bike.size || "Standard").split(" / ").map((s) => (
-                        <button
-                          key={s}
-                          onClick={() => setSelectedSize(s)}
-                          className={`size-button ${selectedSize === s ? "active" : ""}`}
-                        >
-                          {s}
-                        </button>
-                      ))}
+                  {((bike.size || "Standard").split(" / ").filter(Boolean)).length > 0 && (
+                    <div className="option-group">
+                      <span className="option-label block tracking-[0.25em]">S I Z E</span>
+                      <div className="size-selector">
+                        {(bike.size || "Standard").split(" / ").filter(Boolean).map((s) => {
+                          const available = isSizeAvailable(s);
+                          return (
+                            <button
+                              key={s}
+                              onClick={() => setSelectedSize(s)}
+                              className={`size-button ${selectedSize === s ? "active" : ""} ${
+                                !available ? "opacity-40 line-through border-dashed" : ""
+                              }`}
+                            >
+                              {s}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
+                  )}
+
+                  {((bike.color || "Standard").split(" / ").filter(Boolean)).length > 0 && (
+                    <div className="option-group">
+                      <span className="option-label block tracking-[0.25em]">C O L O R</span>
+                      <div className="size-selector">
+                        {(bike.color || "Standard").split(" / ").filter(Boolean).map((c) => {
+                          const available = isColorAvailable(c);
+                          return (
+                            <button
+                              key={c}
+                              onClick={() => setSelectedColor(c)}
+                              className={`size-button px-4 ${selectedColor === c ? "active" : ""} ${
+                                !available ? "opacity-40 line-through border-dashed" : ""
+                              }`}
+                            >
+                              {c}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
 
                   <div className="option-group">
                     <span className="option-label block">Quantity</span>
@@ -468,18 +537,20 @@ const ProductPage = () => {
 
                   <div className="product-actions">
                     <button
-                      className="add-to-cart-button transition-all cursor-pointer flex items-center justify-center hover:opacity-90"
+                      className="add-to-cart-button transition-all cursor-pointer flex items-center justify-center hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
                       onClick={handleAddToCart}
+                      disabled={!isSelectedVariantInStock()}
                     >
                       <ShoppingBag className="w-4.5 h-4.5 mr-2" />
-                      Add to Cart
+                      {!isSelectedVariantInStock() ? "Out of Stock" : "Add to Cart"}
                     </button>
                     <button
-                      className="buy-now-button transition-all cursor-pointer flex items-center justify-center hover:opacity-90"
+                      className="buy-now-button transition-all cursor-pointer flex items-center justify-center hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
                       onClick={handleBuyNow}
+                      disabled={!isSelectedVariantInStock()}
                     >
                       <CreditCard className="w-4.5 h-4.5 mr-2" />
-                      Buy Now
+                      {!isSelectedVariantInStock() ? "Out of Stock" : "Buy Now"}
                     </button>
                   </div>
                   <button
@@ -505,6 +576,11 @@ const ProductPage = () => {
                   ))}
                 </div>
               </div>
+
+              {/* 4. Short description */}
+              <p className="product-description">
+                {bike.description || `The ${bike.name} is engineered to deliver peak performance. Combining a robust ${(bike.frameMaterial || "alloy").toLowerCase()} frame with a premium ${bike.groupset || "Shimano"} drivetrain, it provides an exceptionally responsive and comfortable ride on every journey.`}
+              </p>
 
               {/* 5. FEATURES */}
               <div className="product-section features-section">

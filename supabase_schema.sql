@@ -41,6 +41,7 @@ CREATE TABLE IF NOT EXISTS db_products (
   tag text,                               -- 'New Arrival' | 'Sale' | null
   size text,
   color text,
+  variant_stock jsonb DEFAULT '{}',
   is_active boolean DEFAULT true,
   on_sale boolean DEFAULT false,
   created_at timestamp with time zone DEFAULT now()
@@ -210,6 +211,10 @@ CREATE TABLE IF NOT EXISTS community_events (
   faqs text NOT NULL,
   register_details text NOT NULL,
   rules text NOT NULL,
+  event_count text,
+  date_range text,
+  location text,
+  reward text,
   created_at timestamp with time zone DEFAULT now()
 );
 
@@ -245,5 +250,22 @@ DO $$ BEGIN
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename='objects' AND policyname='Allow public delete product-images') THEN
     CREATE POLICY "Allow public delete product-images" ON storage.objects FOR DELETE USING (bucket_id = 'product-images');
+  END IF;
+END $$;
+
+-- 11. ADMIN ACTIVITY LOGS TABLE
+CREATE TABLE IF NOT EXISTS admin_activity_logs (
+  id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
+  admin_email text NOT NULL,
+  action text NOT NULL,
+  details text NOT NULL,
+  created_at timestamp with time zone DEFAULT now()
+);
+
+ALTER TABLE admin_activity_logs ENABLE ROW LEVEL SECURITY;
+
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename='admin_activity_logs' AND policyname='Allow public all on admin_activity_logs') THEN
+    CREATE POLICY "Allow public all on admin_activity_logs" ON admin_activity_logs FOR ALL USING (true) WITH CHECK (true);
   END IF;
 END $$;

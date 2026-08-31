@@ -27,6 +27,7 @@ const DBProductPage = () => {
   const [loading, setLoading] = useState(true);
   const [currentImg, setCurrentImg] = useState(0);
   const [selectedSize, setSelectedSize] = useState("");
+  const [selectedColor, setSelectedColor] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
@@ -50,8 +51,6 @@ const DBProductPage = () => {
     window.scrollTo({ top: 0, behavior: "instant" });
     const fetchProduct = async () => {
       setLoading(true);
-
-      // Check static bikes first if numeric ID
       const numId = parseInt(id || "");
       if (!isNaN(numId)) {
         const foundBike = bikes.find(b => b.id === numId);
@@ -83,12 +82,12 @@ const DBProductPage = () => {
           };
           setProduct(converted);
           if (converted.size) setSelectedSize(String(converted.size).split(" / ")[0]);
+          if (converted.color) setSelectedColor(String(converted.color).split(" / ")[0]);
           setLoading(false);
           return;
         }
       }
 
-      // Fetch from Supabase db_products
       try {
         const { data, error } = await supabase
           .from("db_products")
@@ -102,7 +101,7 @@ const DBProductPage = () => {
         } else {
           setProduct(data);
           if (data.size) setSelectedSize(String(data.size).split(" / ")[0]);
-          // fetch similar
+          if (data.color) setSelectedColor(String(data.color).split(" / ")[0]);
           const { data: sim } = await supabase
             .from("db_products")
             .select("*")
@@ -121,6 +120,47 @@ const DBProductPage = () => {
     };
     if (id) fetchProduct();
   }, [id, navigate]);
+
+  const isSizeAvailable = (s: string) => {
+    if (!product || !product.variant_stock || Object.keys(product.variant_stock).length === 0) {
+      return true;
+    }
+    const colors = product.color ? String(product.color).split(" / ").filter(Boolean) : [];
+    if (colors.length === 0) {
+      return (product.variant_stock[s] ?? 0) > 0;
+    }
+    if (selectedColor) {
+      return (product.variant_stock[`${s} / ${selectedColor}`] ?? 0) > 0;
+    }
+    return colors.some(c => (product.variant_stock?.[`${s} / ${c}`] ?? 0) > 0);
+  };
+
+  const isColorAvailable = (c: string) => {
+    if (!product || !product.variant_stock || Object.keys(product.variant_stock).length === 0) {
+      return true;
+    }
+    const sizes = product.size ? String(product.size).split(" / ").filter(Boolean) : [];
+    if (sizes.length === 0) {
+      return (product.variant_stock[c] ?? 0) > 0;
+    }
+    if (selectedSize) {
+      return (product.variant_stock[`${selectedSize} / ${c}`] ?? 0) > 0;
+    }
+    return sizes.some(s => (product.variant_stock?.[`${s} / ${c}`] ?? 0) > 0);
+  };
+
+  const isSelectedVariantInStock = () => {
+    if (!product) return false;
+    if (!product.variant_stock || Object.keys(product.variant_stock).length === 0) {
+      return product.stock_status !== "Out of Stock";
+    }
+    const key = selectedSize && selectedColor 
+      ? `${selectedSize} / ${selectedColor}`
+      : selectedSize 
+      ? selectedSize 
+      : selectedColor;
+    return (product.variant_stock[key] ?? 0) > 0;
+  };
 
   // Safely normalize images array
   const images: string[] = useMemo(() => {
@@ -195,7 +235,7 @@ const DBProductPage = () => {
       name: product.name,
       brand: product.brand,
       image: images[0] || "",
-      color: product.color || "Default",
+      color: selectedColor || "Default",
       size: selectedSize || product.size || "One Size",
       price: product.price,
       dbProductId: product.id!,
@@ -344,10 +384,6 @@ const DBProductPage = () => {
                 </span>
               </div>
 
-              {product.description && (
-                <p className="product-description">{product.description}</p>
-              )}
-
               {/* Purchase panel */}
               <div className="purchase-panel">
                 {product.type === "bike" && (
@@ -362,23 +398,43 @@ const DBProductPage = () => {
                     <div className="option-group">
                       <span className="option-label block tracking-[0.25em]">S I Z E</span>
                       <div className="size-selector">
-                        {sizes.map((s) => (
-                          <button
-                            key={s}
-                            onClick={() => setSelectedSize(s)}
-                            className={`size-button ${selectedSize === s ? "active" : ""}`}
-                          >
-                            {s}
-                          </button>
-                        ))}
+                        {sizes.map((s) => {
+                          const available = isSizeAvailable(s);
+                          return (
+                            <button
+                              key={s}
+                              onClick={() => setSelectedSize(s)}
+                              className={`size-button ${selectedSize === s ? "active" : ""} ${
+                                !available ? "opacity-40 line-through border-dashed" : ""
+                              }`}
+                            >
+                              {s}
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
                   )}
 
-                  {product.color && (
+                  {((product.color || "").split(" / ").filter(Boolean)).length > 0 && (
                     <div className="option-group">
-                      <span className="option-label block">Color</span>
-                      <p className="text-[15px] font-medium text-[#0b0f14] mt-1">{product.color}</p>
+                      <span className="option-label block tracking-[0.25em]">C O L O R</span>
+                      <div className="size-selector">
+                        {(product.color || "").split(" / ").filter(Boolean).map((c) => {
+                          const available = isColorAvailable(c);
+                          return (
+                            <button
+                              key={c}
+                              onClick={() => setSelectedColor(c)}
+                              className={`size-button px-4 ${selectedColor === c ? "active" : ""} ${
+                                !available ? "opacity-40 line-through border-dashed" : ""
+                              }`}
+                            >
+                              {c}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
                   )}
 
@@ -405,10 +461,10 @@ const DBProductPage = () => {
                     <button
                       className="add-to-cart-button transition-all cursor-pointer flex items-center justify-center hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
                       onClick={handleAddToCart}
-                      disabled={product.stock_status === "Out of Stock"}
+                      disabled={!isSelectedVariantInStock()}
                     >
                       <ShoppingBag className="w-4 h-4 mr-2" />
-                      {product.stock_status === "Out of Stock"
+                      {!isSelectedVariantInStock()
                         ? "Out of Stock"
                         : product.stock_status === "Arriving Soon"
                         ? "Pre-Order Now"
@@ -419,10 +475,12 @@ const DBProductPage = () => {
                     <button
                       className="buy-now-button transition-all cursor-pointer flex items-center justify-center hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
                       onClick={handleAddToCart}
-                      disabled={product.stock_status === "Out of Stock"}
+                      disabled={!isSelectedVariantInStock()}
                     >
                       <CreditCard className="w-4 h-4 mr-2" />
-                      {product.stock_status === "Arriving Soon" || product.stock_status === "Available on Order" ? "Reserve Now" : "Buy Now"}
+                      {!isSelectedVariantInStock()
+                        ? "Out of Stock"
+                        : product.stock_status === "Arriving Soon" || product.stock_status === "Available on Order" ? "Reserve Now" : "Buy Now"}
                     </button>
                   </div>
                   <button
@@ -448,6 +506,10 @@ const DBProductPage = () => {
                   ))}
                 </div>
               </div>
+
+              {product.description && (
+                <p className="product-description">{product.description}</p>
+              )}
 
               {/* Key Features (Trek/Cannondale style) */}
               {keyFeatures.length > 0 && (

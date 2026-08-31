@@ -145,6 +145,7 @@ const emptyForm = (): Omit<DbProduct, "id" | "created_at"> => ({
   size: "",
   color: "",
   is_active: true,
+  variant_stock: {},
 });
 
 const TYPE_FILTERS = [
@@ -173,6 +174,7 @@ const ProductsManagement = () => {
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
   const [customSize, setCustomSize] = useState("");
+  const [customColor, setCustomColor] = useState("");
   const [storageStatus, setStorageStatus] = useState<{
     checked: boolean;
     available: boolean;
@@ -197,6 +199,46 @@ const ProductsManagement = () => {
     sizes.splice(idx, 1);
     setForm((f) => ({ ...f, size: sizes.join(" / ") }));
   };
+
+  const addColor = (val: string) => {
+    const trimmed = val.trim();
+    if (!trimmed) return;
+    const colors = (form.color || "").split(" / ").filter(Boolean);
+    if (!colors.includes(trimmed)) {
+      colors.push(trimmed);
+      setForm((f) => ({ ...f, color: colors.join(" / ") }));
+    }
+    setCustomColor("");
+  };
+
+  const removeColor = (idx: number) => {
+    const colors = (form.color || "").split(" / ").filter(Boolean);
+    colors.splice(idx, 1);
+    setForm((f) => ({ ...f, color: colors.join(" / ") }));
+  };
+
+  const variants = useMemo(() => {
+    const sList = (form.size || "").split(" / ").filter(Boolean);
+    const cList = (form.color || "").split(" / ").filter(Boolean);
+    
+    if (sList.length === 0 && cList.length === 0) {
+      return [];
+    }
+    if (sList.length > 0 && cList.length === 0) {
+      return sList.map(s => ({ size: s, color: "", key: s }));
+    }
+    if (sList.length === 0 && cList.length > 0) {
+      return cList.map(c => ({ size: "", color: c, key: c }));
+    }
+    
+    const combos: { size: string; color: string; key: string }[] = [];
+    sList.forEach(s => {
+      cList.forEach(c => {
+        combos.push({ size: s, color: c, key: `${s} / ${c}` });
+      });
+    });
+    return combos;
+  }, [form.size, form.color]);
 
   const handleQuantityChange = (qty: number) => {
     setForm((f) => {
@@ -385,6 +427,7 @@ const ProductsManagement = () => {
       size: p.size || "",
       color: p.color || "",
       is_active: p.is_active ?? true,
+      variant_stock: p.variant_stock || {},
     });
     setShowForm(true);
   };
@@ -427,6 +470,7 @@ const ProductsManagement = () => {
         color: form.color || null,
         is_active: form.is_active ?? true,
         on_sale: Boolean(form.on_sale || (form.original_price && Number(form.original_price) > Number(form.price))),
+        variant_stock: form.variant_stock || {},
       };
 
       if (editingId) {
@@ -832,16 +876,75 @@ const ProductsManagement = () => {
                   </div>
                 </div>
 
-                {/* Color */}
-                <div>
-                  <label className="block text-xs font-semibold text-gray-600 mb-1.5">Color</label>
-                  <input
-                    type="text"
-                    value={form.color || ""}
-                    onChange={(e) => setForm((f) => ({ ...f, color: e.target.value }))}
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-gray-500"
-                    placeholder="e.g. Matte Black / Red"
-                  />
+                {/* Color Manager */}
+                <div className="md:col-span-1">
+                  <label className="block text-xs font-semibold text-gray-600 mb-1.5">Color (Select or Type)</label>
+                  <div className="flex flex-wrap gap-1.5 mb-2 p-2 border border-gray-200 rounded-lg min-h-[42px] bg-gray-50 max-h-28 overflow-y-auto">
+                    {(form.color || "").split(" / ").filter(Boolean).length > 0 ? (
+                      (form.color || "").split(" / ").filter(Boolean).map((c, idx) => (
+                        <span key={idx} className="inline-flex items-center gap-1 bg-white px-2 py-1 rounded text-xs font-semibold text-gray-800 border border-gray-200 shadow-sm">
+                          {c}
+                          <button
+                            type="button"
+                            onClick={() => removeColor(idx)}
+                            className="text-gray-400 hover:text-red-500 transition-colors"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </span>
+                      ))
+                    ) : (
+                      <span className="text-xs text-gray-400 my-auto ml-1">No colors added</span>
+                    )}
+                  </div>
+
+                  <select
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (!val) return;
+                      addColor(val);
+                      e.target.value = "";
+                    }}
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-gray-500 bg-white mb-2"
+                  >
+                    <option value="">+ Select standard color...</option>
+                    <option value="Black">Black</option>
+                    <option value="White">White</option>
+                    <option value="Red">Red</option>
+                    <option value="Blue">Blue</option>
+                    <option value="Green">Green</option>
+                    <option value="Yellow">Yellow</option>
+                    <option value="Orange">Orange</option>
+                    <option value="Grey">Grey</option>
+                    <option value="Silver">Silver</option>
+                    <option value="Gold">Gold</option>
+                    <option value="Matte Black">Matte Black</option>
+                    <option value="Gloss Black">Gloss Black</option>
+                    <option value="Celeste">Celeste</option>
+                  </select>
+
+                  <div className="flex gap-1.5">
+                    <input
+                      type="text"
+                      value={customColor}
+                      onChange={(e) => setCustomColor(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          addColor(customColor);
+                        }
+                      }}
+                      placeholder="Custom color..."
+                      className="w-full border border-gray-300 rounded-lg px-2.5 py-1 text-xs focus:outline-none focus:border-gray-500"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => addColor(customColor)}
+                      className="px-2.5 py-1 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-xs font-semibold shrink-0"
+                    >
+                      + Add
+                    </button>
+                  </div>
                 </div>
 
                 {/* Tag */}
@@ -862,14 +965,17 @@ const ProductsManagement = () => {
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <label className="block text-xs font-semibold text-gray-700">Stock Quantity *</label>
-                    <span className="text-[10px] text-gray-500">Auto-updates availability</span>
+                    <span className="text-[10px] text-gray-500">
+                      {variants.length > 0 ? "Calculated from variants" : "Auto-updates availability"}
+                    </span>
                   </div>
                   <input
                     type="number"
                     min={0}
+                    disabled={variants.length > 0}
                     value={form.stock_quantity}
                     onChange={(e) => handleQuantityChange(parseInt(e.target.value) || 0)}
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm font-semibold focus:outline-none focus:border-gray-500 bg-white"
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm font-semibold focus:outline-none focus:border-gray-500 bg-white disabled:bg-gray-100 disabled:text-gray-500 disabled:cursor-not-allowed"
                     placeholder="0"
                   />
                 </div>
@@ -904,6 +1010,44 @@ const ProductsManagement = () => {
                   </select>
                 </div>
               </div>
+
+              {/* Variant Stocks Editor */}
+              {variants.length > 0 && (
+                <div className="bg-gray-50/50 p-4 rounded-xl border border-gray-200">
+                  <h4 className="text-xs font-bold text-gray-700 mb-3 uppercase tracking-wider">Stock by Size & Color</h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-60 overflow-y-auto pr-1">
+                    {variants.map((v) => {
+                      const qty = form.variant_stock?.[v.key] ?? 0;
+                      return (
+                        <div key={v.key} className="flex items-center justify-between bg-white p-2.5 rounded-lg border border-gray-200 shadow-sm">
+                          <span className="text-xs font-bold text-gray-800">{v.key}</span>
+                          <input
+                            type="number"
+                            min={0}
+                            value={qty}
+                            onChange={(e) => {
+                              const val = parseInt(e.target.value) || 0;
+                              setForm((f) => {
+                                const newStock = { ...(f.variant_stock || {}), [v.key]: val };
+                                const totalQty = Object.values(newStock).reduce((sum, q) => sum + q, 0);
+                                return { 
+                                  ...f, 
+                                  variant_stock: newStock,
+                                  stock_quantity: totalQty,
+                                  stock_status: totalQty === 0 
+                                    ? (f.stock_status !== "Arriving Soon" && f.stock_status !== "Available on Order" ? "Out of Stock" : f.stock_status) 
+                                    : (totalQty === 1 ? "1 left" : totalQty === 2 ? "2 left" : totalQty === 3 ? "3 left" : "In Stock")
+                                };
+                              });
+                            }}
+                            className="w-20 border border-gray-300 rounded px-2.5 py-1 text-xs text-right focus:outline-none focus:border-gray-500 font-semibold"
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               <div>
                 <label className="block text-xs font-semibold text-gray-600 mb-1.5">Description</label>

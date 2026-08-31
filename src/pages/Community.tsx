@@ -108,28 +108,11 @@ const getEventChecklistItems = (event: CommunityEvent) => {
 };
 
 const getEventStats = (event: CommunityEvent) => {
-  const nameLower = event.name.toLowerCase();
-  if (nameLower.includes("enduro")) {
-    return [
-      { icon: <Calendar className="w-4 h-4 text-slate-700" />, label: "4 Events" },
-      { icon: <Clock className="w-4 h-4 text-slate-700" />, label: "Apr - Oct 2026" },
-      { icon: <MapPin className="w-4 h-4 text-slate-700" />, label: "Chennai & Nearby" },
-      { icon: <Award className="w-4 h-4 text-slate-700" />, label: "Finisher Medal" }
-    ];
-  }
-  if (nameLower.includes("commute")) {
-    return [
-      { icon: <Calendar className="w-4 h-4 text-slate-700" />, label: "50 Days Challenge" },
-      { icon: <Clock className="w-4 h-4 text-slate-700" />, label: "Winter Commute Series" },
-      { icon: <MapPin className="w-4 h-4 text-slate-700" />, label: "Virtual / Log Rides" },
-      { icon: <Award className="w-4 h-4 text-slate-700" />, label: "Rewards & Recognition" }
-    ];
-  }
   return [
-    { icon: <Calendar className="w-4 h-4 text-slate-700" />, label: "Community Ride" },
-    { icon: <Clock className="w-4 h-4 text-slate-700" />, label: formatDate(event.created_at) },
-    { icon: <MapPin className="w-4 h-4 text-slate-700" />, label: "Probikers, OMR" },
-    { icon: <Award className="w-4 h-4 text-slate-700" />, label: "Finisher Medal" }
+    { icon: <Calendar className="w-4 h-4 text-slate-700" />, label: event.event_count || "1 Event" },
+    { icon: <Clock className="w-4 h-4 text-slate-700" />, label: event.date_range || formatDate(event.created_at) },
+    { icon: <MapPin className="w-4 h-4 text-slate-700" />, label: event.location || "Probikers, OMR" },
+    { icon: <Award className="w-4 h-4 text-slate-700" />, label: event.reward || "Finisher Medal" }
   ];
 };
 
@@ -279,61 +262,7 @@ const Community = () => {
               </div>
             </div>
 
-            {/* Timeline Section */}
-            {timelineItems && (
-              <div className="mb-12 text-left">
-                <div className="flex items-center gap-3 mb-8">
-                  <h3 className="font-heading text-xs font-bold uppercase tracking-widest text-slate-800">The Series</h3>
-                  <div className="h-px bg-slate-200 flex-1" />
-                </div>
 
-                <div className="relative flex flex-col md:flex-row justify-between items-center gap-8 md:gap-4 px-4 py-2">
-                  {/* Timeline Horizontal Connector Line */}
-                  <div className="absolute hidden md:block top-[22px] left-[10%] right-[10%] h-[1.5px] bg-slate-200 z-0" />
-                  
-                  {timelineItems.map((item, idx) => (
-                    <div key={idx} className="relative flex flex-col items-center text-center z-10 flex-1">
-                      {/* Timeline Circle */}
-                      <div className="w-11 h-11 rounded-full bg-slate-900 border border-slate-700 text-white flex items-center justify-center font-heading text-xs font-bold shadow-md">
-                        {item.step}
-                      </div>
-                      
-                      {/* Milestone Details */}
-                      <span className="text-[10px] text-slate-400 font-bold uppercase mt-3 tracking-wider">
-                        {item.date}
-                      </span>
-                      <span className="text-xs font-bold text-slate-800 mt-1 max-w-[140px] leading-tight">
-                        {item.title}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Highlights Grid Block */}
-            <div className="bg-slate-50 border border-slate-100 rounded-2xl p-6 md:p-8 my-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-left">
-              <div className="flex flex-col gap-2">
-                <Compass className="w-5 h-5 text-slate-600" />
-                <h4 className="font-heading font-bold text-slate-800 text-xs uppercase tracking-wider">Scenic & Tough Routes</h4>
-                <p className="text-slate-500 text-[11px] font-body leading-relaxed">Experience the best roads and climbs.</p>
-              </div>
-              <div className="flex flex-col gap-2 border-t sm:border-t-0 sm:pt-0 pt-4 border-slate-200/50 sm:border-l sm:border-slate-200/50 sm:pl-6">
-                <Shield className="w-5 h-5 text-slate-600" />
-                <h4 className="font-heading font-bold text-slate-800 text-xs uppercase tracking-wider">Professional Support</h4>
-                <p className="text-slate-500 text-[11px] font-body leading-relaxed">Hydration, mechanics and safety on route.</p>
-              </div>
-              <div className="flex flex-col gap-2 border-t lg:border-t-0 lg:pt-0 pt-4 border-slate-200/50 lg:border-l lg:border-slate-200/50 lg:pl-6">
-                <Award className="w-5 h-5 text-slate-600" />
-                <h4 className="font-heading font-bold text-slate-800 text-xs uppercase tracking-wider">Finisher Medal</h4>
-                <p className="text-slate-500 text-[11px] font-body leading-relaxed">Unique medal for every finisher.</p>
-              </div>
-              <div className="flex flex-col gap-2 border-t sm:border-t-0 sm:pt-0 pt-4 border-slate-200/50 sm:border-l sm:border-slate-200/50 sm:pl-6">
-                <Users className="w-5 h-5 text-slate-600" />
-                <h4 className="font-heading font-bold text-slate-800 text-xs uppercase tracking-wider">Community Vibes</h4>
-                <p className="text-slate-500 text-[11px] font-body leading-relaxed">Ride together, celebrate together.</p>
-              </div>
-            </div>
 
             {/* Retained Tab Buttons */}
             <div className="border-b border-slate-200 mb-6 text-left">

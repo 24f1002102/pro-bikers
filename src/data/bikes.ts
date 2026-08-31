@@ -78,6 +78,7 @@ export interface Bike {
     condition?: "new" | "used" | "restored";
     year?: number;
     description?: string;
+    variant_stock?: Record<string, number>;
 }
 
 // ─────────────────────────────────────────────────────

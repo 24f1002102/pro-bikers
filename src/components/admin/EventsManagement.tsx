@@ -20,6 +20,10 @@ const EventsManagement = () => {
   const [faqs, setFaqs] = useState("");
   const [registerDetails, setRegisterDetails] = useState("");
   const [rules, setRules] = useState("");
+  const [eventCount, setEventCount] = useState("");
+  const [dateRange, setDateRange] = useState("");
+  const [location, setLocation] = useState("");
+  const [reward, setReward] = useState("");
 
   useEffect(() => {
     fetchEvents();
@@ -85,6 +89,10 @@ const EventsManagement = () => {
       faqs,
       register_details: registerDetails,
       rules,
+      event_count: eventCount.trim() || undefined,
+      date_range: dateRange.trim() || undefined,
+      location: location.trim() || undefined,
+      reward: reward.trim() || undefined,
       created_at: new Date().toISOString(),
     };
 
@@ -98,6 +106,10 @@ const EventsManagement = () => {
           faqs,
           register_details: registerDetails,
           rules,
+          event_count: eventCount.trim() || null,
+          date_range: dateRange.trim() || null,
+          location: location.trim() || null,
+          reward: reward.trim() || null,
         }]);
 
       if (error) {
@@ -118,6 +130,10 @@ const EventsManagement = () => {
       setFaqs("");
       setRegisterDetails("");
       setRules("");
+      setEventCount("");
+      setDateRange("");
+      setLocation("");
+      setReward("");
       fetchEvents();
     } catch (err: any) {
       console.warn("Failed to create in Supabase. Creating in localStorage.", err);
@@ -133,6 +149,10 @@ const EventsManagement = () => {
       setFaqs("");
       setRegisterDetails("");
       setRules("");
+      setEventCount("");
+      setDateRange("");
+      setLocation("");
+      setReward("");
       setEvents(updatedEvents);
     } finally {
       setSubmitting(false);
@@ -229,6 +249,52 @@ const EventsManagement = () => {
                   <img src={bannerImage} alt="Event banner preview" className="w-full h-full object-cover" />
                 </div>
               )}
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-gray-700 uppercase tracking-wider block font-heading">Calendar Stat Info</label>
+                <input
+                  type="text"
+                  value={eventCount}
+                  onChange={(e) => setEventCount(e.target.value)}
+                  placeholder="e.g., 4 Events"
+                  className="w-full px-3 py-2 border rounded-lg text-sm bg-white focus:outline-none focus:ring-1 focus:ring-gray-900 text-black font-body"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-gray-700 uppercase tracking-wider block font-heading">Date Range Stat</label>
+                <input
+                  type="text"
+                  value={dateRange}
+                  onChange={(e) => setDateRange(e.target.value)}
+                  placeholder="e.g., Apr - Oct 2026"
+                  className="w-full px-3 py-2 border rounded-lg text-sm bg-white focus:outline-none focus:ring-1 focus:ring-gray-900 text-black font-body"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-gray-700 uppercase tracking-wider block font-heading">Location Stat</label>
+                <input
+                  type="text"
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  placeholder="e.g., Chennai & Nearby"
+                  className="w-full px-3 py-2 border rounded-lg text-sm bg-white focus:outline-none focus:ring-1 focus:ring-gray-900 text-black font-body"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-gray-700 uppercase tracking-wider block font-heading">Reward Stat</label>
+                <input
+                  type="text"
+                  value={reward}
+                  onChange={(e) => setReward(e.target.value)}
+                  placeholder="e.g., Finisher Medal"
+                  className="w-full px-3 py-2 border rounded-lg text-sm bg-white focus:outline-none focus:ring-1 focus:ring-gray-900 text-black font-body"
+                />
+              </div>
             </div>
 
             <div className="space-y-1">
