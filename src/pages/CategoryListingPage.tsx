@@ -7,6 +7,7 @@ import { products, Product } from "@/data/products";
 import { supabase, DbProduct } from "@/lib/supabase";
 import { useCart } from "@/contexts/CartContext";
 import { motion, AnimatePresence } from "framer-motion";
+import { Slider } from "@/components/ui/slider";
 import {
   Filter,
   Search,
@@ -34,12 +35,16 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedSubType, setSelectedSubType] = useState<string | null>(null);
   const [selectedBrand, setSelectedBrand] = useState<string[]>([]);
+  const [selectedAvailability, setSelectedAvailability] = useState<string[]>([]);
+  const [priceRange, setPriceRange] = useState<[number, number]>([0, 500000]);
   const [sortBy, setSortBy] = useState("featured");
   const [showFilters, setShowFilters] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [dbProducts, setDbProducts] = useState<DbProduct[]>([]);
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
     category: true,
+    availability: true,
+    price: true,
     brand: true,
     size: true,
     gender: true,
@@ -50,6 +55,12 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
 
   const toggleSection = (section: string) => {
     setExpandedSections((prev) => ({ ...prev, [section]: !prev[section] }));
+  };
+
+  const toggleAvailability = (avail: string) => {
+    setSelectedAvailability((prev) =>
+      prev.includes(avail) ? prev.filter((a) => a !== avail) : [...prev, avail]
+    );
   };
 
   const toggleSize = (size: string) => {
@@ -214,6 +225,80 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
             )}
           </div>
         )}
+
+        {/* Availability */}
+        <div className="border-b border-gray-100 pb-5">
+          <button 
+            type="button"
+            onClick={() => toggleSection("availability")}
+            className="flex items-center justify-between w-full text-left font-heading font-black text-xs uppercase tracking-widest text-[#111111]"
+          >
+            <span>Availability</span>
+            <div className="w-5 h-5 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 transition-colors hover:border-gray-400">
+              {expandedSections.availability ? <Minus className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
+            </div>
+          </button>
+          {expandedSections.availability && (
+            <div className="mt-4 space-y-2.5">
+              {[
+                { label: "In Stock", value: "in_stock" },
+                { label: "Out of Stock", value: "out_of_stock" },
+              ].map((opt) => {
+                const checked = selectedAvailability.includes(opt.value);
+                return (
+                  <div 
+                    key={opt.value} 
+                    onClick={() => toggleAvailability(opt.value)}
+                    className="flex items-center gap-3 cursor-pointer group py-1"
+                  >
+                    <div className={`w-4 h-4 rounded border flex items-center justify-center transition-all ${
+                      checked 
+                        ? "bg-[#111111] border-[#111111] text-white" 
+                        : "border-gray-300 group-hover:border-gray-400"
+                    }`}>
+                      {checked && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+                    </div>
+                    <span className={`text-[13px] transition-colors ${
+                      checked ? "text-[#111111] font-bold" : "text-[#555555] group-hover:text-[#111111]"
+                    }`}>
+                      {opt.label}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Price Range */}
+        <div className="border-b border-gray-100 pb-5">
+          <button 
+            type="button"
+            onClick={() => toggleSection("price")}
+            className="flex items-center justify-between w-full text-left font-heading font-black text-xs uppercase tracking-widest text-[#111111]"
+          >
+            <span>Price Range</span>
+            <div className="w-5 h-5 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 transition-colors hover:border-gray-400">
+              {expandedSections.price ? <Minus className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
+            </div>
+          </button>
+          {expandedSections.price && (
+            <div className="mt-4 px-1">
+              <Slider 
+                min={0}
+                max={500000}
+                step={1000}
+                value={priceRange}
+                onValueChange={(val) => setPriceRange(val as [number, number])}
+                className="my-5"
+              />
+              <div className="flex items-center justify-between text-[11px] text-[#555] font-semibold mt-2">
+                <span>Rs. {new Intl.NumberFormat('en-IN').format(priceRange[0])}</span>
+                <span>Rs. {new Intl.NumberFormat('en-IN').format(priceRange[1])}</span>
+              </div>
+            </div>
+          )}
+        </div>
 
         {/* Brand */}
         <div className="border-b border-gray-100 pb-5">
@@ -484,6 +569,30 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
         if (!selectedGenders.includes(itemGender)) return false;
       }
 
+      // Price match
+      if (p.price < priceRange[0] || p.price > priceRange[1]) return false;
+
+      // Availability match
+      if (selectedAvailability.length > 0) {
+        let isOutOfStock = false;
+        if ('stock_status' in p) {
+          const st = (p.stock_status || "").toLowerCase();
+          if (st.includes("out of stock") || p.stock_quantity === 0) {
+            isOutOfStock = true;
+          }
+        } else if ('stockStatus' in p) {
+          const st = (p.stockStatus || "").toLowerCase();
+          if (st.includes("out of stock")) {
+            isOutOfStock = true;
+          }
+        }
+        
+        const matchesInStock = selectedAvailability.includes("in_stock") && !isOutOfStock;
+        const matchesOutOfStock = selectedAvailability.includes("out_of_stock") && isOutOfStock;
+
+        if (!matchesInStock && !matchesOutOfStock) return false;
+      }
+
       return true;
     };
 
@@ -500,7 +609,7 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
     }
 
     return combined;
-  }, [typeProducts, dbProducts, searchQuery, selectedCategory, selectedSubType, selectedBrand, selectedSizes, selectedGenders, sortBy]);
+  }, [typeProducts, dbProducts, searchQuery, selectedCategory, selectedSubType, selectedBrand, selectedSizes, selectedGenders, selectedAvailability, priceRange, sortBy]);
 
   const toggleBrand = (brand: string) => {
     setSelectedBrand((prev) =>
@@ -513,6 +622,8 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
     setSelectedBrand([]);
     setSelectedSizes([]);
     setSelectedGenders([]);
+    setSelectedAvailability([]);
+    setPriceRange([0, 500000]);
     setSearchQuery("");
   };
 
@@ -635,6 +746,9 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
 
                 {(selectedCategory !== "all" ||
                   selectedBrand.length > 0 ||
+                  selectedAvailability.length > 0 ||
+                  priceRange[0] > 0 ||
+                  priceRange[1] < 500000 ||
                   searchQuery !== "") && (
                   <button
                     onClick={clearFilters}
