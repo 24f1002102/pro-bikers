@@ -104,7 +104,7 @@ const Footer = () => {
           <p className="text-xs text-[#000000] font-micro">
             © {new Date().getFullYear()} Pro-Bikers. All rights reserved.
           </p>
-          <div className="flex gap-6">
+          <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
             <Link to="/admin" className="text-xs text-[#000000] hover:text-primary transition-all duration-300 ease-out font-micro relative group inline-block hover:-translate-y-0.5">
               Admin Portal
               <span className="absolute bottom-0 left-0 h-px bg-primary w-0 group-hover:w-full transition-all duration-300 ease-out" />

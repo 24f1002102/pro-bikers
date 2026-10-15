@@ -341,6 +341,8 @@ const About = () => {
 
   return (
     <PageShell>
+      {/* Sections slide in from the side; clip so they never widen the page (overflow-x: clip keeps sticky/scroll behaviour) */}
+      <div className="overflow-x-clip">
       {/* Hero Section */}
       <section id="journey" className="relative min-h-[75vh] flex items-center overflow-hidden bg-slate-950 py-16 md:py-24 scroll-mt-24">
         <div className="absolute inset-0 opacity-25">
@@ -686,6 +688,7 @@ const About = () => {
           </div>
         </div>
       </section>
+      </div>
     </PageShell>
   );
 };
