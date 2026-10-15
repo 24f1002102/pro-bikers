@@ -114,7 +114,7 @@ const SummerSaleBanner = () => {
                             className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
                           />
                           {discount > 0 && (
-                            <span className="absolute top-3 left-3 bg-red-500 text-white text-[10px] font-heading font-black uppercase px-2 py-1 rounded-full">
+                            <span className="absolute top-3 left-3 bg-primary text-white text-[10px] font-heading font-black uppercase px-2 py-1 rounded-full">
                               {discount}% OFF
                             </span>
                           )}

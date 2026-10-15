@@ -1,26 +1,25 @@
-import { motion } from "framer-motion";
+import { useRef } from "react";
 import { MapPin, Navigation, Clock, Wrench, Phone, MessageCircle, Car, Train, ArrowRight } from "lucide-react";
 import storefrontImg from "@/assets/probikers_storefront.jpg";
+import { RouteOverlay, SearchScene, ShopOutline } from "@/components/home/store-story/StoreStoryArt";
+import { useStoreScrollStory } from "@/components/home/store-story/useStoreScrollStory";
 
 export const StoreShowcaseSection = () => {
+  const sectionRef = useRef<HTMLElement>(null);
+  useStoreScrollStory(sectionRef);
+
   return (
-    <section className="py-16 md:py-24 bg-[#0d1117] text-white relative overflow-hidden">
+    <section ref={sectionRef} className="py-16 md:py-24 bg-[#0d1117] text-white relative overflow-hidden">
       {/* Subtle ambient lighting */}
       <div className="absolute top-0 right-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 left-10 w-96 h-96 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
 
-      <div className="container mx-auto px-4 md:px-6 relative z-10">
+      <div data-story="container" className="container mx-auto px-4 md:px-6 relative z-10">
         {/* Main 2-Column Content */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center mb-12">
           {/* Left Column: Address & Details */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="lg:col-span-5 space-y-6"
-          >
-            <div>
+          <div data-story="scene-box" className="lg:col-span-5 space-y-6 relative">
+            <div data-story-reveal>
               <p className="text-xs font-heading font-extrabold uppercase tracking-[0.2em] text-primary mb-2">
                 WHERE ARE WE?
               </p>
@@ -29,7 +28,7 @@ export const StoreShowcaseSection = () => {
               </h2>
             </div>
 
-            <div className="space-y-2 pt-2">
+            <div data-story-reveal className="space-y-2 pt-2">
               <h3 className="text-lg md:text-xl font-heading font-bold text-slate-100">
                 Probikers Cycling Store & Workshop
               </h3>
@@ -40,7 +39,7 @@ export const StoreShowcaseSection = () => {
               </p>
             </div>
 
-            <div className="space-y-3 pt-2">
+            <div data-story-reveal className="space-y-3 pt-2">
               <div className="flex items-center gap-3 text-slate-300 text-sm font-body">
                 <div className="w-8 h-8 rounded-full bg-primary/15 text-primary flex items-center justify-center shrink-0 border border-primary/30">
                   <Car className="w-4 h-4" />
@@ -56,7 +55,7 @@ export const StoreShowcaseSection = () => {
               </div>
             </div>
 
-            <div className="pt-4">
+            <div data-story-reveal className="pt-4">
               <a
                 href="https://maps.google.com/?q=Pro-Bikers+Perungudi+Chennai"
                 target="_blank"
@@ -67,17 +66,14 @@ export const StoreShowcaseSection = () => {
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </a>
             </div>
-          </motion.div>
+
+            {/* Scroll story: person searching for the store (decorative) */}
+            <SearchScene />
+          </div>
 
           {/* Right Column: Storefront Photo */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="lg:col-span-7"
-          >
-            <div className="relative rounded-2xl md:rounded-3xl overflow-hidden border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.5)] group aspect-[16/10]">
+          <div data-story="card-box" className="lg:col-span-7 relative">
+            <div data-story="card" className="relative rounded-2xl md:rounded-3xl overflow-hidden border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.5)] group aspect-[16/10]">
               <img
                 src={storefrontImg}
                 alt="ProBikers Storefront in Perungudi, Chennai"
@@ -88,20 +84,18 @@ export const StoreShowcaseSection = () => {
                 📍 Chennai Flagship Showroom
               </div>
             </div>
-          </motion.div>
+            <ShopOutline />
+          </div>
         </div>
 
         {/* Bottom Floating Info Pill Bar */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.4, delay: 0.2 }}
+        <div
+          data-story="pill-bar"
           className="bg-[#161b22]/90 backdrop-blur-md border border-white/10 rounded-2xl md:rounded-full p-4 md:px-8 shadow-xl"
         >
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8 divide-y md:divide-y-0 md:divide-x divide-white/10">
             {/* Store Hours */}
-            <div className="flex items-center gap-3 pt-2 md:pt-0">
+            <div data-story-pill className="flex items-center gap-3 pt-2 md:pt-0">
               <Clock className="w-5 h-5 text-primary shrink-0" />
               <div>
                 <p className="text-[11px] text-slate-400 font-heading uppercase tracking-wider">Monday – Sunday</p>
@@ -110,7 +104,7 @@ export const StoreShowcaseSection = () => {
             </div>
 
             {/* Workshop Hours */}
-            <div className="flex items-center gap-3 pt-2 md:pt-0 md:pl-6">
+            <div data-story-pill className="flex items-center gap-3 pt-2 md:pt-0 md:pl-6">
               <Wrench className="w-5 h-5 text-primary shrink-0" />
               <div>
                 <p className="text-[11px] text-slate-400 font-heading uppercase tracking-wider">Workshop Open</p>
@@ -120,6 +114,7 @@ export const StoreShowcaseSection = () => {
 
             {/* Call Us */}
             <a
+              data-story-pill
               href="tel:+919884057575"
               className="flex items-center gap-3 pt-2 md:pt-0 md:pl-6 group hover:opacity-90"
             >
@@ -132,6 +127,7 @@ export const StoreShowcaseSection = () => {
 
             {/* WhatsApp */}
             <a
+              data-story-pill
               href="https://wa.me/919884057575"
               target="_blank"
               rel="noopener noreferrer"
@@ -144,7 +140,10 @@ export const StoreShowcaseSection = () => {
               </div>
             </a>
           </div>
-        </motion.div>
+        </div>
+
+        {/* Scroll story: route from the pin to the shop (decorative) */}
+        <RouteOverlay />
       </div>
     </section>
   );
