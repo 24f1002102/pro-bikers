@@ -208,11 +208,11 @@ const Header = () => {
         <div className="container mx-auto px-4 md:px-6 h-full flex items-center">
           <div className="flex items-center justify-between w-full h-full">
             {/* Logo */}
-            <Link to="/" className="flex-shrink-0 z-50">
-              <img src={logo} alt="Pro-Bikers" className="h-8 lg:h-10" />
+            <Link to="/" className={`z-50 mr-2 min-w-0 shrink ${searchOpen ? "hidden sm:block" : ""}`}>
+              <img src={logo} alt="Pro-Bikers" className="block h-auto w-full max-w-[256px] xl:h-7 xl:w-auto xl:max-w-none min-[1600px]:h-10" />
             </Link>
             {/* Center nav */}
-            <nav className="hidden lg:flex items-center gap-1">
+            <nav className="hidden xl:flex items-center gap-0 min-[1600px]:gap-1">
               {navLinks.map((link) => {
                 const isActive = location.pathname === link.href;
                 const hasDropdown = link.label === "Bikes" || link.label === "Components" || link.label === "Apparels" || link.label === "Accessories" || link.label === "Sale" || link.label === "About";
@@ -225,7 +225,7 @@ const Header = () => {
                   >
                     <Link
                       to={link.href}
-                      className={`relative px-3.5 py-2 text-[12px] lg:text-[13px] font-heading font-bold uppercase tracking-[0.08em] transition-colors duration-300 ease-out flex items-center gap-1
+                      className={`relative px-2 py-2 text-[12px] min-[1600px]:px-3.5 min-[1600px]:text-[13px] font-heading font-bold uppercase tracking-[0.04em] min-[1600px]:tracking-[0.08em] whitespace-nowrap transition-colors duration-300 ease-out flex items-center gap-1
                         ${isActive ? "text-primary" : link.label === "Sale" ? "text-red-500 hover:text-red-600" : "text-[#111111] hover:text-primary"}
                       `}
                     >
@@ -763,7 +763,7 @@ const Header = () => {
             </nav>
 
             {/* Right icons */}
-            <div className="flex items-center gap-2">
+            <div className={`flex items-center justify-end gap-0 sm:gap-2 ${searchOpen ? "min-w-0 flex-1 sm:flex-none" : "shrink-0"}`}>
               {searchOpen ? (
                 <form 
                   onSubmit={(e) => {
@@ -775,14 +775,14 @@ const Header = () => {
                       setSearchOpen(false);
                     }
                   }}
-                  className="flex items-center gap-2 bg-slate-100/90 rounded-full pl-3 pr-2 py-1 border border-slate-200/80 focus-within:ring-2 focus-within:ring-primary/20 transition-all"
+                  className="flex min-w-0 flex-1 items-center gap-2 bg-slate-100/90 rounded-full pl-3 pr-2 py-1 border border-slate-200/80 focus-within:ring-2 focus-within:ring-primary/20 transition-all sm:flex-none"
                 >
                   <input
                     type="text"
                     name="q"
                     placeholder="Search..."
                     autoFocus
-                    className="bg-transparent border-none outline-none text-xs text-slate-800 w-32 sm:w-48 font-body placeholder:text-slate-400"
+                    className="bg-transparent border-none outline-none text-xs text-slate-800 min-w-0 w-full sm:w-48 font-body placeholder:text-slate-400"
                   />
                   <button type="submit" className="text-slate-500 hover:text-primary p-1">
                     <Search className="w-4 h-4" />
@@ -842,7 +842,7 @@ const Header = () => {
               </button>
               
               <button
-                className="lg:hidden p-2 text-[#111111]"
+                className="xl:hidden p-2 text-[#111111]"
                 onClick={() => setMobileOpen(!mobileOpen)}
               >
                 {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}

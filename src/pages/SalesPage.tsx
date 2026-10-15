@@ -340,7 +340,7 @@ const SalesPage = () => {
           </div>
 
           {/* Sort dropdown and view modes */}
-          <div className="flex items-center justify-between sm:justify-end gap-6">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 sm:justify-end sm:gap-6">
             <div className="flex items-center gap-2">
               <span className="text-[11px] text-[#888888] font-heading font-black uppercase tracking-wider">Sort By:</span>
               <select
@@ -355,7 +355,7 @@ const SalesPage = () => {
               </select>
             </div>
 
-            <div className="flex items-center gap-1.5 border-l border-gray-200 pl-4">
+            <div className="flex shrink-0 items-center gap-1.5 border-l border-gray-200 pl-3 sm:pl-4">
               <button
                 onClick={() => setViewMode("grid")}
                 className={`p-1.5 rounded transition-colors ${viewMode === "grid" ? "text-[#111111] bg-gray-100" : "text-gray-300 hover:text-gray-500"}`}
