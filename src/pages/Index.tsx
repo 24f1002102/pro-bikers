@@ -2,15 +2,16 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import HomeHero from "@/components/home/HomeHero";
-import TrustBar from "@/components/home/TrustBar";
-import HotDealsGrid from "@/components/home/HotDealsGrid";
+import RideJourney from "@/components/home/RideJourney";
+import FeaturedGear from "@/components/home/FeaturedGear";
 import ShopByCategory from "@/components/home/ShopByCategory";
 import FeaturedBrands from "@/components/home/FeaturedBrands";
-import NewArrivalsGrid from "@/components/home/NewArrivalsGrid";
+import UpcomingRides from "@/components/home/UpcomingRides";
 import StoreShowcaseSection from "@/components/home/StoreShowcaseSection";
 import WhyChoose from "@/components/home/WhyChoose";
 import CustomerTestimonials from "@/components/home/CustomerTestimonials";
 import ContactCardsSection from "@/components/home/ContactCardsSection";
+import BikeIntro from "@/components/intro/BikeIntro";
 import { motion } from "framer-motion";
 
 const Index = () => {
@@ -22,52 +23,49 @@ const Index = () => {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    // overflow-x: clip (not hidden) so pinned ScrollTrigger sections keep working
+    <div className="min-h-screen overflow-x-clip bg-white">
       <Header />
+      <BikeIntro />
       <main>
-        {/* 1. Hero Section (Image 2: Content + Right Floating White Contact Cards) */}
+        {/* 1. Cinematic hero */}
         <HomeHero />
 
-        {/* 2. Hot Deals Grid */}
-        <motion.div {...revealProps}>
-          <HotDealsGrid />
-        </motion.div>
+        {/* 2. Pinned ride story (GSAP-driven, no Framer wrapper) */}
+        <RideJourney />
 
-        {/* 3. Shop by Category */}
+        {/* 3. Featured gear from Supabase */}
+        <FeaturedGear />
+
+        {/* 4. Shop by Category */}
         <motion.div {...revealProps}>
           <ShopByCategory />
         </motion.div>
-        
-        {/* 4. Featured Brands */}
-        <motion.div {...revealProps}>
-          <FeaturedBrands />
-        </motion.div>
-        
-        {/* 5. New Arrivals Grid */}
-        <motion.div {...revealProps}>
-          <NewArrivalsGrid />
-        </motion.div>
 
-        {/* 6. Store Showcase Section (Image 3: Visit Our Store + Storefront Photo + Info Pill Bar) */}
-        <motion.div {...revealProps}>
-          <StoreShowcaseSection />
-        </motion.div>
-        
-        {/* 7. Why Choose Pro-Bikers */}
+        {/* 5. Featured Brands */}
+        {/* Scroll-scrubbed brand story; no Framer wrapper — its transform would break pinning */}
+        <FeaturedBrands />
+
+        {/* 6. Upcoming community rides */}
+        <UpcomingRides />
+
+        {/* 7. Store Showcase Section (scroll-scrubbed story; no Framer wrapper — its transform would break pinning) */}
+        <StoreShowcaseSection />
+
+        {/* 8. Why Choose Pro-Bikers */}
         <motion.div {...revealProps}>
           <WhyChoose />
         </motion.div>
-        
-        {/* 8. Customer Testimonials */}
+
+        {/* 9. Customer Testimonials */}
         <motion.div {...revealProps}>
           <CustomerTestimonials />
         </motion.div>
 
-        {/* 9. Contact Info Cards (Image 1: We're Here To Help - WhatsApp, Call, Email, Visit Cards) */}
+        {/* 10. Contact Info Cards */}
         <motion.div {...revealProps}>
           <ContactCardsSection />
         </motion.div>
-        
       </main>
       <Footer />
       <WhatsAppButton />

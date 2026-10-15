@@ -99,16 +99,16 @@ export const DbProductCard = ({ product, index, layout = "center" }: DbProductCa
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: index * 0.05, ease: [0.4, 0, 0.2, 1] }}
       onClick={() => navigate(`/db-product/${product.id}`)}
-      className={`${cardClass} group relative bg-white transition-all duration-300 cursor-pointer flex flex-col items-center select-none ${
+      className={`${cardClass} group relative bg-white transition-all duration-300 cursor-pointer flex flex-col items-center select-none w-full h-full ${
         layout === "left" ? "layout-left" : ""
-      } ${product.on_sale ? "ring-1 ring-red-300" : ""}`}
+      } ${product.on_sale ? "ring-1 ring-primary/40" : ""}`}
     >
       {/* ── Top Badges (stacked vertically, no overlap) ── */}
       <div className="absolute top-2 left-2 right-2 z-20 pointer-events-none flex justify-between items-start gap-2">
         {/* Left column: SALE (first) → stock status (below) → tag (below) */}
         <div className="flex flex-col gap-1 items-start">
           {product.on_sale && (
-            <span className="inline-block text-[9px] font-extrabold uppercase tracking-widest px-2.5 py-0.5 rounded bg-red-600 text-white shadow-sm">
+            <span className="inline-block text-[9px] font-extrabold uppercase tracking-widest px-2.5 py-0.5 rounded bg-primary text-white shadow-sm">
               SALE
             </span>
           )}

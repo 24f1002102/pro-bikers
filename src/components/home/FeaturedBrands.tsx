@@ -1,6 +1,8 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { useRef } from "react";
+import { BrandBackdrop, BrandRider } from "@/components/home/brand-story/BrandRider";
+import { useBrandScrollStory } from "@/components/home/brand-story/useBrandScrollStory";
 
 import argon18Logo from "@/assets/brands/logo images/argon-logo.jpg";
 import cannondaleLogo from "@/assets/brands/logo images/Cannondale_logo.svg.png";
@@ -42,22 +44,43 @@ const brands: { name: string; slug: string; logo: string; bucket: Bucket }[] = [
   { name: "Corratec", slug: "corratec", logo: corratecLogo, bucket: "A" },
 ];
 
+const HEADING = "Top Brands We Carry";
+
 const FeaturedBrands = () => {
+  const sectionRef = useRef<HTMLElement>(null);
+  useBrandScrollStory(sectionRef);
+
   return (
-    <section className="bg-white py-20 border-y border-[#CCE0F5]">
-      <div className="container mx-auto px-4 md:px-6">
-        <h2 className="text-3xl md:text-4xl font-heading font-black text-[#111111] uppercase tracking-tight mb-12 text-center">
-          Top Brands We Carry
+    <section ref={sectionRef} className="bg-white py-20 border-y border-[#CCE0F5] relative overflow-x-clip">
+      {/* Scroll story (decorative): dark backdrop + rider; hidden unless animating */}
+      <BrandBackdrop />
+      <BrandRider />
+      <div className="container mx-auto px-4 md:px-6 relative z-[1]">
+        <h2
+          data-brand="heading"
+          aria-label={HEADING}
+          className="text-3xl md:text-4xl font-heading font-black text-[#111111] uppercase tracking-tight mb-12 text-center"
+        >
+          {/* Letters are split so they can emerge one by one behind the rider; read as one heading via aria-label */}
+          {HEADING.split(" ").map((word, w) => (
+            <span key={w} aria-hidden="true">
+              {w > 0 && " "}
+              <span className="inline-block whitespace-nowrap">
+                {[...word].map((ch, c) => (
+                  <span key={c} data-brand-char className="inline-block">
+                    {ch}
+                  </span>
+                ))}
+              </span>
+            </span>
+          ))}
         </h2>
 
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-12">
-          {brands.map((brand, i) => (
-            <motion.div
+          {brands.map((brand) => (
+            <div
               key={brand.name}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.05, duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
+              data-brand-logo
               className="relative flex items-center justify-center aspect-[4/3] group"
             >
               <Link to={`/brand/${brand.slug}`} className="absolute inset-0">
@@ -78,7 +101,7 @@ const FeaturedBrands = () => {
                   {brand.name}
                 </span>
               </Link>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>

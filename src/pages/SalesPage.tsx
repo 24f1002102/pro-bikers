@@ -209,16 +209,16 @@ const SalesPage = () => {
 
       {/* ── Top Hero Banner ── */}
       <div className="bg-gradient-to-r from-[#0b1b2b] via-[#102a43] to-[#0b1b2b] text-white pt-32 pb-12 border-b border-primary/20 relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-red-600/15 via-transparent to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[#00A8DC]/15 via-transparent to-transparent pointer-events-none" />
         <div className="container mx-auto px-4 md:px-6 relative z-10">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/20 text-red-400 border border-red-500/30 text-[11px] font-heading font-bold uppercase tracking-widest mb-3">
-                <Sparkles className="w-3.5 h-3.5 text-red-400" />
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#00A8DC]/20 text-[#00A8DC] border border-[#00A8DC]/30 text-[11px] font-heading font-bold uppercase tracking-widest mb-3">
+                <Sparkles className="w-3.5 h-3.5 text-[#00A8DC]" />
                 Special Deals & Promotions
               </div>
               <h1 className="text-3xl md:text-5xl font-heading font-black uppercase tracking-tight text-white flex items-center gap-3">
-                Pro-Bikers <span className="text-red-500">Sale</span>
+                Pro-Bikers <span className="text-[#00A8DC]">Sale</span>
               </h1>
               <p className="text-slate-300 text-sm md:text-base mt-2 max-w-xl font-body">
                 Premium road, gravel, and MTB bikes, verified pre-loved cycles, new take-offs, and open box clearance deals at Chennai&apos;s best prices.
@@ -227,11 +227,11 @@ const SalesPage = () => {
 
             {activeSalesBanners.length > 0 && (
               <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 md:p-5 flex items-center gap-4 max-w-md">
-                <div className="w-12 h-12 rounded-xl bg-red-500/20 flex items-center justify-center shrink-0 border border-red-500/40">
-                  <Percent className="w-6 h-6 text-red-400" />
+                <div className="w-12 h-12 rounded-xl bg-[#00A8DC]/20 flex items-center justify-center shrink-0 border border-[#00A8DC]/40">
+                  <Percent className="w-6 h-6 text-[#00A8DC]" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-heading font-bold uppercase tracking-widest text-red-400">Featured Sale</span>
+                  <span className="text-[10px] font-heading font-bold uppercase tracking-widest text-[#00A8DC]">Featured Sale</span>
                   <h4 className="font-heading font-bold text-sm text-white line-clamp-1">{activeSalesBanners[0].title}</h4>
                   <p className="text-xs text-slate-300 line-clamp-1">{activeSalesBanners[0].description || "Limited time markdown on select performance stock."}</p>
                 </div>
@@ -246,7 +246,7 @@ const SalesPage = () => {
         <div className="container mx-auto px-4 md:px-6">
           <div className="w-full">
             {/* Scrollable horizontal pill row */}
-            <div className="flex items-center gap-3 overflow-x-auto no-scrollbar pb-1">
+            <div className="flex items-center gap-3 overflow-x-auto no-scrollbar [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pb-1">
               {saleSubcategories.map((cat) => {
                 const isActive = selectedCategory === cat.key;
                 return (
@@ -263,7 +263,7 @@ const SalesPage = () => {
                     {cat.badge && (
                       <span
                         className={`text-[9px] px-1.5 py-0.5 rounded-full uppercase font-bold leading-none ${
-                          isActive ? "bg-white text-[#00A8DC]" : "bg-red-50 text-red-600 border border-red-100"
+                          isActive ? "bg-white text-[#00A8DC]" : "bg-sky-50 text-[#00A8DC] border border-sky-100"
                         }`}
                       >
                         {cat.badge}
@@ -273,8 +273,6 @@ const SalesPage = () => {
                 );
               })}
             </div>
-            {/* Thick gray bar under pills */}
-            <div className="w-full h-[6px] bg-[#EAECEF] mt-3 rounded-full" />
           </div>
         </div>
       </div>
@@ -452,8 +450,8 @@ const SalesPage = () => {
               animate={{ opacity: 1, y: 0 }}
               className="flex flex-col items-center justify-center py-20 text-center bg-white rounded-2xl border border-dashed border-[#CCE0F5] p-6"
             >
-              <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mb-4">
-                <Tag className="w-8 h-8 text-red-400" />
+              <div className="w-16 h-16 bg-sky-50 rounded-full flex items-center justify-center mb-4">
+                <Tag className="w-8 h-8 text-[#00A8DC]" />
               </div>
               <h3 className="text-xl font-heading font-bold text-[#111111] uppercase tracking-tight mb-2">
                 No Deals Found in {activeCategoryInfo.label}

@@ -231,7 +231,7 @@ const Header = () => {
                     >
                       {link.label}
                       {link.label === "Sale" && activeSales.length > 0 && (
-                        <span className="ml-1 inline-flex items-center bg-red-500 text-white text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full leading-none">
+                        <span className="ml-1 inline-flex items-center bg-[#00A8DC] text-white text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full leading-none">
                           LIVE
                         </span>
                       )}
@@ -629,10 +629,10 @@ const Header = () => {
                           onMouseEnter={keepDropdownOpen}
                           onMouseLeave={closeDropdown}
                         >
-                          <div className="bg-white border border-red-100 rounded-xl shadow-2xl p-1 inline-flex min-h-[220px]">
+                          <div className="bg-white border border-[#CCE0F5] rounded-xl shadow-2xl p-1 inline-flex min-h-[220px]">
                             {/* Sale Categories List */}
-                            <div className="w-56 border-r border-red-100 p-3 max-h-[460px] overflow-y-auto no-scrollbar">
-                              <p className="text-[10px] font-heading font-semibold uppercase tracking-[0.2em] text-red-500 mb-2 px-3 flex items-center gap-1.5">
+                            <div className="w-56 border-r border-[#CCE0F5] p-3 max-h-[460px] overflow-y-auto no-scrollbar">
+                              <p className="text-[10px] font-heading font-semibold uppercase tracking-[0.2em] text-[#00A8DC] mb-2 px-3 flex items-center gap-1.5">
                                 <Tag className="w-3 h-3" /> Sale Categories
                               </p>
                               {saleSubcategories.map((cat) => (
@@ -640,11 +640,11 @@ const Header = () => {
                                   key={cat.key}
                                   to={cat.href}
                                   onClick={() => setActiveDropdown(null)}
-                                  className="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-heading font-medium uppercase tracking-wider text-[#111111] hover:bg-red-50 hover:text-red-600 transition-all duration-150 group"
+                                  className="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-heading font-medium uppercase tracking-wider text-[#111111] hover:bg-sky-50 hover:text-[#00A8DC] transition-all duration-150 group"
                                 >
                                   <span>{cat.label}</span>
                                   {cat.badge ? (
-                                    <span className="text-[8px] px-1.5 py-0.5 rounded bg-red-100 text-red-600 font-bold leading-none">
+                                    <span className="text-[8px] px-1.5 py-0.5 rounded bg-sky-100 text-[#00A8DC] font-bold leading-none">
                                       {cat.badge}
                                     </span>
                                   ) : (
@@ -657,7 +657,7 @@ const Header = () => {
                             {/* Active Sales / Promo Panel */}
                             <div className="w-72 p-4 flex flex-col justify-between max-h-[460px] overflow-y-auto no-scrollbar">
                               <div>
-                                <p className="text-[10px] font-heading font-semibold uppercase tracking-[0.2em] text-red-500 mb-2.5">
+                                <p className="text-[10px] font-heading font-semibold uppercase tracking-[0.2em] text-[#00A8DC] mb-2.5">
                                   Current Promotions
                                 </p>
                                 {activeSales.length > 0 ? (
@@ -667,23 +667,23 @@ const Header = () => {
                                         key={sale.id}
                                         to="/sales"
                                         onClick={() => setActiveDropdown(null)}
-                                        className="flex items-center gap-3 p-2 rounded-lg bg-red-50/50 hover:bg-red-50 border border-red-100 transition-all duration-150 group"
+                                        className="flex items-center gap-3 p-2 rounded-lg bg-sky-50/50 hover:bg-sky-50 border border-sky-100 transition-all duration-150 group"
                                       >
                                         {sale.banner_image ? (
                                           <img
                                             src={sale.banner_image}
                                             alt={sale.title}
-                                            className="w-14 h-10 object-cover rounded-md border border-red-100 shrink-0"
+                                            className="w-14 h-10 object-cover rounded-md border border-sky-100 shrink-0"
                                           />
                                         ) : (
-                                          <div className="w-14 h-10 bg-gradient-to-br from-red-500 to-red-600 rounded-md shrink-0 flex items-center justify-center">
+                                          <div className="w-14 h-10 bg-gradient-to-br from-[#00A8DC] to-[#0088b3] rounded-md shrink-0 flex items-center justify-center">
                                             <Tag className="w-4 h-4 text-white" />
                                           </div>
                                         )}
                                         <div className="flex-1 min-w-0">
                                           <p className="text-xs font-heading font-bold text-[#111111] truncate">{sale.title}</p>
                                           {sale.discount_percentage && (
-                                            <span className="text-[10px] font-heading font-bold text-red-600 uppercase tracking-wider">
+                                            <span className="text-[10px] font-heading font-bold text-[#00A8DC] uppercase tracking-wider">
                                               {sale.discount_percentage}% OFF
                                             </span>
                                           )}
@@ -692,7 +692,7 @@ const Header = () => {
                                     ))}
                                   </div>
                                 ) : (
-                                  <div className="p-3 bg-red-50/60 rounded-lg border border-red-100">
+                                  <div className="p-3 bg-sky-50/60 rounded-lg border border-sky-100">
                                     <p className="text-xs font-heading font-bold text-[#111111] mb-1">Seasonal Clearance Live</p>
                                     <p className="text-[10px] text-[#666666] font-body">Save up to 40% on certified bikes, components, open box gear, and demo models.</p>
                                   </div>
@@ -702,7 +702,7 @@ const Header = () => {
                               <Link
                                 to="/sales"
                                 onClick={() => setActiveDropdown(null)}
-                                className="mt-3 w-full flex items-center justify-center gap-2 bg-red-500 hover:bg-red-600 text-white font-heading font-bold uppercase tracking-[0.1em] text-[11px] px-4 py-2.5 rounded-lg transition-colors shadow-sm"
+                                className="mt-3 w-full flex items-center justify-center gap-2 bg-[#00A8DC] hover:bg-[#0092c0] text-white font-heading font-bold uppercase tracking-[0.1em] text-[11px] px-4 py-2.5 rounded-lg transition-colors shadow-sm"
                               >
                                 View All Sale Deals
                               </Link>
@@ -880,12 +880,12 @@ const Header = () => {
                       <div>
                         <button
                           onClick={() => toggleMobileExpanded(link.label)}
-                          className={`w-full flex items-center justify-between py-2 text-lg font-heading font-bold uppercase tracking-widest ${link.label === "Sale" ? "text-red-500" : "text-[#111111]"}`}
+                          className={`w-full flex items-center justify-between py-2 text-lg font-heading font-bold uppercase tracking-widest ${link.label === "Sale" ? "text-[#00A8DC]" : "text-[#111111]"}`}
                         >
                           <span className="flex items-center gap-2">
                             {link.label}
                             {link.label === "Sale" && (
-                              <span className="bg-red-500 text-white text-[9px] px-1.5 py-0.5 rounded-full font-bold uppercase">
+                              <span className="bg-[#00A8DC] text-white text-[9px] px-1.5 py-0.5 rounded-full font-bold uppercase">
                                 Sale
                               </span>
                             )}
@@ -906,11 +906,11 @@ const Header = () => {
                                     key={sub.key}
                                     to={sub.href}
                                     onClick={() => setMobileOpen(false)}
-                                    className="py-1 text-sm font-heading font-semibold text-muted-foreground hover:text-red-500 uppercase tracking-wider flex items-center justify-between pr-4"
+                                    className="py-1 text-sm font-heading font-semibold text-muted-foreground hover:text-[#00A8DC] uppercase tracking-wider flex items-center justify-between pr-4"
                                   >
                                     <span>{sub.label}</span>
                                     {sub.badge && (
-                                      <span className="text-[9px] px-1.5 py-0.5 rounded bg-red-100 text-red-600 font-bold">
+                                      <span className="text-[9px] px-1.5 py-0.5 rounded bg-sky-100 text-[#00A8DC] font-bold">
                                         {sub.badge}
                                       </span>
                                     )}

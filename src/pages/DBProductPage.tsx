@@ -317,7 +317,7 @@ const DBProductPage = () => {
                   </span>
                 )}
                 {discount && (
-                  <span className="absolute top-5 right-5 z-10 bg-red-500 text-white text-[11px] font-heading font-black px-3 py-1 rounded-md">
+                  <span className="absolute top-5 right-5 z-10 bg-primary text-white text-[11px] font-heading font-black px-3 py-1 rounded-md">
                     -{discount}%
                   </span>
                 )}
