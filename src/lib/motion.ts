@@ -13,6 +13,8 @@ export const EASE = {
   inOut: "power2.inOut",
   expo: "expo.out",
   smooth: "power3.out",
+  /** CSS/Framer equivalent of expo.out (used by the Community hero and Rider ID card). */
+  css: [0.16, 1, 0.3, 1] as [number, number, number, number],
 };
 
 export const DURATION = {
@@ -20,6 +22,8 @@ export const DURATION = {
   base: 0.6,
   slow: 0.9,
   hero: 1.2,
+  /** Standard reveal duration (used by the Home hero entrance). */
+  reveal: 0.9,
 };
 
 export function useReducedMotion(): boolean {

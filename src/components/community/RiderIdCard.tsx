@@ -127,7 +127,7 @@ const RiderIdCard = () => {
                           <span className="text-white">Rider ID</span>
                         </span>
                       </div>
-                      <span className="rounded-full border border-primary/60 px-3 py-1 font-heading text-[10px] font-bold uppercase tracking-[0.2em] text-primary">
+                      <span className="rounded-full border border-white/60 px-3 py-1 font-heading text-[10px] font-bold uppercase tracking-[0.2em] text-primary">
                         {style}
                       </span>
                     </div>

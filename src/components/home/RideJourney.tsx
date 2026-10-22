@@ -187,7 +187,7 @@ const RideJourney = () => {
                   focusable="false"
                 >
                   <path d={ROUTE_D} stroke="rgb(226 232 240)" strokeWidth="2" strokeDasharray="1 8" strokeLinecap="round" />
-                  <path data-journey-route d={ROUTE_D} stroke="hsl(var(--primary))" strokeWidth="3" strokeLinecap="round" />
+                  <path data-journey-route d={ROUTE_D} stroke="hsl(var(--primary-solid))" strokeWidth="3" strokeLinecap="round" />
                   {STOP_Y.map((y, i) => (
                     <circle
                       key={y}
@@ -200,9 +200,9 @@ const RideJourney = () => {
                     />
                   ))}
                   <g data-journey-marker transform={`translate(40 ${STOP_Y[0]})`}>
-                    <circle r="16" fill="hsl(var(--primary))" fillOpacity="0.18" />
+                    <circle r="16" fill="hsl(var(--primary-solid))" fillOpacity="0.18" />
                     <circle r="10" fill="rgb(2 6 23)" />
-                    <circle r="4" fill="hsl(var(--primary))" />
+                    <circle r="4" fill="hsl(var(--primary-solid))" />
                   </g>
                 </svg>
 

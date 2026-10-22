@@ -17,7 +17,7 @@ export interface ArrowCtaProps extends React.ButtonHTMLAttributes<HTMLButtonElem
 
 const variantStyles: Record<ArrowCtaVariant, string> = {
   primary:
-    "bg-[#00A8DC] text-white hover:bg-[#0092c0] focus-visible:ring-[#00A8DC] shadow-md hover:shadow-lg",
+    "bg-[#111111] text-white hover:bg-[#000000] focus-visible:ring-[#111111] shadow-md hover:shadow-lg",
   light:
     "bg-white text-slate-900 hover:bg-slate-100 focus-visible:ring-slate-400 shadow-sm",
   dark:

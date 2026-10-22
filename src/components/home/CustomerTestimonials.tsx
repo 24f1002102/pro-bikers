@@ -34,7 +34,7 @@ const CustomerTestimonials = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {testimonials.map((t, i) => (
-            <div key={i} className="bg-white border border-[#CCE0F5] rounded-2xl p-8 text-left shadow-sm hover:shadow-md transition-all duration-300">
+            <div key={i} className="bg-white border border-[#E5E5E5] rounded-2xl p-8 text-left shadow-sm hover:shadow-md transition-all duration-300">
               <div className="flex gap-1 mb-4">
                 {[...Array(5)].map((_, i) => (
                   <Star key={i} className="w-4 h-4 fill-[#F5A623] text-[#F5A623]" />

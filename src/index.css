@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&family=DM+Sans:wght@400;500&family=Tenor+Sans&family=Outfit:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Overpass:wght@300;400;600;700;800;900&family=Open+Sans:wght@300;400;600;700;800&family=Montserrat:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&family=DM+Sans:wght@400;500&family=Tenor+Sans&family=Outfit:wght@300;400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -16,7 +16,8 @@
     --popover: 213 14% 10%;
     --popover-foreground: 0 0% 100%;
 
-    --primary: 193 100% 42%;
+    --primary: 193 100% 42%; /* brand blue: used for TEXT only */
+    --primary-solid: 0 0% 7%; /* black: every non-text use of the brand colour */
     --primary-foreground: 0 0% 100%;
 
     --secondary: 213 14% 10%;
@@ -33,7 +34,7 @@
 
     --border: 215 10% 18%;
     --input: 215 10% 18%;
-    --ring: 193 100% 42%;
+    --ring: 0 0% 7%;
 
     --radius: 0.5rem;
 
@@ -45,7 +46,7 @@
     --neon-green: 150 100% 39%;
 
     --gradient-hero: linear-gradient(180deg, hsl(216 16% 7% / 0.7) 0%, hsl(216 16% 7% / 0.3) 50%, hsl(216 16% 7% / 0.8) 100%);
-    --gradient-primary: linear-gradient(135deg, hsl(193 100% 42%), hsl(193 80% 32%));
+    --gradient-primary: linear-gradient(135deg, hsl(0 0% 12%), hsl(0 0% 0%));
 
     /* ── Glass Tokens ── */
     --glass-bg: 213 14% 10% / 0.5;
@@ -70,7 +71,7 @@
     /* ── Sidebar ── */
     --sidebar-background: 216 16% 7%;
     --sidebar-foreground: 0 0% 100%;
-    --sidebar-primary: 193 100% 42%;
+    --sidebar-primary: 0 0% 7%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 213 14% 10%;
     --sidebar-accent-foreground: 0 0% 100%;
@@ -93,17 +94,38 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: "Open Sans", Arial, Helvetica, sans-serif;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    letter-spacing: -0.01em;
+    font-family: "Overpass", Arial, Helvetica, sans-serif;
+    letter-spacing: 0.01em;
+  }
+
+  /* Smooth, responsive interactions (all devices) */
+  html {
+    scroll-padding-top: var(--header-total-height); /* in-page anchors land below the fixed header */
+  }
+  @media (min-width: 1024px) {
+    html { scroll-padding-top: var(--header-total-height-lg); }
+  }
+  a, button, [role="button"], input, select, textarea, label {
+    -webkit-tap-highlight-color: transparent; /* no grey flash on tap (phones) */
+    touch-action: manipulation; /* taps respond immediately, no double-tap-zoom delay */
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Colour-only easing so hovers/presses feel smooth. Deliberately excludes transform/opacity,
+       which GSAP drives frame-by-frame on scroll; Tailwind transition-* utilities still override this. */
+    a, button, [role="button"] {
+      transition-property: color, background-color, border-color, box-shadow, text-decoration-color, fill, stroke;
+      transition-duration: 200ms;
+      transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
   }
 
   /* ── Focus styles ── */
   *:focus-visible {
-    outline: 2px solid hsl(var(--primary));
+    outline: 2px solid hsl(var(--primary-solid));
     outline-offset: 2px;
     border-radius: 2px;
   }
@@ -239,7 +261,7 @@ html {
 /* ── Custom cursor ── */
 @media (pointer: fine) and (hover: hover) {
   body:not(.reduced-motion) {
-    cursor: url('data:image/svg+xml;utf8,<svg width="28" height="28" viewBox="0 0 28 28" fill="%2300bad6" stroke="white" stroke-width="2" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M3 2L20 10L13 12L10 21L3 2Z"/></svg>') 3 2, auto;
+    cursor: url('data:image/svg+xml;utf8,<svg width="28" height="28" viewBox="0 0 28 28" fill="%23111111" stroke="white" stroke-width="2" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M3 2L20 10L13 12L10 21L3 2Z"/></svg>') 3 2, auto;
   }
 
   body:not(.reduced-motion) a,
@@ -248,7 +270,7 @@ html {
   body:not(.reduced-motion) input,
   body:not(.reduced-motion) textarea,
   body:not(.reduced-motion) select {
-    cursor: url('data:image/svg+xml;utf8,<svg width="28" height="28" viewBox="0 0 28 28" fill="%2300bad6" stroke="white" stroke-width="2" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M3 2L20 10L13 12L10 21L3 2Z"/></svg>') 3 2, pointer;
+    cursor: url('data:image/svg+xml;utf8,<svg width="28" height="28" viewBox="0 0 28 28" fill="%23111111" stroke="white" stroke-width="2" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M3 2L20 10L13 12L10 21L3 2Z"/></svg>') 3 2, pointer;
   }
 }
 
@@ -413,10 +435,10 @@ html {
   display: inline-flex;
   align-items: center;
   border-radius: 999px;
-  background: rgba(0, 166, 214, 0.1);
+  background: rgba(17, 17, 17, 0.1);
   color: #00a6d6;
   padding: 6px 12px;
-  font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "Manrope", sans-serif;
+  font-family: "Overpass", Arial, Helvetica, sans-serif;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.12em;
@@ -424,7 +446,7 @@ html {
 }
 
 .product-category {
-  font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "Manrope", sans-serif;
+  font-family: "Overpass", Arial, Helvetica, sans-serif;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.12em;
@@ -433,7 +455,7 @@ html {
 }
 
 .product-title {
-  font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "Manrope", sans-serif;
+  font-family: "Overpass", Arial, Helvetica, sans-serif;
   font-size: clamp(38px, 4vw, 56px);
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -452,7 +474,7 @@ html {
 }
 
 .product-price {
-  font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+  font-family: "Overpass", Arial, Helvetica, sans-serif;
   font-size: clamp(28px, 2.8vw, 38px);
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -465,14 +487,14 @@ html {
   background: #d8f8e6;
   color: #067647;
   padding: 6px 12px;
-  font-family: "Inter", "Manrope", "DM Sans", system-ui, sans-serif;
+  font-family: "Open Sans", Arial, Helvetica, sans-serif;
   font-size: 11px;
   font-weight: 900;
   text-transform: uppercase;
 }
 
 .product-description {
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif;
+  font-family: "Open Sans", Arial, Helvetica, sans-serif;
   font-size: 15px;
   font-weight: 400;
   line-height: 1.6;
@@ -491,7 +513,7 @@ html {
 }
 
 .product-section-title {
-  font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+  font-family: "Overpass", Arial, Helvetica, sans-serif;
   font-size: 15px;
   font-weight: 500;
   letter-spacing: 0.04em;
@@ -509,7 +531,7 @@ html {
 }
 
 .product-bullet-list li {
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif;
+  font-family: "Open Sans", Arial, Helvetica, sans-serif;
   font-size: 14px;
   font-weight: 400;
   line-height: 1.6;
@@ -522,7 +544,7 @@ html {
   display: grid;
   gap: 0;
   border-top: 1px solid #eef2f6;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif;
+  font-family: "Open Sans", Arial, Helvetica, sans-serif;
 }
 
 .product-spec-row {
@@ -562,7 +584,7 @@ html {
   border: 1px solid #f0d9a6;
   border-radius: 14px;
   background: #fff7e6;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif;
+  font-family: "Open Sans", Arial, Helvetica, sans-serif;
 }
 
 .emi-options-title {
@@ -590,7 +612,7 @@ html {
 }
 
 .option-label {
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif;
+  font-family: "Open Sans", Arial, Helvetica, sans-serif;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.15em;
@@ -613,7 +635,7 @@ html {
   border: 1px solid #d0d5dd;
   background: #ffffff;
   border-radius: 8px;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif;
+  font-family: "Open Sans", Arial, Helvetica, sans-serif;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -648,7 +670,7 @@ html {
 .quantity-selector input {
   width: 44px;
   text-align: center;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif;
+  font-family: "Open Sans", Arial, Helvetica, sans-serif;
   font-weight: 600;
 }
 
@@ -662,7 +684,7 @@ html {
 .product-actions button {
   height: 50px;
   border-radius: 10px;
-  font-family: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+  font-family: "Open Sans", Arial, Helvetica, sans-serif;
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -680,14 +702,14 @@ html {
 }
 
 .buy-now-button {
-  background: #00a6d6;
+  background: #111111;
   color: #ffffff;
-  border: 1px solid #00a6d6;
+  border: 1px solid #111111;
 }
 
 .buy-now-button:hover {
-  background: #008db8;
-  border-color: #008db8;
+  background: #000000;
+  border-color: #000000;
 }
 
 .enquire-button {
@@ -700,7 +722,7 @@ html {
   width: 100%;
   height: 50px;
   border-radius: 10px;
-  font-family: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+  font-family: "Open Sans", Arial, Helvetica, sans-serif;
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -733,7 +755,7 @@ html {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif;
+  font-family: "Open Sans", Arial, Helvetica, sans-serif;
   font-size: 12px;
   font-weight: 500;
   color: #4b5563;
@@ -779,7 +801,7 @@ html {
 .sticky-product-name,
 .sticky-product-title,
 .bottom-product-title {
-  font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+  font-family: "Overpass", Arial, Helvetica, sans-serif;
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -789,7 +811,7 @@ html {
 
 .sticky-product-brand,
 .bottom-product-brand {
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif;
+  font-family: "Open Sans", Arial, Helvetica, sans-serif;
   font-size: 11px;
   font-weight: 400;
   color: #6b7280;
@@ -803,7 +825,7 @@ html {
 }
 
 .sticky-price {
-  font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+  font-family: "Overpass", Arial, Helvetica, sans-serif;
   font-weight: 600;
   color: #0b0f14;
 }
@@ -812,7 +834,7 @@ html {
   height: 44px;
   min-width: 160px;
   border-radius: 8px;
-  font-family: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+  font-family: "Open Sans", Arial, Helvetica, sans-serif;
   font-weight: 600;
   text-transform: uppercase;
 }
@@ -889,15 +911,15 @@ html {
 /* View Fit Guide Button Styles */
 .view-fit-guide-button,
 .fit-guide-button {
-  background: #00A6D6 !important;
-  border-color: #00A6D6 !important;
+  background: #111111 !important;
+  border-color: #111111 !important;
   color: #ffffff !important;
 }
 
 .view-fit-guide-button:hover,
 .fit-guide-button:hover {
-  background: #008DB8 !important;
-  border-color: #008DB8 !important;
+  background: #000000 !important;
+  border-color: #000000 !important;
   color: #ffffff !important;
 }
 
@@ -910,7 +932,7 @@ html {
   justify-content: center;
   min-height: 38px;
   padding: 0 24px;
-  border: 1px solid #b9dbea;
+  border: 1px solid #d4d4d4;
   border-radius: 999px;
   background: #ffffff;
   color: #0b0f14;
@@ -927,16 +949,16 @@ html {
 .category-chip.active,
 .filter-chip.active,
 .bike-category-button.active {
-  background: #00A6D6;
-  border-color: #00A6D6;
+  background: #111111;
+  border-color: #111111;
   color: #ffffff;
-  box-shadow: 0 4px 12px rgba(0, 166, 214, 0.25);
+  box-shadow: 0 4px 12px rgba(17, 17, 17, 0.25);
 }
 
 .category-chip:hover:not(.active),
 .filter-chip:hover:not(.active),
 .bike-category-button:hover:not(.active) {
-  border-color: #00A6D6;
+  border-color: #111111;
   color: #00A6D6;
 }
 .category-tabs-wrapper,
@@ -984,7 +1006,7 @@ html {
 .product-card-title,
 .product-name,
 .bike-card-title {
-  font-family: "Inter", "Manrope", "DM Sans", system-ui, sans-serif;
+  font-family: "Open Sans", Arial, Helvetica, sans-serif;
   font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -998,7 +1020,7 @@ html {
 .product-card-variant,
 .product-variant,
 .bike-card-variant {
-  font-family: "Inter", "Manrope", "DM Sans", system-ui, sans-serif;
+  font-family: "Open Sans", Arial, Helvetica, sans-serif;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.12em;
@@ -1012,7 +1034,7 @@ html {
 .product-card-price,
 .product-price-row,
 .bike-card-price {
-  font-family: "Inter", "Manrope", "DM Sans", system-ui, sans-serif;
+  font-family: "Open Sans", Arial, Helvetica, sans-serif;
   font-size: 15px;
   line-height: 1.4;
   text-align: center;
@@ -1041,7 +1063,7 @@ html {
 .product-card-emi,
 .emi-text,
 .bike-card-emi {
-  font-family: "Inter", "Manrope", "DM Sans", system-ui, sans-serif;
+  font-family: "Open Sans", Arial, Helvetica, sans-serif;
   font-size: 12px;
   font-weight: 500;
   line-height: 1.45;
@@ -1085,7 +1107,7 @@ html {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  font-family: "Inter", "Manrope", "DM Sans", system-ui, sans-serif;
+  font-family: "Open Sans", Arial, Helvetica, sans-serif;
   font-size: 13px;
   font-style: italic;
   line-height: 1;
@@ -1132,7 +1154,7 @@ html {
 .bike-product-card,
 .product-card {
   background: #ffffff !important;
-  border: 1px solid rgba(0, 166, 214, 0.18) !important;
+  border: 1px solid rgba(17, 17, 17, 0.18) !important;
   border-radius: 0px !important;
   overflow: hidden !important;
   box-shadow: none !important;
@@ -1140,7 +1162,7 @@ html {
 
 .bike-product-card:hover,
 .product-card:hover {
-  border-color: rgba(0, 166, 214, 0.35) !important;
+  border-color: rgba(17, 17, 17, 0.35) !important;
 }
 
 /* ── Product & Bike Card Layout Left (Shop Page specific) ── */
@@ -1190,7 +1212,7 @@ html {
   font-weight: 700;
   color: #0b0f14;
   background: #ffffff;
-  border: 1px solid rgba(0, 166, 214, 0.18);
+  border: 1px solid rgba(17, 17, 17, 0.18);
   border-radius: 999px;
   padding: 5px 9px;
   z-index: 20 !important;

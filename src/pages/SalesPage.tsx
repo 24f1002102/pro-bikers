@@ -209,11 +209,11 @@ const SalesPage = () => {
 
       {/* ── Top Hero Banner ── */}
       <div className="bg-gradient-to-r from-[#0b1b2b] via-[#102a43] to-[#0b1b2b] text-white pt-32 pb-12 border-b border-primary/20 relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[#00A8DC]/15 via-transparent to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[#111111]/15 via-transparent to-transparent pointer-events-none" />
         <div className="container mx-auto px-4 md:px-6 relative z-10">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#00A8DC]/20 text-[#00A8DC] border border-[#00A8DC]/30 text-[11px] font-heading font-bold uppercase tracking-widest mb-3">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#111111]/20 text-[#00A8DC] border border-[#111111]/30 text-[11px] font-heading font-bold uppercase tracking-widest mb-3">
                 <Sparkles className="w-3.5 h-3.5 text-[#00A8DC]" />
                 Special Deals & Promotions
               </div>
@@ -227,7 +227,7 @@ const SalesPage = () => {
 
             {activeSalesBanners.length > 0 && (
               <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 md:p-5 flex items-center gap-4 max-w-md">
-                <div className="w-12 h-12 rounded-xl bg-[#00A8DC]/20 flex items-center justify-center shrink-0 border border-[#00A8DC]/40">
+                <div className="w-12 h-12 rounded-xl bg-[#111111]/20 flex items-center justify-center shrink-0 border border-[#111111]/40">
                   <Percent className="w-6 h-6 text-[#00A8DC]" />
                 </div>
                 <div>
@@ -255,8 +255,8 @@ const SalesPage = () => {
                     onClick={() => handleCategorySelect(cat.key)}
                     className={`flex-shrink-0 px-6 py-2.5 rounded-full font-heading font-extrabold text-[12px] uppercase tracking-wider transition-all duration-300 flex items-center gap-2 ${
                       isActive
-                        ? "bg-[#00A8DC] border border-[#00A8DC] text-white shadow-[0_4px_12px_rgba(0,168,220,0.25)]"
-                        : "bg-white border border-[#b9dbea] text-[#0b0f14] hover:border-[#00A8DC] hover:text-[#00A8DC]"
+                        ? "bg-[#111111] border border-[#111111] text-white shadow-[0_4px_12px_rgba(17,17,17,0.25)]"
+                        : "bg-white border border-[#D4D4D4] text-[#0b0f14] hover:border-[#111111] hover:text-[#00A8DC]"
                     }`}
                   >
                     <span>{cat.label}</span>
@@ -280,7 +280,7 @@ const SalesPage = () => {
       {/* ── Main Content Area ── */}
       <div className="container mx-auto px-4 md:px-6 pt-6 pb-20">
         {/* Category Description Banner */}
-        <div className="mb-6 bg-[#F0F7FF] border border-[#CCE0F5] rounded-2xl p-4 md:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div className="mb-6 bg-[#F0F7FF] border border-[#E5E5E5] rounded-2xl p-4 md:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-xl font-heading font-extrabold uppercase tracking-wide text-[#111111]">
@@ -303,7 +303,7 @@ const SalesPage = () => {
                 placeholder="Search deals..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-8 py-2 bg-white border border-[#CCE0F5] rounded-full text-xs font-body text-[#111111] placeholder:text-gray-400 focus:outline-none focus:border-primary"
+                className="w-full pl-9 pr-8 py-2 bg-white border border-[#E5E5E5] rounded-full text-xs font-body text-[#111111] placeholder:text-gray-400 focus:outline-none focus:border-primary"
               />
               <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
               {searchQuery && (
@@ -448,7 +448,7 @@ const SalesPage = () => {
               key="empty-state"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="flex flex-col items-center justify-center py-20 text-center bg-white rounded-2xl border border-dashed border-[#CCE0F5] p-6"
+              className="flex flex-col items-center justify-center py-20 text-center bg-white rounded-2xl border border-dashed border-[#E5E5E5] p-6"
             >
               <div className="w-16 h-16 bg-sky-50 rounded-full flex items-center justify-center mb-4">
                 <Tag className="w-8 h-8 text-[#00A8DC]" />
