@@ -139,7 +139,7 @@ const CyclingJourneySection = () => {
                       <span className="block text-[11px] font-heading font-extrabold uppercase tracking-widest text-[#777777] group-hover:text-primary transition-colors duration-200 mb-1">
                         {card.eyebrow}
                       </span>
-                      <h3 className="text-[16px] sm:text-[17px] font-heading font-bold text-[#111111] leading-tight mb-2">
+                      <h3 className="text-[14px] sm:text-[16px] lg:text-[13px] xl:text-[15px] font-heading font-bold text-[#111111] leading-tight mb-2">
                         {card.title}
                       </h3>
                       {/* Description */}

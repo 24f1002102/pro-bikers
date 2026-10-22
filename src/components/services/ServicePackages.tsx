@@ -118,7 +118,7 @@ const ServicePackages = ({ packages, onSelectPackage, selectedPackageId }: Servi
                           <Icon className="w-4 h-4" />
                         </div>
                         
-                        <h3 className={`font-heading text-sm font-extrabold text-center tracking-tight mb-1 uppercase transition-colors duration-300 ${
+                        <h3 className={`font-heading text-[11px] sm:text-xs lg:text-[11px] xl:text-xs font-extrabold text-center tracking-tight mb-1 uppercase transition-colors duration-300 ${
                           isSelected ? "text-white" : "text-[#111111] group-hover:text-white"
                         }`}>
                           {pkg.name}
