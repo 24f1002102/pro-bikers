@@ -64,7 +64,7 @@ const SectionHeading = ({ id }: { id: string }) => (
       <span className="h-px w-8 bg-primary" aria-hidden="true" />
       The ProBikers journey
     </p>
-    <h2 id={id} className="font-heading text-4xl font-black uppercase leading-[1.02] tracking-tight text-slate-950 md:text-5xl">
+    <h2 id={id} className="font-display text-4xl font-black uppercase leading-[1.02] tracking-tight text-slate-950 md:text-5xl">
       Your ride <span className="text-primary">starts here.</span>
     </h2>
   </div>
@@ -215,7 +215,7 @@ const RideJourney = () => {
                         className={`[grid-area:1/1] ${i === 0 ? "" : "invisible opacity-0"}`}
                       >
                         <p className="font-heading text-sm font-bold uppercase tracking-[0.2em] text-primary">Stage {pad(i + 1)}</p>
-                        <h3 className="mt-3 font-heading text-5xl font-black uppercase leading-none tracking-tight text-slate-950 xl:text-6xl">
+                        <h3 className="mt-3 font-display text-5xl font-black uppercase leading-none tracking-tight text-slate-950 xl:text-6xl">
                           {stage.title}
                         </h3>
                         <p className="mt-5 max-w-sm font-body text-lg leading-relaxed text-slate-600">{stage.copy}</p>
@@ -250,7 +250,7 @@ const RideJourney = () => {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
                     <span
-                      className="absolute bottom-6 left-8 font-heading text-[7rem] font-black leading-none tracking-tight text-white/90"
+                      className="absolute bottom-6 left-8 font-display text-[7rem] font-black leading-none tracking-tight text-white/90"
                       aria-hidden="true"
                     >
                       {pad(i + 1)}

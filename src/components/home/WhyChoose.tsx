@@ -25,7 +25,7 @@ const WhyChoose = () => {
   return (
     <section className="bg-[#F2F2F2] py-20">
       <div className="container mx-auto px-4 md:px-6 text-center">
-        <h2 className="text-3xl md:text-4xl font-heading font-black text-[#111111] uppercase tracking-tight mb-16">
+        <h2 className="text-3xl md:text-4xl font-display font-black text-[#111111] uppercase tracking-tight mb-16">
           Why Choose Pro-Bikers
         </h2>
 

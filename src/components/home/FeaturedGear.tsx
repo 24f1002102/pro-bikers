@@ -73,7 +73,7 @@ const FeaturedGear = () => {
               <span className="h-px w-8 bg-primary" aria-hidden="true" />
               Fresh in store
             </p>
-            <h2 id="featured-gear-title" className="font-heading text-4xl font-black uppercase leading-[1.02] tracking-tight text-slate-950 md:text-5xl">
+            <h2 id="featured-gear-title" className="font-display text-4xl font-black uppercase leading-[1.02] tracking-tight text-slate-950 md:text-5xl">
               Ride-ready <span className="text-primary">gear.</span>
             </h2>
             <p className="mt-4 font-body text-base leading-relaxed text-slate-600 md:text-lg">

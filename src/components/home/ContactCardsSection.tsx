@@ -75,7 +75,7 @@ export const ContactCardsSection = () => {
           <p className="text-[11px] font-heading font-extrabold uppercase tracking-[0.25em] text-[#888888] mb-2">
             CONTACT INFO
           </p>
-          <h2 className="text-3xl md:text-4xl font-heading font-black uppercase tracking-tight text-[#111111]">
+          <h2 className="text-3xl md:text-4xl font-display font-black uppercase tracking-tight text-[#111111]">
             We&apos;re Here To Help
           </h2>
         </div>

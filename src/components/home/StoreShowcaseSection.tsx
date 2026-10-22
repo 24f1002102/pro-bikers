@@ -23,7 +23,7 @@ export const StoreShowcaseSection = () => {
               <p className="text-xs font-heading font-extrabold uppercase tracking-[0.2em] text-primary mb-2">
                 WHERE ARE WE?
               </p>
-              <h2 className="text-3xl md:text-5xl font-heading font-black uppercase tracking-tight text-white">
+              <h2 className="text-3xl md:text-5xl font-display font-black uppercase tracking-tight text-white">
                 Visit Our Store
               </h2>
             </div>

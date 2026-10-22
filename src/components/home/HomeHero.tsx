@@ -183,7 +183,7 @@ const HomeHero = () => {
             <h1
               id="home-hero-title"
               data-hero-fade
-              className="mb-6 font-heading text-[clamp(2.5rem,12vw,3rem)] font-black uppercase leading-none tracking-[0.01em] text-white md:text-6xl lg:text-[64px] xl:text-[80px]"
+              className="mb-6 font-display text-[clamp(2.5rem,12vw,3rem)] font-black uppercase leading-none tracking-[0.01em] text-white md:text-6xl lg:text-[64px] xl:text-[80px]"
             >
               {headlineLines.map((line) => (
                 <span key={line.text} className="pb-line-mask">
