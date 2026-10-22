@@ -59,7 +59,7 @@ const FeaturedBrands = () => {
         <h2
           data-brand="heading"
           aria-label={HEADING}
-          className="text-3xl md:text-4xl font-heading font-black text-[#111111] uppercase tracking-tight mb-12 text-center"
+          className="text-3xl md:text-4xl font-display font-black text-[#111111] uppercase tracking-tight mb-12 text-center"
         >
           {/* Letters are split so they can emerge one by one behind the rider; read as one heading via aria-label */}
           {HEADING.split(" ").map((word, w) => (

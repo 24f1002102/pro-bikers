@@ -49,7 +49,7 @@ const UpcomingRides = () => {
               <span className="h-px w-8 bg-primary" aria-hidden="true" />
               Community calendar
             </p>
-            <h2 id="upcoming-rides-title" className="font-heading text-4xl font-black uppercase leading-[1.02] tracking-tight md:text-5xl">
+            <h2 id="upcoming-rides-title" className="font-display text-4xl font-black uppercase leading-[1.02] tracking-tight md:text-5xl">
               Upcoming <span className="text-primary">rides.</span>
             </h2>
             <p className="mt-4 font-body text-base leading-relaxed text-slate-400 md:text-lg">
@@ -97,7 +97,7 @@ const UpcomingRides = () => {
                       </div>
 
                       <p className="mt-6 font-heading text-xs font-bold uppercase tracking-[0.24em] text-slate-500">Event</p>
-                      <p className="font-heading text-6xl font-black leading-none tracking-tight text-white/90" aria-hidden="true">
+                      <p className="font-display text-6xl font-black leading-none tracking-tight text-white/90" aria-hidden="true">
                         {pad(i + 1)}
                       </p>
 

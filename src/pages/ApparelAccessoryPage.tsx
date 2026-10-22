@@ -202,7 +202,7 @@ const ApparelAccessoryPage = () => {
               </div>
 
               {/* 2. Product title */}
-              <h1 className="product-title uppercase">{product.name}</h1>
+              <h1 className="product-title font-display uppercase">{product.name}</h1>
               
               {/* 3. Price + stock badge */}
               <div className="product-price-row">

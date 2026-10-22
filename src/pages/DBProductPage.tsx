@@ -354,7 +354,7 @@ const DBProductPage = () => {
                 <span className="product-category capitalize">{categoryLabel}</span>
               </div>
 
-              <h1 className="product-title uppercase">{product.name}</h1>
+              <h1 className="product-title font-display uppercase">{product.name}</h1>
 
               <div className="product-price-row">
                 <span className="product-price">₹{product.price.toLocaleString("en-IN")}</span>

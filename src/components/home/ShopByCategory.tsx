@@ -92,7 +92,7 @@ const CyclingJourneySection = () => {
           <p className="text-[12px] md:text-[13px] font-heading font-semibold uppercase tracking-[0.25em] text-[#777777] mb-2">
             WHAT CAN I DO HERE?
           </p>
-          <h2 className="text-3xl sm:text-4xl md:text-4xl lg:text-[40px] font-heading font-black text-[#111111] tracking-tight">
+          <h2 className="text-3xl sm:text-4xl md:text-4xl lg:text-[40px] font-display font-black text-[#111111] tracking-tight">
             Everything For Your Cycling Journey
           </h2>
         </div>
