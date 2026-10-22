@@ -217,7 +217,7 @@ const SalesPage = () => {
                 <Sparkles className="w-3.5 h-3.5 text-[#00A8DC]" />
                 Special Deals & Promotions
               </div>
-              <h1 className="text-3xl md:text-5xl font-heading font-black uppercase tracking-tight text-white flex items-center gap-3">
+              <h1 className="text-[clamp(1.375rem,7.5vw,1.875rem)] md:text-5xl font-heading font-black uppercase tracking-tight text-white flex items-center gap-3">
                 Pro-Bikers <span className="text-[#00A8DC]">Sale</span>
               </h1>
               <p className="text-slate-300 text-sm md:text-base mt-2 max-w-xl font-body">

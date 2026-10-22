@@ -71,7 +71,7 @@ const CommunityHero = ({ events, loading, onOpenEvent }: CommunityHeroProps) => 
             </p>
             <h1
               id="community-hero-title"
-              className="font-heading font-extrabold uppercase leading-none tracking-[0.01em] text-slate-950 text-[13vw] sm:text-[11vw] lg:text-[6.6vw] xl:text-[80px]"
+              className="font-heading font-extrabold uppercase leading-none tracking-[0.01em] text-slate-950 text-[10.5vw] sm:text-[9.5vw] lg:text-[6.6vw] xl:text-[80px]"
             >
               {HEADLINE.map((line, i) => (
                 <span key={line} className="pb-line-mask">

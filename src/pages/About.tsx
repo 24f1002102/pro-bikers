@@ -445,7 +445,7 @@ const About = () => {
                 <Clock className="w-3.5 h-3.5" />
                 Experience Pro-Bikers
               </div>
-              <h2 className="text-3xl md:text-5xl font-heading font-bold text-white leading-tight uppercase tracking-tight">
+              <h2 className="text-[clamp(1.375rem,7.5vw,1.875rem)] md:text-5xl lg:text-4xl xl:text-5xl font-heading font-bold text-white leading-tight uppercase tracking-tight">
                 Our Workshop <br />
                 <span className="text-primary">In Action</span>
               </h2>
@@ -478,7 +478,7 @@ const About = () => {
               <Trophy className="w-4 h-4 text-primary" />
               Our Timeline
             </div>
-            <h2 className="text-3xl md:text-4xl font-heading font-bold text-[#111111] uppercase tracking-tight">
+            <h2 className="text-[clamp(1.375rem,7.5vw,1.875rem)] md:text-4xl font-heading font-bold text-[#111111] uppercase tracking-tight">
               Heritage & Key Milestones
             </h2>
             <p className="text-slate-600 text-sm md:text-base font-body">

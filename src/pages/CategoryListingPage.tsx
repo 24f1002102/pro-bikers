@@ -657,7 +657,7 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
             transition={{ duration: 0.5 }}
             className="text-center max-w-2xl mx-auto"
           >
-            <h1 className="text-3xl md:text-4xl font-heading font-black text-[#111111] uppercase tracking-tight mb-3">
+            <h1 className="text-[clamp(1.375rem,7.5vw,1.875rem)] md:text-4xl font-heading font-black text-[#111111] uppercase tracking-tight mb-3">
               {title}
             </h1>
             <p className="text-[14px] text-[#666666] font-body leading-relaxed">

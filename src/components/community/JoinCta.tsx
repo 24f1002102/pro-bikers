@@ -44,7 +44,7 @@ const JoinCta = () => {
         <p data-join-fade className="mb-6 font-heading text-[11px] font-bold uppercase tracking-[0.3em] text-slate-300">
           <span className="mr-3 text-primary">08</span>Join the club
         </p>
-        <h2 id="join-title" className="font-heading text-[clamp(2.75rem,10vw,7.5rem)] font-extrabold uppercase leading-[0.9] tracking-tight">
+        <h2 id="join-title" className="font-heading text-[clamp(1.75rem,9.5vw,7.5rem)] font-extrabold uppercase leading-[0.9] tracking-tight">
           {LINES.map((line, i) => (
             <span key={line} className="pb-line-mask">
               <span className={i === 1 ? "text-primary" : undefined}>{line}</span>

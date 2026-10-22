@@ -337,7 +337,7 @@ const ApparelAccessoryPage = () => {
         <div className="absolute top-0 right-0 w-80 h-80 bg-primary/15 blur-[100px] -z-0" />
         <div className="container mx-auto px-4 md:px-6 relative z-10">
           <div className="max-w-3xl mx-auto text-center">
-            <h2 className="text-3xl md:text-4xl font-heading font-black uppercase tracking-tight mb-6">
+            <h2 className="text-[clamp(1.375rem,7.5vw,1.875rem)] md:text-4xl font-heading font-black uppercase tracking-tight mb-6">
               Designed For <span className="text-primary">Performance</span>
             </h2>
             <p className="text-[15px] text-white/75 leading-relaxed mb-10">

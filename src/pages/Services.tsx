@@ -48,7 +48,7 @@ const Services = () => (
                 {s.link ? (
                   <Link to={s.link} className="block">
                     <ServiceIcon className="w-8 h-8 text-primary mb-5 group-hover:scale-110 transition-transform duration-200" />
-                    <h3 className="font-heading font-bold text-foreground text-h3 mb-3">{s.title}</h3>
+                    <h3 className="font-heading font-bold text-foreground text-[clamp(1.25rem,6.5vw,1.75rem)] mb-3">{s.title}</h3>
                     <p className="text-muted-foreground font-body text-small leading-relaxed mb-4">{s.description}</p>
                     <div className="flex items-center justify-between">
                       <span className="font-heading font-bold text-primary text-sm">{s.price}</span>
@@ -58,7 +58,7 @@ const Services = () => (
                 ) : (
                   <>
                     <ServiceIcon className="w-8 h-8 text-primary mb-5 group-hover:scale-110 transition-transform duration-200" />
-                    <h3 className="font-heading font-bold text-foreground text-h3 mb-3">{s.title}</h3>
+                    <h3 className="font-heading font-bold text-foreground text-[clamp(1.25rem,6.5vw,1.75rem)] mb-3">{s.title}</h3>
                     <p className="text-muted-foreground font-body text-small leading-relaxed mb-4">{s.description}</p>
                     <div className="flex items-center justify-between">
                       <span className="font-heading font-bold text-primary text-sm">{s.price}</span>
