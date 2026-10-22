@@ -65,7 +65,7 @@ const UpcomingRides = () => {
           {/* Route dot-line between tickets (desktop) */}
           <div
             data-ride-line
-            className="pointer-events-none absolute inset-x-0 top-[3.25rem] hidden h-px bg-[repeating-linear-gradient(90deg,hsl(var(--primary)/0.6)_0_4px,transparent_4px_12px)] lg:block"
+            className="pointer-events-none absolute inset-x-0 top-[3.25rem] hidden h-px bg-[repeating-linear-gradient(90deg,rgb(255_255_255/0.45)_0_4px,transparent_4px_12px)] lg:block"
             aria-hidden="true"
           />
           <ul

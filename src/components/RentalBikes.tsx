@@ -84,7 +84,7 @@ export const RentalBikes = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.4, delay: index * 0.1, ease: "easeOut" }}
-                className="group relative bg-white border-2 border-[#CCE0F5] hover:border-primary rounded-3xl p-6 sm:p-8 flex flex-col justify-between transition-all duration-300 hover:shadow-[0_16px_36px_rgba(0,142,204,0.14)] hover:-translate-y-1.5"
+                className="group relative bg-white border-2 border-[#E5E5E5] hover:border-primary rounded-3xl p-6 sm:p-8 flex flex-col justify-between transition-all duration-300 hover:shadow-[0_16px_36px_rgba(0,142,204,0.14)] hover:-translate-y-1.5"
               >
                 {/* Top Card Header with Title and Price */}
                 <div>
@@ -93,7 +93,7 @@ export const RentalBikes = () => {
                       {option.name}
                     </h2>
 
-                    <div className="text-right shrink-0 bg-[#F0F6FF] px-3.5 py-1.5 rounded-xl border border-[#CCE0F5]/60">
+                    <div className="text-right shrink-0 bg-[#F5F5F5] px-3.5 py-1.5 rounded-xl border border-[#E5E5E5]/60">
                       <span className="text-xl sm:text-2xl font-heading font-black text-[#111111]">
                         ₹{option.pricePerDay}
                       </span>
@@ -109,7 +109,7 @@ export const RentalBikes = () => {
                   </p>
 
                   {/* Cycle Image Stage */}
-                  <div className="relative w-full aspect-[16/10] bg-gradient-to-b from-slate-50 to-[#F0F6FF]/60 rounded-2xl p-6 flex items-center justify-center mb-6 overflow-hidden border border-slate-100">
+                  <div className="relative w-full aspect-[16/10] bg-gradient-to-b from-slate-50 to-[#F5F5F5]/60 rounded-2xl p-6 flex items-center justify-center mb-6 overflow-hidden border border-slate-100">
                     <img
                       src={option.image}
                       alt={option.name}
@@ -130,7 +130,7 @@ export const RentalBikes = () => {
                     </p>
                     {option.features.map((feature, i) => (
                       <div key={i} className="flex items-center gap-2.5 text-xs sm:text-[13px] text-[#222222]">
-                        <div className="w-4 h-4 rounded-full bg-[#EBF4FF] text-primary flex items-center justify-center shrink-0">
+                        <div className="w-4 h-4 rounded-full bg-[#F2F2F2] text-primary flex items-center justify-center shrink-0">
                           <Check className="w-2.5 h-2.5 stroke-[3]" />
                         </div>
                         <span className="font-body">{feature}</span>
@@ -164,7 +164,7 @@ export const RentalBikes = () => {
         </div>
 
         {/* Rental Assurance Pill Bar */}
-        <div className="bg-[#F8FAFC] border border-[#CCE0F5]/80 rounded-2xl p-6 md:p-8 max-w-4xl mx-auto">
+        <div className="bg-[#F8FAFC] border border-[#E5E5E5]/80 rounded-2xl p-6 md:p-8 max-w-4xl mx-auto">
           <h3 className="text-center font-heading font-bold text-sm uppercase tracking-widest text-[#111111] mb-6">
             Pro-Bikers Rental Guidelines
           </h3>
@@ -212,7 +212,7 @@ export const RentalBikes = () => {
           {selectedOption && (
             <div className="space-y-5 py-2">
               {/* Bike Summary Card */}
-              <div className="bg-[#F0F6FF] rounded-xl p-4 flex items-center gap-4 border border-[#CCE0F5]">
+              <div className="bg-[#F5F5F5] rounded-xl p-4 flex items-center gap-4 border border-[#E5E5E5]">
                 <div className="w-20 h-16 bg-white rounded-lg p-2 flex items-center justify-center shrink-0 border border-slate-100">
                   <img src={selectedOption.image} alt={selectedOption.name} className="max-h-full object-contain" />
                 </div>

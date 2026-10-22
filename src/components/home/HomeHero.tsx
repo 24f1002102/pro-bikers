@@ -147,7 +147,7 @@ const HomeHero = () => {
           <path
             data-hero-route
             d="M-40 760 C 180 700, 300 820, 520 740 S 860 560, 1010 600 S 1240 520, 1290 380"
-            stroke="hsl(var(--primary))"
+            stroke="#ffffff"
             strokeOpacity="0.75"
             strokeWidth="1.5"
             strokeLinecap="round"
@@ -160,8 +160,8 @@ const HomeHero = () => {
             strokeDasharray="2 10"
           />
           <g data-hero-marker>
-            <circle data-hero-pulse cx="1290" cy="380" r="9" fill="hsl(var(--primary))" fillOpacity="0.5" />
-            <circle cx="1290" cy="380" r="5" fill="hsl(var(--primary))" />
+            <circle data-hero-pulse cx="1290" cy="380" r="9" fill="#ffffff" fillOpacity="0.5" />
+            <circle cx="1290" cy="380" r="5" fill="#ffffff" />
             <circle cx="1290" cy="380" r="2" fill="white" />
           </g>
         </svg>
@@ -183,7 +183,7 @@ const HomeHero = () => {
             <h1
               id="home-hero-title"
               data-hero-fade
-              className="mb-6 font-heading text-[2.6rem] font-black uppercase leading-[1.02] tracking-tight text-white sm:text-5xl md:text-6xl lg:text-[72px]"
+              className="mb-6 font-heading text-[clamp(2.5rem,12vw,3rem)] font-black uppercase leading-none tracking-[0.01em] text-white md:text-6xl lg:text-[64px] xl:text-[80px]"
             >
               {headlineLines.map((line) => (
                 <span key={line.text} className="pb-line-mask">
@@ -204,7 +204,7 @@ const HomeHero = () => {
 
             <div className="flex flex-wrap items-center gap-3 sm:gap-4" data-hero-fade>
               <div data-hero-cta>
-                <ArrowCta variant="primary" to="/shop">
+                <ArrowCta variant="light" to="/shop">
                   Shop Bikes
                 </ArrowCta>
               </div>

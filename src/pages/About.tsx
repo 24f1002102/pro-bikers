@@ -665,22 +665,22 @@ const About = () => {
           </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="bg-white p-6 rounded-2xl border border-[#CCE0F5] shadow-sm">
+            <div className="bg-white p-6 rounded-2xl border border-[#E5E5E5] shadow-sm">
               <Wrench className="w-8 h-8 text-primary mb-3" />
               <h4 className="font-heading font-bold text-lg text-[#111111]">Master Wheel Truers</h4>
               <p className="text-xs text-slate-500 font-body leading-relaxed mt-2">Specialists in spoke tensioning, rim truing, and custom handbuilt wheelsets for road and trail.</p>
             </div>
-            <div className="bg-white p-6 rounded-2xl border border-[#CCE0F5] shadow-sm">
+            <div className="bg-white p-6 rounded-2xl border border-[#E5E5E5] shadow-sm">
               <ShieldCheck className="w-8 h-8 text-primary mb-3" />
               <h4 className="font-heading font-bold text-lg text-[#111111]">Retül Fit Specialists</h4>
               <p className="text-xs text-slate-500 font-body leading-relaxed mt-2">Certified biomechanical bike fitters optimizing cleat alignment, saddle height, and aero position.</p>
             </div>
-            <div className="bg-white p-6 rounded-2xl border border-[#CCE0F5] shadow-sm">
+            <div className="bg-white p-6 rounded-2xl border border-[#E5E5E5] shadow-sm">
               <CheckCircle className="w-8 h-8 text-primary mb-3" />
               <h4 className="font-heading font-bold text-lg text-[#111111]">Drivetrain Overhaul</h4>
               <p className="text-xs text-slate-500 font-body leading-relaxed mt-2">Certified technicians for Shimano Di2, SRAM AXS, hydraulic brake bleeding, and suspension service.</p>
             </div>
-            <div className="bg-white p-6 rounded-2xl border border-[#CCE0F5] shadow-sm">
+            <div className="bg-white p-6 rounded-2xl border border-[#E5E5E5] shadow-sm">
               <HeartHandshake className="w-8 h-8 text-primary mb-3" />
               <h4 className="font-heading font-bold text-lg text-[#111111]">Customer Support</h4>
               <p className="text-xs text-slate-500 font-body leading-relaxed mt-2">Dedicated advisors assisting every rider in finding the ideal bicycle size, gear, and accessories.</p>

@@ -51,7 +51,7 @@ const FeaturedBrands = () => {
   useBrandScrollStory(sectionRef);
 
   return (
-    <section ref={sectionRef} className="bg-white py-20 border-y border-[#CCE0F5] relative overflow-x-clip">
+    <section ref={sectionRef} className="bg-white py-20 border-y border-[#E5E5E5] relative overflow-x-clip">
       {/* Scroll story (decorative): dark backdrop + rider; hidden unless animating */}
       <BrandBackdrop />
       <BrandRider />

@@ -60,7 +60,7 @@ export const StoreShowcaseSection = () => {
                 href="https://maps.google.com/?q=Pro-Bikers+Perungudi+Chennai"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2.5 bg-primary hover:bg-primary/90 text-white font-heading font-extrabold text-xs md:text-sm uppercase tracking-wider px-7 py-3.5 rounded-xl transition-all shadow-[0_4px_20px_rgba(0,168,220,0.35)] group"
+                className="inline-flex items-center gap-2.5 bg-white hover:bg-white/90 text-[#111111] font-heading font-extrabold text-xs md:text-sm uppercase tracking-wider px-7 py-3.5 rounded-xl transition-all shadow-[0_4px_20px_rgba(0,0,0,0.35)] group"
               >
                 <span>GET DIRECTIONS</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />

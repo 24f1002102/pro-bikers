@@ -53,7 +53,7 @@ const SummerSaleBanner = () => {
   }, [emblaApi]);
 
   return (
-    <section id="summer-sale" className="bg-white py-16 md:py-24 overflow-hidden border-b border-[#CCE0F5]">
+    <section id="summer-sale" className="bg-white py-16 md:py-24 overflow-hidden border-b border-[#E5E5E5]">
       <div className="container mx-auto px-4 md:px-6 text-center">
         <span className="text-primary text-[13px] font-heading font-bold uppercase tracking-[0.2em] block mb-4">
           ⚡ Limited Time Offer
@@ -104,7 +104,7 @@ const SummerSaleBanner = () => {
                     >
                       <Link
                         to={`/product/${bike.id}`}
-                        className="block bg-[#F8FBFF] border border-[#CCE0F5] rounded-2xl overflow-hidden hover:shadow-lg hover:border-primary/30 transition-all duration-300 group"
+                        className="block bg-[#F8FBFF] border border-[#E5E5E5] rounded-2xl overflow-hidden hover:shadow-lg hover:border-primary/30 transition-all duration-300 group"
                       >
                         {/* Image */}
                         <div className="relative h-44 bg-white flex items-center justify-center p-4">
@@ -156,14 +156,14 @@ const SummerSaleBanner = () => {
             <button
               onClick={scrollPrev}
               aria-label="Previous"
-              className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 z-10 bg-white border border-[#CCE0F5] hover:border-primary shadow-md rounded-full p-2.5 transition-colors"
+              className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 z-10 bg-white border border-[#E5E5E5] hover:border-primary shadow-md rounded-full p-2.5 transition-colors"
             >
               <ChevronLeft className="w-5 h-5 text-[#111111]" />
             </button>
             <button
               onClick={scrollNext}
               aria-label="Next"
-              className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 z-10 bg-white border border-[#CCE0F5] hover:border-primary shadow-md rounded-full p-2.5 transition-colors"
+              className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 z-10 bg-white border border-[#E5E5E5] hover:border-primary shadow-md rounded-full p-2.5 transition-colors"
             >
               <ChevronRight className="w-5 h-5 text-[#111111]" />
             </button>

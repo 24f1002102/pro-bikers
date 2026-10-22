@@ -225,13 +225,13 @@ const Header = () => {
                   >
                     <Link
                       to={link.href}
-                      className={`relative px-2 py-2 text-[12px] min-[1600px]:px-3.5 min-[1600px]:text-[13px] font-heading font-bold uppercase tracking-[0.04em] min-[1600px]:tracking-[0.08em] whitespace-nowrap transition-colors duration-300 ease-out flex items-center gap-1
+                      className={`relative px-2 py-2 text-[12px] min-[1600px]:px-3.5 min-[1600px]:text-[13px] font-body font-semibold uppercase tracking-[0.04em] min-[1600px]:tracking-[0.08em] whitespace-nowrap transition-colors duration-300 ease-out flex items-center gap-1
                         ${isActive ? "text-primary" : link.label === "Sale" ? "text-red-500 hover:text-red-600" : "text-[#111111] hover:text-primary"}
                       `}
                     >
                       {link.label}
                       {link.label === "Sale" && activeSales.length > 0 && (
-                        <span className="ml-1 inline-flex items-center bg-[#00A8DC] text-white text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full leading-none">
+                        <span className="ml-1 inline-flex items-center bg-[#111111] text-white text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full leading-none">
                           LIVE
                         </span>
                       )}
@@ -256,9 +256,9 @@ const Header = () => {
                           onMouseEnter={keepDropdownOpen}
                           onMouseLeave={closeDropdown}
                         >
-                          <div className="bg-white border border-[#CCE0F5] rounded-xl shadow-2xl p-1 inline-flex min-h-[220px]">
+                          <div className="bg-white border border-[#E5E5E5] rounded-xl shadow-2xl p-1 inline-flex min-h-[220px]">
                             {/* Category list */}
-                            <div className="w-56 border-r border-[#CCE0F5] p-3 max-h-[460px] overflow-y-auto no-scrollbar">
+                            <div className="w-56 border-r border-[#E5E5E5] p-3 max-h-[460px] overflow-y-auto no-scrollbar">
                               <p className="text-[10px] font-heading font-semibold uppercase tracking-[0.2em] text-primary mb-2 px-3">Bikes</p>
                               {bikeDropdownCategories.map((cat) => (
                                 <div
@@ -271,8 +271,8 @@ const Header = () => {
                                     onClick={() => setActiveDropdown(null)}
                                     className={`flex items-center justify-between px-3 py-2 rounded-lg text-xs font-heading font-medium uppercase tracking-wider transition-all duration-150
                                       ${hoveredCategory === cat.key
-                                        ? "bg-[#EBF4FF] text-primary font-bold"
-                                        : "text-[#111111] hover:bg-[#F0F6FF]"
+                                        ? "bg-[#F2F2F2] text-primary font-bold"
+                                        : "text-[#111111] hover:bg-[#F5F5F5]"
                                       }
                                     `}
                                   >
@@ -308,7 +308,7 @@ const Header = () => {
                                               key={bike.id}
                                               to={`/product/${bike.id}`}
                                               onClick={() => setActiveDropdown(null)}
-                                              className="flex items-center gap-3 p-2 rounded-lg hover:bg-[#F0F6FF] transition-all duration-150 group/bike"
+                                              className="flex items-center gap-3 p-2 rounded-lg hover:bg-[#F5F5F5] transition-all duration-150 group/bike"
                                             >
                                               <div className="flex flex-col min-w-0">
                                                 <span className="text-xs font-heading font-semibold text-[#111111] truncate">{bike.name}</span>
@@ -345,9 +345,9 @@ const Header = () => {
                           onMouseEnter={keepDropdownOpen}
                           onMouseLeave={closeDropdown}
                         >
-                          <div className="bg-white border border-[#CCE0F5] rounded-xl shadow-2xl p-1 inline-flex min-h-[220px]">
+                          <div className="bg-white border border-[#E5E5E5] rounded-xl shadow-2xl p-1 inline-flex min-h-[220px]">
                             {/* Category list */}
-                            <div className="w-56 border-r border-[#CCE0F5] p-3 max-h-[460px] overflow-y-auto no-scrollbar">
+                            <div className="w-56 border-r border-[#E5E5E5] p-3 max-h-[460px] overflow-y-auto no-scrollbar">
                               <p className="text-[10px] font-heading font-semibold uppercase tracking-[0.2em] text-primary mb-2 px-3">Components</p>
                               {componentCategories.map((cat) => (
                                 <div
@@ -360,8 +360,8 @@ const Header = () => {
                                     onClick={() => setActiveDropdown(null)}
                                     className={`flex items-center justify-between px-3 py-2 rounded-lg text-xs font-heading font-medium uppercase tracking-wider transition-all duration-150
                                       ${hoveredCategory === cat.name
-                                        ? "bg-[#EBF4FF] text-primary font-bold"
-                                        : "text-[#111111] hover:bg-[#F0F6FF]"
+                                        ? "bg-[#F2F2F2] text-primary font-bold"
+                                        : "text-[#111111] hover:bg-[#F5F5F5]"
                                       }
                                     `}
                                   >
@@ -396,7 +396,7 @@ const Header = () => {
                                               key={subcat.name}
                                               to={subcat.href}
                                               onClick={() => setActiveDropdown(null)}
-                                              className="px-2 py-1.5 rounded-md text-[11px] font-heading font-semibold text-[#111111] hover:text-primary hover:bg-[#F0F6FF] transition-all uppercase tracking-wider"
+                                              className="px-2 py-1.5 rounded-md text-[11px] font-heading font-semibold text-[#111111] hover:text-primary hover:bg-[#F5F5F5] transition-all uppercase tracking-wider"
                                             >
                                               {subcat.name}
                                             </Link>
@@ -415,7 +415,7 @@ const Header = () => {
                                               key={brand}
                                               to={`/components?category=${componentCategories.find(c => c.name === hoveredCategory)?.href.split('category=')[1] || hoveredCategory}&brand=${encodeURIComponent(brand)}`}
                                               onClick={() => setActiveDropdown(null)}
-                                              className="px-2 py-1.5 rounded-lg text-[10px] font-heading font-semibold text-muted-foreground hover:text-primary hover:bg-[#F0F6FF] transition-all duration-150 uppercase tracking-wider"
+                                              className="px-2 py-1.5 rounded-lg text-[10px] font-heading font-semibold text-muted-foreground hover:text-primary hover:bg-[#F5F5F5] transition-all duration-150 uppercase tracking-wider"
                                             >
                                               {brand}
                                             </Link>
@@ -448,9 +448,9 @@ const Header = () => {
                           onMouseEnter={keepDropdownOpen}
                           onMouseLeave={closeDropdown}
                         >
-                          <div className="bg-white border border-[#CCE0F5] rounded-xl shadow-2xl p-1 inline-flex min-h-[220px]">
+                          <div className="bg-white border border-[#E5E5E5] rounded-xl shadow-2xl p-1 inline-flex min-h-[220px]">
                             {/* Category list */}
-                            <div className="w-56 border-r border-[#CCE0F5] p-3 max-h-[460px] overflow-y-auto no-scrollbar">
+                            <div className="w-56 border-r border-[#E5E5E5] p-3 max-h-[460px] overflow-y-auto no-scrollbar">
                               <p className="text-[10px] font-heading font-semibold uppercase tracking-[0.2em] text-primary mb-2 px-3">Apparels</p>
                               {apparelCategories.map((cat) => (
                                 <div
@@ -463,8 +463,8 @@ const Header = () => {
                                     onClick={() => setActiveDropdown(null)}
                                     className={`flex items-center justify-between px-3 py-2 rounded-lg text-xs font-heading font-medium uppercase tracking-wider transition-all duration-150
                                       ${hoveredCategory === cat.name
-                                        ? "bg-[#EBF4FF] text-primary font-bold"
-                                        : "text-[#111111] hover:bg-[#F0F6FF]"
+                                        ? "bg-[#F2F2F2] text-primary font-bold"
+                                        : "text-[#111111] hover:bg-[#F5F5F5]"
                                       }
                                     `}
                                   >
@@ -497,7 +497,7 @@ const Header = () => {
                                           key={brand}
                                           to={`/apparels?category=${apparelCategories.find(c => c.name === hoveredCategory)?.href.split('category=')[1] || hoveredCategory}&brand=${encodeURIComponent(brand)}`}
                                           onClick={() => setActiveDropdown(null)}
-                                          className="p-2 rounded-lg text-[11px] font-heading font-semibold text-[#111111] hover:bg-[#F0F6FF] transition-all duration-150 uppercase tracking-wider"
+                                          className="p-2 rounded-lg text-[11px] font-heading font-semibold text-[#111111] hover:bg-[#F5F5F5] transition-all duration-150 uppercase tracking-wider"
                                         >
                                           {brand}
                                         </Link>
@@ -528,9 +528,9 @@ const Header = () => {
                           onMouseEnter={keepDropdownOpen}
                           onMouseLeave={closeDropdown}
                         >
-                          <div className="bg-white border border-[#CCE0F5] rounded-xl shadow-2xl p-1 inline-flex min-h-[220px]">
+                          <div className="bg-white border border-[#E5E5E5] rounded-xl shadow-2xl p-1 inline-flex min-h-[220px]">
                             {/* Category list */}
-                            <div className="w-56 border-r border-[#CCE0F5] p-3 max-h-[460px] overflow-y-auto no-scrollbar">
+                            <div className="w-56 border-r border-[#E5E5E5] p-3 max-h-[460px] overflow-y-auto no-scrollbar">
                               <p className="text-[10px] font-heading font-semibold uppercase tracking-[0.2em] text-primary mb-2 px-3">Accessories</p>
                               {accessoryCategories.map((cat) => (
                                 <div
@@ -543,8 +543,8 @@ const Header = () => {
                                     onClick={() => setActiveDropdown(null)}
                                     className={`flex items-center justify-between px-3 py-2 rounded-lg text-xs font-heading font-medium uppercase tracking-wider transition-all duration-150
                                       ${hoveredCategory === cat.name
-                                        ? "bg-[#EBF4FF] text-primary font-bold"
-                                        : "text-[#111111] hover:bg-[#F0F6FF]"
+                                        ? "bg-[#F2F2F2] text-primary font-bold"
+                                        : "text-[#111111] hover:bg-[#F5F5F5]"
                                       }
                                     `}
                                   >
@@ -597,7 +597,7 @@ const Header = () => {
                                             key={brand}
                                             to={`/accessories?category=${accessoryCategories.find(c => c.name === hoveredCategory)?.href.split('category=')[1] || hoveredCategory}&brand=${encodeURIComponent(brand)}`}
                                             onClick={() => setActiveDropdown(null)}
-                                            className="px-2 py-1.5 rounded-lg text-[10px] font-heading font-semibold text-muted-foreground hover:text-primary hover:bg-[#F0F6FF] transition-all duration-150 uppercase tracking-wider"
+                                            className="px-2 py-1.5 rounded-lg text-[10px] font-heading font-semibold text-muted-foreground hover:text-primary hover:bg-[#F5F5F5] transition-all duration-150 uppercase tracking-wider"
                                           >
                                             {brand}
                                           </Link>
@@ -629,9 +629,9 @@ const Header = () => {
                           onMouseEnter={keepDropdownOpen}
                           onMouseLeave={closeDropdown}
                         >
-                          <div className="bg-white border border-[#CCE0F5] rounded-xl shadow-2xl p-1 inline-flex min-h-[220px]">
+                          <div className="bg-white border border-[#E5E5E5] rounded-xl shadow-2xl p-1 inline-flex min-h-[220px]">
                             {/* Sale Categories List */}
-                            <div className="w-56 border-r border-[#CCE0F5] p-3 max-h-[460px] overflow-y-auto no-scrollbar">
+                            <div className="w-56 border-r border-[#E5E5E5] p-3 max-h-[460px] overflow-y-auto no-scrollbar">
                               <p className="text-[10px] font-heading font-semibold uppercase tracking-[0.2em] text-[#00A8DC] mb-2 px-3 flex items-center gap-1.5">
                                 <Tag className="w-3 h-3" /> Sale Categories
                               </p>
@@ -676,7 +676,7 @@ const Header = () => {
                                             className="w-14 h-10 object-cover rounded-md border border-sky-100 shrink-0"
                                           />
                                         ) : (
-                                          <div className="w-14 h-10 bg-gradient-to-br from-[#00A8DC] to-[#0088b3] rounded-md shrink-0 flex items-center justify-center">
+                                          <div className="w-14 h-10 bg-gradient-to-br from-[#111111] to-[#000000] rounded-md shrink-0 flex items-center justify-center">
                                             <Tag className="w-4 h-4 text-white" />
                                           </div>
                                         )}
@@ -702,7 +702,7 @@ const Header = () => {
                               <Link
                                 to="/sales"
                                 onClick={() => setActiveDropdown(null)}
-                                className="mt-3 w-full flex items-center justify-center gap-2 bg-[#00A8DC] hover:bg-[#0092c0] text-white font-heading font-bold uppercase tracking-[0.1em] text-[11px] px-4 py-2.5 rounded-lg transition-colors shadow-sm"
+                                className="mt-3 w-full flex items-center justify-center gap-2 bg-[#111111] hover:bg-[#000000] text-white font-heading font-bold uppercase tracking-[0.1em] text-[11px] px-4 py-2.5 rounded-lg transition-colors shadow-sm"
                               >
                                 View All Sale Deals
                               </Link>
@@ -724,7 +724,7 @@ const Header = () => {
                           onMouseEnter={keepDropdownOpen}
                           onMouseLeave={closeDropdown}
                         >
-                          <div className="bg-white border border-[#CCE0F5] rounded-xl shadow-2xl p-2 w-72">
+                          <div className="bg-white border border-[#E5E5E5] rounded-xl shadow-2xl p-2 w-72">
                             <p className="text-[10px] font-heading font-semibold uppercase tracking-[0.2em] text-primary mb-2 px-3 pt-2">
                               About Us
                             </p>
@@ -736,9 +736,9 @@ const Header = () => {
                                     key={item.label}
                                     to={item.href}
                                     onClick={() => handleAboutLinkClick(item.href)}
-                                    className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-[#F0F6FF] transition-all duration-150 group"
+                                    className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-[#F5F5F5] transition-all duration-150 group"
                                   >
-                                    <div className="p-2 rounded-md bg-[#EBF4FF] text-primary group-hover:bg-primary group-hover:text-white transition-colors shrink-0">
+                                    <div className="p-2 rounded-md bg-[#F2F2F2] text-primary group-hover:bg-primary group-hover:text-white transition-colors shrink-0">
                                       <ItemIcon className="w-4 h-4" />
                                     </div>
                                     <div className="flex flex-col min-w-0">
@@ -811,8 +811,8 @@ const Header = () => {
                       <UserIcon className="w-5 h-5" />
                     </button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-48 bg-white border border-[#CCE0F5] shadow-xl">
-                    <DropdownMenuItem onClick={() => navigate("/dashboard")} className="text-black cursor-pointer font-heading font-semibold text-xs uppercase tracking-wider p-3 focus:bg-[#F0F6FF]">
+                  <DropdownMenuContent align="end" className="w-48 bg-white border border-[#E5E5E5] shadow-xl">
+                    <DropdownMenuItem onClick={() => navigate("/dashboard")} className="text-black cursor-pointer font-heading font-semibold text-xs uppercase tracking-wider p-3 focus:bg-[#F5F5F5]">
                       Dashboard
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={async () => { await signOut(); navigate("/"); }} className="cursor-pointer font-heading font-semibold text-xs uppercase tracking-wider p-3 text-destructive focus:text-destructive focus:bg-destructive/5">
@@ -875,7 +875,7 @@ const Header = () => {
                 const isExpanded = !!mobileExpanded[link.label];
                 
                 return (
-                  <div key={link.label} className="border-b border-[#F0F6FF] py-2">
+                  <div key={link.label} className="border-b border-[#F5F5F5] py-2">
                     {hasDropdown ? (
                       <div>
                         <button
@@ -885,7 +885,7 @@ const Header = () => {
                           <span className="flex items-center gap-2">
                             {link.label}
                             {link.label === "Sale" && (
-                              <span className="bg-[#00A8DC] text-white text-[9px] px-1.5 py-0.5 rounded-full font-bold uppercase">
+                              <span className="bg-[#111111] text-white text-[9px] px-1.5 py-0.5 rounded-full font-bold uppercase">
                                 Sale
                               </span>
                             )}
@@ -1025,11 +1025,11 @@ const Header = () => {
               })}
               
               <div className="mt-auto pt-10 grid grid-cols-2 gap-4">
-                <a href="tel:+919876543210" className="flex flex-col items-center justify-center p-4 bg-[#F0F6FF] rounded-xl text-center">
+                <a href="tel:+919876543210" className="flex flex-col items-center justify-center p-4 bg-[#F5F5F5] rounded-xl text-center">
                   <Phone className="w-5 h-5 mb-2 text-primary" />
                   <span className="text-[10px] font-heading font-bold uppercase tracking-wider text-[#111111]">Call Us</span>
                 </a>
-                <a href="https://wa.me/919876543210" target="_blank" rel="noopener noreferrer" className="flex flex-col items-center justify-center p-4 bg-[#EBF4FF] rounded-xl text-center">
+                <a href="https://wa.me/919876543210" target="_blank" rel="noopener noreferrer" className="flex flex-col items-center justify-center p-4 bg-[#F2F2F2] rounded-xl text-center">
                   <MessageCircle className="w-5 h-5 mb-2 text-primary" />
                   <span className="text-[10px] font-heading font-bold uppercase tracking-wider text-[#111111]">WhatsApp</span>
                 </a>

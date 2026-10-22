@@ -15,9 +15,10 @@ export default {
     },
     extend: {
       fontFamily: {
-        heading: ["Inter", "-apple-system", "BlinkMacSystemFont", '"Segoe UI"', "Roboto", "Helvetica", "Arial", "sans-serif"],
-        body: ["Inter", "-apple-system", "BlinkMacSystemFont", '"Segoe UI"', "Roboto", "Helvetica", "Arial", "sans-serif"],
-        micro: ["Inter", "-apple-system", "BlinkMacSystemFont", '"Segoe UI"', "Roboto", "Helvetica", "Arial", "sans-serif"],
+        // Type system after giantindia.com (Overpass headings, Open Sans body/nav/buttons); display sizes after cannondale.com
+        heading: ["Overpass", "Arial", "Helvetica", "sans-serif"],
+        body: ['"Open Sans"', "Arial", "Helvetica", "sans-serif"],
+        micro: ['"Open Sans"', "Arial", "Helvetica", "sans-serif"],
       },
       fontSize: {
         "hero": ["4.5rem", { lineHeight: "1.1", fontWeight: "800" }],
@@ -47,6 +48,21 @@ export default {
         "lg-space": "4rem",
         "xl-space": "7.5rem",
       },
+      // Brand "primary"/"accent" keep their blue for text (text-primary, text-accent). Every non-text use
+      // (backgrounds, borders, rings, fills, strokes, gradients, shadows...) resolves to the black
+      // --primary-solid instead, so the whole site's blue surfaces turn black from this one place.
+      ...Object.fromEntries(
+        [
+          "backgroundColor", "borderColor", "ringColor", "ringOffsetColor", "fill", "stroke", "gradientColorStops",
+          "outlineColor", "divideColor", "boxShadowColor", "caretColor", "accentColor",
+        ].map((key) => [
+          key,
+          {
+            primary: { DEFAULT: "hsl(var(--primary-solid))", foreground: "hsl(var(--primary-foreground))" },
+            accent: { DEFAULT: "hsl(var(--primary-solid))", foreground: "hsl(var(--accent-foreground))" },
+          },
+        ]),
+      ),
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",

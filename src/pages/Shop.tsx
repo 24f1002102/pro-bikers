@@ -669,8 +669,8 @@ const Shop = () => {
                     }}
                     className={`flex-shrink-0 px-6 py-2.5 rounded-full font-heading font-extrabold text-[12px] uppercase tracking-wider transition-all duration-300 ${
                       isActive
-                        ? "bg-[#00A8DC] border border-[#00A8DC] text-white shadow-[0_4px_12px_rgba(0,168,220,0.25)]"
-                        : "bg-white border border-[#b9dbea] text-[#0b0f14] hover:border-[#00A8DC] hover:text-[#00A8DC]"
+                        ? "bg-[#111111] border border-[#111111] text-white shadow-[0_4px_12px_rgba(17,17,17,0.25)]"
+                        : "bg-white border border-[#D4D4D4] text-[#0b0f14] hover:border-[#111111] hover:text-[#00A8DC]"
                     }`}
                   >
                     {cat.label}
@@ -765,7 +765,7 @@ const Shop = () => {
           <div className="flex-1">
             {/* Search query description and status */}
             {searchQuery && (
-              <div className="mb-6 p-4 bg-[#F0F6FF] rounded-2xl flex items-center justify-between border border-[#00A8DC]/20">
+              <div className="mb-6 p-4 bg-[#F5F5F5] rounded-2xl flex items-center justify-between border border-[#111111]/20">
                 <p className="text-[13px] text-[#555555]">
                   Search results for "<span className="font-bold text-[#111111]">{searchQuery}</span>"
                   <span className="ml-2 text-xs text-[#888888]">({combinedItems.length} products found)</span>
@@ -786,7 +786,7 @@ const Shop = () => {
               </p>
               <button 
                 onClick={() => setShowFilters(true)}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#00A8DC] text-[#00A8DC] hover:bg-[#00A8DC] hover:text-white font-heading font-black text-[11px] uppercase tracking-widest transition-all duration-300 shadow-sm"
+                className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#111111] text-[#00A8DC] hover:bg-[#111111] hover:text-white font-heading font-black text-[11px] uppercase tracking-widest transition-all duration-300 shadow-sm"
               >
                 <Filter className="w-3.5 h-3.5" />
                 Filter Options
@@ -843,14 +843,14 @@ const Shop = () => {
                   animate={{ opacity: 1, y: 0 }}
                   className="flex flex-col items-center justify-center py-24 text-center"
                 >
-                  <div className="w-20 h-20 bg-[#F0F6FF] rounded-full flex items-center justify-center mb-6">
+                  <div className="w-20 h-20 bg-[#F5F5F5] rounded-full flex items-center justify-center mb-6">
                     <Search className="w-8 h-8 text-[#00A8DC]" />
                   </div>
                   <h3 className="text-xl font-heading font-black text-[#111111] uppercase tracking-tight mb-2">No Matches Found</h3>
                   <p className="text-[#666666] mb-8 max-w-sm text-sm">
                     We couldn't find any items matching your current filters. Try adjusting your search or resetting all filters.
                   </p>
-                  <Button onClick={clearFilters} className="bg-[#00A8DC] hover:bg-[#00A8DC]/90 text-white rounded-full font-heading font-bold uppercase tracking-wider px-8">
+                  <Button onClick={clearFilters} className="bg-[#111111] hover:bg-[#111111]/90 text-white rounded-full font-heading font-bold uppercase tracking-wider px-8">
                     Reset All Filters
                   </Button>
                 </motion.div>
@@ -915,7 +915,7 @@ const Shop = () => {
               transition={{ type: "spring", damping: 25, stiffness: 200 }}
               className="fixed top-0 right-0 bottom-0 w-full max-w-[320px] bg-white z-[101] shadow-2xl flex flex-col"
             >
-              <div className="p-6 border-b border-[#CCE0F5] flex items-center justify-between">
+              <div className="p-6 border-b border-[#E5E5E5] flex items-center justify-between">
                 <h3 className="font-heading font-black text-[#111111] text-[16px] uppercase tracking-widest">Filters</h3>
                 <button onClick={() => setShowFilters(false)}>
                   <X className="w-6 h-6 text-[#111111]" />
@@ -925,7 +925,7 @@ const Shop = () => {
                 {renderSidebarFilters()}
 
                 {/* Need Advice section */}
-                <div className="p-6 bg-[#00A8DC]/5 rounded-2xl border border-[#00A8DC]/10">
+                <div className="p-6 bg-[#111111]/5 rounded-2xl border border-[#111111]/10">
                   <HelpCircle className="w-8 h-8 text-[#00A8DC] mb-3" />
                   <h4 className="font-heading font-bold text-[#111111] text-[13px] mb-2">Need advice?</h4>
                   <p className="text-[12px] text-[#666666] leading-relaxed mb-4">
@@ -936,8 +936,8 @@ const Shop = () => {
                   </a>
                 </div>
               </div>
-              <div className="p-6 border-t border-[#CCE0F5] bg-[#F9FBFF]">
-                <Button onClick={() => setShowFilters(false)} className="w-full bg-[#111111] hover:bg-[#00A8DC] text-white rounded-xl h-14 font-heading font-bold uppercase tracking-widest shadow-xl">
+              <div className="p-6 border-t border-[#E5E5E5] bg-[#F9FBFF]">
+                <Button onClick={() => setShowFilters(false)} className="w-full bg-[#111111] hover:bg-[#111111] text-white rounded-xl h-14 font-heading font-bold uppercase tracking-widest shadow-xl">
                   Show {combinedItems.length} Results
                 </Button>
               </div>

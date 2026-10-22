@@ -680,7 +680,7 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
               Filter Options
             </button>
 
-            <div className="h-6 w-px bg-[#CCE0F5] flex-shrink-0 lg:hidden" />
+            <div className="h-6 w-px bg-[#E5E5E5] flex-shrink-0 lg:hidden" />
 
             {/* Category Buttons */}
             <div className="flex items-center justify-start md:justify-center gap-4 flex-1">
@@ -689,7 +689,7 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
                 className={`whitespace-nowrap flex-shrink-0 px-6 py-2.5 rounded-full font-heading font-bold text-[11px] uppercase tracking-widest transition-all duration-300 border ${
                   selectedCategory === "all"
                     ? "bg-primary border-primary text-white shadow-lg"
-                    : "bg-white border-[#CCE0F5] text-[#111111] hover:border-primary hover:text-primary"
+                    : "bg-white border-[#E5E5E5] text-[#111111] hover:border-primary hover:text-primary"
                 }`}
               >
                 All {title}
@@ -701,7 +701,7 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
                   className={`whitespace-nowrap flex-shrink-0 px-6 py-2.5 rounded-full font-heading font-bold text-[11px] uppercase tracking-widest transition-all duration-300 border ${
                     selectedCategory === cat
                       ? "bg-primary border-primary text-white shadow-lg"
-                      : "bg-white border-[#CCE0F5] text-[#111111] hover:border-primary hover:text-primary"
+                      : "bg-white border-[#E5E5E5] text-[#111111] hover:border-primary hover:text-primary"
                   }`}
                 >
                   {cat.replace(/-/g, " ")}
@@ -815,7 +815,7 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
                   animate={{ opacity: 1, y: 0 }}
                   className="flex flex-col items-center justify-center py-24 text-center"
                 >
-                  <div className="w-20 h-20 bg-[#F0F6FF] rounded-full flex items-center justify-center mb-6">
+                  <div className="w-20 h-20 bg-[#F5F5F5] rounded-full flex items-center justify-center mb-6">
                     <Search className="w-8 h-8 text-primary" />
                   </div>
                   <h3 className="text-2xl font-heading font-black text-[#111111] uppercase tracking-tight mb-2">
@@ -857,7 +857,7 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
               transition={{ type: "spring", damping: 25, stiffness: 200 }}
               className="fixed top-0 right-0 bottom-0 w-full max-w-[320px] bg-white z-[101] shadow-2xl flex flex-col"
             >
-              <div className="p-6 border-b border-[#CCE0F5] flex items-center justify-between">
+              <div className="p-6 border-b border-[#E5E5E5] flex items-center justify-between">
                 <h3 className="font-heading font-black text-[#111111] text-[16px] uppercase tracking-widest">
                   Filters
                 </h3>
@@ -887,7 +887,7 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
                   </a>
                 </div>
               </div>
-              <div className="p-6 border-t border-[#CCE0F5] bg-[#F9FBFF]">
+              <div className="p-6 border-t border-[#E5E5E5] bg-[#F9FBFF]">
                 <Button
                   onClick={() => setShowFilters(false)}
                   className="w-full bg-[#111111] hover:bg-primary text-white rounded-xl h-14 font-heading font-bold uppercase tracking-widest shadow-xl"

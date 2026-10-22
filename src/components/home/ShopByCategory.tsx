@@ -112,7 +112,7 @@ const CyclingJourneySection = () => {
               >
                 <Link
                   to={card.path}
-                  className="group relative h-full bg-white border border-[#CCE0F5] hover:border-primary rounded-2xl p-4 flex flex-col justify-between text-center transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_12px_28px_rgba(0,142,204,0.14)]"
+                  className="group relative h-full bg-white border border-[#E5E5E5] hover:border-primary rounded-2xl p-4 flex flex-col justify-between text-center transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_12px_28px_rgba(0,142,204,0.14)]"
                 >
                   {/* Top Image & Floating Blue Icon */}
                   <div>

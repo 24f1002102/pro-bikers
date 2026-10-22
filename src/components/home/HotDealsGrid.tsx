@@ -14,7 +14,7 @@ const HotDealsGrid = () => {
     .slice(0, 8);
 
   return (
-    <section className="bg-[#F0F6FF] py-20">
+    <section className="bg-[#F5F5F5] py-20">
       <div className="container mx-auto px-4 md:px-6">
         <div className="flex flex-col items-center mb-12 text-center">
           <div className="flex items-center gap-3 mb-3">

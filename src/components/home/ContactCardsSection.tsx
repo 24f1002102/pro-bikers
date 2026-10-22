@@ -41,10 +41,10 @@ export const ContactCardsSection = () => {
       href: "https://mail.google.com/mail/?view=cm&fs=1&to=info@probikers.in",
       isExternal: true,
       color: "text-[#00A8DC]",
-      bgHover: "hover:border-[#00A8DC]/40 hover:shadow-[0_12px_28px_rgba(0,168,220,0.12)]",
+      bgHover: "hover:border-[#111111]/40 hover:shadow-[0_12px_28px_rgba(17,17,17,0.12)]",
       btnColor: "text-[#00A8DC] group-hover:text-[#008db8]",
       icon: (
-        <div className="w-14 h-14 rounded-full bg-[#EBF7FC] flex items-center justify-center text-[#00A8DC] mb-5 group-hover:scale-110 transition-transform duration-300 shadow-sm">
+        <div className="w-14 h-14 rounded-full bg-[#F2F2F2] flex items-center justify-center text-[#00A8DC] mb-5 group-hover:scale-110 transition-transform duration-300 shadow-sm">
           <Mail className="w-7 h-7" />
         </div>
       ),
@@ -92,7 +92,7 @@ export const ContactCardsSection = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.1, duration: 0.4 }}
-              className={`bg-white rounded-3xl p-8 border border-[#CCE0F5]/80 shadow-[0_4px_20px_rgba(0,0,0,0.03)] flex flex-col items-center text-center group transition-all duration-300 ${card.bgHover}`}
+              className={`bg-white rounded-3xl p-8 border border-[#E5E5E5]/80 shadow-[0_4px_20px_rgba(0,0,0,0.03)] flex flex-col items-center text-center group transition-all duration-300 ${card.bgHover}`}
             >
               {card.icon}
 

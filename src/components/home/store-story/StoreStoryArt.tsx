@@ -46,7 +46,7 @@ export const SearchScene = () => (
       viewBox={`0 0 ${SCENE_VIEWBOX.w} ${SCENE_VIEWBOX.h}`}
       preserveAspectRatio="xMidYMid meet"
       className="h-full w-full overflow-visible"
-      fontFamily="Inter, sans-serif"
+      fontFamily="'Open Sans', Arial, sans-serif"
       style={EDGE_FADE}
     >
       <defs>
@@ -138,7 +138,7 @@ export const ShopOutline = () => (
   >
     <svg viewBox="0 0 140 120" className="w-28 md:w-32" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round">
       <rect x={14} y={10} width={112} height={26} rx={3} fill="#0d1117" />
-      <text x={70} y={28} textAnchor="middle" fontSize={11} fontWeight={800} fill="currentColor" stroke="none" fontFamily="Inter, sans-serif" letterSpacing={1}>
+      <text x={70} y={28} textAnchor="middle" fontSize={11} fontWeight={800} fill="currentColor" stroke="none" fontFamily="'Open Sans', Arial, sans-serif" letterSpacing={1}>
         PRO BIKERS
       </text>
       <path d="M10 36 H130 L124 48 Q118 56 112 48 Q106 56 100 48 Q94 56 88 48 Q82 56 76 48 Q70 56 64 48 Q58 56 52 48 Q46 56 40 48 Q34 56 28 48 Q22 56 16 48 Z" fill="#0d1117" />
