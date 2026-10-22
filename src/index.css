@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Bruno+Ace+SC&family=Overpass:wght@300;400;600;700;800;900&family=Open+Sans:wght@300;400;600;700;800&family=Montserrat:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&family=DM+Sans:wght@400;500&family=Tenor+Sans&family=Outfit:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Michroma&family=Overpass:wght@300;400;600;700;800;900&family=Open+Sans:wght@300;400;600;700;800&family=Montserrat:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&family=DM+Sans:wght@400;500&family=Tenor+Sans&family=Outfit:wght@300;400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -1304,15 +1304,14 @@ html {
   .pb-cta:active { transform: none; }
 }
 
-/* Display font: Bruno Ace SC, the closest free (SIL OFL) match to Midsole SC ExWide Medium.
+/* Display font: Michroma (Google Fonts, SIL OFL).
    Used ONLY for landing-page display text and for product names on product detail pages.
    Unlayered + last in the file so it wins over utility/legacy font rules on those elements. */
 .font-display {
-  font-family: "Bruno Ace SC", "Overpass", Arial, Helvetica, sans-serif;
+  font-family: "Michroma", "Overpass", Arial, Helvetica, sans-serif;
   font-weight: 400; /* single-weight face: never faux-bold */
   font-synthesis: none;
   letter-spacing: 0.01em;
-  -webkit-text-stroke: 0.035em currentColor; /* brings it to Midsole's Medium weight */
 }
 
 /* The display face is extra wide: product names on detail pages get a size that keeps them to ~2 lines */
