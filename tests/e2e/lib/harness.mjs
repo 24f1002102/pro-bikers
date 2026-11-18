@@ -1,0 +1,163 @@
+/**
+ * Shared helpers for the browser tests: dev-server start-up, a fake Supabase (served from the frozen fixture, so
+ * the tests are repeatable and never touch the live database), and small page helpers.
+ *
+ * Safety: every request to Supabase is answered locally. Nothing is forwarded, and any write (POST/PATCH/PUT/DELETE)
+ * is refused and counted, so a test run can never create, change or delete data.
+ */
+import fs from "fs";
+import { spawn } from "child_process";
+import puppeteer from "puppeteer";
+
+export const BASE = process.env.TEST_BASE_URL || "http://localhost:8080";
+export const FIXTURE = JSON.parse(fs.readFileSync(new URL("../../fixtures/catalogue.fixture.json", import.meta.url), "utf8"));
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+export { sleep };
+
+async function reachable(url) {
+  try { const r = await fetch(url); return r.ok; } catch { return false; }
+}
+
+const SERVER_LOG = new URL("./.server.log", import.meta.url);
+
+/**
+ * Uses the dev server if it is already running, otherwise starts one (output goes to tests/e2e/lib/.server.log) and
+ * stops it afterwards. `ensureAlive()` is called before every test and restarts a server that has gone away.
+ */
+export async function ensureServer() {
+  let child = null;
+  const start = async () => {
+    const port = new URL(BASE).port || "8080";
+    const log = fs.openSync(SERVER_LOG, "a");
+    child = spawn(process.platform === "win32" ? "npx.cmd" : "npx", ["vite", "--port", port, "--strictPort"], { stdio: ["ignore", log, log], shell: process.platform === "win32" });
+    for (let i = 0; i < 120; i++) { if (await reachable(BASE)) return; await sleep(500); }
+    throw new Error(`Dev server did not start on ${BASE} (see ${SERVER_LOG.pathname})`);
+  };
+  if (!(await reachable(BASE))) await start();
+  const stop = async () => { if (child) { try { spawn("taskkill", ["/pid", String(child.pid), "/T", "/F"], { stdio: "ignore" }); } catch { child.kill(); } } };
+  return {
+    started: !!child,
+    stop,
+    restarts: 0,
+    async ensureAlive() { if (await reachable(BASE)) return; this.restarts++; await stop(); await start(); },
+  };
+}
+
+/** Minimal PostgREST emulation for the query shapes the site uses (eq / neq filters, order, limit). */
+function queryProducts(urlStr, accept) {
+  const u = new URL(urlStr);
+  let rows = [...FIXTURE];
+  for (const [key, val] of u.searchParams) {
+    if (["select", "order", "limit", "offset"].includes(key)) continue;
+    const m = val.match(/^(eq|neq)\.(.*)$/);
+    if (!m) continue;
+    rows = rows.filter((r) => (m[1] === "eq" ? String(r[key]) === m[2] : String(r[key]) !== m[2]));
+  }
+  const order = u.searchParams.get("order");
+  if (order) {
+    const [col, dir] = order.split(".");
+    rows.sort((a, b) => String(a[col]).localeCompare(String(b[col])) * (dir === "desc" ? -1 : 1));
+  }
+  const limit = Number(u.searchParams.get("limit"));
+  if (limit) rows = rows.slice(0, limit);
+  const single = (accept || "").includes("vnd.pgrst.object");
+  return { status: 200, body: single ? (rows[0] ?? null) : rows };
+}
+
+/** Opens a page wired to the fake Supabase. `stats.writes` counts refused write attempts. */
+export async function openPage(browser, { width = 1440, height = 900 } = {}) {
+  const page = await browser.newPage();
+  await page.setViewport({ width, height });
+  const stats = { writes: 0, dbReads: 0, pageErrors: [], consoleErrors: [] };
+  page.on("pageerror", (e) => stats.pageErrors.push(e.message));
+  page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource|net::ERR/.test(m.text())) stats.consoleErrors.push(m.text().slice(0, 200)); });
+  await page.setRequestInterception(true);
+  const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "GET,POST,PATCH,PUT,DELETE,OPTIONS", "access-control-expose-headers": "*" };
+  page.on("request", (req) => {
+    const url = req.url();
+    const local = url.startsWith(BASE) || url.startsWith("data:") || url.startsWith("blob:") || url.startsWith("ws://localhost") || url.startsWith("http://localhost");
+    if (local) return req.continue();
+    if (/\.supabase\.co\//.test(url)) {
+      if (req.method() === "OPTIONS") return req.respond({ status: 204, headers: CORS });
+      if (req.method() !== "GET") { stats.writes++; return req.respond({ status: 403, headers: CORS, contentType: "application/json", body: JSON.stringify({ message: "writes are disabled in tests" }) }); }
+      if (/\/rest\/v1\/db_products/.test(url)) {
+        stats.dbReads++;
+        const r = queryProducts(url, req.headers()["accept"]);
+        return req.respond({ status: 200, headers: CORS, contentType: "application/json", body: JSON.stringify(r.body) });
+      }
+      return req.respond({ status: 200, headers: CORS, contentType: "application/json", body: "[]" }); // sales, reviews, queries, auth …
+    }
+    return req.abort(); // external images, fonts, analytics: not needed and would make runs depend on the network
+  });
+  return { page, stats };
+}
+
+export async function launch() {
+  return puppeteer.launch({ headless: true });
+}
+
+/* ------------------------------------------------------------------ page helpers */
+
+/** Waits for the product grid (or the empty state) to settle after navigation or a filter change. */
+export async function settle(page) {
+  await sleep(250);
+  await page.waitForFunction(() => !document.querySelector(".animate-pulse") && (document.querySelector(".product-card, .bike-product-card") || /No Matches Found|No products/i.test(document.body.innerText)), { timeout: 20000 }).catch(() => {});
+  await sleep(350);
+}
+
+/** Cards currently on screen: [{ title, price }] */
+export async function readCards(page) {
+  return page.evaluate(() => [...document.querySelectorAll(".product-card, .bike-product-card")].map((c) => ({
+    title: (c.querySelector(".product-card-title, .bike-card-title")?.textContent || "").trim(),
+    // a product on sale shows an old and a current price; the current one is what a customer pays
+    price: Number(((c.querySelector(".current-price")?.textContent || c.querySelector(".product-card-price, .bike-card-price")?.textContent || "").replace(/[^\d]/g, "")) || NaN),
+  })));
+}
+
+/** Every result across all pages (clicks the pagination "next" control). */
+export async function readAllResults(page) {
+  const all = [];
+  for (let guard = 0; guard < 40; guard++) {
+    all.push(...(await readCards(page)));
+    const moved = await page.evaluate(() => {
+      const nav = [...document.querySelectorAll("div")].find((d) => d.className.includes("justify-center") && d.className.includes("mt-12") && d.querySelector("button"));
+      if (!nav) return false;
+      const btns = [...nav.querySelectorAll("button")];
+      const next = btns[btns.length - 1];
+      if (!next || next.disabled) return false;
+      next.click();
+      return true;
+    });
+    if (!moved) break;
+    await sleep(500);
+  }
+  return all;
+}
+
+/** The "N products found" / "Showing N items" total the page itself reports (null if not shown). */
+export async function reportedCount(page) {
+  return page.evaluate(() => {
+    const t = document.body.textContent || "";
+    const m = t.match(/\((\d+) products? found\)/) || t.match(/Showing\s*(\d+)\s*items/);
+    return m ? Number(m[1]) : null;
+  });
+}
+
+/** Clicks the visible element (inside `scope`) whose own text equals `text`. */
+export async function clickText(page, text, scope = "body") {
+  const ok = await page.evaluate((text, scope) => {
+    const root = document.querySelector(scope);
+    const same = (e) => e.textContent.replace(/\s+/g, " ").trim() === text;
+    // the deepest visible element carrying exactly this text (a button with an icon still counts)
+    const el = [...root.querySelectorAll("span, button, a, label, div, p")].find((e) => same(e) && e.offsetParent !== null && ![...e.children].some(same));
+    if (!el) return false;
+    el.click();
+    return true;
+  }, text, scope);
+  if (!ok) throw new Error(`Could not find "${text}" in ${scope}`);
+  await settle(page);
+}
+
+export const titles = (cards) => cards.map((c) => c.title);
+export const norm = (s) => String(s).toLowerCase().replace(/\s+/g, " ").trim();

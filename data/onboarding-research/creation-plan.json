@@ -1,0 +1,3669 @@
+[
+ {
+  "masterId": "PB-003",
+  "name": "FR160 Out-Front Bike Mount Light",
+  "brand": "Ravemen",
+  "type": "accessory",
+  "category": "lights",
+  "price": 3490,
+  "mrp": "",
+  "size": "",
+  "color": "Black",
+  "qty": 1,
+  "description": "A daytime 'be seen' front light with COB LEDs (max 160 lumens). It sits under a Garmin-mounted bike computer and charges over USB-C, with an IPX6 rating.",
+  "images": [
+   "https://www.suncitymotorcycles.com.au/assets/full/RAVEFR160FRL.jpg?20231220173822"
+  ],
+  "specs": {
+   "LED": "COB LEDs",
+   "Max output": "160 lumens",
+   "Modes": "3 constant + 3 flashing",
+   "Max runtime": "13.5 hours",
+   "Battery": "380 mAh / 3.7 V rechargeable Li-polymer",
+   "Charging": "USB-C",
+   "Water resistance": "IPX6",
+   "Weight (light unit)": "55 g",
+   "Dimensions (light unit)": "75 x 57 x 21 mm",
+   "Mounting": "Fits between a Garmin mount and the computer; Wahoo needs QTM01 and Bryton needs QTM03 (sold separately); not compatible with Garmin Time Trial/Tri Bar mount",
+   "Other": "Mode memory",
+   "Part No.": "FR160"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": "https://www.suncitymotorcycles.com.au/fr160-front-light",
+   "imageSourceType": "retailer",
+   "priceRationale": "Indian retailer The Bike Affair lists ₹3,490. Decathlon India shows an MRP of ₹3,490 (selling at ₹3,315).",
+   "marketPriceINR": 3490,
+   "marketPriceSource": "https://www.thebikeaffair.com/products/ravemen-fr160-headlight",
+   "sources": [
+    "https://www.ravemen.com/products/fr160-garmin-wahoo-compatible-front-bike-light",
+    "https://www.suncitymotorcycles.com.au/fr160-front-light",
+    "https://www.thebikeaffair.com/products/ravemen-fr160-headlight",
+    "https://bumsonthesaddle.com/products/ravemen-fr160-front-lights-black"
+   ],
+   "issues": "Barcode 6970232530702 is not confirmed. Check whether the stock unit is the Garmin version or the Wahoo/Bryton version, since the official prices differ. The Ravemen official page and the Indian retailer pages returned HTTP 429, so their specs and INR prices come from search result snippets. One retailer (Mantel) lists an 800 mAh battery, which conflicts with the official 380 mAh. The image is from an Australian retailer, not the manufacturer.",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-005",
+  "name": "Reacto SP Rear Light",
+  "brand": "MERIDA",
+  "type": "accessory",
+  "category": "lights",
+  "price": 1750,
+  "mrp": "",
+  "size": "",
+  "color": "Black",
+  "qty": 2,
+  "description": "An easy-to-fit, aerodynamic tail light that integrates into the MERIDA REACTO seatpost. It runs on a single AAA battery (included) and fits REACTO posts from CF2/CF4 frames from model year 2018 onwards.",
+  "images": [
+   "https://merida-cdn.m-c-g.net/merida-v2/crud-zoom-img/master/accessories/2020/Light-Rear-REACTO-SP-2128002103-Black-2019.jpg?p1"
+  ],
+  "specs": {
+   "Item-No.": "2128002103",
+   "Weight": "37 g",
+   "Material": "Rubber, PMMA",
+   "Battery": "1 x AAA (included)",
+   "Run time": "Up to 12 hours",
+   "Compatibility": "MERIDA REACTO seatposts on CF2/CF4 frames from model year 2018 onwards",
+   "Part No.": "2129002103"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": "https://www.merida-bikes.com/en/accessory/357/reacto-sp-rear",
+   "imageSourceType": "manufacturer",
+   "priceRationale": "No importer MRP; Rs 1,750 listed by Cycling Boutique, The Bike Affair and Bums on the Saddle.",
+   "marketPriceINR": 1750,
+   "marketPriceSource": "https://cyclingboutique.in/products/merida-rear-light-reacto-sp",
+   "sources": [
+    "https://www.merida-bikes.com/en/accessory/357/reacto-sp-rear",
+    "https://cyclingboutique.in/products/merida-rear-light-reacto-sp",
+    "https://www.thebikeaffair.com/products/merida-reacto-sp-tail-light",
+    "https://bumsonthesaddle.com/products/merida-reacto-sp-rear-light-black"
+   ],
+   "issues": "Input part no. 2129002103 does not match official Item-No. 2128002103 - likely a transcription error; check the label. Indian prices from search snippets (retailer pages returned HTTP 429). Only fits MERIDA REACTO seatposts - mention compatibility in listing.",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-006",
+  "name": "ABF01 Anti-Theft Bike Finder",
+  "brand": "Ravemen",
+  "type": "accessory",
+  "category": "locks",
+  "price": 3090,
+  "mrp": "",
+  "size": "",
+  "color": "",
+  "qty": 3,
+  "description": "A small bike tracker that works with Apple's Find My network. It mounts discreetly under the bottle cage with tamper-proof screws, charges over USB-C and runs up to about 8 months per charge.",
+  "images": [
+   "https://www.ravemen.com/cdn/shop/files/1_391a3238-ab2f-4527-be66-f57211d54c39.jpg?v=1750315136&width=800"
+  ],
+  "specs": {
+   "Network": "Apple Find My",
+   "Weight": "27 g",
+   "Battery life": "Up to 8 months per charge",
+   "Charging": "USB-C",
+   "Water resistance": "IPX6",
+   "Mounting": "Under the bottle cage with tamper-proof screws; silicone cover or hidden installation",
+   "Part No.": "ABF01"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": "https://www.ravemen.com/products/abf01-anti-theft-bike-finder",
+   "imageSourceType": "manufacturer",
+   "priceRationale": "Indian retailer The Bike Affair lists ₹3,090.",
+   "marketPriceINR": 3090,
+   "marketPriceSource": "https://www.thebikeaffair.com/products/ravemen-abf01-anti-theft-bike-finder",
+   "sources": [
+    "https://www.ravemen.com/products/abf01-anti-theft-bike-finder",
+    "https://www.thebikeaffair.com/products/ravemen-abf01-anti-theft-bike-finder"
+   ],
+   "issues": "The INR price comes from a search result snippet; The Bike Affair page returned HTTP 429. Barcode 6970232531051 was not confirmed. It works with Apple devices only, so tell Android users. The official image was taken from the page gallery but was not viewed.",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-012",
+  "name": "AMPP1700 Headlight",
+  "brand": "CatEye",
+  "type": "accessory",
+  "category": "lights",
+  "price": 10990,
+  "mrp": "10990",
+  "size": "",
+  "color": "",
+  "qty": 1,
+  "description": "A rechargeable 1700-lumen bicycle headlight with an aluminium body and OptiCube lens. A double click of the power button enters Ultra-boost mode. It charges by USB-C from a replaceable 5000 mAh Li-ion battery and has a lock mode to prevent accidental switch-on.",
+  "images": [
+   "https://www.cateye.com/intl/products/data/images/ampp1700_01.png"
+  ],
+  "specs": {
+   "Max output": "1700 lm (Ultra Boost)",
+   "Modes and runtime": "Ultra Boost 1700 lm 1.25 h; High 1300 lm 1.75 h; Middle 700 lm 3 h; Low 400 lm 5 h; Daytime HyperConstant 1300/400 lm 4 h; Flashing 200 lm 60 h",
+   "Light source": "1 white LED",
+   "Battery": "Li-ion 3.6V 5000mAh, replaceable",
+   "Charging": "USB-C, approx. 4 h (2A); cable not included",
+   "Battery life": "Approx. 300 charge cycles (until capacity drops to 70%)",
+   "Dimensions": "43.5 x 117 x 40 mm",
+   "Weight": "213.5 g",
+   "Water resistance": "IPX4",
+   "Bracket": "FlexTight bracket included",
+   "Other": "Mode memory, Lock mode, 3-colour battery indicator, OptiCube lens, aluminium body",
+   "Part No.": "HL-EL1700RC; 5346010"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": "https://cateye.com/intl/products/headlights/HL-EL1700RC/",
+   "imageSourceType": "manufacturer",
+   "priceRationale": "The importer MRP ₹10,990 matches the Indian retail listing of ₹10,990 (per a search result).",
+   "marketPriceINR": 10990,
+   "marketPriceSource": "https://www.thebikeaffair.com/products/cateye-ampp-1700-hl-el1700rc-headlight-rechargeable-type-c",
+   "sources": [
+    "https://cateye.com/intl/products/headlights/HL-EL1700RC/",
+    "https://www.thebikeaffair.com/products/cateye-ampp-1700-hl-el1700rc-headlight-rechargeable-type-c",
+    "https://sportano.com/p/692664/cateye-ampp-1700-front-cycle-lamp-hl-el1700rc-black",
+    "https://www.bikeradar.com/reviews/accessories/lights/front-light/cateye-ampp-1700-light-review"
+   ],
+   "issues": "Official name is 'AMPP1700' (no space). The image URL is the gallery image referenced on CatEye's page; it returned HTTP 200 image/png. The CatEye page does not state a colour, though Sportano lists it as black. The Indian retailer page could not be fetched (rate-limited), so its price comes from a search snippet.",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-014",
+  "name": "2'Fer Front or Rear Light",
+  "brand": "Blackburn",
+  "type": "accessory",
+  "category": "lights",
+  "price": 2000,
+  "mrp": "",
+  "size": "",
+  "color": "Black",
+  "qty": 14,
+  "description": "Single USB-rechargeable light that works as either a 60-lumen white front light or a 20-lumen red rear light, switched by a button press. It is rated IP-65.",
+  "images": [],
+  "specs": {
+   "Light output": "60 lumens white (front mode) / 20 lumens red (rear mode)",
+   "Run time": "High 1.5 h; Flash 5 h",
+   "Charging": "Micro-USB rechargeable",
+   "Water/dust protection": "IP-65",
+   "Modes": "Single unit switchable between front and rear",
+   "Part No.": "7064519"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": null,
+   "imageSourceType": "retailer",
+   "priceRationale": "No importer MRP; Indian retail price Rs 1,999 (Bums on the Saddle, Realm Inc. import; Cycling Boutique same price, sold out), rounded to nearest Rs 10.",
+   "marketPriceINR": 1999,
+   "marketPriceSource": "https://bumsonthesaddle.com/products/blackburn-2fer-dual-light-black",
+   "sources": [
+    "https://blackburndesign.com/p/2fer-front-rear-bike-light/BB-7064519.html",
+    "https://jaxgoods.com/products/blackburn-2fer-usb-fron-or-rear-light",
+    "https://www.nashbar.com/blackburn-2fer-light-front-or-rear-7064519/p510972",
+    "https://bumsonthesaddle.com/products/blackburn-2fer-dual-light-black",
+    "https://cyclingboutique.in/products/blackburn-front-or-rear-light-2-fer-compact-2-in-1-light-rechargeable"
+   ],
+   "issues": "Manufacturer page now offline. Specs are from the manufacturer page text as shown in search results; the pages could not be loaded directly. No image captured. Do not confuse with the Grid 2'Fer (175/55 lm) or 2'Fer XL. The Indian price was read from search snippets; confirm before use, and confirm the MRP with the importer. A suggested price above the eventual MRP would not be allowed.",
+   "notes": [
+    "no verified image found"
+   ]
+  }
+ },
+ {
+  "masterId": "PB-023",
+  "name": "Kit Crono CX Fiberglass (Cage + 500 ml Aero Bottle)",
+  "brand": "Elite",
+  "type": "accessory",
+  "category": "hydration",
+  "price": 2490,
+  "mrp": "2490",
+  "size": "",
+  "color": "Black",
+  "qty": 5,
+  "description": "Aerodynamic bottle-and-cage kit for time trial and triathlon, pairing a fiberglass-reinforced cage with an integrated 500 ml bottle. Elite states the bottle profile, cage shape and their interface were refined in wind-tunnel testing.",
+  "images": [
+   "https://api.elite-it.com/assets/products/0206517.jpg"
+  ],
+  "specs": {
+   "Kit weight": "97 g",
+   "Height": "220 mm",
+   "Bottle capacity": "500 ml",
+   "Bottle entry": "Frontal",
+   "Aerodynamic": "Yes",
+   "Cage reinforcement": "Fiberglass (fibre-reinforced composite)",
+   "Food safety": "BPA-free; compliant with EU and FDA food-contact standards",
+   "Part No.": "0206517"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": "https://www.elite-it.com/en/bottle-cages/fibre-reinforced-material/kit-crono-cx-fiberglass",
+   "imageSourceType": "manufacturer",
+   "priceRationale": "Importer MRP present; selling price set at MRP (cannot exceed MRP).",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.elite-it.com/en/bottle-cages/fibre-reinforced-material/kit-crono-cx-fiberglass",
+    "https://hollandbikeshop.com/en-gb/water-bottles-accessories/bottle-cages/elite-crono-cx-kit-water-bottle-bottle-cage-black-870620"
+   ],
+   "issues": "Colour 'Black' comes from the Holland Bike Shop listing (seen only via search result; page returned 403 on direct fetch); Elite's page does not state a colour. Elite also links a 'KIT CRONO CX FRP 2024' technical sheet not reviewed here.",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-024",
+  "name": "95A7 Amaze-19 Multi Tool",
+  "brand": "IceToolz",
+  "type": "accessory",
+  "category": "tools",
+  "price": 1490,
+  "mrp": "1490",
+  "size": "",
+  "color": "Gray",
+  "qty": 2,
+  "description": "A folding multi-tool with 19 functions, including hex keys from 1.5 to 8 mm, screwdrivers, a T-25 Torx, spanners, spoke wrenches and a tyre lever.",
+  "images": [
+   "https://www.icetoolz.com/rwd1111/Store/bImages/b_95A7-1K.jpg"
+  ],
+  "specs": {
+   "Hex keys": "1.5, 2, 2.5, 3, 4, 5, 6, 8 mm",
+   "Screwdrivers": "+ / -",
+   "Torx": "T-25",
+   "Spanners": "8, 9, 10, 15 mm",
+   "Spoke tools": "14G, 15G",
+   "Other": "Tire lever",
+   "Dimensions": "73 x 24.5 x 37.2 mm",
+   "Weight": "156 g",
+   "Colour": "Gray",
+   "Material": "Steel, Plastic",
+   "Part No.": "95A7"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": "https://www.icetoolz.com/ec99/rwd1111/product.asp?prodid=95A7&category_id=80",
+   "imageSourceType": "manufacturer",
+   "priceRationale": "Importer MRP from input.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.icetoolz.com/ec99/rwd1111/product.asp?prodid=95A7&category_id=80",
+    "https://ivanhoecycles.com.au/products/tool-icetoolz-amaze-19-multi-tool-95a7",
+    "https://hollandbikeshop.com/en-gb/bicycle-tools-maintenance/bicycle-tools/tools-for-the-road/icetoolz-amaze-19-multi-tool-19-parts-gray-silver-640797/"
+   ],
+   "issues": "The EAN match comes from retailer search snippets; the official page does not show an EAN.",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-025",
+  "name": "BITS Integrated Multi-Tool",
+  "brand": "Bontrager",
+  "type": "accessory",
+  "category": "tools",
+  "price": 3799,
+  "mrp": "3799",
+  "size": "",
+  "color": "",
+  "qty": 3,
+  "description": "A compact multi-tool designed to store inside compatible Trek road frames, such as the Domane with a storage door. It has 2-8 mm hex keys, a T25 Torx and a flat-head screwdriver, and measures 62 x 21 x 11 mm folded.",
+  "images": [
+   "https://media.trekbikes.com/image/upload/w_1200/BITSIntegratedMultiTool_30807_A_Primary"
+  ],
+  "specs": {
+   "Tools": "2, 2.5, 3, 4, 5, 6 and 8 mm hex; T25 Torx; flat-head screwdriver",
+   "Construction": "CNC-machined keys; aluminium alloy body",
+   "Folded dimensions": "62 mm x 21 mm x 11 mm",
+   "Storage": "Integrated storage in compatible Trek road frames (e.g. Domane with storage door)",
+   "Trek product code": "30807",
+   "Part number": "593774"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": "https://www.trekbikes.com/in/en_IN/equipment/bike-accessories/bike-tools-maintenance/bike-tools/tools-for-your-ride/bontrager-bits-integrated-multi-tool/p/30807/",
+   "imageSourceType": "manufacturer",
+   "priceRationale": "Input has importer MRP ₹3,799, so the suggested price is that MRP. No Trek India price was visible in the static page.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.trekbikes.com/in/en_IN/equipment/bike-accessories/bike-tools-maintenance/bike-tools/tools-for-your-ride/bontrager-bits-integrated-multi-tool/p/30807/",
+    "https://www.trekbikes.com/us/en_US/equipment/bike-accessories/bike-tools-maintenance/bike-tools/tools-for-your-ride/bontrager-bits-integrated-multi-tool/p/30807/",
+    "https://www.cahabacycles.com/products/tool-bontrager-integrated-multi-tool-black",
+    "https://idahomountaintouring.com/products/bits-integrated-multi-tool"
+   ],
+   "issues": "Trek's current SKU is 593776 and the page says 'Replacement available'; 593774 appears to be the superseded SKU of the same tool. Frame compatibility should be checked before sale (the tool is for Trek frames with integrated storage). The image is a Cloudinary URL with no file extension.",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-026",
+  "name": "70J2 Y-Wrench (4/5 mm Hex + PH2 Screwdriver)",
+  "brand": "IceToolz",
+  "type": "accessory",
+  "category": "tools",
+  "price": 590,
+  "mrp": "590",
+  "size": "",
+  "color": "Silver/Black",
+  "qty": 1,
+  "description": "A Y-shaped three-way workshop and road tool with 4 mm and 5 mm hex keys and a PH2 screwdriver, and a Kraton grip.",
+  "images": [
+   "https://ufileweb.hiwinner.tw/HiperShop/rwd1111/store/F2/70J2.png"
+  ],
+  "specs": {
+   "Tools": "4 mm and 5 mm hex keys, PH2 screwdriver",
+   "Grip": "Kraton",
+   "Dimensions": "11.5 x 10 x 1.1 cm",
+   "Weight": "60 g",
+   "Colour": "Silver, Black",
+   "Material": "Cr-V steel, Plastic",
+   "Part No.": "70J2"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": "https://www.icetoolz.com/ec99/rwd1111/product.asp?prodid=70J2",
+   "imageSourceType": "manufacturer",
+   "priceRationale": "Importer MRP from input.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.icetoolz.com/ec99/rwd1111/product.asp?prodid=70J2",
+    "https://www.thebikeaffair.com/products/icetoolz-70j2-3-way-hex-wrench-w-ph2-screwdriver",
+    "https://bikebug.com/icetoolz-70j2-3-way-w-a-screwdriver.html"
+   ],
+   "issues": "The official name is '3-Way with a Screwdriver'; the input calls it 'Y-Type Multi-Tool'. Do not confuse it with the 70Y2 (4/5/6 mm Y-wrench). The input EAN 4718152701923 was not confirmed on a source page.",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-027",
+  "name": "Wood Side-Plate Folding Multi-Tool",
+  "brand": "Rockbros",
+  "type": "accessory",
+  "category": "tools",
+  "price": 500,
+  "mrp": "500",
+  "size": "",
+  "color": "Brown",
+  "qty": 3,
+  "description": "Compact folding bicycle multi-tool with wooden side plates and 8 functions, including hex keys, a T20 Torx bit and screwdrivers. Sized to fit in a pocket or saddle bag.",
+  "images": [],
+  "specs": {
+   "Functions": "8",
+   "Material": "45CR steel; wooden side plates",
+   "Weight": "approx. 80 g",
+   "Colour": "Brown (wood)",
+   "Part No.": "43210047001"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": null,
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP present; selling price set equal to MRP (never above MRP).",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://rockbros.com.au/products/rockbros-bicycle-repair-tool-8-in-1-multifunctional-portable-wooden-bike-tool",
+    "https://www.decathlon.ch/en/p/mp/8-in-1-bike-tool-kit-rockbros-steel-and-wood-multifunctional/122ded0a-56f2-408f-8948-117708713188/novar",
+    "https://www.waybiker.com/products/rockbros-bike-multitool-bike-tool-kit-8-in-1-steel-wood-bicycle-tool-survival-gear",
+    "https://www.triathletestore.com/products/titanium-bike-multi-tool-with-wooden-handle"
+   ],
+   "issues": "Rockbros Shopify stores returned HTTP 429 and Decathlon/Faire returned 403, so no page could be opened to capture an image URL or confirm the SKU on-page. Wood type (rosewood) and coating (titanium-coated vs plain 45CR) differ between listings. Staff should photograph the stocked item.",
+   "notes": [
+    "no verified image found"
+   ]
+  }
+ },
+ {
+  "masterId": "PB-030",
+  "name": "Vuka Clip Riser Kit 10 mm",
+  "brand": "Zipp",
+  "type": "component",
+  "category": "cockpit",
+  "price": 2290,
+  "mrp": "2290",
+  "size": "",
+  "color": "Matte black",
+  "qty": 1,
+  "description": "Pair of 10 mm aluminium risers that raise the Zipp Vuka Clip aero extensions in the above-bar position, widening the fit adjustment of the Vuka cockpit. Risers cannot be stacked.",
+  "images": [],
+  "specs": {
+   "Riser height": "10 mm",
+   "Contents": "1 pair (left and right)",
+   "Material": "AL-2014 aluminium",
+   "Finish": "Matte black with stealth decals",
+   "Weight": "38 g (10 mm kit, Halfords)",
+   "Compatibility": "Vuka Clip above-bar aero extension mounting",
+   "Stacking": "Risers cannot be stacked",
+   "Part number": "00.6618.169.001",
+   "UPC": "710845850868"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": "https://www.halfords.com/cycling/bike-parts/bike-wheels/zipp-vuka-clip-riser-kit-350243.html",
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP present; selling price set equal to MRP.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.halfords.com/cycling/bike-parts/bike-wheels/zipp-vuka-clip-riser-kit-350243.html",
+    "https://www.cahabacycles.com/products/zipp-vuka-clip-riser-kit-10mm",
+    "https://www.pedalpowerct.com/product/zipp-vuka-clip-riser-kit-375281-1.htm",
+    "https://velomine.com/products/zipp-vuka-clip-riser-kit-10mm",
+    "https://www.universalcycles.com/shopping/product_details.php?id=117254"
+   ],
+   "issues": "Halfords image covers the multi-size listing (10/25/50 mm); it may show a different height. The image is from a dynamic image service URL, not a .jpg file path. Some retailers say above-bar only, others say above or below bar; check Zipp's documentation. Part-number/UPC match comes from search snippets because those pages returned 429/503.",
+   "notes": [
+    "image not used: variant match \"same model, colour differs/unclear\""
+   ]
+  }
+ },
+ {
+  "masterId": "PB-033",
+  "name": "GMC-04 L Pump",
+  "brand": "Giyo",
+  "type": "accessory",
+  "category": "pumps",
+  "price": 1999,
+  "mrp": "1999",
+  "size": "",
+  "color": "Silver",
+  "qty": 1,
+  "description": "",
+  "images": [],
+  "specs": {
+   "Part No.": "GMC-04 L"
+  },
+  "_research": {
+   "status": "not_found",
+   "imageSourcePage": null,
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP present; selling price set equal to MRP.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.santafixie.com/en/collections/giyo"
+   ],
+   "issues": "Model code may be mis-read (GM-04L / GM-04LT?). Staff should check the pump body/packaging for the exact model and valve type before listing.",
+   "notes": [
+    "no verified image found"
+   ]
+  }
+ },
+ {
+  "masterId": "PB-034",
+  "name": "GMC-04 L Pump",
+  "brand": "Giyo",
+  "type": "accessory",
+  "category": "pumps",
+  "price": 1999,
+  "mrp": "1999",
+  "size": "",
+  "color": "Black",
+  "qty": 4,
+  "description": "",
+  "images": [],
+  "specs": {
+   "Part No.": "GMC-04 L"
+  },
+  "_research": {
+   "status": "not_found",
+   "imageSourcePage": null,
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP present; selling price set equal to MRP.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.santafixie.com/en/collections/giyo"
+   ],
+   "issues": "Same as PB-033: confirm exact model code from the product.",
+   "notes": [
+    "no verified image found"
+   ]
+  }
+ },
+ {
+  "masterId": "PB-035",
+  "name": "Autoroad EDR-K clipless road pedals",
+  "brand": "Van Rysel",
+  "type": "component",
+  "category": "pedals",
+  "price": 3249,
+  "mrp": "3249",
+  "size": "",
+  "color": "Black",
+  "qty": 2,
+  "description": "Van Rysel clipless road pedals for Look Keo-type cleats, with adjustable release tension, a polyamide body and stainless-steel axle. Sold in India by Decathlon Sports India.",
+  "images": [
+   "https://contents.mediadecathlon.com/p1319095/57969c746940a4ec13865ed31051e47a/p1319095.jpg?format=auto&quality=70&f=3000x0"
+  ],
+  "specs": {
+   "Cleat system": "Look Keo (shoes with 3-hole inserts)",
+   "Release tension": "Adjustable",
+   "Body": "100% polyamide",
+   "Axle and screws": "100% stainless steel",
+   "In the box (per Decathlon Canada)": "2 Look Keo-compatible 4.5° cleats, 6 screws, 6 washers",
+   "Warranty (Decathlon India)": "2 years",
+   "Part No.": "5658943"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": "https://www.decathlon.in/p/8966623/van-rysel-autoroad-edr-k",
+   "imageSourceType": "authorised distributor",
+   "priceRationale": "Importer MRP Rs 3,249 (matches Decathlon India MRP); Decathlon India currently sells at Rs 2,999.",
+   "marketPriceINR": 2999,
+   "marketPriceSource": "https://www.decathlon.in/p/8966623/van-rysel-autoroad-edr-k",
+   "sources": [
+    "https://www.decathlon.in/p/8966623/van-rysel-autoroad-edr-k",
+    "https://www.decathlon.ca/en/p/8966623/clipless-pedals-edr-k",
+    "https://www.decathlon.in/search?query=EDR-K%20pedal"
+   ],
+   "issues": "Cleats-included detail comes from Decathlon Canada and is unconfirmed for India. Consider pricing at Rs 2,999 to match Decathlon India's selling price.",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-036",
+  "name": "Espresso Glove (Gel)",
+  "brand": "Castelli",
+  "type": "apparel",
+  "category": "gloves",
+  "price": 5990,
+  "mrp": "5990",
+  "size": "M",
+  "color": "Belgian Blue",
+  "qty": 1,
+  "description": "Short-finger glove designed to match Castelli's Espresso kit, using the Espresso Jersey's Air-O stretch fabric on the back of the hand, with medium palm padding and silicone grip. The Castelli Damping System protects the median nerve.",
+  "images": [
+   "https://s3.amazonaws.com/syncpigeon/alti_prod/images/cas-4525023_belgian-blue.jpg"
+  ],
+  "specs": {
+   "Back of hand": "Air-O stretch fabric (same as Espresso Jersey)",
+   "Padding": "Medium palm padding",
+   "Grip": "Silicone grip",
+   "Nerve protection": "Castelli Damping System (CDS) protects median nerve",
+   "Sun protection": "UPF 30",
+   "Closure": "Easy on-off wrist closure",
+   "Reflective": "Reflective Castelli logo",
+   "Sizes offered": "XS, S, M, L, XL, XXL"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": "https://www.altitude-sports.com/p/castelli-espresso-glove-cas-4525023",
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP from input used as selling price (never above MRP).",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.altitude-sports.com/p/castelli-espresso-glove-cas-4525023",
+    "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023"
+   ],
+   "issues": "Input says 'Gel' but the retailer page states medium padding, not gel. Importer MRP 5990 is higher than the Premio Evo MRP (4999); check the label to confirm this is the Espresso Glove 4525023 and not another Espresso model (e.g. Espresso GT/Espresso 2). Castelli official product page could not be read (HTTP 429). Image is a swatch-size reference on the page. Image URL is the original S3 file embedded in the img.thelasthunt.com proxy URL used on the Altitude Sports page.",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-037",
+  "name": "Espresso Glove (Gel)",
+  "brand": "Castelli",
+  "type": "apparel",
+  "category": "gloves",
+  "price": 5990,
+  "mrp": "5990",
+  "size": "M",
+  "color": "Brown",
+  "qty": 1,
+  "description": "Short-finger glove designed to match Castelli's Espresso kit, using the Espresso Jersey's Air-O stretch fabric on the back of the hand, with medium palm padding and silicone grip. The Castelli Damping System protects the median nerve.",
+  "images": [],
+  "specs": {
+   "Back of hand": "Air-O stretch fabric (same as Espresso Jersey)",
+   "Padding": "Medium palm padding",
+   "Grip": "Silicone grip",
+   "Nerve protection": "Castelli Damping System (CDS) protects median nerve",
+   "Sun protection": "UPF 30",
+   "Closure": "Easy on-off wrist closure",
+   "Reflective": "Reflective Castelli logo",
+   "Sizes offered": "XS, S, M, L, XL, XXL"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": "https://www.altitude-sports.com/p/castelli-espresso-glove-cas-4525023",
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP from input used as selling price (never above MRP).",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.altitude-sports.com/p/castelli-espresso-glove-cas-4525023",
+    "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023"
+   ],
+   "issues": "Input says 'Gel' but the retailer page states medium padding, not gel. Importer MRP 5990 is higher than the Premio Evo MRP (4999); check the label to confirm this is the Espresso Glove 4525023 and not another Espresso model (e.g. Espresso GT/Espresso 2). Castelli official product page could not be read (HTTP 429). No 'Brown' colourway exists for this model; Clay is the nearest - confirm physically. Image is a swatch-size reference on the page. Image URL is the original S3 file embedded in the img.thelasthunt.com proxy URL used on the Altitude Sports page.",
+   "notes": [
+    "image not used: variant match \"same model, colour differs/unclear\""
+   ]
+  }
+ },
+ {
+  "masterId": "PB-038",
+  "name": "Rosso Corsa Pro V Glove (Gel)",
+  "brand": "Castelli",
+  "type": "apparel",
+  "category": "gloves",
+  "price": 4599,
+  "mrp": "4599",
+  "size": "S",
+  "color": "Black",
+  "qty": 2,
+  "description": "Unisex short-finger cycling glove with gel padding and the Castelli Damping System for vibration protection and pressure distribution, plus a Velcro closure and silicone grip.",
+  "images": [],
+  "specs": {
+   "Padding": "Gel padding + Castelli Damping System (CDS)",
+   "Grip": "Silicone touch",
+   "Closure": "Velcro",
+   "Back": "Structured mesh with stretch; 87% polyester, 13% elastane",
+   "Finger sides": "89% polyamide, 11% elastane",
+   "Palm": "80% polyester, 20% polyurethane",
+   "Hem insert": "85% polyester, 15% polyurethane",
+   "Manufacturer": "Manifattura Valcismon S.p.A., Fonzaso, Italy"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": "https://www.altitude-sports.com/products/castelli-rosso-corsa-pro-v-glove-llll-cas-4521024",
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP from input used as selling price (never above MRP).",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.rosebikes.com/p/castelli-rosso-corsa-pro-v-gloves-cycling-gloves-2692988",
+    "https://www.altitude-sports.com/products/castelli-rosso-corsa-pro-v-glove-llll-cas-4521024",
+    "https://excelsports.com/castelli-rosso-corsa-pro-v-glove",
+    "https://www.castelli-cycling.com/en-us/products/rosso-corsa-pro-v-glove-4521024"
+   ],
+   "issues": "No black-specific image or SKU found; image shows Dark Grey. Excel Sports lists colours White, Red, Dark Gray, Black/Tan - a plain black Pro V was not confirmed. Castelli's non-V 'Rosso Corsa Pro Glove' (4526028) does come in black (010); check the label to be sure which model this is. Discontinued/sold out at several retailers. Image URL is the original S3 file embedded in the img.thelasthunt.com proxy URL used on the Altitude Sports page.",
+   "notes": [
+    "image not used: variant match \"same model, colour differs/unclear\""
+   ]
+  }
+ },
+ {
+  "masterId": "PB-039",
+  "name": "Competizione 3 Glove - Belgian Blue (424)",
+  "brand": "Castelli",
+  "type": "apparel",
+  "category": "gloves",
+  "price": 3799,
+  "mrp": "3799",
+  "size": "XL",
+  "color": "Belgian Blue",
+  "qty": 2,
+  "description": "Short-finger road racing glove with a stretchy, breathable back, a synthetic palm with medium-density foam padding and silicone grip, a Velcro wrist strap, and the Castelli Damping System for median-nerve protection.",
+  "images": [
+   "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4526029_424_7c34e2b7-a368-4240-bfe9-447a822b43bb.jpg"
+  ],
+  "specs": {
+   "Style code": "4526029",
+   "Variant SKU": "4526029_424_52_XL",
+   "EAN": "8056006588273",
+   "Palm": "Synthetic palm with medium-density foam padding and silicone grip",
+   "Closure": "Velcro wrist strap",
+   "Nerve protection": "Castelli Damping System",
+   "Temperature range": "15-38 °C",
+   "Weight": "approx. 49 g per pair",
+   "Sizes offered": "XS, S, M, L, XL, XXL",
+   "Part No.": "Competizione 3"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": "https://www.castelli-cycling.com/en-us/products/competizione-3-glove-4526029",
+   "imageSourceType": "manufacturer",
+   "priceRationale": "Importer MRP from input used as selling price (never above MRP).",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.castelli-cycling.com/en-us/products/competizione-3-glove-4526029",
+    "https://www.castelli-cycling.com/en-us/products/competizione-3-glove-4526029.js",
+    "https://www.mantel.com/en/castelli-competizione-3-cycling-gloves"
+   ],
+   "issues": "Padding/temperature/weight specs come from the Mantel retailer listing (via search excerpt); Castelli's own description could not be read. Colour name for code 424 inferred as Belgian Blue - confirm on label.",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-040",
+  "name": "Competizione 3 Glove - Belgian Blue (424)",
+  "brand": "Castelli",
+  "type": "apparel",
+  "category": "gloves",
+  "price": 3799,
+  "mrp": "3799",
+  "size": "2XL",
+  "color": "Belgian Blue",
+  "qty": 1,
+  "description": "Short-finger road racing glove with a stretchy, breathable back, a synthetic palm with medium-density foam padding and silicone grip, a Velcro wrist strap, and the Castelli Damping System for median-nerve protection.",
+  "images": [
+   "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4526029_424_7c34e2b7-a368-4240-bfe9-447a822b43bb.jpg"
+  ],
+  "specs": {
+   "Style code": "4526029",
+   "Variant SKU": "4526029_424_52_XXL",
+   "EAN": "8056006588280",
+   "Palm": "Synthetic palm with medium-density foam padding and silicone grip",
+   "Closure": "Velcro wrist strap",
+   "Nerve protection": "Castelli Damping System",
+   "Temperature range": "15-38 °C",
+   "Weight": "approx. 49 g per pair",
+   "Sizes offered": "XS, S, M, L, XL, XXL",
+   "Part No.": "Competizione 3"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": "https://www.castelli-cycling.com/en-us/products/competizione-3-glove-4526029",
+   "imageSourceType": "manufacturer",
+   "priceRationale": "Importer MRP from input used as selling price (never above MRP).",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.castelli-cycling.com/en-us/products/competizione-3-glove-4526029",
+    "https://www.castelli-cycling.com/en-us/products/competizione-3-glove-4526029.js",
+    "https://www.mantel.com/en/castelli-competizione-3-cycling-gloves"
+   ],
+   "issues": "Padding/temperature/weight specs come from the Mantel retailer listing (via search excerpt); Castelli's own description could not be read. Colour name for code 424 inferred as Belgian Blue - confirm on label. Input size 2XL = Castelli XXL.",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-041",
+  "name": "Premio Evo Glove (Gel)",
+  "brand": "Castelli",
+  "type": "apparel",
+  "category": "gloves",
+  "price": 4999,
+  "mrp": "4999",
+  "size": "M",
+  "color": "Brown",
+  "qty": 1,
+  "description": "Premium short-finger glove for all-day comfort, with a stretch woven back of hand, a seamless synthetic palm with silicone grip and an easy on-off wrist closure. The Castelli Damping System protects the median nerve.",
+  "images": [],
+  "specs": {
+   "Style code": "4525022",
+   "Back of hand": "Stretch woven fabric (same as Premio jersey)",
+   "Palm": "Seamless synthetic palm with silicone grip",
+   "Closure": "Easy on-off wrist closure",
+   "Nerve protection": "Castelli Damping System (CDS) protects median nerve"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": "https://www.altitude-sports.com/p/castelli-premio-evo-glove-cas-4525022",
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP from input used as selling price (never above MRP).",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.altitude-sports.com/p/castelli-premio-evo-glove-cas-4525022",
+    "https://www.excelsports.com/castelli-premio-evo-glove",
+    "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022"
+   ],
+   "issues": "Barcode 8056006355769 belongs to the Black version (Excel Sports part K4525022010-2, probably size S), not necessarily this size. Excel Sports' description text (mesh back, microsuede palm) conflicts with the Castelli feature list, so only the Altitude/Castelli features are used. Input calls it 'Gel'; no source confirms gel padding. 'Brown' is not an official colour found for this model; possibly Deep Bordeaux (dark red) - image shows Deep Bordeaux. Check the label colour code. Image URL is the original S3 file embedded in the img.thelasthunt.com proxy URL used on the Altitude Sports page.",
+   "notes": [
+    "image not used: variant match \"same model, colour differs/unclear\""
+   ]
+  }
+ },
+ {
+  "masterId": "PB-042",
+  "name": "Premio Evo Glove (Gel)",
+  "brand": "Castelli",
+  "type": "apparel",
+  "category": "gloves",
+  "price": 4999,
+  "mrp": "4999",
+  "size": "L",
+  "color": "Brown",
+  "qty": 1,
+  "description": "Premium short-finger glove for all-day comfort, with a stretch woven back of hand, a seamless synthetic palm with silicone grip and an easy on-off wrist closure. The Castelli Damping System protects the median nerve.",
+  "images": [],
+  "specs": {
+   "Style code": "4525022",
+   "Back of hand": "Stretch woven fabric (same as Premio jersey)",
+   "Palm": "Seamless synthetic palm with silicone grip",
+   "Closure": "Easy on-off wrist closure",
+   "Nerve protection": "Castelli Damping System (CDS) protects median nerve"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": "https://www.altitude-sports.com/p/castelli-premio-evo-glove-cas-4525022",
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP from input used as selling price (never above MRP).",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.altitude-sports.com/p/castelli-premio-evo-glove-cas-4525022",
+    "https://www.excelsports.com/castelli-premio-evo-glove",
+    "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022"
+   ],
+   "issues": "Barcode 8056006355769 belongs to the Black version (Excel Sports part K4525022010-2, probably size S), not necessarily this size. Excel Sports' description text (mesh back, microsuede palm) conflicts with the Castelli feature list, so only the Altitude/Castelli features are used. Input calls it 'Gel'; no source confirms gel padding. 'Brown' is not an official colour found for this model; possibly Deep Bordeaux (dark red) - image shows Deep Bordeaux. Check the label colour code. Image URL is the original S3 file embedded in the img.thelasthunt.com proxy URL used on the Altitude Sports page.",
+   "notes": [
+    "image not used: variant match \"same model, colour differs/unclear\""
+   ]
+  }
+ },
+ {
+  "masterId": "PB-043",
+  "name": "Premio Evo Glove (Gel)",
+  "brand": "Castelli",
+  "type": "apparel",
+  "category": "gloves",
+  "price": 4999,
+  "mrp": "4999",
+  "size": "XL",
+  "color": "Brown",
+  "qty": 1,
+  "description": "Premium short-finger glove for all-day comfort, with a stretch woven back of hand, a seamless synthetic palm with silicone grip and an easy on-off wrist closure. The Castelli Damping System protects the median nerve.",
+  "images": [],
+  "specs": {
+   "Style code": "4525022",
+   "Back of hand": "Stretch woven fabric (same as Premio jersey)",
+   "Palm": "Seamless synthetic palm with silicone grip",
+   "Closure": "Easy on-off wrist closure",
+   "Nerve protection": "Castelli Damping System (CDS) protects median nerve"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": "https://www.altitude-sports.com/p/castelli-premio-evo-glove-cas-4525022",
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP from input used as selling price (never above MRP).",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.altitude-sports.com/p/castelli-premio-evo-glove-cas-4525022",
+    "https://www.excelsports.com/castelli-premio-evo-glove",
+    "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022"
+   ],
+   "issues": "Barcode 8056006355769 belongs to the Black version (Excel Sports part K4525022010-2, probably size S), not necessarily this size. Excel Sports' description text (mesh back, microsuede palm) conflicts with the Castelli feature list, so only the Altitude/Castelli features are used. Input calls it 'Gel'; no source confirms gel padding. 'Brown' is not an official colour found for this model; possibly Deep Bordeaux (dark red) - image shows Deep Bordeaux. Check the label colour code. Image URL is the original S3 file embedded in the img.thelasthunt.com proxy URL used on the Altitude Sports page.",
+   "notes": [
+    "image not used: variant match \"same model, colour differs/unclear\""
+   ]
+  }
+ },
+ {
+  "masterId": "PB-044",
+  "name": "Premio Evo Glove - Black",
+  "brand": "Castelli",
+  "type": "apparel",
+  "category": "gloves",
+  "price": 4999,
+  "mrp": "4999",
+  "size": "S",
+  "color": "Black",
+  "qty": 1,
+  "description": "Premium short-finger glove for all-day comfort, with a stretch woven back of hand, a seamless synthetic palm with silicone grip and an easy on-off wrist closure. The Castelli Damping System protects the median nerve.",
+  "images": [
+   "https://images.excelsports.com/public/large/122380-1.jpg"
+  ],
+  "specs": {
+   "Style code": "4525022",
+   "Back of hand": "Stretch woven fabric (same as Premio jersey)",
+   "Palm": "Seamless synthetic palm with silicone grip",
+   "Closure": "Easy on-off wrist closure",
+   "Nerve protection": "Castelli Damping System (CDS) protects median nerve"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": "https://www.excelsports.com/castelli-premio-evo-glove",
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP from input used as selling price (never above MRP).",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.altitude-sports.com/p/castelli-premio-evo-glove-cas-4525022",
+    "https://www.excelsports.com/castelli-premio-evo-glove",
+    "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022"
+   ],
+   "issues": "Barcode 8056006355769 belongs to the Black version (Excel Sports part K4525022010-2, probably size S), not necessarily this size. Excel Sports' description text (mesh back, microsuede palm) conflicts with the Castelli feature list, so only the Altitude/Castelli features are used. Input calls it 'Gel'; no source confirms gel padding.",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-045",
+  "name": "Premio Evo Glove - Black",
+  "brand": "Castelli",
+  "type": "apparel",
+  "category": "gloves",
+  "price": 4999,
+  "mrp": "4999",
+  "size": "M",
+  "color": "Black",
+  "qty": 1,
+  "description": "Premium short-finger glove for all-day comfort, with a stretch woven back of hand, a seamless synthetic palm with silicone grip and an easy on-off wrist closure. The Castelli Damping System protects the median nerve.",
+  "images": [
+   "https://images.excelsports.com/public/large/122380-1.jpg"
+  ],
+  "specs": {
+   "Style code": "4525022",
+   "Back of hand": "Stretch woven fabric (same as Premio jersey)",
+   "Palm": "Seamless synthetic palm with silicone grip",
+   "Closure": "Easy on-off wrist closure",
+   "Nerve protection": "Castelli Damping System (CDS) protects median nerve"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": "https://www.excelsports.com/castelli-premio-evo-glove",
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP from input used as selling price (never above MRP).",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.altitude-sports.com/p/castelli-premio-evo-glove-cas-4525022",
+    "https://www.excelsports.com/castelli-premio-evo-glove",
+    "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022"
+   ],
+   "issues": "Barcode 8056006355769 belongs to the Black version (Excel Sports part K4525022010-2, probably size S), not necessarily this size. Excel Sports' description text (mesh back, microsuede palm) conflicts with the Castelli feature list, so only the Altitude/Castelli features are used. Input calls it 'Gel'; no source confirms gel padding.",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-046",
+  "name": "Premio Evo Glove - Black",
+  "brand": "Castelli",
+  "type": "apparel",
+  "category": "gloves",
+  "price": 4999,
+  "mrp": "4999",
+  "size": "L",
+  "color": "Black",
+  "qty": 1,
+  "description": "Premium short-finger glove for all-day comfort, with a stretch woven back of hand, a seamless synthetic palm with silicone grip and an easy on-off wrist closure. The Castelli Damping System protects the median nerve.",
+  "images": [
+   "https://images.excelsports.com/public/large/122380-1.jpg"
+  ],
+  "specs": {
+   "Style code": "4525022",
+   "Back of hand": "Stretch woven fabric (same as Premio jersey)",
+   "Palm": "Seamless synthetic palm with silicone grip",
+   "Closure": "Easy on-off wrist closure",
+   "Nerve protection": "Castelli Damping System (CDS) protects median nerve"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": "https://www.excelsports.com/castelli-premio-evo-glove",
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP from input used as selling price (never above MRP).",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.altitude-sports.com/p/castelli-premio-evo-glove-cas-4525022",
+    "https://www.excelsports.com/castelli-premio-evo-glove",
+    "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022"
+   ],
+   "issues": "Barcode 8056006355769 belongs to the Black version (Excel Sports part K4525022010-2, probably size S), not necessarily this size. Excel Sports' description text (mesh back, microsuede palm) conflicts with the Castelli feature list, so only the Altitude/Castelli features are used. Input calls it 'Gel'; no source confirms gel padding.",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-047",
+  "name": "Premio Evo Glove - Black",
+  "brand": "Castelli",
+  "type": "apparel",
+  "category": "gloves",
+  "price": 4999,
+  "mrp": "4999",
+  "size": "XL",
+  "color": "Black",
+  "qty": 1,
+  "description": "Premium short-finger glove for all-day comfort, with a stretch woven back of hand, a seamless synthetic palm with silicone grip and an easy on-off wrist closure. The Castelli Damping System protects the median nerve.",
+  "images": [
+   "https://images.excelsports.com/public/large/122380-1.jpg"
+  ],
+  "specs": {
+   "Style code": "4525022",
+   "Back of hand": "Stretch woven fabric (same as Premio jersey)",
+   "Palm": "Seamless synthetic palm with silicone grip",
+   "Closure": "Easy on-off wrist closure",
+   "Nerve protection": "Castelli Damping System (CDS) protects median nerve"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": "https://www.excelsports.com/castelli-premio-evo-glove",
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP from input used as selling price (never above MRP).",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.altitude-sports.com/p/castelli-premio-evo-glove-cas-4525022",
+    "https://www.excelsports.com/castelli-premio-evo-glove",
+    "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022"
+   ],
+   "issues": "Barcode 8056006355769 belongs to the Black version (Excel Sports part K4525022010-2, probably size S), not necessarily this size. Excel Sports' description text (mesh back, microsuede palm) conflicts with the Castelli feature list, so only the Altitude/Castelli features are used. Input calls it 'Gel'; no source confirms gel padding.",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-048",
+  "name": "Bicycle Handlebar Tape",
+  "brand": "Rockbros",
+  "type": "accessory",
+  "category": "bar-tape",
+  "price": 1050,
+  "mrp": "1050",
+  "size": "",
+  "color": "Black",
+  "qty": 18,
+  "description": "",
+  "images": [],
+  "specs": {
+   "Material": "PU + EVA",
+   "Part No.": "71240004018"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": null,
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP present; selling price set equal to MRP.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://rockbrosbike.de/en/products/lenkerband-rennrad-2-rollen-rennrad-lenkerband-super-lang-220cm-und-dicke-3mm",
+    "https://rockbrosbike.us/products/road-bike-handlebar-tape-3mm-extra-long-220cm"
+   ],
+   "issues": "Item code 71240004018 not found online; the official Rockbros stores (rockbrosbike.de/.us) returned HTTP 429 so their variant/SKU tables could not be read. Name/specs/image need staff confirmation from the packaging. The MRP (1050) is higher than the sibling velour tapes' pattern would suggest; check label.",
+   "notes": [
+    "no verified image found"
+   ]
+  }
+ },
+ {
+  "masterId": "PB-050",
+  "name": "Bicycle Handlebar Tape",
+  "brand": "Rockbros",
+  "type": "accessory",
+  "category": "bar-tape",
+  "price": 600,
+  "mrp": "600",
+  "size": "",
+  "color": "Black/Blue",
+  "qty": 2,
+  "description": "Two-tone PU and EVA handlebar tape for drop bars, supplied as a pair with bar-end plugs and finishing tape.",
+  "images": [],
+  "specs": {
+   "Material": "PU + EVA",
+   "Width": "approx. 3 cm",
+   "Length": "approx. 215 cm",
+   "Thickness": "2 mm",
+   "Contents": "2 tapes, 2 bar plugs, 2 finishing tapes"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": null,
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP present; selling price set equal to MRP.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://allstarbikeshop.myduka.link/rockbros-bdtk-bike-tape"
+   ],
+   "issues": "Only source is a small Kenyan retailer (via search snippet); specs not confirmed by Rockbros. No image captured. Verify dimensions on packaging.",
+   "notes": [
+    "no verified image found"
+   ]
+  }
+ },
+ {
+  "masterId": "PB-051",
+  "name": "Bike Handlebar Tapes",
+  "brand": "Rockbros",
+  "type": "accessory",
+  "category": "bar-tape",
+  "price": 1200,
+  "mrp": "1200",
+  "size": "",
+  "color": "Apricot Orange",
+  "qty": 1,
+  "description": "Velour-finish PU handlebar tape for road bikes with a self-adhesive backing for tool-free installation. Can be wiped clean with a damp cloth; 220 cm length covers standard road handlebars.",
+  "images": [],
+  "specs": {
+   "Material": "PU (velour finish)",
+   "Width": "3 cm",
+   "Length": "220 cm",
+   "Contents": "2 tapes, 2 end plugs",
+   "Part No.": "71240004013"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": "https://motivs.eu/en/ht/rockbros-velour-handlebar-tape-brown",
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP present; selling price set equal to MRP.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://motivs.eu/en/ht/rockbros-velour-handlebar-tape-brown",
+    "https://www.decathlon.ch/en/p/mp/rockbros-pu-velvet-pattern-handlebar-tape-brown/b783f20b-9289-401f-b2ff-c02eeb4f7949/c27",
+    "https://rockbrosbike.de/en/products/lenkerband-rennrad-2-rollen-rennrad-lenkerband-super-lang-220cm-und-dicke-3mm"
+   ],
+   "issues": "COLOUR CONFLICT: retailers list code 71240004013 as BROWN, the stock record says 'Apricot Orange'. Material: retailer says PU only, stock record says PU+EVA. Image path is a relative URL on motivs.eu made absolute. Staff to check the physical colour against the image.",
+   "notes": [
+    "image not used: variant match \"same model, colour differs/unclear\""
+   ]
+  }
+ },
+ {
+  "masterId": "PB-052",
+  "name": "Bike Handlebar Tapes",
+  "brand": "Rockbros",
+  "type": "accessory",
+  "category": "bar-tape",
+  "price": 1200,
+  "mrp": "1200",
+  "size": "",
+  "color": "Grey",
+  "qty": 3,
+  "description": "Grey velour-pattern PU handlebar tape for drop bars, supplied as two rolls with end plugs.",
+  "images": [],
+  "specs": {
+   "Material": "PU (velour finish)",
+   "Width": "3 cm",
+   "Length": "220 cm",
+   "Contents": "2 tapes, 2 dust plugs",
+   "Part No.": "71240004014"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": null,
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP present; selling price set equal to MRP.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://dragtek.gr/products/rockbros-pu-handlebar-tape-quotvelourquot-pattern-grey",
+    "https://aio.lv/en/product--rockbros-5907769374166--11850540.md",
+    "https://rockbrosbike.de/en/products/lenkerband-rennrad-2-rollen-rennrad-lenkerband-super-lang-220cm-und-dicke-3mm"
+   ],
+   "issues": "Details from search snippets only; no page could be loaded to capture an image. Stock record says PU+EVA, retailers say PU. EAN 5907769374166 is a European distributor EAN, not confirmed as on the Indian-import pack.",
+   "notes": [
+    "no verified image found"
+   ]
+  }
+ },
+ {
+  "masterId": "PB-054",
+  "name": "Sport Control Team Handlebar Tape",
+  "brand": "PRO",
+  "type": "accessory",
+  "category": "bar-tape",
+  "price": 2690,
+  "mrp": "2690",
+  "size": "",
+  "color": "",
+  "qty": 5,
+  "description": "The Team version of PRO's Sport Control EVA handlebar tape, with an embossed PRO logo.",
+  "images": [],
+  "specs": {
+   "Material": "EVA",
+   "Contents": "1 pair handlebar tape, 1 pair PRO bar end plugs, 1 pair finishing tape",
+   "Part No.": "PRTA0068"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": null,
+   "imageSourceType": "retailer",
+   "priceRationale": "Input has importer MRP ₹2,690, so the suggested price is that MRP.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.jensonusa.com/pro-sport-control-team-ltd-aurorabar-tape",
+    "https://www.arcadian.com/dpt/pgr/pro-sport-control-team-eva-handlebar-tape-in-limited-edition-aurora__23183",
+    "https://www.bike-components.de/en/PRO/Sport-Control-Team-Handlebar-Tape-p64862/",
+    "https://360cycles.ie/pro-tape-sport-control-team-black.html",
+    "https://www.ciclobottegabikeshop.com/en/shop/pro-sport-control-team-handlebar-tape-3mm-black/"
+   ],
+   "issues": "Conflict: PRTA0068 is listed by retailers as the Aurora limited-edition colourway, not black, so check the actual colour of the stock. Sources also disagree on thickness (Arcadian says 3 mm; bike-components says 2.5 mm for the Aurora version). The PRO official site (pro-bikegear.com) rate-limited my requests, so no manufacturer image or specs were retrieved. No image recorded.",
+   "notes": [
+    "no verified image found"
+   ]
+  }
+ },
+ {
+  "masterId": "PB-063",
+  "name": "Handle Grip 135mm Alloy Blk Clamp",
+  "brand": "R2",
+  "type": "accessory",
+  "category": "grips",
+  "price": 509,
+  "mrp": "509",
+  "size": "",
+  "color": "Black",
+  "qty": 5,
+  "description": "",
+  "images": [],
+  "specs": {
+   "Part No.": "HL-G310"
+  },
+  "_research": {
+   "status": "not_found",
+   "imageSourcePage": null,
+   "imageSourceType": "retailer",
+   "priceRationale": "Current importer MRP from input. The old price of ₹545 was ignored.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [],
+   "issues": "Brand and model could not be verified online; the brand may be an importer house brand. Use the shop's own photos and packaging details. Note that the input MRP of ₹509 is not a round number.",
+   "notes": [
+    "no verified image found"
+   ]
+  }
+ },
+ {
+  "masterId": "PB-067",
+  "name": "Spoiler XXL 35 mm / Mud Flap",
+  "brand": "SKS Germany",
+  "type": "accessory",
+  "category": "fenders",
+  "price": 325,
+  "mrp": "325",
+  "size": "",
+  "color": "Black",
+  "qty": 1,
+  "description": "Long rubber mud flap that extends SKS mudguards for better splash protection. It comes in 35, 45 and 53 mm widths to match the mudguard; this is the 35 mm version.",
+  "images": [],
+  "specs": {
+   "Width": "35 mm",
+   "Material": "Rubber",
+   "Colour": "Black",
+   "Compatibility": "SKS Chromoplastics, Bluemels, Raceblade long (35 mm version: Bluemels, Longboard, Chromoplastics P35)",
+   "Mounting": "Supplied plastic rivet (mounting material included)",
+   "Contents": "1 spoiler with mounting material",
+   "Part No.": "11070"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": "https://www.bike-components.de/en/SKS/Spoiler-XXL-fuer-Chromoplastics-Bluemels-p33765/",
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP present; selling price set at MRP.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.bike-components.de/en/SKS/Spoiler-XXL-fuer-Chromoplastics-Bluemels-p33765/",
+    "https://bike-packing.de/en/sks-spoiler-xxl-verlaengerung-for-bluemels-schutzblech-11070-10990-10989",
+    "https://www.zeitbike.com/products/sksf-11070"
+   ],
+   "issues": "EAN conflict: input 4002556508534 vs bike-components 4002556509156 for MPN 11070 (could be a different pack or an older barcode). The image is shared by all three widths, so it does not show the 35 mm size specifically. No official sks-germany.com page was reviewed.",
+   "notes": [
+    "image not used: variant match \"same model, colour differs/unclear\""
+   ]
+  }
+ },
+ {
+  "masterId": "PB-070",
+  "name": "S-Guard Rear Mudguard",
+  "brand": "SKS Germany",
+  "type": "accessory",
+  "category": "fenders",
+  "price": 950,
+  "mrp": "950",
+  "size": "",
+  "color": "Black",
+  "qty": 9,
+  "description": "Minimal rear splash guard that plugs onto the saddle rails, for 20\" to 29\" wheels. It installs and removes quickly without tools; cable ties can be added for extra security (not included).",
+  "images": [
+   "https://www.bike-components.de/assets/p/i/1280x960/cc4592e91bff658e.jpg"
+  ],
+  "specs": {
+   "Length": "290 mm",
+   "Width": "92 mm",
+   "Material": "Composite (flexible plastic)",
+   "Wheel size": "20\" to 29\"",
+   "Max tyre size": "29 x 4.8\"",
+   "Mounting": "Plug-in, under the saddle (saddle rails)",
+   "Contents": "1 mudguard",
+   "Applications": "All Mountain, Road, City & Touring, Cyclocross",
+   "Part No.": "11654"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": "https://www.bike-components.de/en/SKS/S-Guard-Mudguard-p81802/",
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP present; selling price set at MRP.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.bike-components.de/en/SKS/S-Guard-Mudguard-p81802/",
+    "https://www.zeitbike.com/collections/all/products/sksf-11654",
+    "https://road.cc/?p=77259"
+   ],
+   "issues": "Other retailers state a weight of 24 g and 'made in Germany'; these are not on the page used, so they are omitted.",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-071",
+  "name": "Road Expert VexGel Bar Tape (White)",
+  "brand": "MERIDA",
+  "type": "accessory",
+  "category": "bar-tape",
+  "price": 1690,
+  "mrp": "1690",
+  "size": "",
+  "color": "White",
+  "qty": 1,
+  "description": "Diamond-pattern handlebar tape for grip in all conditions, with a VexGel core to dampen vibration. Supplied with 3M adhesive tape and end caps; available in black and white.",
+  "images": [
+   "https://merida-cdn.m-c-g.net/merida-v2/crud-zoom-img/master/accessories/2026/A2057000022_1.jpg?p1"
+  ],
+  "specs": {
+   "Art.Nr.": "A2057000022",
+   "Length": "2100 mm",
+   "Width": "30 mm",
+   "Weight": "50 g",
+   "Material": "Foam",
+   "Included": "3M adhesive tape and end caps"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": "https://www.merida-bikes.com/de-de/accessory/583-782/road-expert-vexgel",
+   "imageSourceType": "manufacturer",
+   "priceRationale": "Importer MRP Rs 1,690 used.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.merida-bikes.com/de-de/accessory/583-782/road-expert-vexgel",
+    "https://www.merida-bikes.com/en/accessory/583/road-expert-vexgel",
+    "https://bumsonthesaddle.com/products/merida-road-expert-vexgel-bartape-white"
+   ],
+   "issues": "Official page states length 2100 mm in spec table but 210 mm in description text (2100 mm is the plausible figure). Input says 'VexGel Foam' - official material listed as foam with VexGel core.",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-078",
+  "name": "Novus Superflow Endurance TM Saddle (Black, L3)",
+  "brand": "Selle Italia",
+  "type": "component",
+  "category": "saddles",
+  "price": 11000,
+  "mrp": "",
+  "size": "L3",
+  "color": "Black",
+  "qty": 2,
+  "description": "Part of Selle Italia's TM collection, using the ID Match sizing system, a Duro-Tek cover and the Superflow shape with a central cut-out, flat contact surface and Novus wave profile.",
+  "images": [],
+  "specs": {
+   "Size": "L (ID Match L3)",
+   "Width": "149 mm",
+   "Length": "282 mm",
+   "Weight": "310 g",
+   "Rails": "7 x 7 mm, Cr-Mo/manganese alloy (manganese)",
+   "Cover": "Duro-Tek",
+   "Weight limit": "120 kg",
+   "Manufacturer no.": "080H903AHC001",
+   "Part No.": "L3"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": "https://www.bike-components.de/en/Selle-Italia/Novus-Superflow-Endurance-TM-Saddle-p64361/",
+   "imageSourceType": "retailer",
+   "priceRationale": "No importer MRP; Indian retailer price Rs 10,999 (Bums on the Saddle; also Cycling Boutique) rounded to nearest ₹10.",
+   "marketPriceINR": 11000,
+   "marketPriceSource": "https://bumsonthesaddle.com/products/selle-italia-novus-endurance-tm-saddle-black",
+   "sources": [
+    "https://www.bike-components.de/en/Selle-Italia/Novus-Superflow-Endurance-TM-Saddle-p64361/",
+    "https://cicloscorredor.com/en/saddles/16437-selle-italia-novus-endurance-tm-superflow-l3-saddle-8030282487758.html",
+    "https://www.bikeparts.com/BPC187730/selle-italia-novus-superflow-endurance-tm-l-l3-manganese-black",
+    "https://bumsonthesaddle.com/products/selle-italia-novus-endurance-tm-saddle-black",
+    "https://www.cyclingboutique.in/products/selle-italia-saddle-novus-endurance-tm-superflow"
+   ],
+   "issues": "Image is the bike-components gallery image for the model (S and L variants shown together); not certain it shows the L3 size. Indian price from search snippet (page returned HTTP 429). Ciclos Corredor page itself returned 404; EAN match is from its URL. Do not confuse with the newer 'Novus Boost Evo Endurance TM Superflow'. Consider rounding the suggested price down to Rs 10,999 if store prefers retailer's exact figure.",
+   "notes": [
+    "image not used: variant match \"same model, colour differs/unclear\""
+   ]
+  }
+ },
+ {
+  "masterId": "PB-079",
+  "name": "Novus Boost Evo Gravel TM Superflow",
+  "brand": "Selle Italia",
+  "type": "component",
+  "category": "saddles",
+  "price": 12999,
+  "mrp": "12999",
+  "size": "L3",
+  "color": "Black",
+  "qty": 1,
+  "description": "A gravel version of the Novus road saddle with an additional padded insert and a shock absorber between shell and rails to reduce vibration, and a Superflow cut-out to relieve perineal pressure.",
+  "images": [],
+  "specs": {
+   "Size": "L3 (Superflow cut-out)",
+   "Dimensions": "145 x 245 mm",
+   "Weight": "242 g",
+   "Rails": "Manganese tube, Ø7 mm",
+   "Shell": "Carbon composite and nylon polymer ('Carbon Powered')",
+   "Cover": "Soft-Tek polyurethane",
+   "Padding": "Extra padding plus additional padded insert",
+   "Shock absorber": "Between shell and rail",
+   "Part No.": "L3"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": "https://www.selleitalia.com/novus-boost-evo-gravel-tm-superflow",
+   "imageSourceType": "manufacturer",
+   "priceRationale": "Importer MRP Rs 12,999 used.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.selleitalia.com/novus-boost-evo-gravel-tm-superflow",
+    "https://www.365rider.com/fr/selles/11172-selle-italia-novus-evo-boost-gravel-tm-l3-gris-8030282524675.html"
+   ],
+   "issues": "Colour conflict: EAN 8030282524675 is listed as GREY (gris) by 365rider, but input says Black. Staff must check the actual saddle colour; if grey, use the Grey image (080A920MHC002 ... THREE_QUARTER) from the same selleitalia.com page. Image shown is the Black variant. Weight differs between sources (242 g official vs 285 g on some retailers).",
+   "notes": [
+    "image not used: variant match \"same model, colour differs/unclear\""
+   ]
+  }
+ },
+ {
+  "masterId": "PB-080",
+  "name": "VT30C Saddle (Black)",
+  "brand": "Selle SMP",
+  "type": "component",
+  "category": "saddles",
+  "price": 12500,
+  "mrp": "",
+  "size": "155 x 255 mm",
+  "color": "Black",
+  "qty": 2,
+  "description": "Ergonomic Selle SMP saddle with a central channel for pressure relief, for riders with medium-to-wide sit bones. The cover is attached without adhesive using SMP Vacuum Tech.",
+  "images": [
+   "https://cdn.rosebikes.de/images/DD24C3C7563A4599A9A8E43F685EDA4C.png?im=Resize=100"
+  ],
+  "specs": {
+   "Dimensions": "approx. 155 x 255 mm",
+   "Weight": "approx. 280 g",
+   "Rails": "Stainless steel (AISI 304)",
+   "Shell": "Flexible polyamide",
+   "Cover": "SVT Velvet Touch, attached adhesive-free (SMP Vacuum Tech)",
+   "Padding": "Polyurethane",
+   "Recommended sit-bone width": "12.6 - 15 cm",
+   "Use": "Road, triathlon, gravel, MTB",
+   "Manufacturer ref": "ZSTT01VT30C-NE",
+   "EAN": "8032568527189",
+   "Part No.": "VT30C Black"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": "https://www.rosebikes.com/selle-smp-vt30c-saddle-163146",
+   "imageSourceType": "retailer",
+   "priceRationale": "No importer MRP; Indian retailer Bums on the Saddle lists the black VT30C (SKU ZSTT01VT30C-NE) at Rs 12,500 incl. taxes.",
+   "marketPriceINR": 12500,
+   "marketPriceSource": "https://bumsonthesaddle.com/products/selle-smp-vt30c-saddle-black",
+   "sources": [
+    "https://www.rosebikes.com/selle-smp-vt30c-saddle-163146",
+    "https://bumsonthesaddle.com/products/selle-smp-vt30c-saddle-black",
+    "https://www.tormino.com/products/smp-zadel-vt30c-zwart-0301635"
+   ],
+   "issues": "Indian price taken from search-result snippet; the page returned HTTP 429 when fetched - confirm it is still current. Rose image URL is a resized (100px) variant as referenced on the page; dropping the '?im=Resize=100' query gives the larger image. Needs importer MRP; selling price must not exceed the label MRP once known.",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-081",
+  "name": "TRK Medium Saddle - Black",
+  "brand": "Selle SMP",
+  "type": "component",
+  "category": "saddles",
+  "price": 6000,
+  "mrp": "6000",
+  "size": "Medium",
+  "color": "Black",
+  "qty": 1,
+  "description": "Wide, well-padded Selle SMP saddle for trekking, city and e-bikes, for narrow-to-medium sit bones. It has the SMP central cutout and sloping nose to relieve perineal pressure.",
+  "images": [
+   "https://cdn.rosebikes.de/images/293A9B4255EBD00F246F19253D2767F8.png?im=Resize=100"
+  ],
+  "specs": {
+   "Width": "160 mm",
+   "Length": "280 mm",
+   "Weight": "405 g (manufacturer)",
+   "Rails": "FeC30 steel, 7.1 mm",
+   "Padding": "Polyurethane, thick",
+   "Cover": "SVT Velvet Touch",
+   "Body": "Co-polymer polypropylene",
+   "Sit-bone width": "9.0 - 12.4 cm",
+   "Use": "City / Trekking, E-Bike",
+   "Manufacturer ref": "ZSTT03MEDIUM-NE",
+   "EAN": "8032568527806"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": "https://www.rosebikes.es/selle-smp-trk-medium-saddle-163144",
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP present; selling price set equal to MRP.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://sellesmp.com/en/trk-medium.html",
+    "https://www.rosebikes.es/selle-smp-trk-medium-saddle-163144"
+   ],
+   "issues": "Stock record says 'Black Matt'; sources say black. Weight: manufacturer 405 g vs Rose 395 g. Rose lists padding as foam and gel vs manufacturer 'Polyurethane'. Image is a 100px resized variant; drop the query string for the full image.",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-082",
+  "name": "Ariel Saddle",
+  "brand": "Selle Royal",
+  "type": "component",
+  "category": "saddles",
+  "price": 1680,
+  "mrp": "1680",
+  "size": "",
+  "color": "Brown",
+  "qty": 2,
+  "description": "",
+  "images": [],
+  "specs": {
+   "Part No.": "A056HR0000067"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": null,
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP from input.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://meinhartje.com/en/print/product/4028973e783661db01784b49af402537",
+    "https://bumsonthesaddle.com/products/selle-royal-ariel-saddle-black",
+    "https://cyclingboutique.in/products/selle-royal-vintage-saddle-ariel-with-royal-comfort-gel",
+    "https://en.hollandbikeshop.com/bicycle-saddles-seatposts/selle-royal-bicycle-saddle/selle-royal-hybrid-bicycle-saddle/selle-royal-saddle-ariel-royal-vacuum-light-men-black/"
+   ],
+   "issues": "The exact code and the brown colour could not be confirmed, and no image of a brown Ariel was found. Specs were left out because retailer specs (e.g. 166 mm wide, 279 mm long, steel rails) are for other Ariel versions. Photograph the stock unit. Indian listings (BumsOnTheSaddle, Cycling Boutique) returned HTTP 429.",
+   "notes": [
+    "no verified image found"
+   ]
+  }
+ },
+ {
+  "masterId": "PB-084",
+  "name": "MTB Lookin Saddle",
+  "brand": "Selle Royal",
+  "type": "component",
+  "category": "saddles",
+  "price": 2180,
+  "mrp": "2180",
+  "size": "",
+  "color": "Black/Red",
+  "qty": 4,
+  "description": "",
+  "images": [],
+  "specs": {
+   "Part No.": "5200UR0A1096-90"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": null,
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP from input.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://meinhartje.com/en/selle-royal-saddle-lookin-athletic/03268190",
+    "https://www.nashbar.com/selle-royal-lookin-saddle-steel-black-athletic-l1800221/p320808",
+    "https://sportisgood.com/52e2ur0a18096-saddle-saddle-royal-lookin-evo-black"
+   ],
+   "issues": "The exact variant was not identified. The code format resembles '52E2UR0A18096' (Lookin Evo black, sportisgood), so it may be an older Lookin/Lookin Evo MTB version. Specs (width, rails, weight) differ between Lookin versions, so none were recorded. Photograph the stock unit and its label.",
+   "notes": [
+    "no verified image found"
+   ]
+  }
+ },
+ {
+  "masterId": "PB-087",
+  "name": "MILLE GT Bib Shorts C2 - blackSeries",
+  "brand": "ASSOS",
+  "type": "apparel",
+  "category": "bib-shorts",
+  "price": 12000,
+  "mrp": "",
+  "size": "XS",
+  "color": "blackSeries",
+  "qty": 2,
+  "description": "Men's summer road bib shorts with a regular fit, frictionless zero-pressure waist and the MILLE GT C2 chamois with an 11 mm compressive-foam endurance platform, made from Type.429 fabric.",
+  "images": [
+   "https://images.amain.com/cdn-cgi/image/f=auto,width=950/images/large/bikes/assos/11.10.231.18.m.jpg"
+  ],
+  "specs": {
+   "Composition": "80% PA, 20% EA",
+   "Main fabric": "Type.429",
+   "Chamois": "MILLE GT C2 insert, 11 mm compressive foam endurance platform (Shock-Absorb Damping Mono, 3D Waffle perforated foam)",
+   "Fit": "Regular fit (C2 AEPD regularFit)",
+   "Waist": "Zero-pressure waist",
+   "Straps": "X-frame suspension straps",
+   "Leg grippers": "6 cm",
+   "Temperature range": "Above +21 °C",
+   "Sizes available": "XS, S, M, L, XL, 2XL, 3XL",
+   "Part No.": "11.10.231.18"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": "https://performancebike.com/assos-mille-gt-bib-shorts-c2-black-series-1.10.231.18-p/p1400376",
+   "imageSourceType": "retailer",
+   "priceRationale": "No importer MRP; Indian retailer price Rs 12,000 (Bums on the Saddle), already a round ₹10 figure.",
+   "marketPriceINR": 12000,
+   "marketPriceSource": "https://bumsonthesaddle.com/products/assos-mille-gt-c2-mens-cycling-bibshort-black-series",
+   "sources": [
+    "https://www.assos.com/gb/mille-gt-bib-shorts-c2-96635.html",
+    "https://performancebike.com/assos-mille-gt-bib-shorts-c2-black-series-1.10.231.18-p/p1400376",
+    "https://bumsonthesaddle.com/products/assos-mille-gt-c2-mens-cycling-bibshort-black-series",
+    "https://www.cobbledclimbs.com/products/mille-gt-c2-mens-bibshorts"
+   ],
+   "issues": "Indian price taken from search-result snippet (retailer page returned HTTP 429); Cobbled Climbs shows Rs 12,650 - two Indian prices disagree, and the importer MRP for the women's UMA GT C2 is Rs 11,400, so staff should confirm the importer MRP for the MILLE GT C2 before listing. assos.com lists chamois as 11 mm platform but 'insert thickness 12 mm' - inconsistent on source. Model appears superseded by S11 / discontinued at some retailers.",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-088",
+  "name": "MILLE GT Bib Shorts C2 - blackSeries",
+  "brand": "ASSOS",
+  "type": "apparel",
+  "category": "bib-shorts",
+  "price": 12000,
+  "mrp": "",
+  "size": "S",
+  "color": "blackSeries",
+  "qty": 1,
+  "description": "Men's summer road bib shorts with a regular fit, frictionless zero-pressure waist and the MILLE GT C2 chamois with an 11 mm compressive-foam endurance platform, made from Type.429 fabric.",
+  "images": [
+   "https://images.amain.com/cdn-cgi/image/f=auto,width=950/images/large/bikes/assos/11.10.231.18.m.jpg"
+  ],
+  "specs": {
+   "Composition": "80% PA, 20% EA",
+   "Main fabric": "Type.429",
+   "Chamois": "MILLE GT C2 insert, 11 mm compressive foam endurance platform (Shock-Absorb Damping Mono, 3D Waffle perforated foam)",
+   "Fit": "Regular fit (C2 AEPD regularFit)",
+   "Waist": "Zero-pressure waist",
+   "Straps": "X-frame suspension straps",
+   "Leg grippers": "6 cm",
+   "Temperature range": "Above +21 °C",
+   "Sizes available": "XS, S, M, L, XL, 2XL, 3XL",
+   "Part No.": "11.10.231.18"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": "https://performancebike.com/assos-mille-gt-bib-shorts-c2-black-series-1.10.231.18-p/p1400376",
+   "imageSourceType": "retailer",
+   "priceRationale": "No importer MRP; Indian retailer price Rs 12,000 (Bums on the Saddle), already a round ₹10 figure.",
+   "marketPriceINR": 12000,
+   "marketPriceSource": "https://bumsonthesaddle.com/products/assos-mille-gt-c2-mens-cycling-bibshort-black-series",
+   "sources": [
+    "https://www.assos.com/gb/mille-gt-bib-shorts-c2-96635.html",
+    "https://performancebike.com/assos-mille-gt-bib-shorts-c2-black-series-1.10.231.18-p/p1400376",
+    "https://bumsonthesaddle.com/products/assos-mille-gt-c2-mens-cycling-bibshort-black-series",
+    "https://www.cobbledclimbs.com/products/mille-gt-c2-mens-bibshorts"
+   ],
+   "issues": "Indian price taken from search-result snippet (retailer page returned HTTP 429); Cobbled Climbs shows Rs 12,650 - two Indian prices disagree, and the importer MRP for the women's UMA GT C2 is Rs 11,400, so staff should confirm the importer MRP for the MILLE GT C2 before listing. assos.com lists chamois as 11 mm platform but 'insert thickness 12 mm' - inconsistent on source.",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-089",
+  "name": "MILLE GT Bib Shorts C2 - blackSeries",
+  "brand": "ASSOS",
+  "type": "apparel",
+  "category": "bib-shorts",
+  "price": 12000,
+  "mrp": "",
+  "size": "XL",
+  "color": "blackSeries",
+  "qty": 1,
+  "description": "Men's summer road bib shorts with a regular fit, frictionless zero-pressure waist and the MILLE GT C2 chamois with an 11 mm compressive-foam endurance platform, made from Type.429 fabric.",
+  "images": [
+   "https://images.amain.com/cdn-cgi/image/f=auto,width=950/images/large/bikes/assos/11.10.231.18.m.jpg"
+  ],
+  "specs": {
+   "Composition": "80% PA, 20% EA",
+   "Main fabric": "Type.429",
+   "Chamois": "MILLE GT C2 insert, 11 mm compressive foam endurance platform (Shock-Absorb Damping Mono, 3D Waffle perforated foam)",
+   "Fit": "Regular fit (C2 AEPD regularFit)",
+   "Waist": "Zero-pressure waist",
+   "Straps": "X-frame suspension straps",
+   "Leg grippers": "6 cm",
+   "Temperature range": "Above +21 °C",
+   "Sizes available": "XS, S, M, L, XL, 2XL, 3XL",
+   "Part No.": "11.10.231.18"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": "https://performancebike.com/assos-mille-gt-bib-shorts-c2-black-series-1.10.231.18-p/p1400376",
+   "imageSourceType": "retailer",
+   "priceRationale": "No importer MRP; Indian retailer price Rs 12,000 (Bums on the Saddle), already a round ₹10 figure.",
+   "marketPriceINR": 12000,
+   "marketPriceSource": "https://bumsonthesaddle.com/products/assos-mille-gt-c2-mens-cycling-bibshort-black-series",
+   "sources": [
+    "https://www.assos.com/gb/mille-gt-bib-shorts-c2-96635.html",
+    "https://performancebike.com/assos-mille-gt-bib-shorts-c2-black-series-1.10.231.18-p/p1400376",
+    "https://bumsonthesaddle.com/products/assos-mille-gt-c2-mens-cycling-bibshort-black-series",
+    "https://www.cobbledclimbs.com/products/mille-gt-c2-mens-bibshorts"
+   ],
+   "issues": "Indian price taken from search-result snippet (retailer page returned HTTP 429); Cobbled Climbs shows Rs 12,650 - two Indian prices disagree, and the importer MRP for the women's UMA GT C2 is Rs 11,400, so staff should confirm the importer MRP for the MILLE GT C2 before listing. assos.com lists chamois as 11 mm platform but 'insert thickness 12 mm' - inconsistent on source.",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-090",
+  "name": "UMA GT Bib Shorts C2 - blackSeries",
+  "brand": "ASSOS",
+  "type": "apparel",
+  "category": "bib-shorts",
+  "price": 11400,
+  "mrp": "11400",
+  "size": "XS",
+  "color": "blackSeries",
+  "qty": 1,
+  "description": "Women's road bib shorts for committed daily riding with a regular fit, superFlat X-FRAME bib and the UMA GT C2 chamois with a 9 mm compressive-foam endurance platform, made from Type.429 fabric.",
+  "images": [
+   "https://cdn.sportofino.com/media/catalog/product/1/8/189_1210235-18_01_1.jpg"
+  ],
+  "specs": {
+   "Composition": "80% PA, 20% EA",
+   "Main fabric": "Type.429",
+   "Chamois": "UMA GT C2 insert, 9 mm compressive foam endurance platform (Shock-Absorb Damping Mono, 3D Waffle perforated foam)",
+   "Fit": "Regular fit (C2 AEPD regularFit)",
+   "Bib": "superFlat X-FRAME",
+   "Leg grippers": "4.5 cm",
+   "Temperature range": "Above +21 °C",
+   "Sizes available": "XS, S, M, L, XL, 2XL",
+   "Part No.": "12.10.235.18"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": "https://sportofino.com/en/assos-uma-gt-bib-shorts-c2-1210235-18",
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP Rs 11,400 used (selling price may not exceed MRP).",
+   "marketPriceINR": 12650,
+   "marketPriceSource": "https://www.thebikeaffair.com/collections/all/products/assos-uma-gt-c2-women-bibshorts",
+   "sources": [
+    "https://www.assos.com/gb/uma-gt-bib-shorts-c2-96842.html",
+    "https://sportofino.com/en/assos-uma-gt-bib-shorts-c2-1210235-18",
+    "https://www.thebikeaffair.com/collections/all/products/assos-uma-gt-c2-women-bibshorts",
+    "https://www.cobbledclimbs.com/products/uma-gt-c2-womens-cycling-bibshorts-1"
+   ],
+   "issues": "Indian retailers list Rs 12,650 (search snippets), above the importer MRP of Rs 11,400 - staff should confirm which MRP is on the label. Image URL had a trailing '?' on source page (removed). assos.com lists 9 mm chamois platform but 'insert thickness 12 mm'; bike-components says 11 mm - sources inconsistent.",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-091",
+  "name": "UMA GT Bib Shorts C2 - blackSeries",
+  "brand": "ASSOS",
+  "type": "apparel",
+  "category": "bib-shorts",
+  "price": 11400,
+  "mrp": "11400",
+  "size": "XXL",
+  "color": "blackSeries",
+  "qty": 1,
+  "description": "Women's road bib shorts for committed daily riding with a regular fit, superFlat X-FRAME bib and the UMA GT C2 chamois with a 9 mm compressive-foam endurance platform, made from Type.429 fabric.",
+  "images": [
+   "https://cdn.sportofino.com/media/catalog/product/1/8/189_1210235-18_01_1.jpg"
+  ],
+  "specs": {
+   "Composition": "80% PA, 20% EA",
+   "Main fabric": "Type.429",
+   "Chamois": "UMA GT C2 insert, 9 mm compressive foam endurance platform (Shock-Absorb Damping Mono, 3D Waffle perforated foam)",
+   "Fit": "Regular fit (C2 AEPD regularFit)",
+   "Bib": "superFlat X-FRAME",
+   "Leg grippers": "4.5 cm",
+   "Temperature range": "Above +21 °C",
+   "Sizes available": "XS, S, M, L, XL, 2XL",
+   "Part No.": "12.10.235.18"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": "https://sportofino.com/en/assos-uma-gt-bib-shorts-c2-1210235-18",
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP Rs 11,400 used (selling price may not exceed MRP).",
+   "marketPriceINR": 12650,
+   "marketPriceSource": "https://www.thebikeaffair.com/collections/all/products/assos-uma-gt-c2-women-bibshorts",
+   "sources": [
+    "https://www.assos.com/gb/uma-gt-bib-shorts-c2-96842.html",
+    "https://sportofino.com/en/assos-uma-gt-bib-shorts-c2-1210235-18",
+    "https://www.thebikeaffair.com/collections/all/products/assos-uma-gt-c2-women-bibshorts",
+    "https://www.cobbledclimbs.com/products/uma-gt-c2-womens-cycling-bibshorts-1"
+   ],
+   "issues": "Indian retailers list Rs 12,650 (search snippets), above the importer MRP of Rs 11,400 - staff should confirm the label. ASSOS labels this size XLG/2XL. Chamois thickness inconsistent across sources (9 mm vs 11/12 mm).",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-092",
+  "name": "Premio Black Bibshort",
+  "brand": "Castelli",
+  "type": "apparel",
+  "category": "bib-shorts",
+  "price": 16999,
+  "mrp": "16999",
+  "size": "XXL",
+  "color": "Black",
+  "qty": 2,
+  "description": "Men's bib short made from gradient-stretch woven fabric (stated to weigh about 30% less than comparable knit fabric), with a perforated bib back panel and the Progetto X2 Air Seamless seat pad.",
+  "images": [],
+  "specs": {
+   "Weight": "364 g",
+   "Temperature range": "14-38 °C",
+   "Fit": "Tailored",
+   "Fabric": "Gradient stretch woven fabric",
+   "Seat pad": "Progetto X2 Air Seamless",
+   "Back panel": "Perforated bib panel",
+   "Part No.": "4521002"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": null,
+   "imageSourceType": null,
+   "priceRationale": "Importer MRP from input used as selling price (never above MRP).",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.castelli-cycling.com/gb/men/bottoms/cycling-bib-shorts/p/452100221P-010",
+    "https://www.castelli-cycling.com/BG/en/Men-Spring-Summer-Collection/PREMIO-BLACK-BIBSHORT/p/4521002_309_52_L",
+    "https://www.cyclingnews.com/reviews/castelli-premio-black-bib-shorts-review/"
+   ],
+   "issues": "Specs are from a search-engine excerpt of Castelli's official page; the page itself and retailer pages could not be fetched (429/403/404). No image found. EAN not verified online.",
+   "notes": [
+    "no verified image found"
+   ]
+  }
+ },
+ {
+  "masterId": "PB-094",
+  "name": "Elite Tyre (28C)",
+  "brand": "Scotia",
+  "type": "component",
+  "category": "tyres-tubes",
+  "price": 2358,
+  "mrp": "2358",
+  "size": "",
+  "color": "",
+  "qty": 6,
+  "description": "",
+  "images": [],
+  "specs": {},
+  "_research": {
+   "status": "not_found",
+   "imageSourcePage": null,
+   "imageSourceType": "retailer",
+   "priceRationale": "Input has importer MRP ₹2,358, so the suggested price is that MRP.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [],
+   "issues": "I found no online presence for a Scotia brand tyre. Check the brand spelling, model name and any part number or ETRTO size on the tyre label or packaging. The MRP (₹2,358) is lower than the 23C/25C MRP (₹2,374), which is unusual for a larger size, so confirm it.",
+   "notes": [
+    "no verified image found"
+   ]
+  }
+ },
+ {
+  "masterId": "PB-095",
+  "name": "Elite Tyre (25C)",
+  "brand": "Scotia",
+  "type": "component",
+  "category": "tyres-tubes",
+  "price": 2374,
+  "mrp": "2374",
+  "size": "",
+  "color": "",
+  "qty": 2,
+  "description": "",
+  "images": [],
+  "specs": {},
+  "_research": {
+   "status": "not_found",
+   "imageSourcePage": null,
+   "imageSourceType": "retailer",
+   "priceRationale": "Input has importer MRP ₹2,374, so the suggested price is that MRP.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [],
+   "issues": "I found no online presence for a Scotia brand tyre. Check the brand, model and part number on the label or packaging.",
+   "notes": [
+    "no verified image found"
+   ]
+  }
+ },
+ {
+  "masterId": "PB-096",
+  "name": "Elite Tyre (23C)",
+  "brand": "Scotia",
+  "type": "component",
+  "category": "tyres-tubes",
+  "price": 2374,
+  "mrp": "2374",
+  "size": "",
+  "color": "",
+  "qty": 5,
+  "description": "",
+  "images": [],
+  "specs": {},
+  "_research": {
+   "status": "not_found",
+   "imageSourcePage": null,
+   "imageSourceType": "retailer",
+   "priceRationale": "Input has importer MRP ₹2,374, so the suggested price is that MRP.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [],
+   "issues": "I found no online presence for a Scotia brand tyre. Check the brand, model and part number on the label or packaging.",
+   "notes": [
+    "no verified image found"
+   ]
+  }
+ },
+ {
+  "masterId": "PB-100",
+  "name": "Zaffiro EVO V G2.0 Road Tyre",
+  "brand": "Vittoria",
+  "type": "component",
+  "category": "tyres-tubes",
+  "price": 3500,
+  "mrp": "",
+  "size": "700x25c",
+  "color": "Tan wall/Black",
+  "qty": 8,
+  "description": "A folding, tube-type clincher road tyre with tan sidewalls, a graphene-enhanced 1C compound and a 60 TPI nylon casing.",
+  "images": [
+   "https://images.amain.com/cdn-cgi/image/f=auto,width=950/images/large/bikes/vittoria/11a00942.jpg"
+  ],
+  "specs": {
+   "Size": "700 x 25c (25-622)",
+   "Claimed weight": "300 g",
+   "TPI": "60",
+   "Compound": "1C Graphene (graphene + silica)",
+   "Casing": "Nylon",
+   "Bead": "Folding",
+   "Type": "Clincher / tube-type",
+   "Part No.": "11A00942"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": "https://www.performancebike.com/vittoria-zaffiro-evo-v-g2.0-road-tire-tan-black-700c-25mm-11a00942/p1828718",
+   "imageSourceType": "retailer",
+   "priceRationale": "Indian retailer BumsOnTheSaddle price for the Zaffiro Evo V 700c folding tyre (Tan), Rs 3,500 incl. taxes.",
+   "marketPriceINR": 3500,
+   "marketPriceSource": "https://bumsonthesaddle.com/products/vittoria-zaffiro-evo-v-700c-folding-tire-tan",
+   "sources": [
+    "https://www.performancebike.com/vittoria-zaffiro-evo-v-g2.0-road-tire-tan-black-700c-25mm-11a00942/p1828718",
+    "https://www.competitivecyclist.com/vittoria-zaffiro-evo-v-g2.0-tire",
+    "https://www.bike24.com/p21006386.html",
+    "https://bumsonthesaddle.com/products/vittoria-zaffiro-evo-v-700c-folding-tire-tan"
+   ],
+   "issues": "The INR price of Rs 3,500 comes from a search result snippet. The BumsOnTheSaddle page could not be opened (HTTP 429), and the snippet did not state the width, so confirm it is the 25c before using the price. Biketiresdirect lists 11A00942 as 700x28 black, which conflicts with the other sources. One other retailer (Bike-discount) gives 240 g against the claimed 300 g. The GTIN match is from a Bike24 search snippet (page returned 403).",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-104",
+  "name": "Vector 4Seasons Tubeless Complete Tyre",
+  "brand": "Goodyear",
+  "type": "component",
+  "category": "tyres-tubes",
+  "price": 5900,
+  "mrp": "5900",
+  "size": "700x28c",
+  "color": "Black",
+  "qty": 2,
+  "description": "All-season tubeless road tyre using Goodyear's Dynamic:Silica4 compound with R:Shield and R:Armor puncture and cut protection, intended for fast road riding in changing weather.",
+  "images": [
+   "https://www.bike-components.de/assets/p/i/1280x1280f/055bb7b8f9b6437c.jpg"
+  ],
+  "specs": {
+   "Size": "700x28c (ETRTO 28-622)",
+   "Weight": "360 g",
+   "Casing": "120 TPI, 2-layer",
+   "Compound": "Dynamic:Silica4",
+   "Puncture protection": "R:Shield (double-layer belt) + R:Armor (cut resistance)",
+   "Tubeless type": "Tubeless Complete",
+   "Bead": "Folding",
+   "Max pressure": "5.8 bar",
+   "Compatible inner rim width": "15-25 mm",
+   "Recommended sealant": "30-50 ml per tyre",
+   "Colour": "Black",
+   "Part No.": "GR.012.28.622.V003.R"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": "https://www.bike-components.de/en/Goodyear/Vector-4Season-Tubeless-Complete-28-Folding-Tyre-p91263/",
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP present; selling price set at MRP.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.bike-components.de/en/Goodyear/Vector-4Season-Tubeless-Complete-28-Folding-Tyre-p91263/",
+    "https://bikerumor.com/2020/08/17/goodyear-ultra-high-performance-road-tires-go-tubeless-complete-new-vector-4seasons-eagle-sport/"
+   ],
+   "issues": "The image is shared by the 25 mm and 28 mm variants on the retailer page. Claimed weight varies by source: 360 g at bike-components, 325 g claimed elsewhere, 335 g measured by Bikerumor. The official goodyearbike.com page could not be loaded.",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-107",
+  "name": "2 Rim Tapes MTB (27.5\")",
+  "brand": "Zéfal",
+  "type": "component",
+  "category": "tyres-tubes",
+  "price": 540,
+  "mrp": "540",
+  "size": "27.5\" x 20 mm",
+  "color": "Green",
+  "qty": 15,
+  "description": "A soft, elastic PVC rim tape that is easy to fit. It protects the inner tube from the spoke heads. Zéfal says it resists high pressure (8 bar / 116 psi) and punctures.",
+  "images": [
+   "https://www.zefal.com/5422-large_default/pvc-tapes.jpg"
+  ],
+  "specs": {
+   "Material": "PolyVinyl Chloride (PVC)",
+   "Wheel size": "27.5\"",
+   "Width": "20 mm",
+   "Max pressure": "8 bar / 116 psi",
+   "Temperature range": "-40°C to +120°C",
+   "Use": "Tube-type wheels",
+   "Part No.": "9316"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": "https://www.zefal.com/en/accueil/152-pvc-tapes.html",
+   "imageSourceType": "manufacturer",
+   "priceRationale": "Importer MRP from input (selling price must not exceed MRP).",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.zefal.com/en/accueil/152-pvc-tapes.html",
+    "https://www.zefal.com/en/prevent/152-pvc-tapes.html",
+    "https://www.lepape.com/en-gb/zefal-fond-de-jante-souple-green-27-5-20mm-by-pair-mixed-green"
+   ],
+   "issues": "The input gives model/SKU 9316, but Zéfal and retailers list the green 27.5\" x 20 mm soft rim tape as ref. 9358. Check the code on the packaging. The image (green, printed 27.5\"-20mm) is from the manufacturer's gallery but is not individually labelled with a ref. Pack quantity ('2 Rim Tapes') comes from the input and a retailer, not the official page. Lepape could not be loaded (HTTP 403). Its SKU comes from the search result snippet.",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-108",
+  "name": "2 Rim Tapes MTB (26\")",
+  "brand": "Zéfal",
+  "type": "component",
+  "category": "tyres-tubes",
+  "price": 365,
+  "mrp": "365",
+  "size": "26\" x 18 mm",
+  "color": "Red",
+  "qty": 14,
+  "description": "A soft, elastic PVC rim tape that protects the inner tube from the spoke heads. Zéfal says it resists high pressure (8 bar / 116 psi) and punctures.",
+  "images": [],
+  "specs": {
+   "Material": "PolyVinyl Chloride (PVC)",
+   "Wheel size": "26\"",
+   "Width": "18 mm",
+   "Max pressure": "8 bar / 116 psi",
+   "Temperature range": "-40°C to +120°C",
+   "Pack quantity": "2 pieces",
+   "Part No.": "9354"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": "https://www.zefal.com/en/accueil/152-pvc-tapes.html",
+   "imageSourceType": "manufacturer",
+   "priceRationale": "Importer MRP from input.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.zefal.com/en/accueil/152-pvc-tapes.html",
+    "https://asiabicycle.com/products/otrtzf9350",
+    "https://bumsonthesaddle.com/products/zefal-soft-pvc-rim-tapes-red"
+   ],
+   "issues": "The image is the official red 26\" tape, but it is printed '26\"-22mm' (ref. 9356 width), not 18 mm. Colour and size match; width differs. The red/18 mm colour mapping for 9354 comes from a search snippet and the Asia Bicycle listing, not from the current official page, which does not state colours. The BumsOnTheSaddle (Indian) red listing could not be loaded (HTTP 429), so no INR market price was confirmed.",
+   "notes": [
+    "image not used: variant match \"same model, colour differs/unclear\""
+   ]
+  }
+ },
+ {
+  "masterId": "PB-109",
+  "name": "2 Rim Tapes Road (700c)",
+  "brand": "Zéfal",
+  "type": "component",
+  "category": "tyres-tubes",
+  "price": 495,
+  "mrp": "495",
+  "size": "700c x 16 mm",
+  "color": "Grey",
+  "qty": 7,
+  "description": "A soft, elastic PVC rim tape that protects the inner tube from the spoke heads. Zéfal says it resists high pressure (8 bar / 116 psi) and punctures.",
+  "images": [],
+  "specs": {
+   "Material": "PVC",
+   "Wheel size": "700c",
+   "Width": "16 mm",
+   "Max pressure": "8 bar / 116 psi",
+   "Temperature range": "-40°C to +120°C",
+   "Pack quantity": "2 pieces",
+   "Part No.": "9350"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": "https://www.zefal.com/en/accueil/152-pvc-tapes.html",
+   "imageSourceType": "manufacturer",
+   "priceRationale": "Current importer MRP from input. The old price of ₹540 was ignored.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.zefal.com/en/accueil/152-pvc-tapes.html",
+    "https://asiabicycle.com/products/otrtzf9350",
+    "https://bumsonthesaddle.com/products/zefal-soft-pvc-rim-tapes-grey"
+   ],
+   "issues": "Ref. 9350 no longer appears on the official Zéfal page (possibly discontinued or replaced by 9352). The image is the official grey tape printed for 28\"/29\" at 18 mm, not 700c x 16 mm. The BumsOnTheSaddle (Indian) grey listing could not be loaded (HTTP 429).",
+   "notes": [
+    "image not used: variant match \"same model, colour differs/unclear\""
+   ]
+  }
+ },
+ {
+  "masterId": "PB-110",
+  "name": "Valkyrie Elite Tyre",
+  "brand": "Kenda",
+  "type": "component",
+  "category": "tyres-tubes",
+  "price": 4499,
+  "mrp": "4499",
+  "size": "700x28c",
+  "color": "Black",
+  "qty": 1,
+  "description": "Entry level of Kenda's Valkyrie road-race tyre family: a folding 60 TPI clincher with an Iron Cap puncture-protection belt under the tread.",
+  "images": [],
+  "specs": {
+   "Kenda part no.": "214015",
+   "Size": "700x28c (ETRTO 28-622)",
+   "Casing / protection": "Single, ICAPB (Iron Cap belt)",
+   "Bead": "Folding",
+   "TPI": "60",
+   "Weight": "264 ± 13 g",
+   "Tubeless": "No",
+   "Max pressure": "100 psi",
+   "Part No.": "K1160A"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": null,
+   "imageSourceType": "manufacturer",
+   "priceRationale": "Importer MRP present; selling price set at MRP.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://shop.kendatire.com/products/valkyrie",
+    "https://bicycle.kendatire.com/media/334726/valkyrie_spec_sheet.pdf",
+    "https://velomine.com/products/tire-ken-valkyrie-elite-700x28-black-bk-r3c-icapb-60-fold-100psi",
+    "https://bicyclewarehouse.com/products/valkyrie-elite-700x28-standard-tire",
+    "https://www.rubbex.com/en-be/kenda-25-622-valkyrie-k-1160-pro-tlr-700x25c-faltreifen-r3c-rhp-ka-schwarz-047853645613"
+   ],
+   "issues": "The input model 'K1160A' is a tread/model code, not Kenda's part number, and retailers associate K-1160A with the Valkyrie Pro TLR. Staff should check the tyre sidewall and label (Elite vs Pro) and the barcode, which is not recorded. The Kenda shop page was rate-limited, so specs come from its search snippet and the max psi from Velomine's title. No image captured. The MRP of Rs 4,499 is high for the Elite level, which also suggests checking whether this is actually a Pro.",
+   "notes": [
+    "no verified image found"
+   ]
+  }
+ },
+ {
+  "masterId": "PB-113",
+  "name": "Elite Recycled Water Bottle Cage - Roarange",
+  "brand": "Trek",
+  "type": "accessory",
+  "category": "hydration",
+  "price": 1209,
+  "mrp": "1209",
+  "size": "",
+  "color": "Roarange",
+  "qty": 2,
+  "description": "A composite bottle cage made using 67% post-consumer recycled ocean plastic. Trek states it gives the same secure bottle hold as its carbon Pro Cage in a more economical form, and is suitable for road and MTB use.",
+  "images": [
+   "https://cdn.shopify.com/s/files/1/1409/1390/files/trek-elite-recycled-water-bottle-cage-430146.jpg?v=1727153980"
+  ],
+  "specs": {
+   "Material": "Recycled composite; made using 67% post-consumer recycled ocean plastic",
+   "Use": "Road and mountain (MTB)",
+   "Trek product code": "47140",
+   "Part number": "5322915",
+   "UPC": "197216058076"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": "https://skiisandbiikes.com/products/trek-elite-recycled-water-bottle-cage",
+   "imageSourceType": "retailer",
+   "priceRationale": "Input has importer MRP ₹1,209, so the suggested price is that MRP. Trek India currently lists the cage at ₹929.",
+   "marketPriceINR": 929,
+   "marketPriceSource": "https://www.trekbikes.com/in/en_IN/equipment/bike-accessories/bike-water-bottles-cages/bike-water-bottle-cages/trek-elite-recycled-water-bottle-cage/p/47140/",
+   "sources": [
+    "https://www.trekbikes.com/in/en_IN/equipment/bike-accessories/bike-water-bottles-cages/bike-water-bottle-cages/trek-elite-recycled-water-bottle-cage/p/47140/",
+    "https://skiisandbiikes.com/products/trek-elite-recycled-water-bottle-cage",
+    "https://www.helenscycles.com/product/trek-trek-elite-recycled-water-bottle-cage-737329-1.htm",
+    "https://www.ridleys.com/product/trek-trek-elite-recycled-water-bottle-cage-737329-1.htm"
+   ],
+   "issues": "Trek India's online price (₹929) is well below the importer MRP (₹1,209), and the three cage records in this batch have three different MRPs (₹1,209 / ₹1,299 / ₹1,399) for the same product in different colours. Pricing needs a human check. The Trek India page does not expose per-colour images in static HTML, so the image comes from a US retailer (variant matched by UPC). Retailers quote a 38 g weight from a pre-production sample; it is omitted here.",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-115",
+  "name": "Elite Recycled Water Bottle Cage - Power Surge",
+  "brand": "Trek",
+  "type": "accessory",
+  "category": "hydration",
+  "price": 1299,
+  "mrp": "1299",
+  "size": "",
+  "color": "Power Surge",
+  "qty": 4,
+  "description": "A composite bottle cage made using 67% post-consumer recycled ocean plastic. Trek states it gives the same secure bottle hold as its carbon Pro Cage in a more economical form, and is suitable for road and MTB use.",
+  "images": [
+   "https://cdn.shopify.com/s/files/1/1409/1390/files/trek-elite-recycled-water-bottle-cage-445487.jpg?v=1740095333"
+  ],
+  "specs": {
+   "Material": "Recycled composite; made using 67% post-consumer recycled ocean plastic",
+   "Use": "Road and mountain (MTB)",
+   "Trek product code": "47140",
+   "Part number": "5322921",
+   "UPC": "197216057956"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": "https://skiisandbiikes.com/products/trek-elite-recycled-water-bottle-cage",
+   "imageSourceType": "retailer",
+   "priceRationale": "Input has importer MRP ₹1,299, so the suggested price is that MRP. Trek India currently lists the cage at ₹929.",
+   "marketPriceINR": 929,
+   "marketPriceSource": "https://www.trekbikes.com/in/en_IN/equipment/bike-accessories/bike-water-bottles-cages/bike-water-bottle-cages/trek-elite-recycled-water-bottle-cage/p/47140/",
+   "sources": [
+    "https://www.trekbikes.com/in/en_IN/equipment/bike-accessories/bike-water-bottles-cages/bike-water-bottle-cages/trek-elite-recycled-water-bottle-cage/p/47140/",
+    "https://skiisandbiikes.com/products/trek-elite-recycled-water-bottle-cage",
+    "https://www.baycycles.co.uk/product/197016021/trek-elite-recycled-water-bottle-cage/option/"
+   ],
+   "issues": "The MRP (₹1,299) is above Trek India's online price (₹929) and differs from the other colours' MRPs, so pricing needs a human check. The image comes from a US retailer (variant matched by UPC). The part-number-to-colour link (5322921 = Power Surge) comes from a search result for Bay Cycles, which I could not load directly; the UPC match is the primary evidence.",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-116",
+  "name": "Elite Recycled Water Bottle Cage",
+  "brand": "Trek",
+  "type": "accessory",
+  "category": "hydration",
+  "price": 1399,
+  "mrp": "1399",
+  "size": "",
+  "color": "Baja Yellow",
+  "qty": 4,
+  "description": "A composite bottle cage made using 67% post-consumer recycled ocean plastic. Trek states it gives the same secure bottle hold as its carbon Pro Cage in a more economical form, and is suitable for road and MTB use.",
+  "images": [
+   "https://cdn.shopify.com/s/files/1/1409/1390/files/trek-elite-recycled-water-bottle-cage-821636.jpg?v=1740095333"
+  ],
+  "specs": {
+   "Material": "Recycled composite; made using 67% post-consumer recycled ocean plastic",
+   "Use": "Road and mountain (MTB)",
+   "Trek product code": "47140",
+   "Part number": "5322914"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": "https://skiisandbiikes.com/products/trek-elite-recycled-water-bottle-cage",
+   "imageSourceType": "retailer",
+   "priceRationale": "Input has importer MRP ₹1,399, so the suggested price is that MRP. Trek India currently lists the cage at ₹929.",
+   "marketPriceINR": 929,
+   "marketPriceSource": "https://www.trekbikes.com/in/en_IN/equipment/bike-accessories/bike-water-bottles-cages/bike-water-bottle-cages/trek-elite-recycled-water-bottle-cage/p/47140/",
+   "sources": [
+    "https://www.trekbikes.com/in/en_IN/equipment/bike-accessories/bike-water-bottles-cages/bike-water-bottle-cages/trek-elite-recycled-water-bottle-cage/p/47140/",
+    "https://skiisandbiikes.com/products/trek-elite-recycled-water-bottle-cage",
+    "https://www.ridleys.com/product/trek-trek-elite-recycled-water-bottle-cage-737329-1.htm",
+    "https://www.wheelworx.ie/product/131262310/trek-elite-recycled-water-bottle-cage/option/"
+   ],
+   "issues": "The colour comes from search results for part 5322914 (pages not loadable), and the input has no barcode to cross-check. Check that the cage in stock is yellow. The Bay Cycles listing also includes 5322914 among the SKUs on its page for the Power Surge colourway, so the colour mapping is not fully certain. The MRP (₹1,399) is above Trek India's online price (₹929) and is the highest of the three cage MRPs.",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-117",
+  "name": "Aluminum Bicycle Bottle Cage",
+  "brand": "Rockbros",
+  "type": "accessory",
+  "category": "hydration",
+  "price": 299,
+  "mrp": "299",
+  "size": "",
+  "color": "Red",
+  "qty": 3,
+  "description": "Lightweight one-piece aluminium bottle cage that mounts with two screws to standard frame bottle bosses.",
+  "images": [],
+  "specs": {
+   "Material": "Aluminium alloy",
+   "Weight": "approx. 36 g",
+   "Height": "approx. 14 cm",
+   "Inner diameter": "approx. 7.9 cm",
+   "Mounting": "2 bolts to frame bottle bosses",
+   "Part No.": "31210030004-red"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": null,
+   "imageSourceType": "manufacturer",
+   "priceRationale": "Importer MRP present; selling price set equal to MRP.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://rockbrosbike.de/en/products/rockbros-flaschenhalter-fahrradzubehor-fahrrad-leicht-getrankehalter-befestig",
+    "https://sportano.com/p/1019978/bottle-cage-rockbros-31210030001-water-bottle-holder-black"
+   ],
+   "issues": "Code 31210030004 not found online; red-variant mapping is inferred. MRP 299 differs from PB-120 (same model, MRP 499) - check labels. Rockbros DE page returned HTTP 429 so no image captured; specs are from the search snippet of that page.",
+   "notes": [
+    "no verified image found"
+   ]
+  }
+ },
+ {
+  "masterId": "PB-120",
+  "name": "Aluminum Bicycle Bottle Cage",
+  "brand": "Rockbros",
+  "type": "accessory",
+  "category": "hydration",
+  "price": 499,
+  "mrp": "499",
+  "size": "",
+  "color": "",
+  "qty": 28,
+  "description": "Lightweight one-piece aluminium bottle cage that mounts with two screws to standard frame bottle bosses.",
+  "images": [],
+  "specs": {
+   "Material": "Aluminium alloy",
+   "Weight": "approx. 36 g",
+   "Height": "approx. 14 cm",
+   "Inner diameter": "approx. 7.9 cm",
+   "Mounting": "2 bolts to frame bottle bosses",
+   "Available colours": "black, blue, white, red",
+   "Part No.": "31210030001"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": null,
+   "imageSourceType": "manufacturer",
+   "priceRationale": "Importer MRP present; selling price set equal to MRP.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://rockbrosbike.de/en/products/rockbros-flaschenhalter-fahrradzubehor-fahrrad-leicht-getrankehalter-befestig",
+    "https://sportano.com/p/1019978/bottle-cage-rockbros-31210030001-water-bottle-holder-black"
+   ],
+   "issues": "Specs from search snippet of the Rockbros DE page (HTTP 429 on fetch); no image captured. Colour not in stock record; Sportano title implies black. MRP 499 vs 299 for the red variant (PB-117) - verify labels.",
+   "notes": [
+    "no verified image found"
+   ]
+  }
+ },
+ {
+  "masterId": "PB-121",
+  "name": "Fast Feet 2 Shoecover",
+  "brand": "Castelli",
+  "type": "apparel",
+  "category": "shoe-covers",
+  "price": 6990,
+  "mrp": "6990",
+  "size": "",
+  "color": "",
+  "qty": 3,
+  "description": "",
+  "images": [],
+  "specs": {
+   "Part No.": "4522036-001"
+  },
+  "_research": {
+   "status": "not_found",
+   "imageSourcePage": null,
+   "imageSourceType": null,
+   "priceRationale": "Importer MRP from input used as selling price (never above MRP).",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.altitude-sports.com/products/castelli-fast-feet-2-tt-shoecover-mens-llll-cas-4523030",
+    "https://www.all4cycling.com/en/products/copriscarpe-castelli-fast-feet-2-nero",
+    "https://thebikeaffair.com/products/castelli-fast-feet-2-shoe-covers"
+   ],
+   "issues": "Could not verify. Castelli colour code 001 is usually White but this is not confirmed. EAN prefix 8056086 differs from Castelli's usual 8056006 - possibly a transcription error; re-read the label. Size not recorded. thebikeaffair.com (Indian retailer) lists 'Castelli Fast Feet 2 Shoe Covers' - staff can check its INR price manually.",
+   "notes": [
+    "no verified image found"
+   ]
+  }
+ },
+ {
+  "masterId": "PB-122",
+  "name": "Summer Skullcap",
+  "brand": "Castelli",
+  "type": "apparel",
+  "category": "headwear",
+  "price": 2490,
+  "mrp": "2490",
+  "size": "One size",
+  "color": "White",
+  "qty": 1,
+  "description": "Castelli helmet-liner skullcap designed to be worn under a helmet.",
+  "images": [],
+  "specs": {
+   "Style code": "4516043",
+   "Colour code": "001 (White)",
+   "Size": "One size",
+   "Part No.": "4516043-001"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": null,
+   "imageSourceType": null,
+   "priceRationale": "Importer MRP from input used as selling price (never above MRP).",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.castelli-cycling.com/NL/en/Men/Cycling/Accessories/Headwear/SUMMER-SKULLCAP/p/4516043_001",
+    "https://Excelsports.com/castelli-summer-skullcap",
+    "https://shop.thebikeaffair.com/collections/apparel/products/castelli-summer-skullcap"
+   ],
+   "issues": "Input EAN 8055680216900 differs by one digit from the EAN in a retailer listing (8055688216900) - re-check the label. Official page not fetched (rate limited); further specs (mesh top, Velocity fabric, ~24-25 g) appear only in search excerpts and were left out. No colour-confirmed image (Excel Sports images are not labelled by colour). Castelli's current store lists a newer Summer Skullcap under style 4526042. thebikeaffair.com (India) stocks it - check INR price.",
+   "notes": [
+    "no verified image found"
+   ]
+  }
+ },
+ {
+  "masterId": "PB-123",
+  "name": "Fast Feet TT Shoecover",
+  "brand": "Castelli",
+  "type": "apparel",
+  "category": "shoe-covers",
+  "price": 6750,
+  "mrp": "6750",
+  "size": "",
+  "color": "",
+  "qty": 1,
+  "description": "Aerodynamic time-trial shoe cover developed with CFD analysis and wind-tunnel testing, with silicone-coated stretch fabric over the foot, grooved Lycra at the ankle and polyurethane tape at the top to hold it in place.",
+  "images": [],
+  "specs": {
+   "Use": "Time-trial aero shoe cover designed within UCI rules",
+   "Cut": "High, to the calf",
+   "Foot fabric": "Silicone-coated stretch fabric",
+   "Ankle": "Grooved Lycra",
+   "Top": "Flat polyurethane tape",
+   "Temperature range": "10-30 °C",
+   "Weight": "53 g (Altitude Sports)",
+   "Part No.": "4520024"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": "https://www.altitude-sports.com/p/castelli-fast-feet-tt-shoecover-cas-4519031",
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP from input used as selling price (never above MRP).",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.altitude-sports.com/p/castelli-fast-feet-tt-shoecover-cas-4519031",
+    "https://rouleurcycles.co.nz/products/castelli-fast-feet-tt-shoecover-1"
+   ],
+   "issues": "Style 4520024 not found online; the source page is for 4519031 (possibly another model year). Weight differs between sources (53 g vs 89 g). Colour and size of the shop's unit not recorded - check the label. Image is black (per filename). Image URL is the original S3 file embedded in the img.thelasthunt.com proxy URL used on the Altitude Sports page.",
+   "notes": [
+    "image not used: variant match \"same model, colour differs/unclear\""
+   ]
+  }
+ },
+ {
+  "masterId": "PB-124",
+  "name": "Lidl-Trek Team 550ml Water Bottle - Light Blue/Light Yellow",
+  "brand": "Trek",
+  "type": "accessory",
+  "category": "hydration",
+  "price": 999,
+  "mrp": "999",
+  "size": "",
+  "color": "Light Blue/Light Yellow",
+  "qty": 6,
+  "description": "A 550 ml squeeze bottle in Lidl-Trek team graphics. Trek describes it as 100% leak-proof and BPA-free, with an extra-wide mouth for ice cubes and drink powder.",
+  "images": [
+   "https://media.trekbikes.com/image/upload/w_1200/LidlTrekTeamWaterBottle-46120-A-Primary"
+  ],
+  "specs": {
+   "Capacity": "550 ml",
+   "Sold": "Individually",
+   "Design": "100% leak-proof",
+   "Mouth": "Extra wide, for ice cubes and powdered drinks",
+   "BPA free": "Yes",
+   "Trek product code": "46120",
+   "Part number": "5319135",
+   "UPC": "601842982013"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": "https://www.trekbikes.com/in/en_IN/equipment/bike-accessories/bike-water-bottles-cages/bike-water-bottles/lidl-trek-team-550ml-water-bottle/p/46120/",
+   "imageSourceType": "manufacturer",
+   "priceRationale": "The importer MRP ₹999 matches Trek India's listed price of ₹999.",
+   "marketPriceINR": 999,
+   "marketPriceSource": "https://www.trekbikes.com/in/en_IN/equipment/bike-accessories/bike-water-bottles-cages/bike-water-bottles/lidl-trek-team-550ml-water-bottle/p/46120/",
+   "sources": [
+    "https://www.trekbikes.com/in/en_IN/equipment/bike-accessories/bike-water-bottles-cages/bike-water-bottles/lidl-trek-team-550ml-water-bottle/p/46120/",
+    "https://outlet.wheelandsprocket.com/products/601842982013",
+    "https://www.allterraincycles.co.uk/products/trek-lidl-trek-team-550ml-watere-bottle"
+   ],
+   "issues": "The image is Trek's og:image (a Cloudinary URL with no file extension). Trek's page states 'Lightweight, only 465g (16oz)', which looks like a copy error (retailers say 51 g), so weight is omitted. The Trek India HTML did not show the colour name; the colour comes from the retailer listing tied to the UPC.",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-125",
+  "name": "Fly Team 2026 Bottle 550 ml - INEOS Grenadier",
+  "brand": "Elite",
+  "type": "accessory",
+  "category": "hydration",
+  "price": 650,
+  "mrp": "650",
+  "size": "",
+  "color": "",
+  "qty": 7,
+  "description": "Elite Fly Team is Elite's ultra-light, squeezable race bottle used by WorldTour teams, here in the 2026 INEOS Grenadier team graphics. It has a push-pull high-flow valve, disassembles fully for cleaning and fits standard 74 mm bottle cages.",
+  "images": [
+   "https://www.bike-components.de/assets/p/i/1280x1280f/fa42689df1b85104.jpg"
+  ],
+  "specs": {
+   "Capacity": "550 ml",
+   "Diameter": "74 mm",
+   "Mouth opening diameter": "54 mm",
+   "Weight": "51 g (550 ml)",
+   "Material": "Plastic",
+   "Max liquid temperature": "40 °C",
+   "BPA-free": "Yes",
+   "Part No.": "016041822"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": "https://www.bike-components.de/en/Elite/Fly-Teams-2026-Drink-Bottle-550ml-p295371/?o=1001055797-ineos-grenadier-550-ml",
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP present; selling price set at MRP.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.elite-it.com/en/water-bottles/sport/fly-team",
+    "https://api.elite-it.com/assets/documents/Schede-tecniche/FLY-TEAM_2025_EN.pdf",
+    "https://www.bike-components.de/en/Elite/Fly-Teams-2026-Drink-Bottle-550ml-p295371/",
+    "https://www.bike-discount.de/en/index.php/detail/54e47a13efbc40148dce7bf097c28f44"
+   ],
+   "issues": "Elite's own site does not expose item codes/EANs per team variant (India region shows no variants), so code-to-team mapping relies on retailer data. Elite's tech sheet is the 2025 edition; 2026 specs on Elite's live page are the same (51 g, 74 mm).",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-126",
+  "name": "Fly MACX Champion Fuel Water Bottle",
+  "brand": "Elite",
+  "type": "accessory",
+  "category": "hydration",
+  "price": 650,
+  "mrp": "650",
+  "size": "",
+  "color": "",
+  "qty": 3,
+  "description": "",
+  "images": [],
+  "specs": {
+   "Part No.": "016043126"
+  },
+  "_research": {
+   "status": "not_found",
+   "imageSourcePage": null,
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP present; selling price set at MRP.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.sigmasports.com/item/Amacx/Elite-Fly-Bottle-750-ml/131X4"
+   ],
+   "issues": "Product identity not confirmed. Staff should check the physical bottle (design, capacity, printed brand) and the importer label. Item code prefix 016043 differs from Elite's usual 550 ml Fly Team prefix 016041; capacity may differ.",
+   "notes": [
+    "no verified image found"
+   ]
+  }
+ },
+ {
+  "masterId": "PB-127",
+  "name": "Fly Team 2025 Bottle 550 ml - Groupama-FDJ",
+  "brand": "Elite",
+  "type": "accessory",
+  "category": "hydration",
+  "price": 590,
+  "mrp": "590",
+  "size": "",
+  "color": "",
+  "qty": 3,
+  "description": "Elite Fly Team race bottle in the 2025 Groupama-FDJ team graphics. Elite describes the Fly as one of the lightest sports bottles, with a soft squeezable body, push-pull valve and standard 74 mm diameter for all common cages.",
+  "images": [],
+  "specs": {
+   "Capacity": "550 ml",
+   "Diameter": "74 mm",
+   "Height": "184.5 mm",
+   "Weight": "51 g",
+   "Material": "Body PP + plastomer; cap PP; valve TPE + PP",
+   "Max liquid temperature": "40 °C",
+   "BPA-free": "Yes",
+   "Part No.": "016041449"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": null,
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP present; selling price set at MRP.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://checkout.topeak.com/products/fly-groupama-fdj-550-ml-16041449",
+    "https://ciclimattio.com/en/p/elite/fly-teams-2025-bottle-groupama-fdj-550ml",
+    "https://www.bike24.com/p2985917.html",
+    "https://api.elite-it.com/assets/documents/Schede-tecniche/FLY-TEAM_2025_EN.pdf"
+   ],
+   "issues": "No image captured: the Topeak and bike24 pages could not be loaded (rate-limited/403). Note the 2026 'Groupama-FDJ United' bottle is a different item (EAN 8020775049068).",
+   "notes": [
+    "no verified image found"
+   ]
+  }
+ },
+ {
+  "masterId": "PB-128",
+  "name": "Fly Alpecin Deceuninck Water Bottle",
+  "brand": "Elite",
+  "type": "accessory",
+  "category": "hydration",
+  "price": 590,
+  "mrp": "590",
+  "size": "",
+  "color": "",
+  "qty": 3,
+  "description": "",
+  "images": [],
+  "specs": {
+   "Part No.": "16041229"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": null,
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP present; selling price set at MRP.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.bike24.com/p21027925.html",
+    "https://www.pushys.com.au/elite-fly-team-bottle-alpecin-deceuninck-550-ml/"
+   ],
+   "issues": "Input model '16041229' appears to be missing a leading zero (Elite codes are 9 digits, e.g. 016041229). EAN 8020775044575 sits in the range used by Elite's 2024 editions, so this is probably the 2024 Alpecin-Deceuninck bottle, but that is unconfirmed. Capacity also unconfirmed. Staff should check the bottle.",
+   "notes": [
+    "no verified image found"
+   ]
+  }
+ },
+ {
+  "masterId": "PB-129",
+  "name": "Fly Tour de France Polka Dot Water Bottle",
+  "brand": "Elite",
+  "type": "accessory",
+  "category": "hydration",
+  "price": 590,
+  "mrp": "590",
+  "size": "",
+  "color": "Red Polka Dot",
+  "qty": 1,
+  "description": "Elite Fly bottle in the official Tour de France King of the Mountains red polka-dot design, built on Elite's lightweight Fly race-bottle platform.",
+  "images": [],
+  "specs": {
+   "Capacity": "550 ml",
+   "Diameter": "74 mm",
+   "Weight": "51 g (550 ml)",
+   "Part No.": "01604183"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": "https://www.elite-it.com/en/water-bottles/special-edition/fly-tour-de-france",
+   "imageSourceType": "manufacturer",
+   "priceRationale": "Importer MRP present; selling price set at MRP.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.elite-it.com/en/water-bottles/special-edition/fly-tour-de-france",
+    "https://checkout.topeak.com/products/fly-tour-de-france-red-polka-dot-550-ml-016041265"
+   ],
+   "issues": "Input code 01604183 (8 digits) does not match Elite's current Red Polka Dot SKU 016041265. The EAN 8020775043585 suggests an older edition (probably 2023), whose graphics may differ from the image. Specs and capacity come from the current edition. Confirm the design and capacity on the physical bottle.",
+   "notes": [
+    "image not used: variant match \"same model, colour differs/unclear\""
+   ]
+  }
+ },
+ {
+  "masterId": "PB-130",
+  "name": "Fly Bahrain Victorious Water Bottle",
+  "brand": "Elite",
+  "type": "accessory",
+  "category": "hydration",
+  "price": 590,
+  "mrp": "590",
+  "size": "",
+  "color": "",
+  "qty": 3,
+  "description": "",
+  "images": [],
+  "specs": {
+   "Part No.": "016043236"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": null,
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP present; selling price set at MRP.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.elite-it.com/en/water-bottles/sport/fly-team",
+    "https://www.tudetic.com/biketic/gb/bicycle-bit/490624-elite-semicarenado-rally-elite-fly-team-bahrein-victorius-2024-elite-fly-team-bahrein-victorius-2024-724635-8020775044346.html"
+   ],
+   "issues": "Item code prefix 016043 differs from the usual 550 ml Fly Team prefix 016041, so capacity (550 vs 750 ml) and edition year are unknown. Check the bottle and its label.",
+   "notes": [
+    "no verified image found"
+   ]
+  }
+ },
+ {
+  "masterId": "PB-131",
+  "name": "Trekking 700 Bottle – Red (ref. 142C)",
+  "brand": "Zéfal",
+  "type": "accessory",
+  "category": "hydration",
+  "price": 1050,
+  "mrp": "1050",
+  "size": "",
+  "color": "Red",
+  "qty": 3,
+  "description": "A reusable 700 ml Tritan bottle with a screw-on Travel-Cap and a soft-touch nozzle. Zéfal says the body and cap are 100% recyclable and the bottle is food-safety tested.",
+  "images": [
+   "https://www.zefal.com/1146-large_default/trekking-700.jpg"
+  ],
+  "specs": {
+   "Capacity": "700 ml",
+   "Weight": "172 g",
+   "Dimensions": "7.5 x 24 x 7.5 cm",
+   "Diameter": "75 mm",
+   "Material": "Tritan",
+   "Cap": "Travel-Cap, screw-on",
+   "Nozzle": "Soft touch",
+   "Part No.": "1610-Red"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": "https://www.zefal.com/en/accueil/205-trekking-700.html",
+   "imageSourceType": "manufacturer",
+   "priceRationale": "Importer MRP from input.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.zefal.com/en/accueil/205-trekking-700.html",
+    "https://www.zefal.com/en/accueil/205-51-trekking-700.html",
+    "https://www.johnatkinscycles.co.uk/product/25149/zefal-trekking-700-travel-bottle/",
+    "https://bumsonthesaddle.com/products/zefal-trekking-bottle-700ml",
+    "https://cyclingboutique.in/products/zefal-water-bottles-trekking"
+   ],
+   "issues": "The input model '1610-Red' is not a Zéfal reference; the official ref is 142C. EAN 3420581420030 appears on John Atkins Cycles as one of the Trekking 700 barcodes, but that page does not say which colour it belongs to, so the EAN-to-red link is unconfirmed. Indian listings (BumsOnTheSaddle, Cycling Boutique) could not be loaded (HTTP 429).",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-132",
+  "name": "Trekking 700 Bottle – Blue (ref. 142B)",
+  "brand": "Zéfal",
+  "type": "accessory",
+  "category": "hydration",
+  "price": 1050,
+  "mrp": "1050",
+  "size": "",
+  "color": "Blue",
+  "qty": 2,
+  "description": "A reusable 700 ml Tritan bottle with a screw-on Travel-Cap and a soft-touch nozzle. Zéfal says the body and cap are 100% recyclable and the bottle is food-safety tested.",
+  "images": [],
+  "specs": {
+   "Capacity": "700 ml",
+   "Weight": "172 g",
+   "Dimensions": "7.5 x 24 x 7.5 cm",
+   "Diameter": "75 mm",
+   "Material": "Tritan",
+   "Cap": "Travel-Cap, screw-on",
+   "Nozzle": "Soft touch",
+   "Part No.": "1428-Blue"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": "https://www.zefal.com/en/accueil/205-trekking-700.html",
+   "imageSourceType": "manufacturer",
+   "priceRationale": "Importer MRP from input.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.johnatkinscycles.co.uk/product/25149/zefal-trekking-700-travel-bottle/",
+    "https://www.zefal.com/en/accueil/205-trekking-700.html",
+    "https://bumsonthesaddle.com/products/zefal-trekking-700ml-bottle"
+   ],
+   "issues": "The image shows the RED bottle. No blue image could be retrieved: the BumsOnTheSaddle blue listing returned HTTP 429. Replace it with a blue photo. The input model '1428-Blue' is not a Zéfal reference; the official ref is 142B.",
+   "notes": [
+    "image not used: variant match \"same model, colour differs/unclear\""
+   ]
+  }
+ },
+ {
+  "masterId": "PB-133",
+  "name": "Podium Chill 21oz Bike Bottle",
+  "brand": "CamelBak",
+  "type": "accessory",
+  "category": "hydration",
+  "price": 1999,
+  "mrp": "1999",
+  "size": "",
+  "color": "",
+  "qty": 2,
+  "description": "Double-walled insulated cycling bottle that keeps water cold about twice as long as the original Podium, with a self-sealing cap and a shape designed to fit most bottle cages.",
+  "images": [],
+  "specs": {
+   "Capacity": "21 oz (0.62 L)",
+   "Construction": "Double-walled insulated",
+   "Cap": "Self-sealing (Jet Valve)",
+   "Material": "BPA/BPS/BPF-free polypropylene",
+   "Part No.": "CB-1874"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": null,
+   "imageSourceType": "manufacturer",
+   "priceRationale": "Importer MRP present; selling price set equal to MRP (Indian retailer The Bike Affair showed Rs 1,299 for another colourway in search results).",
+   "marketPriceINR": 1299,
+   "marketPriceSource": "https://www.thebikeaffair.com/products/camelbak-podium-chill-21oz-bottle",
+   "sources": [
+    "https://camelbak.com/product/podium-chill-21oz,-fiery-red/white/CB-1874605062.html",
+    "https://www.wheelandsprocket.com/product/camelbak-podium-chill-21oz-water-bottle-539204-1.htm",
+    "https://www.thebikeaffair.com/products/camelbak-podium-chill-21oz-bottle"
+   ],
+   "issues": "Colour of UPC 886798039732 unknown - staff must record colour from the bottle. camelbak.com pages 404/JS-rendered, so no image captured. Indian market price (Rs 1,299) is from a search snippet for a different colourway and is well below the MRP; consider pricing strategy.",
+   "notes": [
+    "no verified image found"
+   ]
+  }
+ },
+ {
+  "masterId": "PB-134",
+  "name": "Podium Chill 21oz Bike Bottle",
+  "brand": "CamelBak",
+  "type": "accessory",
+  "category": "hydration",
+  "price": 1999,
+  "mrp": "1999",
+  "size": "",
+  "color": "Teal",
+  "qty": 4,
+  "description": "Double-walled insulated cycling bottle that keeps water cold about twice as long as the original Podium, with a self-sealing cap and a shape designed to fit most bottle cages.",
+  "images": [],
+  "specs": {
+   "Capacity": "21 oz (0.62 L)",
+   "Construction": "Double-walled insulated",
+   "Cap": "Self-sealing (Jet Valve)",
+   "Part No.": "10350037-D-Teal"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": null,
+   "imageSourceType": "manufacturer",
+   "priceRationale": "Importer MRP present; selling price set equal to MRP.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.wheelandsprocket.com/product/camelbak-podium-chill-21oz-water-bottle-539204-1.htm",
+    "https://www.gearx.com/products/camelbak-podium-chill-21oz-dg2kz-mercury-teal",
+    "https://poshace.com/buy-camelbak-podium-chill-21oz-insulated-bike-water-bottle-easy-squeeze-fits-most-cages-teal-dot.html"
+   ],
+   "issues": "Exact teal colourway (Teal Dot vs Mercury Teal etc.) unknown; barcode was obscured. No image captured (camelbak.com not readable, retailer pages failed to load).",
+   "notes": [
+    "no verified image found"
+   ]
+  }
+ },
+ {
+  "masterId": "PB-135",
+  "name": "Podium Chill 21oz Bike Bottle",
+  "brand": "CamelBak",
+  "type": "accessory",
+  "category": "hydration",
+  "price": 1999,
+  "mrp": "1999",
+  "size": "",
+  "color": "Grey",
+  "qty": 3,
+  "description": "Double-walled insulated cycling bottle that keeps water cold about twice as long as the original Podium, with a self-sealing cap and a shape designed to fit most bottle cages.",
+  "images": [],
+  "specs": {
+   "Capacity": "21 oz (0.62 L)",
+   "Construction": "Double-walled insulated",
+   "Cap": "Self-sealing (Jet Valve)",
+   "Part No.": "10350037-D-Grey"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": null,
+   "imageSourceType": "manufacturer",
+   "priceRationale": "Importer MRP present; selling price set equal to MRP.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.wheelandsprocket.com/product/camelbak-podium-chill-21oz-water-bottle-539204-1.htm"
+   ],
+   "issues": "Official colour name for this grey variant unknown; barcode obscured. No image captured.",
+   "notes": [
+    "no verified image found"
+   ]
+  }
+ },
+ {
+  "masterId": "PB-136",
+  "name": "Podium 21oz Bike Bottle",
+  "brand": "CamelBak",
+  "type": "accessory",
+  "category": "hydration",
+  "price": 1499,
+  "mrp": "1499",
+  "size": "",
+  "color": "Mercury Deep Sea",
+  "qty": 3,
+  "description": "Single-wall (non-insulated) Podium cycling bottle with a self-sealing cap and a shape designed to fit securely in most bottle cages.",
+  "images": [],
+  "specs": {
+   "Capacity": "21 oz (0.62 L)",
+   "Weight": "73 g",
+   "Length": "20.9 cm",
+   "Cap": "Self-sealing"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": null,
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP present; selling price set equal to MRP.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://cambriabike.com/products/camelbak-podium-water-bottle-21oz-mercury-deep-sea",
+    "https://www.probikesupply.com/products/camelbak-podium-bottle-mercury-deep-sea-21oz"
+   ],
+   "issues": "UPC 886798064376 not confirmed online - check that the stocked bottle is the standard Podium (not the Podium Chill Mercury Deep Sea, MPN 1874411062). Retailer pages returned HTTP 429; no image captured.",
+   "notes": [
+    "no verified image found"
+   ]
+  }
+ },
+ {
+  "masterId": "PB-137",
+  "name": "Star Print Team Water Bottle",
+  "brand": "Trek",
+  "type": "accessory",
+  "category": "hydration",
+  "price": 999,
+  "mrp": "999",
+  "size": "",
+  "color": "",
+  "qty": 6,
+  "description": "",
+  "images": [],
+  "specs": {
+   "Part No.": "5319134-Stars"
+  },
+  "_research": {
+   "status": "not_found",
+   "imageSourcePage": null,
+   "imageSourceType": "manufacturer",
+   "priceRationale": "Input has importer MRP ₹999, so the suggested price is that MRP.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.trekbikes.com/in/en_IN/search/?text=Elite%20Recycled%20Water%20Bottle%20Cage",
+    "https://www.trekbikes.com/in/en_IN/equipment/bike-accessories/bike-water-bottles-cages/bike-water-bottles/trek-voda-ice-828-ml-water-bottle/p/45034/",
+    "https://www.wheelworx.ie/product/105249522/trek-flag-water-bottle/option/"
+   ],
+   "issues": "The product could not be identified. Staff should read the full product name, size and part number off the bottle or packaging. The name 'Star Print Team Water Bottle' may be the count-taker's description rather than an official name. It is not the Trek Flag bottle (Flag part numbers are 5319466-5319469).",
+   "notes": [
+    "no verified image found"
+   ]
+  }
+ },
+ {
+  "masterId": "PB-138",
+  "name": "Voda Ice Team Water Bottle",
+  "brand": "Trek",
+  "type": "accessory",
+  "category": "hydration",
+  "price": 1999,
+  "mrp": "1999",
+  "size": "",
+  "color": "",
+  "qty": 1,
+  "description": "An insulated 828 ml (28 oz) bottle with a Flow Top squeeze cap and a No-Drop Grip Ring. Trek states the insulation keeps water cold about twice as long as a standard bottle.",
+  "images": [],
+  "specs": {
+   "Capacity": "828 ml / 28 oz",
+   "Insulation": "Form-fit insulation layer; Trek states it keeps water cold twice as long as a traditional bottle",
+   "Cap": "Flow Top cap with heart valve and soft-touch poppet; threaded cap",
+   "Grip": "No-Drop Grip Ring",
+   "Cage compatibility": "Optimised for use with a Side Load cage",
+   "Materials": "USDA-approved; free of BPAs and phthalates",
+   "Trek product code": "45034"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": "https://www.trekbikes.com/in/en_IN/equipment/bike-accessories/bike-water-bottles-cages/bike-water-bottles/trek-voda-ice-828-ml-water-bottle/p/45034/",
+   "imageSourceType": "manufacturer",
+   "priceRationale": "The importer MRP ₹1,999 matches Trek India's ₹1,999 price for the Voda Ice 828 ml.",
+   "marketPriceINR": 1999,
+   "marketPriceSource": "https://www.trekbikes.com/in/en_IN/equipment/bike-accessories/bike-water-bottles-cages/bike-water-bottles/trek-voda-ice-828-ml-water-bottle/p/45034/",
+   "sources": [
+    "https://www.trekbikes.com/in/en_IN/equipment/bike-accessories/bike-water-bottles-cages/bike-water-bottles/trek-voda-ice-828-ml-water-bottle/p/45034/",
+    "https://trekbikesflorida.com/products/bottle-trek-voda-ice-28oz-stars-and-stripes-blue-red",
+    "https://www.bikemart.com/products/trek-voda-ice-28oz-stars-and-stripes-blue-red-bottle"
+   ],
+   "issues": "The barcode conflicts: input UPC 601842982006 sits next to the Lidl-Trek Team bottle's UPC (601842982013) and does not match the known Voda Ice Stars and Stripes UPCs. The count-taker may have mixed up the barcode, or this may be a different product. Confirm the bottle's size and colour and the barcode on the label. The image shows the Voda Ice 828 ml, but I could not confirm which colourway is pictured ('D' variant).",
+   "notes": [
+    "image not used: variant match \"same model, colour differs/unclear\""
+   ]
+  }
+ },
+ {
+  "masterId": "PB-139",
+  "name": "Fly La Vuelta Bottle 550 ml - Iconic Red",
+  "brand": "Elite",
+  "type": "accessory",
+  "category": "hydration",
+  "price": 650,
+  "mrp": "650",
+  "size": "",
+  "color": "Iconic Red",
+  "qty": 5,
+  "description": "Official bottle of La Vuelta a España, built on Elite's Fly race-bottle platform with the Vuelta's red graphics. Elite states it weighs 51 g for 550 ml, fits any 74 mm cage and disassembles fully for cleaning.",
+  "images": [
+   "https://api.elite-it.com/assets/products/016041861_1.jpg"
+  ],
+  "specs": {
+   "Capacity": "550 ml",
+   "Weight": "51 g",
+   "Diameter": "74 mm",
+   "Valve": "Push-pull, high flow",
+   "Disassembly": "Body, cap and valve separate fully for cleaning",
+   "Materials": "Odourless, BPA-free, certified food-safe",
+   "Part No.": "016041861"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": "https://www.elite-it.com/en/water-bottles/special-edition/fly-la-vuelta",
+   "imageSourceType": "manufacturer",
+   "priceRationale": "Importer MRP present; selling price set at MRP.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.elite-it.com/en/water-bottles/special-edition/fly-la-vuelta",
+    "https://www.bike24.com/p21027923.html",
+    "https://hollandbikeshop.com/en-gb/water-bottles-accessories/water-bottles/elite-fly-team-2026-vuelta-iconisch-water-bottle-550ml-926258/"
+   ],
+   "issues": "",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-140",
+  "name": "Fly Giro d'Italia Water Bottle",
+  "brand": "Elite",
+  "type": "accessory",
+  "category": "hydration",
+  "price": 590,
+  "mrp": "590",
+  "size": "",
+  "color": "Pink",
+  "qty": 3,
+  "description": "Elite Fly bottle in the 2024 Giro d'Italia pink design, made in a limited series for the Corsa Rosa on Elite's lightweight Fly race-bottle platform.",
+  "images": [],
+  "specs": {
+   "Capacity": "550 ml",
+   "Weight": "51 g",
+   "Part No.": "016041258"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": null,
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP present; selling price set at MRP.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://sportano.com/p/407090/elite-fly-giro-d-italia-2024-bicycle-bottle-550-ml-pink",
+    "https://www.elite-it.com/en/water-bottles/special-edition/fly-giro"
+   ],
+   "issues": "Code match comes only from a search snippet; the Sportano page returned 403. Elite's current Fly Giro page shows newer editions (016041854 pink / 016041855 black), so its images do not show this 2024 edition. Confirm the EAN on the bottle.",
+   "notes": [
+    "no verified image found"
+   ]
+  }
+ },
+ {
+  "masterId": "PB-141",
+  "name": "Fly Team 2025 Bottle 550 ml - Jayco AlUla",
+  "brand": "Elite",
+  "type": "accessory",
+  "category": "hydration",
+  "price": 590,
+  "mrp": "590",
+  "size": "",
+  "color": "",
+  "qty": 4,
+  "description": "Elite Fly Team race bottle in the 2025 Team Jayco AlUla graphics. It is a lightweight, squeezable 550 ml bottle with a push-pull valve and a standard 74 mm diameter.",
+  "images": [],
+  "specs": {
+   "Capacity": "550 ml",
+   "Diameter": "74 mm",
+   "Height": "184.5 mm",
+   "Weight": "51 g",
+   "Material": "Body PP + plastomer; cap PP; valve TPE + PP",
+   "Max liquid temperature": "40 °C",
+   "BPA-free": "Yes",
+   "Part No.": "016041479"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": null,
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP present; selling price set at MRP.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://checkout.topeak.com/products/fly-team-jayco-alula-550-ml-16041479",
+    "https://www.cooksoncycles.co.uk/product/106103132/elite-fly-2025/option/",
+    "https://api.elite-it.com/assets/documents/Schede-tecniche/FLY-TEAM_2025_EN.pdf"
+   ],
+   "issues": "No image captured (Topeak page was rate-limited). The EAN-to-team link is not independently confirmed. Do not use the 2026 Jayco AlUla image (2026 EAN is 8020775049358).",
+   "notes": [
+    "no verified image found"
+   ]
+  }
+ },
+ {
+  "masterId": "PB-142",
+  "name": "Fly Tudor Pro Cycling Team Water Bottle",
+  "brand": "Elite",
+  "type": "accessory",
+  "category": "hydration",
+  "price": 650,
+  "mrp": "650",
+  "size": "",
+  "color": "",
+  "qty": 2,
+  "description": "Elite Fly Team race bottle in Tudor Pro Cycling team graphics: a lightweight, squeezable bottle with a high-flow valve and a standard 74 mm diameter.",
+  "images": [],
+  "specs": {
+   "Capacity": "550 ml",
+   "Diameter": "74 mm",
+   "Weight": "51 g (550 ml)",
+   "Max liquid temperature": "40 °C",
+   "Part No.": "016041851"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": "https://www.bike-components.de/en/Elite/Fly-Teams-2026-Drink-Bottle-550ml-p295371/?o=1001055800-tudor-550-ml",
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP present; selling price set at MRP.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.bike-components.de/en/Elite/Fly-Teams-2026-Drink-Bottle-550ml-p295371/",
+    "https://www.elite-it.com/en/water-bottles/sport/fly-team"
+   ],
+   "issues": "Barcode/name conflict: the recorded EAN belongs to the 2026 Jayco AlUla bottle. The count-taker may have mis-scanned, or the stock may actually be Jayco bottles. Check the physical bottles before publishing. The image shows the Tudor 2026 bottle and is only valid if the stock is Tudor 2026.",
+   "notes": [
+    "image not used: variant match \"same model, colour differs/unclear\""
+   ]
+  }
+ },
+ {
+  "masterId": "PB-143",
+  "name": "Fly UAE ADQ Water Bottle",
+  "brand": "Elite",
+  "type": "accessory",
+  "category": "hydration",
+  "price": 590,
+  "mrp": "590",
+  "size": "",
+  "color": "",
+  "qty": 2,
+  "description": "",
+  "images": [],
+  "specs": {
+   "Part No.": "016041695"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": null,
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP present; selling price set at MRP.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.elite-it.com/en/water-bottles/sport/fly-team",
+    "https://hollandbikeshop.com/en-gb/water-bottles-accessories/water-bottles/elite-fly-team-2026-uae-team-adq-water-bottle-550ml-926243/"
+   ],
+   "issues": "Exact edition and capacity unconfirmed (probably the 2025 550 ml). Check the bottle.",
+   "notes": [
+    "no verified image found"
+   ]
+  }
+ },
+ {
+  "masterId": "PB-144",
+  "name": "Fly Team DSM-Firmenich PostNL",
+  "brand": "Elite",
+  "type": "accessory",
+  "category": "hydration",
+  "price": 590,
+  "mrp": "590",
+  "size": "",
+  "color": "",
+  "qty": 1,
+  "description": "",
+  "images": [],
+  "specs": {
+   "Part No.": "016041492"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": null,
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP present; selling price set at MRP.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.ebay.de/itm/364961618054",
+    "https://checkout.topeak.com/products/fly-team-picnic-postnl-550-ml-16041497"
+   ],
+   "issues": "The input category is 'Accessories / Other', but this is a water bottle. Exact edition and capacity unconfirmed; both found identifiers differ from the input. Check the bottle's livery and label.",
+   "notes": [
+    "no verified image found"
+   ]
+  }
+ },
+ {
+  "masterId": "PB-145",
+  "name": "Fly Vuelta España Water Bottle",
+  "brand": "Elite",
+  "type": "accessory",
+  "category": "hydration",
+  "price": 590,
+  "mrp": "590",
+  "size": "",
+  "color": "Black",
+  "qty": 1,
+  "description": "Official La Vuelta a España bottle on Elite's Fly platform; the black version carries route-map graphics.",
+  "images": [],
+  "specs": {
+   "Capacity": "550 ml",
+   "Weight": "51 g",
+   "Diameter": "74 mm",
+   "Part No.": "016041803-Black"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": "https://www.elite-it.com/en/water-bottles/special-edition/fly-la-vuelta",
+   "imageSourceType": "manufacturer",
+   "priceRationale": "Importer MRP present; selling price set at MRP.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.elite-it.com/en/water-bottles/special-edition/fly-la-vuelta",
+    "https://www.ibkbike.com/water-bottle-elite-fly-vuelta-espana-map-550ml/p"
+   ],
+   "issues": "The image shows Elite's current (2026) black Vuelta bottle; the stocked bottle (code 016041803) is probably an earlier edition with possibly different graphics. The input names this the same as PB-139, so keep the variant name distinct (Black vs Iconic Red).",
+   "notes": [
+    "image not used: variant match \"same model, colour differs/unclear\""
+   ]
+  }
+ },
+ {
+  "masterId": "PB-146",
+  "name": "Brake Shoes Road Block Cartridge",
+  "brand": "Alligator",
+  "type": "component",
+  "category": "brakes",
+  "price": 239,
+  "mrp": "239",
+  "size": "",
+  "color": "",
+  "qty": 3,
+  "description": "Replacement cartridge-type road rim brake pads for carbon rims.",
+  "images": [],
+  "specs": {
+   "Rim compatibility": "Carbon rims only",
+   "Type": "Cartridge-style road rim brake pads"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": null,
+   "imageSourceType": "retailer",
+   "priceRationale": "Input has importer MRP ₹239, so the suggested price is that MRP. Bumsonthesaddle lists ₹239, per a search result.",
+   "marketPriceINR": 239,
+   "marketPriceSource": "https://bumsonthesaddle.com/products/alligator-rd-300uica-diy-carbon-shimano-rim-brake-pads",
+   "sources": [
+    "https://bumsonthesaddle.com/products/alligator-rd-300uica-diy-carbon-shimano-rim-brake-pads",
+    "https://www.cyclingboutique.in/products/alligator-rim-brake-pads-road-block-cartridge-for-carbon-rim-55mm",
+    "https://thebikeaffair.com/products/alligator-road-block-cartridge-for-carbon-rim-55mm-brake-shoes",
+    "https://www.cobbledclimbs.com/products/brake-shoe-replacement-for-carbon-rim-1"
+   ],
+   "issues": "The exact part number is not in the input. Check the pack for RD-300UICA vs RD-500ICA (the 50mm carbon version) and the pad length. The Indian retailer pages returned HTTP 429 (rate-limited), so details come from search snippets only and no image was captured. Retailer prices vary: ₹239, ₹249 and ₹329.",
+   "notes": [
+    "no verified image found"
+   ]
+  }
+ },
+ {
+  "masterId": "PB-147",
+  "name": "Brake Shoes Road 50mm",
+  "brand": "Alligator",
+  "type": "component",
+  "category": "brakes",
+  "price": 259,
+  "mrp": "259",
+  "size": "",
+  "color": "Black",
+  "qty": 8,
+  "description": "50 mm road rim-brake shoes for alloy rims.",
+  "images": [],
+  "specs": {
+   "Length": "50 mm",
+   "Colour": "Black",
+   "Weight": "40 g",
+   "Compatibility": "Road rim brake calipers; alloy rims only, not for carbon rims",
+   "Part No.": "RD-322 DIY"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": null,
+   "imageSourceType": "retailer",
+   "priceRationale": "Input has importer MRP ₹259, so the suggested price is that MRP. Indian retailers list it at ₹199-₹239.",
+   "marketPriceINR": 239,
+   "marketPriceSource": "https://bumsonthesaddle.com/products/alligator-rd-322-diy-road-reliable-rubber-rim-brake-pads",
+   "sources": [
+    "https://bumsonthesaddle.com/products/alligator-rd-322-diy-road-reliable-rubber-rim-brake-pads",
+    "https://thebikeaffair.com/products/alligator-rd-322-diy-road-brake-shoes",
+    "https://www.cobbledclimbs.com/products/rd-322-diy-road-brake-shoes-1"
+   ],
+   "issues": "No image captured because the retailer sites rate-limited fetches. Specs come from search snippets of retailer pages and should be spot-checked. Indian market prices (₹199-₹239) are below the ₹259 MRP.",
+   "notes": [
+    "no verified image found"
+   ]
+  }
+ },
+ {
+  "masterId": "PB-148",
+  "name": "Organic Disc Brake Pads",
+  "brand": "Alligator",
+  "type": "component",
+  "category": "brakes",
+  "price": 490,
+  "mrp": "490",
+  "size": "",
+  "color": "",
+  "qty": 47,
+  "description": "Organic-compound disc brake pads for Code R callipers.",
+  "images": [],
+  "specs": {
+   "Compound": "Organic",
+   "Compatibility": "Avid / SRAM Code R",
+   "Country of origin": "Taiwan",
+   "Part No.": "HK-042 DIY"
+  },
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": null,
+   "imageSourceType": "retailer",
+   "priceRationale": "Input has importer MRP ₹490, which matches The Bike Affair's ₹490 (per a search result).",
+   "marketPriceINR": 490,
+   "marketPriceSource": "https://thebikeaffair.com/products/alligator-organic-disc-brake-pads-hk-vx042-diy",
+   "sources": [
+    "https://bumsonthesaddle.com/products/alligator-disc-brake-padshk-vx042-diy",
+    "https://www.cyclingboutique.in/collections/all/products/alligator-disc-brake-pads-organic-for-code-r-hk-vx042-diy",
+    "https://thebikeaffair.com/products/alligator-organic-disc-brake-pads-hk-vx042-diy",
+    "https://www.cobbledclimbs.com/products/disc-brake-pads-organic-hk-vx042-diy-1"
+   ],
+   "issues": "Confirm that the pack reads HK-VX042-DIY, and check calliper compatibility (Code R) on the pack. No image captured because the retailer sites rate-limited fetches. Qty 47 is high; worth a recount.",
+   "notes": [
+    "no verified image found"
+   ]
+  }
+ },
+ {
+  "masterId": "PB-149",
+  "name": "Mountain Pad Threaded - Dual Compound (KS-MTTDL)",
+  "brand": "Kool-Stop",
+  "type": "component",
+  "category": "brakes",
+  "price": 990,
+  "mrp": "990",
+  "size": "",
+  "color": "Black/Salmon",
+  "qty": 8,
+  "description": "Curved threaded-post rim brake pad for mountain-bike direct-pull (V) brakes; the longer, more rigid pad contours the rim. Dual compound combines Kool-Stop's black and salmon compounds.",
+  "images": [
+   "https://www.koolstop.eu/dynamic/image/95818179d2699239ff9d0b669b52ba2680d9fcf407afc3373b13105247156b58/image.webp"
+  ],
+  "specs": {
+   "Product code (USA)": "KS-MTTDL",
+   "Product code (Europe)": "RE-387",
+   "Compound": "Dual compound (black + salmon)",
+   "Post": "Threaded",
+   "Weight per pair": "61.9 g",
+   "Overall length": "78.5 mm",
+   "Pad contact width": "8.5 mm",
+   "Features": "Hardened, plated reinforced steel backbone; angled tip plow; water grooves; Knurl-lock washer system"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": "https://www.koolstop.eu/catalog/rim-brakes-pads/cantilever-v-brake/mtb-threaded/t1-mtb-dual",
+   "imageSourceType": "manufacturer",
+   "priceRationale": "Importer MRP Rs 990 used.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.koolstop.eu/catalog/rim-brakes-pads/cantilever-v-brake/mtb-threaded/t1-mtb-dual",
+    "https://northwestbicycle.com/products/kool-stop-mountain-pads-threaded-dual-comp-pair",
+    "https://racycles.com/products/kool-stop-dual-compound-mtb-threaded-brake-pads",
+    "https://bumsonthesaddle.com/collections/kool-stop/products/kool-stop-mountain-pad-threaded"
+   ],
+   "issues": "Input barcode 060251001737 does not match official UPC 760251001736 (likely mis-read leading digit / check digit) - check the pack. Image URL was given relative on the source page; absolute URL constructed with the koolstop.eu domain.",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-150",
+  "name": "AD0106 Disc Brake Pads – Organic, Shimano-compatible",
+  "brand": "Ashima",
+  "type": "component",
+  "category": "brakes",
+  "price": 480,
+  "mrp": "480",
+  "size": "",
+  "color": "",
+  "qty": 40,
+  "description": "Replacement disc brake pads with an organic compound, listed by Ashima as compatible with a range of Shimano calipers (XTR, Deore XT, SLX, Deore, Alfine and road models) and some FSA, Tektro, REVER, Riderever and Clarks calipers.",
+  "images": [],
+  "specs": {
+   "Compound": "Organic (OR)",
+   "Compatibility – Shimano": "XTR BR-M9000/M9020/M987/M988/M985/M978; Deore XT BR-M8100/M8000/M785; SLX BR-M7100/M7000/M675/M666; Deore BR-M6100/M6000/M615; Alfine BR-S7000/S700; BR-RS785/R785/CX77/CX75/R517/R515/R315/R317; G04S",
+   "Compatibility – FSA": "K-Force DB-TX-9000; Afterburner DB-TX-9150",
+   "Compatibility – other": "REVER MCX1 Post Mount; Tektro HD-7910; Riderever Arc/Arc-s/Arc-u/Arc-e/attack-s/attack-u/attack-e; Clarks M2",
+   "Part No.": "AD0106-OR-S"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": "http://www.ashima.com.tw/products_detail.php?Key=34",
+   "imageSourceType": "manufacturer",
+   "priceRationale": "Importer MRP from input; matches the Indian retail price (Rs 480 at BumsOnTheSaddle and The Bike Affair).",
+   "marketPriceINR": 480,
+   "marketPriceSource": "https://bumsonthesaddle.com/products/ashima-shimano-disc-brake-pad-ad0106",
+   "sources": [
+    "http://www.ashima.com.tw/products_detail.php?Key=34",
+    "https://bumsonthesaddle.com/products/ashima-shimano-disc-brake-pad-ad0106",
+    "https://www.thebikeaffair.com/products/ashima-ad0106-shimano-disc-brake-pads"
+   ],
+   "issues": "The official image is a small black-and-white outline of the pad shape, not a product photo; a better photo is recommended. The '-S' suffix is not explained on the official page. EAN 4712831659796 was not confirmed. The Ashima site has an expired SSL certificate. Indian prices come from search snippets (pages returned HTTP 429). The listed 'G04S' is a Shimano pad code, reproduced as shown on the official page.",
+   "notes": [
+    "image not used: variant match \"same model, colour differs/unclear\""
+   ]
+  }
+ },
+ {
+  "masterId": "PB-151",
+  "name": "DP20 Tyre Levers – Black (set of 3)",
+  "brand": "Zéfal",
+  "type": "accessory",
+  "category": "tools",
+  "price": 240,
+  "mrp": "240",
+  "size": "",
+  "color": "Black",
+  "qty": 5,
+  "description": "A tyre lever that slips between the rim and the tyre without damaging either. A hook holds it on a spoke during tyre removal.",
+  "images": [
+   "https://cdn11.bigcommerce.com/s-tpvx4esvgk/images/stencil/1280x1280/products/148337/383997/zefal-dp20-tyre-lever-3-piece-black-zef-2001a__23984.1697249404.jpg?c=11"
+  ],
+  "specs": {
+   "Material": "Resin technopolymer",
+   "Dimensions": "1.5 x 2.2 x 11 cm",
+   "Quantity": "3 levers",
+   "Shock resistance": "Highly resistant",
+   "Feature": "Hook to attach the lever to a spoke",
+   "Part No.": "DP20 / 2001A"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": "https://bikebug.com/zefal-dp20-tyre-lever-3-piece-set-black.html",
+   "imageSourceType": "retailer",
+   "priceRationale": "Importer MRP from input.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.zefal.com/en/repair/166-dp20.html",
+    "https://bikebug.com/zefal-dp20-tyre-lever-3-piece-set-black.html",
+    "https://www.bike24.com/p2379096.html"
+   ],
+   "issues": "The official page truncates the reference ('2001-'), so '2001A = black' rests on the retailer image filename and the EAN match.",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-152",
+  "name": "DP20 Tyre Levers – Tricolour Blue/White/Red (set of 3)",
+  "brand": "Zéfal",
+  "type": "accessory",
+  "category": "tools",
+  "price": 240,
+  "mrp": "240",
+  "size": "",
+  "color": "Blue/White/Red",
+  "qty": 6,
+  "description": "A tyre lever that slips between the rim and the tyre without damaging either. A hook holds it on a spoke during tyre removal.",
+  "images": [
+   "https://www.zefal.com/1073-large_default/dp20.jpg"
+  ],
+  "specs": {
+   "Material": "Resin technopolymer",
+   "Dimensions": "1.5 x 2.2 x 11 cm",
+   "Quantity": "3 levers",
+   "Shock resistance": "Highly resistant",
+   "Feature": "Hook to attach the lever to a spoke",
+   "Part No.": "DP20 / 2001B"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": "https://www.zefal.com/en/repair/166-dp20.html",
+   "imageSourceType": "manufacturer",
+   "priceRationale": "Importer MRP from input.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.zefal.com/en/repair/166-dp20.html",
+    "https://cicloscabello.com/en/14928-blister-zefal-3-desmontables-azul-blanco-rojo-3420582001023.html"
+   ],
+   "issues": "The EAN match comes from a search result title (Ciclos Cabello); the page was not opened.",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-153",
+  "name": "A812F AirFill CO2 Inflator & Tubeless Repair Kit",
+  "brand": "IceToolz",
+  "type": "accessory",
+  "category": "tools",
+  "price": 1890,
+  "mrp": "1890",
+  "size": "",
+  "color": "Orange",
+  "qty": 3,
+  "description": "A CO2 inflator combined with a tubeless repair kit (plug fork tool, file and five 2 mm plug strips). The A812F version includes two 16g CO2 cylinders and a freeze protector, and the inflator works with Presta and Schrader valves.",
+  "images": [
+   "https://ufileweb.hiwinner.tw/HiperShop/rwd1111/store/F2/A812F-1000.jpg"
+  ],
+  "specs": {
+   "Contents": "CO2 inflator, 2 x 16g CO2 cylinders, freeze protector, tubeless repair tool with plug fork tool and file, 5 x 2 mm patch strips",
+   "Valve compatibility": "Presta and Schrader",
+   "Tyre compatibility": "Suitable for all types of tubeless tyres",
+   "Inflator dimensions (A810)": "10 x 3.5 x 1.7 cm",
+   "Inflator weight (A810)": "40 g",
+   "Colour": "Orange",
+   "Material": "Aluminium",
+   "Part No.": "A812F"
+  },
+  "_research": {
+   "status": "verified",
+   "imageSourcePage": "https://www.icetoolz.com/ec99/rwd1111/product.asp?prodid=A810&category_id=80",
+   "imageSourceType": "manufacturer",
+   "priceRationale": "Importer MRP from input.",
+   "marketPriceINR": null,
+   "marketPriceSource": null,
+   "sources": [
+    "https://www.icetoolz.com/ec99/rwd1111/product.asp?prodid=A810&category_id=80",
+    "https://www.thebikeaffair.com/collections/all/products/icetoolz-a812f-airfill-tubeless-tire-repair-kit-with-two-16g-co2"
+   ],
+   "issues": "The dimensions, weight and material on the official page are given for the A810 inflator, not the full A812F kit. The input EAN 4718152388124 was not confirmed on a source page.",
+   "notes": []
+  }
+ },
+ {
+  "masterId": "PB-154",
+  "name": "Orange High-Impact Performance Insole",
+  "brand": "Superfeet",
+  "type": "apparel",
+  "category": "insoles",
+  "price": 3699,
+  "mrp": "3699",
+  "size": "",
+  "color": "Orange",
+  "qty": 1,
+  "description": "",
+  "images": [],
+  "specs": {},
+  "_research": {
+   "status": "partial",
+   "imageSourcePage": null,
+   "imageSourceType": "manufacturer",
+   "priceRationale": "Importer MRP Rs 3,699 used; matches Indian retailer price.",
+   "marketPriceINR": 3699,
+   "marketPriceSource": "https://bumsonthesaddle.com/products/superfeet-shoe-insole-orange",
+   "sources": [
+    "https://www.superfeet.com/orange",
+    "https://bumsonthesaddle.com/products/superfeet-shoe-insole-orange"
+   ],
+   "issues": "superfeet.com and the Indian retailer pages returned HTTP 429/403, so specs, description and image could not be read and are left empty. Size (shoe-size letter) must be taken from the packaging. Input name 'High-Impact Performance' differs slightly from the official name.",
+   "notes": [
+    "no verified image found"
+   ]
+  }
+ }
+]

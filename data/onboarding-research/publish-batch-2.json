@@ -1,0 +1,71 @@
+[
+ {
+  "masterId": "PB-054",
+  "image": "https://cdn.shopify.com/s/files/1/0716/7793/files/pro-sport-control-team-handlebar-tape-aurora-1-1730603.jpg?v=1743410193",
+  "newName": "Sport Control Team Handlebar Tape – Aurora (Limited Edition, 2.5 mm)",
+  "publish": true,
+  "why": "EAN 8717009399708 + PRTA0068 = Aurora limited edition on the Indian importer listing (bumsonthesaddle.com/products/pro-bike-gear-sport-control-team-bartape-aurora)",
+  "productId": "e2131856-fcb5-4710-96f6-7aaa4e1841d3",
+  "name": "Sport Control Team Handlebar Tape",
+  "size": "",
+  "color": "",
+  "qty": 5
+ },
+ {
+  "masterId": "PB-079",
+  "image": "https://cdn11.bigcommerce.com/s-ubg9970srq/images/stencil/1280x1280/products/131/2258/080A920MHC002_NOVUS_Boost_EVO_Gravel_TM_Superflow_L_L3_THREE_QUARTER__92910.1681314098.jpg?c=1",
+  "replace": true,
+  "newColor": "Grey",
+  "publish": true,
+  "why": "EAN 8030282524675 = Grey L3 (080A920MHC002) per 365rider and CyclesUK; official image selleitalia.com",
+  "productId": "4b63482e-b057-482f-8af4-ec5b484b9d94",
+  "name": "Novus Boost Evo Gravel TM Superflow",
+  "size": "L3",
+  "color": "Black",
+  "qty": 1
+ },
+ {
+  "masterId": "PB-092",
+  "image": "https://s3.amazonaws.com/syncpigeon/alti_prod/images/cas-4521002_black.jpg",
+  "publish": true,
+  "why": "article 4521002 colour 010 Black confirmed in Castelli data; black image",
+  "productId": "9145352d-26ec-49cd-8721-9ad1e3aa3977",
+  "name": "Premio Black Bibshort",
+  "size": "XXL",
+  "color": "Black",
+  "qty": 2
+ },
+ {
+  "masterId": "PB-122",
+  "image": "https://s3.amazonaws.com/syncpigeon/alti_prod/images/cas-4516043_white.jpg",
+  "publish": true,
+  "why": "4516043 colour 001 = White in Castelli data; white image",
+  "productId": "3dbdf7d8-0535-4fda-bcb6-c64381ad368a",
+  "name": "Summer Skullcap",
+  "size": "One size",
+  "color": "White",
+  "qty": 1
+ },
+ {
+  "masterId": "PB-037",
+  "newName": "Espresso Glove",
+  "publish": true,
+  "why": "Espresso 4525023 has no gel version (medium padding); only brown colour is 227 Deep Mocha, which the current image shows",
+  "productId": "78d7eba5-9567-46a5-bca3-ba5baa9dffef",
+  "name": "Espresso Glove (Gel)",
+  "size": "M",
+  "color": "Brown",
+  "qty": 1
+ },
+ {
+  "masterId": "PB-038",
+  "newColor": "Dark Gray",
+  "publish": true,
+  "why": "Rosso Corsa Pro V has no black; colours are White 001, Dark Gray 030, Belgian Blue 424 (Castelli data); near-black = Dark Gray, current image is 030",
+  "productId": "b405eb07-b065-4a75-ae3c-6b3d9116e72f",
+  "name": "Rosso Corsa Pro V Glove (Gel)",
+  "size": "S",
+  "color": "Black",
+  "qty": 2
+ }
+]

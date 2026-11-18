@@ -1,0 +1,3610 @@
+[
+ {
+  "masterId": "PB-014",
+  "product": "Blackburn 2'Fer Front or Rear Light",
+  "variant": "",
+  "websiteStatus": "created, unpublished (aa045e2d-8ebd-4adf-9904-405edca68b7b)",
+  "urls": [
+   "https://blackburndesign.com/p/2fer-front-rear-bike-light/BB-7064519.html",
+   "https://bumsonthesaddle.com/products/blackburn-2fer-dual-light-black",
+   "https://cyclingboutique.in/products/blackburn-front-or-rear-light-2-fer-compact-2-in-1-light-rechargeable",
+   "https://jaxgoods.com/products/blackburn-2fer-usb-fron-or-rear-light",
+   "https://www.nashbar.com/blackburn-2fer-light-front-or-rear-7064519/p510972"
+  ],
+  "candidates": [
+   {
+    "error": "HTTP 404",
+    "page": "https://blackburndesign.com/p/2fer-front-rear-bike-light/BB-7064519.html"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://bumsonthesaddle.com/products/blackburn-2fer-dual-light-black",
+    "retry": "ok"
+   },
+   {
+    "image": "http://www.cyclingboutique.in/cdn/shop/products/blackburn-lights-black-60-lm-blackburn-front-or-rear-light-2-fer-compact-2-in-1-light-rechargeable-30048332349603_1200x1200.jpg?v=1662161970",
+    "label": "Blackburn Front or Rear Light | 2’Fer Compact (2-In-1 Light), Rechargeable",
+    "page": "https://cyclingboutique.in/products/blackburn-front-or-rear-light-2-fer-compact-2-in-1-light-rechargeable",
+    "via": "og:image"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://jaxgoods.com/products/blackburn-2fer-usb-fron-or-rear-light",
+    "retry": "HTTP 404"
+   },
+   {
+    "error": "HTTP 404",
+    "page": "https://www.nashbar.com/blackburn-2fer-light-front-or-rear-7064519/p510972"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0716/7793/products/blackburn-2fer-dual-light-black-bumsonthesaddle-1.jpg?v=1719812418",
+    "label": "Blackburn 2FER Dual Light (Black) (product gallery)",
+    "page": "https://bumsonthesaddle.com/products/blackburn-2fer-dual-light-black",
+    "via": "shopify-gallery"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0716/7793/products/blackburn-2fer-dual-light-black-bumsonthesaddle-2.jpg?v=1719812419",
+    "label": "Blackburn 2FER Dual Light (Black) (product gallery)",
+    "page": "https://bumsonthesaddle.com/products/blackburn-2fer-dual-light-black",
+    "via": "shopify-gallery"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0716/7793/products/blackburn-2fer-dual-light-black-bumsonthesaddle-3.jpg?v=1719812420",
+    "label": "Blackburn 2FER Dual Light (Black) (product gallery)",
+    "page": "https://bumsonthesaddle.com/products/blackburn-2fer-dual-light-black",
+    "via": "shopify-gallery"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-027",
+  "product": "Rockbros Wood Side-Plate Folding Multi-Tool",
+  "variant": "",
+  "websiteStatus": "created, unpublished (91f9a838-faad-47b9-b15b-3f8fd45819d1)",
+  "urls": [
+   "https://rockbros.com.au/products/rockbros-bicycle-repair-tool-8-in-1-multifunctional-portable-wooden-bike-tool",
+   "https://www.decathlon.ch/en/p/mp/8-in-1-bike-tool-kit-rockbros-steel-and-wood-multifunctional/122ded0a-56f2-408f-8948-117708713188/novar",
+   "https://www.waybiker.com/products/rockbros-bike-multitool-bike-tool-kit-8-in-1-steel-wood-bicycle-tool-survival-gear",
+   "https://www.triathletestore.com/products/titanium-bike-multi-tool-with-wooden-handle"
+  ],
+  "candidates": [
+   {
+    "error": "HTTP 429",
+    "page": "https://rockbros.com.au/products/rockbros-bicycle-repair-tool-8-in-1-multifunctional-portable-wooden-bike-tool",
+    "retry": "ok"
+   },
+   {
+    "error": "HTTP 403",
+    "page": "https://www.decathlon.ch/en/p/mp/8-in-1-bike-tool-kit-rockbros-steel-and-wood-multifunctional/122ded0a-56f2-408f-8948-117708713188/novar"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://www.waybiker.com/products/rockbros-bike-multitool-bike-tool-kit-8-in-1-steel-wood-bicycle-tool-survival-gear",
+    "retry": "ok"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://www.triathletestore.com/products/titanium-bike-multi-tool-with-wooden-handle",
+    "retry": "HTTP 404"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0526/3959/6722/files/1_ffa2b90e-472b-4f3e-9514-57405124425a.jpg?v=1724037869",
+    "label": "ROCKBROS 8-in-1 Multifunctional Portable Wooden Tool (product gallery)",
+    "page": "https://rockbros.com.au/products/rockbros-bicycle-repair-tool-8-in-1-multifunctional-portable-wooden-bike-tool",
+    "via": "shopify-gallery"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0526/3959/6722/files/5_a0c7a77d-9315-46f6-ba45-9ee5e1bd5dac.jpg?v=1724232011",
+    "label": "ROCKBROS 8-in-1 Multifunctional Portable Wooden Tool (product gallery)",
+    "page": "https://rockbros.com.au/products/rockbros-bicycle-repair-tool-8-in-1-multifunctional-portable-wooden-bike-tool",
+    "via": "shopify-gallery"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0526/3959/6722/files/2_570a05c0-22a0-4604-803b-422cbd65ef60.jpg?v=1724232011",
+    "label": "ROCKBROS 8-in-1 Multifunctional Portable Wooden Tool (product gallery)",
+    "page": "https://rockbros.com.au/products/rockbros-bicycle-repair-tool-8-in-1-multifunctional-portable-wooden-bike-tool",
+    "via": "shopify-gallery"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0222/8548/4104/files/634200077A-1.jpg?v=1757203788",
+    "label": "ROCKBROS Bike Multitool Bike Tool Kit 8 in 1 Steel Wood Bicycle Tool Survival Gear — variant: Default Title",
+    "page": "https://www.waybiker.com/products/rockbros-bike-multitool-bike-tool-kit-8-in-1-steel-wood-bicycle-tool-survival-gear",
+    "via": "shopify-variant"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-030",
+  "product": "Zipp Vuka Clip Riser Kit 10 mm",
+  "variant": "10 mm",
+  "websiteStatus": "created, unpublished (f801e5bd-f309-424d-8739-9091585babde)",
+  "urls": [
+   "https://www.halfords.com/cycling/bike-parts/bike-wheels/zipp-vuka-clip-riser-kit-350243.html",
+   "https://www.cahabacycles.com/products/zipp-vuka-clip-riser-kit-10mm",
+   "https://www.pedalpowerct.com/product/zipp-vuka-clip-riser-kit-375281-1.htm"
+  ],
+  "candidates": [
+   {
+    "image": "https://cdn.media.halfords.com/i/washford/350259/Zipp-Vuka-Clip-Riser-Kit",
+    "label": "Zipp Vuka Clip Riser Kit | Halfords UK",
+    "page": "https://www.halfords.com/cycling/bike-parts/bike-wheels/zipp-vuka-clip-riser-kit-350243.html",
+    "via": "og:image"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://www.cahabacycles.com/products/zipp-vuka-clip-riser-kit-10mm",
+    "retry": "ok"
+   },
+   {
+    "error": "HTTP 503",
+    "page": "https://www.pedalpowerct.com/product/zipp-vuka-clip-riser-kit-375281-1.htm"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0650/0715/7302/files/HB4680.jpg?v=1737790306",
+    "label": "Zipp Vuka Clip Riser Kit 10mm (product gallery)",
+    "page": "https://www.cahabacycles.com/products/zipp-vuka-clip-riser-kit-10mm",
+    "via": "shopify-gallery"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-033",
+  "product": "Giyo GMC-04 L Pump",
+  "variant": "Silver alloy finish",
+  "websiteStatus": "created, unpublished (65e8ab22-c654-4c9c-b207-4d8b8fbde71a)",
+  "urls": [
+   "https://www.santafixie.com/en/collections/giyo"
+  ],
+  "candidates": [
+   {
+    "error": "HTTP 403",
+    "page": "https://www.santafixie.com/en/collections/giyo"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-034",
+  "product": "Giyo GMC-04 L Pump",
+  "variant": "Black matte finish",
+  "websiteStatus": "created, unpublished (23220c88-a347-46c8-9b92-15c6e167904a)",
+  "urls": [
+   "https://www.santafixie.com/en/collections/giyo"
+  ],
+  "candidates": [
+   {
+    "error": "HTTP 403",
+    "page": "https://www.santafixie.com/en/collections/giyo"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-037",
+  "product": "Castelli Espresso Glove (Gel)",
+  "variant": "Size M; Brown",
+  "websiteStatus": "created, unpublished (78d7eba5-9567-46a5-bca3-ba5baa9dffef)",
+  "urls": [
+   "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+   "https://www.altitude-sports.com/p/castelli-espresso-glove-cas-4525023"
+  ],
+  "candidates": [
+   {
+    "error": "HTTP 429",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "retry": "ok"
+   },
+   {
+    "error": "no og:image",
+    "page": "https://www.altitude-sports.com/p/castelli-espresso-glove-cas-4525023"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_021.jpg?v=1793880328",
+    "label": "ESPRESSO GLOVE — variant: 021 / xs",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_021.jpg?v=1793880328",
+    "label": "ESPRESSO GLOVE — variant: 021 / s",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_021_bcf7caad-4703-4fd8-81a7-e1c9a225a007.jpg?v=1791218777",
+    "label": "ESPRESSO GLOVE — variant: 021 / m",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_021.jpg?v=1793880328",
+    "label": "ESPRESSO GLOVE — variant: 021 / l",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_021_bcf7caad-4703-4fd8-81a7-e1c9a225a007.jpg?v=1791218777",
+    "label": "ESPRESSO GLOVE — variant: 021 / xl",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_021.jpg?v=1793880328",
+    "label": "ESPRESSO GLOVE — variant: 021 / xxl",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_065_5749906f-2383-4829-9813-a37889b0629c.jpg?v=1791218770",
+    "label": "ESPRESSO GLOVE — variant: 065 / xs",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_065_5749906f-2383-4829-9813-a37889b0629c.jpg?v=1791218770",
+    "label": "ESPRESSO GLOVE — variant: 065 / s",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_065_5749906f-2383-4829-9813-a37889b0629c.jpg?v=1791218770",
+    "label": "ESPRESSO GLOVE — variant: 065 / m",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_065_5749906f-2383-4829-9813-a37889b0629c.jpg?v=1791218770",
+    "label": "ESPRESSO GLOVE — variant: 065 / l",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_065_5749906f-2383-4829-9813-a37889b0629c.jpg?v=1791218770",
+    "label": "ESPRESSO GLOVE — variant: 065 / xl",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_065_5749906f-2383-4829-9813-a37889b0629c.jpg?v=1791218770",
+    "label": "ESPRESSO GLOVE — variant: 065 / xxl",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_085.jpg?v=1793880348",
+    "label": "ESPRESSO GLOVE — variant: 085 / xs",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_085_375321a5-261c-4e40-b456-3d40a62e91b4.jpg?v=1791218779",
+    "label": "ESPRESSO GLOVE — variant: 085 / s",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_085.jpg?v=1793880348",
+    "label": "ESPRESSO GLOVE — variant: 085 / m",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_085.jpg?v=1793880348",
+    "label": "ESPRESSO GLOVE — variant: 085 / l",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_085_375321a5-261c-4e40-b456-3d40a62e91b4.jpg?v=1791218779",
+    "label": "ESPRESSO GLOVE — variant: 085 / xl",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_085.jpg?v=1793880348",
+    "label": "ESPRESSO GLOVE — variant: 085 / xxl",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_227_2567f949-52c5-492a-9d59-60613f54832a.jpg?v=1791218787",
+    "label": "ESPRESSO GLOVE — variant: 227 / xs",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_227_2567f949-52c5-492a-9d59-60613f54832a.jpg?v=1791218787",
+    "label": "ESPRESSO GLOVE — variant: 227 / s",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_227.jpg?v=1793880344",
+    "label": "ESPRESSO GLOVE — variant: 227 / m",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_227.jpg?v=1793880344",
+    "label": "ESPRESSO GLOVE — variant: 227 / l",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_227.jpg?v=1793880344",
+    "label": "ESPRESSO GLOVE — variant: 227 / xl",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_227_2567f949-52c5-492a-9d59-60613f54832a.jpg?v=1791218787",
+    "label": "ESPRESSO GLOVE — variant: 227 / xxl",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_245_289e6b4f-a55f-4bba-877d-2c50e679a005.jpg?v=1794356152",
+    "label": "ESPRESSO GLOVE — variant: 245 / xs",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_245_289e6b4f-a55f-4bba-877d-2c50e679a005.jpg?v=1794356152",
+    "label": "ESPRESSO GLOVE — variant: 245 / s",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_245_289e6b4f-a55f-4bba-877d-2c50e679a005.jpg?v=1794356152",
+    "label": "ESPRESSO GLOVE — variant: 245 / m",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_245_289e6b4f-a55f-4bba-877d-2c50e679a005.jpg?v=1794356152",
+    "label": "ESPRESSO GLOVE — variant: 245 / l",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_245_289e6b4f-a55f-4bba-877d-2c50e679a005.jpg?v=1794356152",
+    "label": "ESPRESSO GLOVE — variant: 245 / xl",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_245_289e6b4f-a55f-4bba-877d-2c50e679a005.jpg?v=1794356152",
+    "label": "ESPRESSO GLOVE — variant: 245 / xxl",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_272_1efaae3c-6ae5-4016-8225-7a34d3c70676.jpg?v=1791218782",
+    "label": "ESPRESSO GLOVE — variant: 272 / xs",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_272.jpg?v=1793880335",
+    "label": "ESPRESSO GLOVE — variant: 272 / s",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_272.jpg?v=1793880335",
+    "label": "ESPRESSO GLOVE — variant: 272 / m",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_272_1efaae3c-6ae5-4016-8225-7a34d3c70676.jpg?v=1791218782",
+    "label": "ESPRESSO GLOVE — variant: 272 / l",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_272_1efaae3c-6ae5-4016-8225-7a34d3c70676.jpg?v=1791218782",
+    "label": "ESPRESSO GLOVE — variant: 272 / xl",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_272.jpg?v=1793880335",
+    "label": "ESPRESSO GLOVE — variant: 272 / xxl",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_294.jpg?v=1793880336",
+    "label": "ESPRESSO GLOVE — variant: 294 / xs",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_294.jpg?v=1793880336",
+    "label": "ESPRESSO GLOVE — variant: 294 / s",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_294_bca3eae0-0711-4547-8fea-de32d66772b1.jpg?v=1791218768",
+    "label": "ESPRESSO GLOVE — variant: 294 / m",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_294_bca3eae0-0711-4547-8fea-de32d66772b1.jpg?v=1791218768",
+    "label": "ESPRESSO GLOVE — variant: 294 / l",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_294_bca3eae0-0711-4547-8fea-de32d66772b1.jpg?v=1791218768",
+    "label": "ESPRESSO GLOVE — variant: 294 / xl",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_294.jpg?v=1793880336",
+    "label": "ESPRESSO GLOVE — variant: 294 / xxl",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_310_1cdcb6f7-2383-42f1-b828-a096877efd67.jpg?v=1794356152",
+    "label": "ESPRESSO GLOVE — variant: 310 / xs",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_310_1cdcb6f7-2383-42f1-b828-a096877efd67.jpg?v=1794356152",
+    "label": "ESPRESSO GLOVE — variant: 310 / s",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_310_1cdcb6f7-2383-42f1-b828-a096877efd67.jpg?v=1794356152",
+    "label": "ESPRESSO GLOVE — variant: 310 / m",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_310_1cdcb6f7-2383-42f1-b828-a096877efd67.jpg?v=1794356152",
+    "label": "ESPRESSO GLOVE — variant: 310 / l",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_310_1cdcb6f7-2383-42f1-b828-a096877efd67.jpg?v=1794356152",
+    "label": "ESPRESSO GLOVE — variant: 310 / xl",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_310_1cdcb6f7-2383-42f1-b828-a096877efd67.jpg?v=1794356152",
+    "label": "ESPRESSO GLOVE — variant: 310 / xxl",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_424.jpg?v=1793880341",
+    "label": "ESPRESSO GLOVE — variant: 424 / xs",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_424_67b234db-ceee-4f4b-b8fb-b47f794bda30.jpg?v=1791218786",
+    "label": "ESPRESSO GLOVE — variant: 424 / s",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_424.jpg?v=1793880341",
+    "label": "ESPRESSO GLOVE — variant: 424 / m",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_424.jpg?v=1793880341",
+    "label": "ESPRESSO GLOVE — variant: 424 / l",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_424.jpg?v=1793880341",
+    "label": "ESPRESSO GLOVE — variant: 424 / xl",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_424.jpg?v=1793880341",
+    "label": "ESPRESSO GLOVE — variant: 424 / xxl",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_625.jpg?v=1794356149",
+    "label": "ESPRESSO GLOVE — variant: 625 / xs",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_625.jpg?v=1794356149",
+    "label": "ESPRESSO GLOVE — variant: 625 / s",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_625.jpg?v=1794356149",
+    "label": "ESPRESSO GLOVE — variant: 625 / m",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_625.jpg?v=1794356149",
+    "label": "ESPRESSO GLOVE — variant: 625 / l",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_625.jpg?v=1794356149",
+    "label": "ESPRESSO GLOVE — variant: 625 / xl",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_625.jpg?v=1794356149",
+    "label": "ESPRESSO GLOVE — variant: 625 / xxl",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_645_2fb51e2b-3bcb-4b39-a904-e273402a6590.jpg?v=1794356259",
+    "label": "ESPRESSO GLOVE — variant: 645 / xs",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_645_2fb51e2b-3bcb-4b39-a904-e273402a6590.jpg?v=1794356259",
+    "label": "ESPRESSO GLOVE — variant: 645 / s",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_645_2fb51e2b-3bcb-4b39-a904-e273402a6590.jpg?v=1794356259",
+    "label": "ESPRESSO GLOVE — variant: 645 / m",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_645_2fb51e2b-3bcb-4b39-a904-e273402a6590.jpg?v=1794356259",
+    "label": "ESPRESSO GLOVE — variant: 645 / l",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_645_2fb51e2b-3bcb-4b39-a904-e273402a6590.jpg?v=1794356259",
+    "label": "ESPRESSO GLOVE — variant: 645 / xl",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_645_2fb51e2b-3bcb-4b39-a904-e273402a6590.jpg?v=1794356259",
+    "label": "ESPRESSO GLOVE — variant: 645 / xxl",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_655_3e94a077-14ba-4209-87ed-833c1ee6fb50.jpg?v=1791218785",
+    "label": "ESPRESSO GLOVE — variant: 655 / xs",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_655.jpg?v=1793880343",
+    "label": "ESPRESSO GLOVE — variant: 655 / s",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_655.jpg?v=1793880343",
+    "label": "ESPRESSO GLOVE — variant: 655 / m",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_655_3e94a077-14ba-4209-87ed-833c1ee6fb50.jpg?v=1791218785",
+    "label": "ESPRESSO GLOVE — variant: 655 / l",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_655.jpg?v=1793880343",
+    "label": "ESPRESSO GLOVE — variant: 655 / xl",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_655.jpg?v=1793880343",
+    "label": "ESPRESSO GLOVE — variant: 655 / xxl",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_712_3f1e09da-c31b-41f5-84a6-a0e0daf7417b.jpg?v=1791218780",
+    "label": "ESPRESSO GLOVE — variant: 712 / xs",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_712.jpg?v=1793880338",
+    "label": "ESPRESSO GLOVE — variant: 712 / s",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_712.jpg?v=1793880338",
+    "label": "ESPRESSO GLOVE — variant: 712 / m",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_712_3f1e09da-c31b-41f5-84a6-a0e0daf7417b.jpg?v=1791218780",
+    "label": "ESPRESSO GLOVE — variant: 712 / l",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_712.jpg?v=1793880338",
+    "label": "ESPRESSO GLOVE — variant: 712 / xl",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_712.jpg?v=1793880338",
+    "label": "ESPRESSO GLOVE — variant: 712 / xxl",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_863.jpg?v=1793880158",
+    "label": "ESPRESSO GLOVE — variant: 863 / xs",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_863.jpg?v=1793880158",
+    "label": "ESPRESSO GLOVE — variant: 863 / s",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_863_2978b4f3-b476-4782-862d-8de1ddd5677d.jpg?v=1791218793",
+    "label": "ESPRESSO GLOVE — variant: 863 / m",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_863.jpg?v=1793880158",
+    "label": "ESPRESSO GLOVE — variant: 863 / l",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_863_2978b4f3-b476-4782-862d-8de1ddd5677d.jpg?v=1791218793",
+    "label": "ESPRESSO GLOVE — variant: 863 / xl",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_863.jpg?v=1793880158",
+    "label": "ESPRESSO GLOVE — variant: 863 / xxl",
+    "page": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+    "via": "shopify-variant"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-038",
+  "product": "Castelli Rosso Corsa Pro V Glove (Gel)",
+  "variant": "Size S; Black",
+  "websiteStatus": "created, unpublished (b405eb07-b065-4a75-ae3c-6b3d9116e72f)",
+  "urls": [
+   "https://www.castelli-cycling.com/en-us/products/rosso-corsa-pro-v-glove-4521024",
+   "https://www.altitude-sports.com/products/castelli-rosso-corsa-pro-v-glove-llll-cas-4521024",
+   "https://www.rosebikes.com/p/castelli-rosso-corsa-pro-v-gloves-cycling-gloves-2692988",
+   "https://excelsports.com/castelli-rosso-corsa-pro-v-glove"
+  ],
+  "candidates": [
+   {
+    "error": "HTTP 429",
+    "page": "https://www.castelli-cycling.com/en-us/products/rosso-corsa-pro-v-glove-4521024",
+    "retry": "ok"
+   },
+   {
+    "error": "no og:image",
+    "page": "https://www.altitude-sports.com/products/castelli-rosso-corsa-pro-v-glove-llll-cas-4521024"
+   },
+   {
+    "image": "https://storage.rosebikes.com/images/p/156303_1769091202.png",
+    "label": "Shop Castelli ROSSO CORSA PRO V GLOVES Cycling Gloves now | Rose Bikes",
+    "page": "https://www.rosebikes.com/p/castelli-rosso-corsa-pro-v-gloves-cycling-gloves-2692988",
+    "via": "og:image"
+   },
+   {
+    "error": "no og:image",
+    "page": "https://excelsports.com/castelli-rosso-corsa-pro-v-glove"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4521024_001.jpg?v=1793872154",
+    "label": "ROSSO CORSA PRO V GLOVE — variant: 001 / xs",
+    "page": "https://www.castelli-cycling.com/en-us/products/rosso-corsa-pro-v-glove-4521024",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4521024_001.jpg?v=1793872154",
+    "label": "ROSSO CORSA PRO V GLOVE — variant: 001 / s",
+    "page": "https://www.castelli-cycling.com/en-us/products/rosso-corsa-pro-v-glove-4521024",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4521024_001.jpg?v=1793872154",
+    "label": "ROSSO CORSA PRO V GLOVE — variant: 001 / m",
+    "page": "https://www.castelli-cycling.com/en-us/products/rosso-corsa-pro-v-glove-4521024",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4521024_001.jpg?v=1793872154",
+    "label": "ROSSO CORSA PRO V GLOVE — variant: 001 / l",
+    "page": "https://www.castelli-cycling.com/en-us/products/rosso-corsa-pro-v-glove-4521024",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4521024_001.jpg?v=1793872154",
+    "label": "ROSSO CORSA PRO V GLOVE — variant: 001 / xl",
+    "page": "https://www.castelli-cycling.com/en-us/products/rosso-corsa-pro-v-glove-4521024",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4521024_001.jpg?v=1793872154",
+    "label": "ROSSO CORSA PRO V GLOVE — variant: 001 / xxl",
+    "page": "https://www.castelli-cycling.com/en-us/products/rosso-corsa-pro-v-glove-4521024",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4521024_030.jpg?v=1793872153",
+    "label": "ROSSO CORSA PRO V GLOVE — variant: 030 / xs",
+    "page": "https://www.castelli-cycling.com/en-us/products/rosso-corsa-pro-v-glove-4521024",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4521024_030.jpg?v=1793872153",
+    "label": "ROSSO CORSA PRO V GLOVE — variant: 030 / s",
+    "page": "https://www.castelli-cycling.com/en-us/products/rosso-corsa-pro-v-glove-4521024",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4521024_030.jpg?v=1793872153",
+    "label": "ROSSO CORSA PRO V GLOVE — variant: 030 / m",
+    "page": "https://www.castelli-cycling.com/en-us/products/rosso-corsa-pro-v-glove-4521024",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4521024_030.jpg?v=1793872153",
+    "label": "ROSSO CORSA PRO V GLOVE — variant: 030 / l",
+    "page": "https://www.castelli-cycling.com/en-us/products/rosso-corsa-pro-v-glove-4521024",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4521024_030.jpg?v=1793872153",
+    "label": "ROSSO CORSA PRO V GLOVE — variant: 030 / xl",
+    "page": "https://www.castelli-cycling.com/en-us/products/rosso-corsa-pro-v-glove-4521024",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4521024_030.jpg?v=1793872153",
+    "label": "ROSSO CORSA PRO V GLOVE — variant: 030 / xxl",
+    "page": "https://www.castelli-cycling.com/en-us/products/rosso-corsa-pro-v-glove-4521024",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4521024_424_54ba556c-81be-4df7-a286-3138381d12ce.jpg?v=1793881375",
+    "label": "ROSSO CORSA PRO V GLOVE — variant: 424 / xs",
+    "page": "https://www.castelli-cycling.com/en-us/products/rosso-corsa-pro-v-glove-4521024",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4521024_424_54ba556c-81be-4df7-a286-3138381d12ce.jpg?v=1793881375",
+    "label": "ROSSO CORSA PRO V GLOVE — variant: 424 / s",
+    "page": "https://www.castelli-cycling.com/en-us/products/rosso-corsa-pro-v-glove-4521024",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4521024_424_54ba556c-81be-4df7-a286-3138381d12ce.jpg?v=1793881375",
+    "label": "ROSSO CORSA PRO V GLOVE — variant: 424 / m",
+    "page": "https://www.castelli-cycling.com/en-us/products/rosso-corsa-pro-v-glove-4521024",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4521024_424_54ba556c-81be-4df7-a286-3138381d12ce.jpg?v=1793881375",
+    "label": "ROSSO CORSA PRO V GLOVE — variant: 424 / l",
+    "page": "https://www.castelli-cycling.com/en-us/products/rosso-corsa-pro-v-glove-4521024",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4521024_424_54ba556c-81be-4df7-a286-3138381d12ce.jpg?v=1793881375",
+    "label": "ROSSO CORSA PRO V GLOVE — variant: 424 / xl",
+    "page": "https://www.castelli-cycling.com/en-us/products/rosso-corsa-pro-v-glove-4521024",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4521024_424_54ba556c-81be-4df7-a286-3138381d12ce.jpg?v=1793881375",
+    "label": "ROSSO CORSA PRO V GLOVE — variant: 424 / xxl",
+    "page": "https://www.castelli-cycling.com/en-us/products/rosso-corsa-pro-v-glove-4521024",
+    "via": "shopify-variant"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-041",
+  "product": "Castelli Premio Evo Glove (Gel)",
+  "variant": "Brown; Size M",
+  "websiteStatus": "created, unpublished (256b898f-5fb5-4849-8a85-68fc78067d7a)",
+  "urls": [
+   "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+   "https://www.altitude-sports.com/p/castelli-premio-evo-glove-cas-4525022",
+   "https://www.excelsports.com/castelli-premio-evo-glove"
+  ],
+  "candidates": [
+   {
+    "error": "HTTP 429",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "retry": "ok"
+   },
+   {
+    "error": "no og:image",
+    "page": "https://www.altitude-sports.com/p/castelli-premio-evo-glove-cas-4525022"
+   },
+   {
+    "image": "https://images.excelsports.com/public/medium/122380-1.jpg",
+    "label": "Castelli Premio Evo Glove",
+    "page": "https://www.excelsports.com/castelli-premio-evo-glove",
+    "via": "og:image"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_010_81880409-49b4-490e-8f5b-5e0369d8348c.jpg?v=1791218952",
+    "label": "PREMIO EVO GLOVE — variant: 010 / xs",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_010_81880409-49b4-490e-8f5b-5e0369d8348c.jpg?v=1791218952",
+    "label": "PREMIO EVO GLOVE — variant: 010 / s",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_010_81880409-49b4-490e-8f5b-5e0369d8348c.jpg?v=1791218952",
+    "label": "PREMIO EVO GLOVE — variant: 010 / m",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_010_81880409-49b4-490e-8f5b-5e0369d8348c.jpg?v=1791218952",
+    "label": "PREMIO EVO GLOVE — variant: 010 / l",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_010_81880409-49b4-490e-8f5b-5e0369d8348c.jpg?v=1791218952",
+    "label": "PREMIO EVO GLOVE — variant: 010 / xl",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_010_81880409-49b4-490e-8f5b-5e0369d8348c.jpg?v=1791218952",
+    "label": "PREMIO EVO GLOVE — variant: 010 / xxl",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_486_b981a561-2154-4b9c-b893-e7f0d7d885fd.jpg?v=1791218953",
+    "label": "PREMIO EVO GLOVE — variant: 486 / xs",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_486_b981a561-2154-4b9c-b893-e7f0d7d885fd.jpg?v=1791218953",
+    "label": "PREMIO EVO GLOVE — variant: 486 / s",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_486_b981a561-2154-4b9c-b893-e7f0d7d885fd.jpg?v=1791218953",
+    "label": "PREMIO EVO GLOVE — variant: 486 / m",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_486_b981a561-2154-4b9c-b893-e7f0d7d885fd.jpg?v=1791218953",
+    "label": "PREMIO EVO GLOVE — variant: 486 / l",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_486_b981a561-2154-4b9c-b893-e7f0d7d885fd.jpg?v=1791218953",
+    "label": "PREMIO EVO GLOVE — variant: 486 / xl",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_486_b981a561-2154-4b9c-b893-e7f0d7d885fd.jpg?v=1791218953",
+    "label": "PREMIO EVO GLOVE — variant: 486 / xxl",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_625_cbe9fccc-b2ff-4b26-b605-4c0b74ba3c98.jpg?v=1791218961",
+    "label": "PREMIO EVO GLOVE — variant: 625 / xs",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_625_cbe9fccc-b2ff-4b26-b605-4c0b74ba3c98.jpg?v=1791218961",
+    "label": "PREMIO EVO GLOVE — variant: 625 / s",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_625_cbe9fccc-b2ff-4b26-b605-4c0b74ba3c98.jpg?v=1791218961",
+    "label": "PREMIO EVO GLOVE — variant: 625 / m",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_625_cbe9fccc-b2ff-4b26-b605-4c0b74ba3c98.jpg?v=1791218961",
+    "label": "PREMIO EVO GLOVE — variant: 625 / l",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_625_cbe9fccc-b2ff-4b26-b605-4c0b74ba3c98.jpg?v=1791218961",
+    "label": "PREMIO EVO GLOVE — variant: 625 / xl",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_625_cbe9fccc-b2ff-4b26-b605-4c0b74ba3c98.jpg?v=1791218961",
+    "label": "PREMIO EVO GLOVE — variant: 625 / xxl",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_860_1ba02b13-63e4-4772-8f81-2fc2d2cdf274.jpg?v=1791218950",
+    "label": "PREMIO EVO GLOVE — variant: 860 / xs",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_860_1ba02b13-63e4-4772-8f81-2fc2d2cdf274.jpg?v=1791218950",
+    "label": "PREMIO EVO GLOVE — variant: 860 / s",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_860_1ba02b13-63e4-4772-8f81-2fc2d2cdf274.jpg?v=1791218950",
+    "label": "PREMIO EVO GLOVE — variant: 860 / m",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_860_1ba02b13-63e4-4772-8f81-2fc2d2cdf274.jpg?v=1791218950",
+    "label": "PREMIO EVO GLOVE — variant: 860 / l",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_860_1ba02b13-63e4-4772-8f81-2fc2d2cdf274.jpg?v=1791218950",
+    "label": "PREMIO EVO GLOVE — variant: 860 / xl",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_860_1ba02b13-63e4-4772-8f81-2fc2d2cdf274.jpg?v=1791218950",
+    "label": "PREMIO EVO GLOVE — variant: 860 / xxl",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-042",
+  "product": "Castelli Premio Evo Glove (Gel)",
+  "variant": "Brown; Size L",
+  "websiteStatus": "created, unpublished (4ebe10f0-eb6c-4d89-9d13-46745b73991a)",
+  "urls": [
+   "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+   "https://www.altitude-sports.com/p/castelli-premio-evo-glove-cas-4525022",
+   "https://www.excelsports.com/castelli-premio-evo-glove"
+  ],
+  "candidates": [
+   {
+    "error": "HTTP 429",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "retry": "ok"
+   },
+   {
+    "error": "no og:image",
+    "page": "https://www.altitude-sports.com/p/castelli-premio-evo-glove-cas-4525022"
+   },
+   {
+    "image": "https://images.excelsports.com/public/medium/122380-1.jpg",
+    "label": "Castelli Premio Evo Glove",
+    "page": "https://www.excelsports.com/castelli-premio-evo-glove",
+    "via": "og:image"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_010_81880409-49b4-490e-8f5b-5e0369d8348c.jpg?v=1791218952",
+    "label": "PREMIO EVO GLOVE — variant: 010 / xs",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_010_81880409-49b4-490e-8f5b-5e0369d8348c.jpg?v=1791218952",
+    "label": "PREMIO EVO GLOVE — variant: 010 / s",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_010_81880409-49b4-490e-8f5b-5e0369d8348c.jpg?v=1791218952",
+    "label": "PREMIO EVO GLOVE — variant: 010 / m",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_010_81880409-49b4-490e-8f5b-5e0369d8348c.jpg?v=1791218952",
+    "label": "PREMIO EVO GLOVE — variant: 010 / l",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_010_81880409-49b4-490e-8f5b-5e0369d8348c.jpg?v=1791218952",
+    "label": "PREMIO EVO GLOVE — variant: 010 / xl",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_010_81880409-49b4-490e-8f5b-5e0369d8348c.jpg?v=1791218952",
+    "label": "PREMIO EVO GLOVE — variant: 010 / xxl",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_486_b981a561-2154-4b9c-b893-e7f0d7d885fd.jpg?v=1791218953",
+    "label": "PREMIO EVO GLOVE — variant: 486 / xs",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_486_b981a561-2154-4b9c-b893-e7f0d7d885fd.jpg?v=1791218953",
+    "label": "PREMIO EVO GLOVE — variant: 486 / s",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_486_b981a561-2154-4b9c-b893-e7f0d7d885fd.jpg?v=1791218953",
+    "label": "PREMIO EVO GLOVE — variant: 486 / m",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_486_b981a561-2154-4b9c-b893-e7f0d7d885fd.jpg?v=1791218953",
+    "label": "PREMIO EVO GLOVE — variant: 486 / l",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_486_b981a561-2154-4b9c-b893-e7f0d7d885fd.jpg?v=1791218953",
+    "label": "PREMIO EVO GLOVE — variant: 486 / xl",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_486_b981a561-2154-4b9c-b893-e7f0d7d885fd.jpg?v=1791218953",
+    "label": "PREMIO EVO GLOVE — variant: 486 / xxl",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_625_cbe9fccc-b2ff-4b26-b605-4c0b74ba3c98.jpg?v=1791218961",
+    "label": "PREMIO EVO GLOVE — variant: 625 / xs",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_625_cbe9fccc-b2ff-4b26-b605-4c0b74ba3c98.jpg?v=1791218961",
+    "label": "PREMIO EVO GLOVE — variant: 625 / s",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_625_cbe9fccc-b2ff-4b26-b605-4c0b74ba3c98.jpg?v=1791218961",
+    "label": "PREMIO EVO GLOVE — variant: 625 / m",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_625_cbe9fccc-b2ff-4b26-b605-4c0b74ba3c98.jpg?v=1791218961",
+    "label": "PREMIO EVO GLOVE — variant: 625 / l",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_625_cbe9fccc-b2ff-4b26-b605-4c0b74ba3c98.jpg?v=1791218961",
+    "label": "PREMIO EVO GLOVE — variant: 625 / xl",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_625_cbe9fccc-b2ff-4b26-b605-4c0b74ba3c98.jpg?v=1791218961",
+    "label": "PREMIO EVO GLOVE — variant: 625 / xxl",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_860_1ba02b13-63e4-4772-8f81-2fc2d2cdf274.jpg?v=1791218950",
+    "label": "PREMIO EVO GLOVE — variant: 860 / xs",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_860_1ba02b13-63e4-4772-8f81-2fc2d2cdf274.jpg?v=1791218950",
+    "label": "PREMIO EVO GLOVE — variant: 860 / s",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_860_1ba02b13-63e4-4772-8f81-2fc2d2cdf274.jpg?v=1791218950",
+    "label": "PREMIO EVO GLOVE — variant: 860 / m",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_860_1ba02b13-63e4-4772-8f81-2fc2d2cdf274.jpg?v=1791218950",
+    "label": "PREMIO EVO GLOVE — variant: 860 / l",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_860_1ba02b13-63e4-4772-8f81-2fc2d2cdf274.jpg?v=1791218950",
+    "label": "PREMIO EVO GLOVE — variant: 860 / xl",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_860_1ba02b13-63e4-4772-8f81-2fc2d2cdf274.jpg?v=1791218950",
+    "label": "PREMIO EVO GLOVE — variant: 860 / xxl",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-043",
+  "product": "Castelli Premio Evo Glove (Gel)",
+  "variant": "Brown; Size XL",
+  "websiteStatus": "created, unpublished (08568143-0d05-4248-b198-8bf164b018c8)",
+  "urls": [
+   "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+   "https://www.altitude-sports.com/p/castelli-premio-evo-glove-cas-4525022",
+   "https://www.excelsports.com/castelli-premio-evo-glove"
+  ],
+  "candidates": [
+   {
+    "error": "HTTP 429",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "retry": "ok"
+   },
+   {
+    "error": "no og:image",
+    "page": "https://www.altitude-sports.com/p/castelli-premio-evo-glove-cas-4525022"
+   },
+   {
+    "image": "https://images.excelsports.com/public/medium/122380-1.jpg",
+    "label": "Castelli Premio Evo Glove",
+    "page": "https://www.excelsports.com/castelli-premio-evo-glove",
+    "via": "og:image"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_010_81880409-49b4-490e-8f5b-5e0369d8348c.jpg?v=1791218952",
+    "label": "PREMIO EVO GLOVE — variant: 010 / xs",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_010_81880409-49b4-490e-8f5b-5e0369d8348c.jpg?v=1791218952",
+    "label": "PREMIO EVO GLOVE — variant: 010 / s",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_010_81880409-49b4-490e-8f5b-5e0369d8348c.jpg?v=1791218952",
+    "label": "PREMIO EVO GLOVE — variant: 010 / m",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_010_81880409-49b4-490e-8f5b-5e0369d8348c.jpg?v=1791218952",
+    "label": "PREMIO EVO GLOVE — variant: 010 / l",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_010_81880409-49b4-490e-8f5b-5e0369d8348c.jpg?v=1791218952",
+    "label": "PREMIO EVO GLOVE — variant: 010 / xl",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_010_81880409-49b4-490e-8f5b-5e0369d8348c.jpg?v=1791218952",
+    "label": "PREMIO EVO GLOVE — variant: 010 / xxl",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_486_b981a561-2154-4b9c-b893-e7f0d7d885fd.jpg?v=1791218953",
+    "label": "PREMIO EVO GLOVE — variant: 486 / xs",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_486_b981a561-2154-4b9c-b893-e7f0d7d885fd.jpg?v=1791218953",
+    "label": "PREMIO EVO GLOVE — variant: 486 / s",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_486_b981a561-2154-4b9c-b893-e7f0d7d885fd.jpg?v=1791218953",
+    "label": "PREMIO EVO GLOVE — variant: 486 / m",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_486_b981a561-2154-4b9c-b893-e7f0d7d885fd.jpg?v=1791218953",
+    "label": "PREMIO EVO GLOVE — variant: 486 / l",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_486_b981a561-2154-4b9c-b893-e7f0d7d885fd.jpg?v=1791218953",
+    "label": "PREMIO EVO GLOVE — variant: 486 / xl",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_486_b981a561-2154-4b9c-b893-e7f0d7d885fd.jpg?v=1791218953",
+    "label": "PREMIO EVO GLOVE — variant: 486 / xxl",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_625_cbe9fccc-b2ff-4b26-b605-4c0b74ba3c98.jpg?v=1791218961",
+    "label": "PREMIO EVO GLOVE — variant: 625 / xs",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_625_cbe9fccc-b2ff-4b26-b605-4c0b74ba3c98.jpg?v=1791218961",
+    "label": "PREMIO EVO GLOVE — variant: 625 / s",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_625_cbe9fccc-b2ff-4b26-b605-4c0b74ba3c98.jpg?v=1791218961",
+    "label": "PREMIO EVO GLOVE — variant: 625 / m",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_625_cbe9fccc-b2ff-4b26-b605-4c0b74ba3c98.jpg?v=1791218961",
+    "label": "PREMIO EVO GLOVE — variant: 625 / l",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_625_cbe9fccc-b2ff-4b26-b605-4c0b74ba3c98.jpg?v=1791218961",
+    "label": "PREMIO EVO GLOVE — variant: 625 / xl",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_625_cbe9fccc-b2ff-4b26-b605-4c0b74ba3c98.jpg?v=1791218961",
+    "label": "PREMIO EVO GLOVE — variant: 625 / xxl",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_860_1ba02b13-63e4-4772-8f81-2fc2d2cdf274.jpg?v=1791218950",
+    "label": "PREMIO EVO GLOVE — variant: 860 / xs",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_860_1ba02b13-63e4-4772-8f81-2fc2d2cdf274.jpg?v=1791218950",
+    "label": "PREMIO EVO GLOVE — variant: 860 / s",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_860_1ba02b13-63e4-4772-8f81-2fc2d2cdf274.jpg?v=1791218950",
+    "label": "PREMIO EVO GLOVE — variant: 860 / m",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_860_1ba02b13-63e4-4772-8f81-2fc2d2cdf274.jpg?v=1791218950",
+    "label": "PREMIO EVO GLOVE — variant: 860 / l",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_860_1ba02b13-63e4-4772-8f81-2fc2d2cdf274.jpg?v=1791218950",
+    "label": "PREMIO EVO GLOVE — variant: 860 / xl",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_860_1ba02b13-63e4-4772-8f81-2fc2d2cdf274.jpg?v=1791218950",
+    "label": "PREMIO EVO GLOVE — variant: 860 / xxl",
+    "page": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+    "via": "shopify-variant"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-048",
+  "product": "Rockbros Bicycle Handlebar Tape",
+  "variant": "Black / PU+EVA",
+  "websiteStatus": "created, unpublished (b7dc79b0-cd18-4cc4-9afc-3144a4c1bbb9)",
+  "urls": [
+   "https://rockbrosbike.de/en/products/lenkerband-rennrad-2-rollen-rennrad-lenkerband-super-lang-220cm-und-dicke-3mm",
+   "https://rockbrosbike.us/products/road-bike-handlebar-tape-3mm-extra-long-220cm"
+  ],
+  "candidates": [
+   {
+    "error": "HTTP 429",
+    "page": "https://rockbrosbike.de/en/products/lenkerband-rennrad-2-rollen-rennrad-lenkerband-super-lang-220cm-und-dicke-3mm",
+    "retry": "ok"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://rockbrosbike.us/products/road-bike-handlebar-tape-3mm-extra-long-220cm",
+    "retry": "ok"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0568/8521/5266/files/Lenkerband-Rennrad_2-Rollen-Rennrad-Lenkerband_Super-Lang-220cm-und-Dicke-3mm_5.webp?v=1770788922",
+    "label": "Lenkerband Rennrad, 2 Rollen Rennrad Lenkerband, Super Lang 220cm und Dicke 3mm — variant: Grau",
+    "page": "https://rockbrosbike.de/en/products/lenkerband-rennrad-2-rollen-rennrad-lenkerband-super-lang-220cm-und-dicke-3mm",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0568/8521/5266/files/Lenkerband-Rennrad_2-Rollen-Rennrad-Lenkerband_Super-Lang-220cm-und-Dicke-3mm_2.webp?v=1770788922",
+    "label": "Lenkerband Rennrad, 2 Rollen Rennrad Lenkerband, Super Lang 220cm und Dicke 3mm — variant: Orange",
+    "page": "https://rockbrosbike.de/en/products/lenkerband-rennrad-2-rollen-rennrad-lenkerband-super-lang-220cm-und-dicke-3mm",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0580/9117/5988/files/road-bike-handlebar-tape-grip-sku_17.webp?v=1761815460",
+    "label": "Road Bike Handlebar Tape 3mm Extra Long 220cm — variant: Black-EVA",
+    "page": "https://rockbrosbike.us/products/road-bike-handlebar-tape-3mm-extra-long-220cm",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0580/9117/5988/files/road-bike-handlebar-tape-grip-sku_1.webp?v=1761815459",
+    "label": "Road Bike Handlebar Tape 3mm Extra Long 220cm — variant: White-EVA",
+    "page": "https://rockbrosbike.us/products/road-bike-handlebar-tape-3mm-extra-long-220cm",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0580/9117/5988/files/road-bike-handlebar-tape-grip-sku_3.webp?v=1761815460",
+    "label": "Road Bike Handlebar Tape 3mm Extra Long 220cm — variant: Orange-EVA",
+    "page": "https://rockbrosbike.us/products/road-bike-handlebar-tape-3mm-extra-long-220cm",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0580/9117/5988/files/road-bike-handlebar-tape-grip-sku_16.webp?v=1761815460",
+    "label": "Road Bike Handlebar Tape 3mm Extra Long 220cm — variant: Tiffany Blue-EVA",
+    "page": "https://rockbrosbike.us/products/road-bike-handlebar-tape-3mm-extra-long-220cm",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0580/9117/5988/files/road-bike-handlebar-tape-grip-sku_4.webp?v=1761815460",
+    "label": "Road Bike Handlebar Tape 3mm Extra Long 220cm — variant: Yellow-EVA",
+    "page": "https://rockbrosbike.us/products/road-bike-handlebar-tape-3mm-extra-long-220cm",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0580/9117/5988/files/road-bike-handlebar-tape-grip-sku_12.webp?v=1761815460",
+    "label": "Road Bike Handlebar Tape 3mm Extra Long 220cm — variant: Grey PU",
+    "page": "https://rockbrosbike.us/products/road-bike-handlebar-tape-3mm-extra-long-220cm",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0580/9117/5988/files/road-bike-handlebar-tape-grip-sku_13.webp?v=1761815460",
+    "label": "Road Bike Handlebar Tape 3mm Extra Long 220cm — variant: Apricot orange PU",
+    "page": "https://rockbrosbike.us/products/road-bike-handlebar-tape-3mm-extra-long-220cm",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0580/9117/5988/files/road-bike-handlebar-tape-grip-sku_14.webp?v=1761815460",
+    "label": "Road Bike Handlebar Tape 3mm Extra Long 220cm — variant: White with tyre mould-EVA",
+    "page": "https://rockbrosbike.us/products/road-bike-handlebar-tape-3mm-extra-long-220cm",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0580/9117/5988/files/road-bike-handlebar-tape-grip-sku_15.webp?v=1761815460",
+    "label": "Road Bike Handlebar Tape 3mm Extra Long 220cm — variant: Black with tyre mould-EVA",
+    "page": "https://rockbrosbike.us/products/road-bike-handlebar-tape-3mm-extra-long-220cm",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0580/9117/5988/files/road-bike-handlebar-tape-grip-sku_9.webp?v=1761815460",
+    "label": "Road Bike Handlebar Tape 3mm Extra Long 220cm — variant: Orange with white base-Gel",
+    "page": "https://rockbrosbike.us/products/road-bike-handlebar-tape-3mm-extra-long-220cm",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0580/9117/5988/files/road-bike-handlebar-tape-grip-sku_11.webp?v=1761815460",
+    "label": "Road Bike Handlebar Tape 3mm Extra Long 220cm — variant: Black with white base-Gel",
+    "page": "https://rockbrosbike.us/products/road-bike-handlebar-tape-3mm-extra-long-220cm",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0580/9117/5988/files/road-bike-handlebar-tape-grip-sku_7.webp?v=1761815460",
+    "label": "Road Bike Handlebar Tape 3mm Extra Long 220cm — variant: Multicoloured with black base-Gel",
+    "page": "https://rockbrosbike.us/products/road-bike-handlebar-tape-3mm-extra-long-220cm",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0580/9117/5988/files/road-bike-handlebar-tape-grip-sku_10.webp?v=1761815460",
+    "label": "Road Bike Handlebar Tape 3mm Extra Long 220cm — variant: Pink with black base-Gel",
+    "page": "https://rockbrosbike.us/products/road-bike-handlebar-tape-3mm-extra-long-220cm",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0580/9117/5988/files/road-bike-handlebar-tape-grip-sku_8.webp?v=1761815461",
+    "label": "Road Bike Handlebar Tape 3mm Extra Long 220cm — variant: Tiffany blue with black base-Gel",
+    "page": "https://rockbrosbike.us/products/road-bike-handlebar-tape-3mm-extra-long-220cm",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0580/9117/5988/files/road-bike-handlebar-tape-grip-sku_6.webp?v=1761815460",
+    "label": "Road Bike Handlebar Tape 3mm Extra Long 220cm — variant: White with black base-Gel",
+    "page": "https://rockbrosbike.us/products/road-bike-handlebar-tape-3mm-extra-long-220cm",
+    "via": "shopify-variant"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-050",
+  "product": "Rockbros Bicycle Handlebar Tape",
+  "variant": "Black Blue / PU+EVA",
+  "websiteStatus": "created, unpublished (f4615f7b-0335-4df9-b7dd-b715480d4651)",
+  "urls": [
+   "https://allstarbikeshop.myduka.link/rockbros-bdtk-bike-tape"
+  ],
+  "candidates": [
+   {
+    "error": "HTTP 404",
+    "page": "https://allstarbikeshop.myduka.link/rockbros-bdtk-bike-tape"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-051",
+  "product": "Rockbros Bike Handlebar Tapes",
+  "variant": "Apricot Orange / Velvet PU+EVA",
+  "websiteStatus": "created, unpublished (c23d5e83-6068-4c62-a744-72276a5d4505)",
+  "urls": [
+   "https://rockbrosbike.de/en/products/lenkerband-rennrad-2-rollen-rennrad-lenkerband-super-lang-220cm-und-dicke-3mm",
+   "https://motivs.eu/en/ht/rockbros-velour-handlebar-tape-brown",
+   "https://www.decathlon.ch/en/p/mp/rockbros-pu-velvet-pattern-handlebar-tape-brown/b783f20b-9289-401f-b2ff-c02eeb4f7949/c27"
+  ],
+  "candidates": [
+   {
+    "error": "HTTP 429",
+    "page": "https://rockbrosbike.de/en/products/lenkerband-rennrad-2-rollen-rennrad-lenkerband-super-lang-220cm-und-dicke-3mm",
+    "retry": "ok"
+   },
+   {
+    "image": "https://motivs.eu/images/ext/ht/125733.jpg",
+    "label": "Rockbros Velour PU Handlebar Tape - Brown",
+    "page": "https://motivs.eu/en/ht/rockbros-velour-handlebar-tape-brown",
+    "via": "og:image"
+   },
+   {
+    "error": "HTTP 403",
+    "page": "https://www.decathlon.ch/en/p/mp/rockbros-pu-velvet-pattern-handlebar-tape-brown/b783f20b-9289-401f-b2ff-c02eeb4f7949/c27"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0568/8521/5266/files/Lenkerband-Rennrad_2-Rollen-Rennrad-Lenkerband_Super-Lang-220cm-und-Dicke-3mm_5.webp?v=1770788922",
+    "label": "Lenkerband Rennrad, 2 Rollen Rennrad Lenkerband, Super Lang 220cm und Dicke 3mm — variant: Grau",
+    "page": "https://rockbrosbike.de/en/products/lenkerband-rennrad-2-rollen-rennrad-lenkerband-super-lang-220cm-und-dicke-3mm",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0568/8521/5266/files/Lenkerband-Rennrad_2-Rollen-Rennrad-Lenkerband_Super-Lang-220cm-und-Dicke-3mm_2.webp?v=1770788922",
+    "label": "Lenkerband Rennrad, 2 Rollen Rennrad Lenkerband, Super Lang 220cm und Dicke 3mm — variant: Orange",
+    "page": "https://rockbrosbike.de/en/products/lenkerband-rennrad-2-rollen-rennrad-lenkerband-super-lang-220cm-und-dicke-3mm",
+    "via": "shopify-variant"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-052",
+  "product": "Rockbros Bike Handlebar Tapes",
+  "variant": "Grey / Velvet PU+EVA",
+  "websiteStatus": "created, unpublished (bbdac715-83de-4b44-a9ee-3b39b2eeff41)",
+  "urls": [
+   "https://rockbrosbike.de/en/products/lenkerband-rennrad-2-rollen-rennrad-lenkerband-super-lang-220cm-und-dicke-3mm",
+   "https://dragtek.gr/products/rockbros-pu-handlebar-tape-quotvelourquot-pattern-grey",
+   "https://aio.lv/en/product--rockbros-5907769374166--11850540.md"
+  ],
+  "candidates": [
+   {
+    "error": "HTTP 429",
+    "page": "https://rockbrosbike.de/en/products/lenkerband-rennrad-2-rollen-rennrad-lenkerband-super-lang-220cm-und-dicke-3mm",
+    "retry": "ok"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://dragtek.gr/products/rockbros-pu-handlebar-tape-quotvelourquot-pattern-grey",
+    "retry": "ok"
+   },
+   {
+    "error": "HTTP 403",
+    "page": "https://aio.lv/en/product--rockbros-5907769374166--11850540.md"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0568/8521/5266/files/Lenkerband-Rennrad_2-Rollen-Rennrad-Lenkerband_Super-Lang-220cm-und-Dicke-3mm_5.webp?v=1770788922",
+    "label": "Lenkerband Rennrad, 2 Rollen Rennrad Lenkerband, Super Lang 220cm und Dicke 3mm — variant: Grau",
+    "page": "https://rockbrosbike.de/en/products/lenkerband-rennrad-2-rollen-rennrad-lenkerband-super-lang-220cm-und-dicke-3mm",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0568/8521/5266/files/Lenkerband-Rennrad_2-Rollen-Rennrad-Lenkerband_Super-Lang-220cm-und-Dicke-3mm_2.webp?v=1770788922",
+    "label": "Lenkerband Rennrad, 2 Rollen Rennrad Lenkerband, Super Lang 220cm und Dicke 3mm — variant: Orange",
+    "page": "https://rockbrosbike.de/en/products/lenkerband-rennrad-2-rollen-rennrad-lenkerband-super-lang-220cm-und-dicke-3mm",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0045/8486/5826/files/rockbros_189210hrt_3466932_17d013f0-b04b-4959-8c34-b3d47345a864.jpg?v=1786501268",
+    "label": "Rockbros PU Handlebar Tape \"Velour\" Pattern - Grey (product gallery)",
+    "page": "https://dragtek.gr/products/rockbros-pu-handlebar-tape-quotvelourquot-pattern-grey",
+    "via": "shopify-gallery"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0045/8486/5826/files/rockbros_189210hrt_45625880_ac180c17-b5b2-447c-a256-a709650067dc.webp?v=1786501268",
+    "label": "Rockbros PU Handlebar Tape \"Velour\" Pattern - Grey (product gallery)",
+    "page": "https://dragtek.gr/products/rockbros-pu-handlebar-tape-quotvelourquot-pattern-grey",
+    "via": "shopify-gallery"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0045/8486/5826/files/rockbros_189210hrt_76565501_04d19653-2c65-42ee-9b0d-df1d817f8963.webp?v=1786501268",
+    "label": "Rockbros PU Handlebar Tape \"Velour\" Pattern - Grey (product gallery)",
+    "page": "https://dragtek.gr/products/rockbros-pu-handlebar-tape-quotvelourquot-pattern-grey",
+    "via": "shopify-gallery"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-054",
+  "product": "PRO Sport Control Team Handlebar Tape",
+  "variant": "Black / 3.0mm EVA",
+  "websiteStatus": "created, unpublished (e2131856-fcb5-4710-96f6-7aaa4e1841d3)",
+  "urls": [
+   "https://www.jensonusa.com/pro-sport-control-team-ltd-aurorabar-tape",
+   "https://www.arcadian.com/dpt/pgr/pro-sport-control-team-eva-handlebar-tape-in-limited-edition-aurora__23183",
+   "https://www.bike-components.de/en/PRO/Sport-Control-Team-Handlebar-Tape-p64862/"
+  ],
+  "candidates": [
+   {
+    "error": "HTTP 403",
+    "page": "https://www.jensonusa.com/pro-sport-control-team-ltd-aurorabar-tape"
+   },
+   {
+    "error": "HTTP fail",
+    "page": "https://www.arcadian.com/dpt/pgr/pro-sport-control-team-eva-handlebar-tape-in-limited-edition-aurora__23183"
+   },
+   {
+    "image": "https://www.bike-components.de/assets/og_image/bc-logo.png",
+    "label": "Handlebar Tape",
+    "page": "https://www.bike-components.de/en/PRO/Sport-Control-Team-Handlebar-Tape-p64862/",
+    "via": "og:image"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-063",
+  "product": "R2 Handle Grip 135mm Alloy Blk Clamp",
+  "variant": "Black / 135mm Lock-On",
+  "websiteStatus": "created, unpublished (777b6755-715d-4313-8561-41032f8196b7)",
+  "urls": [],
+  "candidates": []
+ },
+ {
+  "masterId": "PB-067",
+  "product": "SKS Germany Spoiler XXL 35 mm / Mud Flap",
+  "variant": "Black / XXL 35mm",
+  "websiteStatus": "created, unpublished (e8746223-7300-4cc7-88dc-2f6c9b9c33d2)",
+  "urls": [
+   "https://www.bike-components.de/en/SKS/Spoiler-XXL-fuer-Chromoplastics-Bluemels-p33765/",
+   "https://bike-packing.de/en/sks-spoiler-xxl-verlaengerung-for-bluemels-schutzblech-11070-10990-10989",
+   "https://www.zeitbike.com/products/sksf-11070"
+  ],
+  "candidates": [
+   {
+    "image": "https://www.bike-components.de/assets/p/i/1280x960/eee7e43b34ef70b3.jpg",
+    "label": "SKS Spoiler XXL for Chromoplastics / Bluemels",
+    "page": "https://www.bike-components.de/en/SKS/Spoiler-XXL-fuer-Chromoplastics-Bluemels-p33765/",
+    "via": "og:image"
+   },
+   {
+    "image": "https://bike-packing.imgbolt.de/media/ed/1e/75/1729636789/bike-packing-shop-logo-01.svg?ts=1729636789",
+    "label": "SKS Spoiler XXL Verlängerung for Bluemels Schutzblech 11070 / 10990 / 10989 | 35 mm | 11070",
+    "page": "https://bike-packing.de/en/sks-spoiler-xxl-verlaengerung-for-bluemels-schutzblech-11070-10990-10989",
+    "via": "og:image"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://www.zeitbike.com/products/sksf-11070",
+    "retry": "ok"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/2280/9293/products/SKSF-11070_XLongSpoiler35mmFitsChromoEtc_01_1200x_90c97f17-c7ee-4c54-8bfd-32ac0b66a85f.jpg?v=1571609799",
+    "label": "SKS - Bike Fender Parts - X-Long Spoiler, 35mm Fits Chromo, Commuter, Lb & Racebl — variant: 35mm / Black",
+    "page": "https://www.zeitbike.com/products/sksf-11070",
+    "via": "shopify-variant"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-078",
+  "product": "Selle Italia Novus Superflow Endurance TM Saddle (Black, L3)",
+  "variant": "Black / Size L3 / Manganese",
+  "websiteStatus": "created, unpublished (7151de95-3cfd-4c60-81cd-808ee72b1840)",
+  "urls": [
+   "https://bumsonthesaddle.com/products/selle-italia-novus-endurance-tm-saddle-black",
+   "https://www.cyclingboutique.in/products/selle-italia-saddle-novus-endurance-tm-superflow",
+   "https://www.bike-components.de/en/Selle-Italia/Novus-Superflow-Endurance-TM-Saddle-p64361/",
+   "https://cicloscorredor.com/en/saddles/16437-selle-italia-novus-endurance-tm-superflow-l3-saddle-8030282487758.html",
+   "https://www.bikeparts.com/BPC187730/selle-italia-novus-superflow-endurance-tm-l-l3-manganese-black"
+  ],
+  "candidates": [
+   {
+    "error": "HTTP 429",
+    "page": "https://bumsonthesaddle.com/products/selle-italia-novus-endurance-tm-saddle-black",
+    "retry": "ok"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://www.cyclingboutique.in/products/selle-italia-saddle-novus-endurance-tm-superflow",
+    "retry": "ok"
+   },
+   {
+    "image": "https://www.bike-components.de/assets/p/i/1280x960/97ab633065f6103a.jpg",
+    "label": "Selle Italia Novus Superflow Endurance TM Saddle",
+    "page": "https://www.bike-components.de/en/Selle-Italia/Novus-Superflow-Endurance-TM-Saddle-p64361/",
+    "via": "og:image"
+   },
+   {
+    "error": "HTTP 404",
+    "page": "https://cicloscorredor.com/en/saddles/16437-selle-italia-novus-endurance-tm-superflow-l3-saddle-8030282487758.html"
+   },
+   {
+    "error": "no og:image",
+    "page": "https://www.bikeparts.com/BPC187730/selle-italia-novus-superflow-endurance-tm-l-l3-manganese-black"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0716/7793/files/selle-italia-novus-endurance-tm-saddle-black-bumsonthesaddle-1.jpg?v=1719802257",
+    "label": "Selle Italia Novus Endurance TM Saddle (Black) (product gallery)",
+    "page": "https://bumsonthesaddle.com/products/selle-italia-novus-endurance-tm-saddle-black",
+    "via": "shopify-gallery"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0716/7793/files/selle-italia-novus-endurance-tm-saddle-black-bumsonthesaddle-2.jpg?v=1719802258",
+    "label": "Selle Italia Novus Endurance TM Saddle (Black) (product gallery)",
+    "page": "https://bumsonthesaddle.com/products/selle-italia-novus-endurance-tm-saddle-black",
+    "via": "shopify-gallery"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0716/7793/files/selle-italia-novus-endurance-tm-saddle-black-bumsonthesaddle-3.jpg?v=1719802260",
+    "label": "Selle Italia Novus Endurance TM Saddle (Black) (product gallery)",
+    "page": "https://bumsonthesaddle.com/products/selle-italia-novus-endurance-tm-saddle-black",
+    "via": "shopify-gallery"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0304/3177/2811/products/NOVUSENDURANCETMSUPERFLOW2.jpg?v=1664392680",
+    "label": "Selle Italia Saddle | NOVUS Endurance TM Superflow — variant: S / 138mm / 282mm",
+    "page": "https://www.cyclingboutique.in/products/selle-italia-saddle-novus-endurance-tm-superflow",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0304/3177/2811/products/NOVUSENDURANCETMSUPERFLOW2.jpg?v=1664392680",
+    "label": "Selle Italia Saddle | NOVUS Endurance TM Superflow — variant: L / 149mm / 282mm",
+    "page": "https://www.cyclingboutique.in/products/selle-italia-saddle-novus-endurance-tm-superflow",
+    "via": "shopify-variant"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-079",
+  "product": "Selle Italia Novus Boost Evo Gravel TM Superflow",
+  "variant": "Black / Size L3 / Gravel",
+  "websiteStatus": "created, unpublished (4b63482e-b057-482f-8af4-ec5b484b9d94)",
+  "urls": [
+   "https://www.selleitalia.com/novus-boost-evo-gravel-tm-superflow",
+   "https://www.365rider.com/fr/selles/11172-selle-italia-novus-evo-boost-gravel-tm-l3-gris-8030282524675.html"
+  ],
+  "candidates": [
+   {
+    "image": "https://cdn11.bigcommerce.com/s-ubg9970srq/products/131/images/3066/080A920MHC007_NOVUS_BOOST_EVO_GAVEL_TM_SUPERFLOW_L_L3_THREE_QUARTER__58183.1722864384.386.513.jpg?c=1",
+    "label": "Novus Boost Evo Gravel TM Superflow",
+    "page": "https://www.selleitalia.com/novus-boost-evo-gravel-tm-superflow",
+    "via": "og:image"
+   },
+   {
+    "error": "HTTP 500",
+    "page": "https://www.365rider.com/fr/selles/11172-selle-italia-novus-evo-boost-gravel-tm-l3-gris-8030282524675.html"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-082",
+  "product": "Selle Royal Ariel Saddle",
+  "variant": "Brown",
+  "websiteStatus": "created, unpublished (e115a66e-45a2-4797-a1ef-54421ae9878d)",
+  "urls": [
+   "https://bumsonthesaddle.com/products/selle-royal-ariel-saddle-black",
+   "https://cyclingboutique.in/products/selle-royal-vintage-saddle-ariel-with-royal-comfort-gel",
+   "https://meinhartje.com/en/print/product/4028973e783661db01784b49af402537",
+   "https://en.hollandbikeshop.com/bicycle-saddles-seatposts/selle-royal-bicycle-saddle/selle-royal-hybrid-bicycle-saddle/selle-royal-saddle-ariel-royal-vacuum-light-men-black/"
+  ],
+  "candidates": [
+   {
+    "error": "HTTP 429",
+    "page": "https://bumsonthesaddle.com/products/selle-royal-ariel-saddle-black",
+    "retry": "HTTP 404"
+   },
+   {
+    "image": "http://www.cyclingboutique.in/cdn/shop/files/SelleRoyal-ArielSaddlesatCyclingBoutique_1200x1200.gif?v=1697808374",
+    "label": "Selle Royal Vintage Saddle | ARIEL with Royal comfort Gel",
+    "page": "https://cyclingboutique.in/products/selle-royal-vintage-saddle-ariel-with-royal-comfort-gel",
+    "via": "og:image"
+   },
+   {
+    "error": "HTTP 404",
+    "page": "https://meinhartje.com/en/print/product/4028973e783661db01784b49af402537"
+   },
+   {
+    "error": "HTTP 403",
+    "page": "https://en.hollandbikeshop.com/bicycle-saddles-seatposts/selle-royal-bicycle-saddle/selle-royal-hybrid-bicycle-saddle/selle-royal-saddle-ariel-royal-vacuum-light-men-black/"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-084",
+  "product": "Selle Royal MTB Lookin Saddle",
+  "variant": "Black with Red Accents",
+  "websiteStatus": "created, unpublished (9d122de3-c1d1-4692-9d00-33c25dc4ea17)",
+  "urls": [
+   "https://meinhartje.com/en/selle-royal-saddle-lookin-athletic/03268190",
+   "https://www.nashbar.com/selle-royal-lookin-saddle-steel-black-athletic-l1800221/p320808",
+   "https://sportisgood.com/52e2ur0a18096-saddle-saddle-royal-lookin-evo-black"
+  ],
+  "candidates": [
+   {
+    "image": "https://meinhartje.cstatic.io/media/3c/b0/a7/1784157601/03268190.jpg_Web-Ausleitung.avif?ts=1784157601",
+    "label": "Selle Royal Saddle &quot;Lookin Athletic&quot;",
+    "page": "https://meinhartje.com/en/selle-royal-saddle-lookin-athletic/03268190",
+    "via": "og:image"
+   },
+   {
+    "error": "HTTP 404",
+    "page": "https://www.nashbar.com/selle-royal-lookin-saddle-steel-black-athletic-l1800221/p320808"
+   },
+   {
+    "image": "https://cdn.blazimg.com/300/product/s/e/selle-royal_52e2ur0a18096_noir_1.webp",
+    "label": "Saddle Saddle Royal Lookin Evo",
+    "page": "https://sportisgood.com/52e2ur0a18096-saddle-saddle-royal-lookin-evo-black",
+    "via": "og:image"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-092",
+  "product": "Castelli Premio Black Bibshort",
+  "variant": "Black (010) / Men's XXL",
+  "websiteStatus": "created, unpublished (9145352d-26ec-49cd-8721-9ad1e3aa3977)",
+  "urls": [
+   "https://www.castelli-cycling.com/gb/men/bottoms/cycling-bib-shorts/p/452100221P-010",
+   "https://www.castelli-cycling.com/BG/en/Men-Spring-Summer-Collection/PREMIO-BLACK-BIBSHORT/p/4521002_309_52_L"
+  ],
+  "candidates": [
+   {
+    "error": "HTTP 404",
+    "page": "https://www.castelli-cycling.com/gb/men/bottoms/cycling-bib-shorts/p/452100221P-010"
+   },
+   {
+    "error": "HTTP 404",
+    "page": "https://www.castelli-cycling.com/BG/en/Men-Spring-Summer-Collection/PREMIO-BLACK-BIBSHORT/p/4521002_309_52_L"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-094",
+  "product": "Scotia Elite Tyre (28C)",
+  "variant": "Black / 700x28C Folding",
+  "websiteStatus": "created, unpublished (c0af22cc-4005-4ee9-a6c1-ed86de72544f)",
+  "urls": [],
+  "candidates": []
+ },
+ {
+  "masterId": "PB-095",
+  "product": "Scotia Elite Tyre (25C)",
+  "variant": "Black / 700x25C Folding",
+  "websiteStatus": "created, unpublished (08237083-9321-4c50-a332-7d66cc0c61b3)",
+  "urls": [],
+  "candidates": []
+ },
+ {
+  "masterId": "PB-096",
+  "product": "Scotia Elite Tyre (23C)",
+  "variant": "Black / 700x23C Folding",
+  "websiteStatus": "created, unpublished (294fd65c-73a1-4641-9891-2b58e3b6e18e)",
+  "urls": [],
+  "candidates": []
+ },
+ {
+  "masterId": "PB-108",
+  "product": "Zéfal 2 Rim Tapes MTB (26\")",
+  "variant": "Red / 26\" / 18mm Soft PVC",
+  "websiteStatus": "created, unpublished (5a06adb2-26ac-4199-8ecc-cecc5d65d829)",
+  "urls": [
+   "https://www.zefal.com/en/accueil/152-pvc-tapes.html",
+   "https://bumsonthesaddle.com/products/zefal-soft-pvc-rim-tapes-red",
+   "https://asiabicycle.com/products/otrtzf9350"
+  ],
+  "candidates": [
+   {
+    "error": "no og:image",
+    "page": "https://www.zefal.com/en/accueil/152-pvc-tapes.html"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://bumsonthesaddle.com/products/zefal-soft-pvc-rim-tapes-red",
+    "retry": "HTTP 404"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://asiabicycle.com/products/otrtzf9350",
+    "retry": "ok"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/1007/3967/8530/files/OTRTZF935.jpg?v=1779529284",
+    "label": "9350/9354/9356 ZEFAL PVC襯帶 - 2條 (product gallery)",
+    "page": "https://asiabicycle.com/products/otrtzf9350",
+    "via": "shopify-gallery"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/1007/3967/8530/files/9356.jpg?v=1779529284",
+    "label": "9350/9354/9356 ZEFAL PVC襯帶 - 2條 (product gallery)",
+    "page": "https://asiabicycle.com/products/otrtzf9350",
+    "via": "shopify-gallery"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/1007/3967/8530/files/9350.jpg?v=1779529284",
+    "label": "9350/9354/9356 ZEFAL PVC襯帶 - 2條 (product gallery)",
+    "page": "https://asiabicycle.com/products/otrtzf9350",
+    "via": "shopify-gallery"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-109",
+  "product": "Zéfal 2 Rim Tapes Road (700c)",
+  "variant": "Grey / 700c / 16mm Soft PVC",
+  "websiteStatus": "created, unpublished (97a38105-31f2-465b-9f30-96e9c5648861)",
+  "urls": [
+   "https://www.zefal.com/en/accueil/152-pvc-tapes.html",
+   "https://bumsonthesaddle.com/products/zefal-soft-pvc-rim-tapes-grey",
+   "https://asiabicycle.com/products/otrtzf9350"
+  ],
+  "candidates": [
+   {
+    "error": "no og:image",
+    "page": "https://www.zefal.com/en/accueil/152-pvc-tapes.html"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://bumsonthesaddle.com/products/zefal-soft-pvc-rim-tapes-grey",
+    "retry": "HTTP 404"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://asiabicycle.com/products/otrtzf9350",
+    "retry": "ok"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/1007/3967/8530/files/OTRTZF935.jpg?v=1779529284",
+    "label": "9350/9354/9356 ZEFAL PVC襯帶 - 2條 (product gallery)",
+    "page": "https://asiabicycle.com/products/otrtzf9350",
+    "via": "shopify-gallery"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/1007/3967/8530/files/9356.jpg?v=1779529284",
+    "label": "9350/9354/9356 ZEFAL PVC襯帶 - 2條 (product gallery)",
+    "page": "https://asiabicycle.com/products/otrtzf9350",
+    "via": "shopify-gallery"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/1007/3967/8530/files/9350.jpg?v=1779529284",
+    "label": "9350/9354/9356 ZEFAL PVC襯帶 - 2條 (product gallery)",
+    "page": "https://asiabicycle.com/products/otrtzf9350",
+    "via": "shopify-gallery"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-110",
+  "product": "Kenda Valkyrie Elite Tyre",
+  "variant": "Black / 700x28c Road",
+  "websiteStatus": "created, unpublished (5f3b3b9b-31e5-4976-8908-ca5f11626945)",
+  "urls": [
+   "https://shop.kendatire.com/products/valkyrie",
+   "https://bicycle.kendatire.com/media/334726/valkyrie_spec_sheet.pdf",
+   "https://velomine.com/products/tire-ken-valkyrie-elite-700x28-black-bk-r3c-icapb-60-fold-100psi",
+   "https://bicyclewarehouse.com/products/valkyrie-elite-700x28-standard-tire",
+   "https://www.rubbex.com/en-be/kenda-25-622-valkyrie-k-1160-pro-tlr-700x25c-faltreifen-r3c-rhp-ka-schwarz-047853645613"
+  ],
+  "candidates": [
+   {
+    "error": "HTTP 429",
+    "page": "https://shop.kendatire.com/products/valkyrie",
+    "retry": "ok"
+   },
+   {
+    "error": "HTTP 406",
+    "page": "https://bicycle.kendatire.com/media/334726/valkyrie_spec_sheet.pdf"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://velomine.com/products/tire-ken-valkyrie-elite-700x28-black-bk-r3c-icapb-60-fold-100psi",
+    "retry": "ok"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://bicyclewarehouse.com/products/valkyrie-elite-700x28-standard-tire",
+    "retry": "ok"
+   },
+   {
+    "image": "https://www.rubbex.com/images/thumbs/074/0743842_Kenda-25-622-Valkyrie-K-1160-Pro-TLR-700x25C-Faltreifen-R3C-RHP-KA-Schwarz-15328437-full.jpg_550.webp",
+    "label": "25-622, K-1160A Valkyrie Pro, TPI 120,  Folding tyre, black",
+    "page": "https://www.rubbex.com/en-be/kenda-25-622-valkyrie-k-1160-pro-tlr-700x25c-faltreifen-r3c-rhp-ka-schwarz-047853645613",
+    "via": "og:image"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0773/1367/1459/files/Valkyrie_b76e777a-d468-4cea-a398-cf20197e0e9a.jpg?v=1755695760",
+    "label": "Valkyrie — variant: 700x30c - TLR R3C 120tpi Fold RHP",
+    "page": "https://shop.kendatire.com/products/valkyrie",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0773/1367/1459/files/Valkyrie_b76e777a-d468-4cea-a398-cf20197e0e9a.jpg?v=1755695760",
+    "label": "Valkyrie — variant: 700x28c - TLR R3C 120tpi Fold RHP",
+    "page": "https://shop.kendatire.com/products/valkyrie",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0327/4483/3156/products/591991.jpg?v=1683400537",
+    "label": "Kenda Valkyrie Elite Tire 700 x 28 Black Folding Bead (product gallery)",
+    "page": "https://velomine.com/products/tire-ken-valkyrie-elite-700x28-black-bk-r3c-icapb-60-fold-100psi",
+    "via": "shopify-gallery"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0286/1214/files/591991.jpg?v=1772122935",
+    "label": "Valkyrie Elite 700x28 Standard Tire (product gallery)",
+    "page": "https://bicyclewarehouse.com/products/valkyrie-elite-700x28-standard-tire",
+    "via": "shopify-gallery"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-117",
+  "product": "Rockbros Aluminum Bicycle Bottle Cage",
+  "variant": "red",
+  "websiteStatus": "created, unpublished (38a494f3-b330-44ee-8b87-1af31ea0d285)",
+  "urls": [
+   "https://rockbrosbike.de/en/products/rockbros-flaschenhalter-fahrradzubehor-fahrrad-leicht-getrankehalter-befestig",
+   "https://sportano.com/p/1019978/bottle-cage-rockbros-31210030001-water-bottle-holder-black"
+  ],
+  "candidates": [
+   {
+    "error": "HTTP 429",
+    "page": "https://rockbrosbike.de/en/products/rockbros-flaschenhalter-fahrradzubehor-fahrrad-leicht-getrankehalter-befestig",
+    "retry": "ok"
+   },
+   {
+    "error": "HTTP 403",
+    "page": "https://sportano.com/p/1019978/bottle-cage-rockbros-31210030001-water-bottle-holder-black"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0568/8521/5266/files/rockbros-flaschenhalter-fahrradzubehor-fahrrad-leicht-getrankehalter-befestig-52678301319513.jpg?v=1724929423",
+    "label": "ROCKBROS Flaschenhalter Fahrradzubehör Fahrrad Leicht Getränkehalter Befestig — variant: Schwarz",
+    "page": "https://rockbrosbike.de/en/products/rockbros-flaschenhalter-fahrradzubehor-fahrrad-leicht-getrankehalter-befestig",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0568/8521/5266/files/rockbros-flaschenhalter-fahrradzubehor-fahrrad-leicht-getrankehalter-befestig-52678301352281.jpg?v=1724929450",
+    "label": "ROCKBROS Flaschenhalter Fahrradzubehör Fahrrad Leicht Getränkehalter Befestig — variant: Rot",
+    "page": "https://rockbrosbike.de/en/products/rockbros-flaschenhalter-fahrradzubehor-fahrrad-leicht-getrankehalter-befestig",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0568/8521/5266/files/rockbros-flaschenhalter-fahrradzubehor-fahrrad-leicht-getrankehalter-befestig-52678301417817.jpg?v=1724925169",
+    "label": "ROCKBROS Flaschenhalter Fahrradzubehör Fahrrad Leicht Getränkehalter Befestig — variant: Blau",
+    "page": "https://rockbrosbike.de/en/products/rockbros-flaschenhalter-fahrradzubehor-fahrrad-leicht-getrankehalter-befestig",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0568/8521/5266/files/rockbros-flaschenhalter-fahrradzubehor-fahrrad-leicht-getrankehalter-befestig-52678301647193.jpg?v=1724925136",
+    "label": "ROCKBROS Flaschenhalter Fahrradzubehör Fahrrad Leicht Getränkehalter Befestig — variant: Weiß",
+    "page": "https://rockbrosbike.de/en/products/rockbros-flaschenhalter-fahrradzubehor-fahrrad-leicht-getrankehalter-befestig",
+    "via": "shopify-variant"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-120",
+  "product": "Rockbros Aluminum Bicycle Bottle Cage",
+  "variant": "",
+  "websiteStatus": "created, unpublished (52c91b8f-832d-4091-a4c0-e6ab10ac7c05)",
+  "urls": [
+   "https://rockbrosbike.de/en/products/rockbros-flaschenhalter-fahrradzubehor-fahrrad-leicht-getrankehalter-befestig",
+   "https://sportano.com/p/1019978/bottle-cage-rockbros-31210030001-water-bottle-holder-black"
+  ],
+  "candidates": [
+   {
+    "image": "http://rockbrosbike.de/cdn/shop/files/rockbros-flaschenhalter-fahrradzubehor-fahrrad-leicht-getrankehalter-befestig-52678301647193.jpg?crop=center&height=1200&v=1724925136&width=1200",
+    "label": "ROCKBROS Bottle Cage Bicycle Accessories Bicycle Lightweight Cup Holde",
+    "page": "https://rockbrosbike.de/en/products/rockbros-flaschenhalter-fahrradzubehor-fahrrad-leicht-getrankehalter-befestig",
+    "via": "og:image"
+   },
+   {
+    "error": "HTTP 403",
+    "page": "https://sportano.com/p/1019978/bottle-cage-rockbros-31210030001-water-bottle-holder-black"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-121",
+  "product": "Castelli Fast Feet 2 Shoecover",
+  "variant": "001",
+  "websiteStatus": "created, unpublished (5a988ef1-853d-4f86-bdb9-61775bcd46a7)",
+  "urls": [
+   "https://thebikeaffair.com/products/castelli-fast-feet-2-shoe-covers",
+   "https://www.altitude-sports.com/products/castelli-fast-feet-2-tt-shoecover-mens-llll-cas-4523030",
+   "https://www.all4cycling.com/en/products/copriscarpe-castelli-fast-feet-2-nero"
+  ],
+  "candidates": [
+   {
+    "image": "http://www.thebikeaffair.com/cdn/shop/files/castelli-fast-feet-2-shoe-covers-the-bike-affair-361847.jpg?crop=center&height=1200&v=1732780131&width=1200",
+    "label": "Castelli Fast Feet 2 Shoe Covers | The Bike Affair",
+    "page": "https://thebikeaffair.com/products/castelli-fast-feet-2-shoe-covers",
+    "via": "og:image"
+   },
+   {
+    "error": "no og:image",
+    "page": "https://www.altitude-sports.com/products/castelli-fast-feet-2-tt-shoecover-mens-llll-cas-4523030"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://www.all4cycling.com/en/products/copriscarpe-castelli-fast-feet-2-nero",
+    "retry": "ok"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0532/7139/6534/products/copriscarpe-Castelli-Fast-Feet-2-nero.jpg?v=1674733367",
+    "label": "Copriscarpe Castelli Fast Feet 2 - Nero — variant: S / Nero",
+    "page": "https://www.all4cycling.com/en/products/copriscarpe-castelli-fast-feet-2-nero",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0532/7139/6534/products/copriscarpe-Castelli-Fast-Feet-2-nero.jpg?v=1674733367",
+    "label": "Copriscarpe Castelli Fast Feet 2 - Nero — variant: M / Nero",
+    "page": "https://www.all4cycling.com/en/products/copriscarpe-castelli-fast-feet-2-nero",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0532/7139/6534/products/copriscarpe-Castelli-Fast-Feet-2-nero.jpg?v=1674733367",
+    "label": "Copriscarpe Castelli Fast Feet 2 - Nero — variant: L / Nero",
+    "page": "https://www.all4cycling.com/en/products/copriscarpe-castelli-fast-feet-2-nero",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0532/7139/6534/products/copriscarpe-Castelli-Fast-Feet-2-nero.jpg?v=1674733367",
+    "label": "Copriscarpe Castelli Fast Feet 2 - Nero — variant: XL / Nero",
+    "page": "https://www.all4cycling.com/en/products/copriscarpe-castelli-fast-feet-2-nero",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0532/7139/6534/products/copriscarpe-Castelli-Fast-Feet-2-nero.jpg?v=1674733367",
+    "label": "Copriscarpe Castelli Fast Feet 2 - Nero — variant: XXL / Nero",
+    "page": "https://www.all4cycling.com/en/products/copriscarpe-castelli-fast-feet-2-nero",
+    "via": "shopify-variant"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-122",
+  "product": "Castelli Summer Skullcap",
+  "variant": "001",
+  "websiteStatus": "created, unpublished (3dbdf7d8-0535-4fda-bcb6-c64381ad368a)",
+  "urls": [
+   "https://www.castelli-cycling.com/NL/en/Men/Cycling/Accessories/Headwear/SUMMER-SKULLCAP/p/4516043_001",
+   "https://shop.thebikeaffair.com/collections/apparel/products/castelli-summer-skullcap",
+   "https://Excelsports.com/castelli-summer-skullcap"
+  ],
+  "candidates": [
+   {
+    "error": "HTTP 404",
+    "page": "https://www.castelli-cycling.com/NL/en/Men/Cycling/Accessories/Headwear/SUMMER-SKULLCAP/p/4516043_001"
+   },
+   {
+    "image": "http://www.thebikeaffair.com/cdn/shop/products/castelli-summer-skullcap-the-bike-affair-342243.jpg?crop=center&height=1200&v=1710592091&width=1200",
+    "label": "Castelli Summer Skullcap | The Bike Affair",
+    "page": "https://shop.thebikeaffair.com/collections/apparel/products/castelli-summer-skullcap",
+    "via": "og:image"
+   },
+   {
+    "error": "no og:image",
+    "page": "https://Excelsports.com/castelli-summer-skullcap"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-123",
+  "product": "Castelli Fast Feet TT Shoecover",
+  "variant": "",
+  "websiteStatus": "created, unpublished (4b55cac8-fdaa-4db2-adb5-8b5ca3647317)",
+  "urls": [
+   "https://www.altitude-sports.com/p/castelli-fast-feet-tt-shoecover-cas-4519031",
+   "https://rouleurcycles.co.nz/products/castelli-fast-feet-tt-shoecover-1"
+  ],
+  "candidates": [
+   {
+    "error": "no og:image",
+    "page": "https://www.altitude-sports.com/p/castelli-fast-feet-tt-shoecover-cas-4519031"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://rouleurcycles.co.nz/products/castelli-fast-feet-tt-shoecover-1",
+    "retry": "HTTP 404"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-126",
+  "product": "Elite Fly MACX Champion Fuel Water Bottle",
+  "variant": "",
+  "websiteStatus": "created, unpublished (4a42402b-31c5-4756-ac34-86deeccb68fe)",
+  "urls": [
+   "https://www.sigmasports.com/item/Amacx/Elite-Fly-Bottle-750-ml/131X4"
+  ],
+  "candidates": [
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0956/0827/5290/files/Amacx-Amacx-Elite-Fly-Bottle-Blue-White_448183f8-4e33-4bae-b18e-d80f5d53c15c.jpg?v=1789743676",
+    "label": "Amacx Amacx Elite Fly Bottle | Sigma Sports",
+    "page": "https://www.sigmasports.com/item/Amacx/Elite-Fly-Bottle-750-ml/131X4",
+    "via": "og:image"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-127",
+  "product": "Elite Fly Team 2025 Bottle 550 ml - Groupama-FDJ",
+  "variant": "",
+  "websiteStatus": "created, unpublished (617358a1-14b8-4217-812f-c4bfa3ff4162)",
+  "urls": [
+   "https://api.elite-it.com/assets/documents/Schede-tecniche/FLY-TEAM_2025_EN.pdf",
+   "https://checkout.topeak.com/products/fly-groupama-fdj-550-ml-16041449",
+   "https://ciclimattio.com/en/p/elite/fly-teams-2025-bottle-groupama-fdj-550ml",
+   "https://www.bike24.com/p2985917.html"
+  ],
+  "candidates": [
+   {
+    "error": "no og:image",
+    "page": "https://api.elite-it.com/assets/documents/Schede-tecniche/FLY-TEAM_2025_EN.pdf"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://checkout.topeak.com/products/fly-groupama-fdj-550-ml-16041449",
+    "retry": "ok"
+   },
+   {
+    "error": "no og:image",
+    "page": "https://ciclimattio.com/en/p/elite/fly-teams-2025-bottle-groupama-fdj-550ml"
+   },
+   {
+    "error": "no og:image",
+    "page": "https://www.bike24.com/p2985917.html"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0628/3609/files/1_c0f2059a-c816-40d1-b17c-99ac68da33e0.jpg?v=1770325581",
+    "label": "FLY GROUPAMA-FDJ 550 ml (016041449) (product gallery)",
+    "page": "https://checkout.topeak.com/products/fly-groupama-fdj-550-ml-16041449",
+    "via": "shopify-gallery"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-128",
+  "product": "Elite Fly Alpecin Deceuninck Water Bottle",
+  "variant": "",
+  "websiteStatus": "created, unpublished (16130652-0504-4617-8be1-1af83521582e)",
+  "urls": [
+   "https://www.bike24.com/p21027925.html",
+   "https://www.pushys.com.au/elite-fly-team-bottle-alpecin-deceuninck-550-ml/"
+  ],
+  "candidates": [
+   {
+    "error": "no og:image",
+    "page": "https://www.bike24.com/p21027925.html"
+   },
+   {
+    "error": "HTTP 404",
+    "page": "https://www.pushys.com.au/elite-fly-team-bottle-alpecin-deceuninck-550-ml/"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-129",
+  "product": "Elite Fly Tour de France Polka Dot Water Bottle",
+  "variant": "",
+  "websiteStatus": "created, unpublished (abdc9589-7b1a-44d1-8cd7-cfb8c682e1b6)",
+  "urls": [
+   "https://www.elite-it.com/en/water-bottles/special-edition/fly-tour-de-france",
+   "https://checkout.topeak.com/products/fly-tour-de-france-red-polka-dot-550-ml-016041265"
+  ],
+  "candidates": [
+   {
+    "image": "https://api.elite-it.com/assets/general/016041856_2026-05-14-095402_agbi.jpg",
+    "label": "Fly Tour de France, Elite’s official Tour de France bottle - Special Edition",
+    "page": "https://www.elite-it.com/en/water-bottles/special-edition/fly-tour-de-france",
+    "via": "og:image"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://checkout.topeak.com/products/fly-tour-de-france-red-polka-dot-550-ml-016041265",
+    "retry": "ok"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0628/3609/files/thumbnail_image_016041265_Fly_550ml_Tour_de_France_red_polka_dot_2024_380.jpg?v=1770313046",
+    "label": "Fly 550ml - Tour de France - Red Polka Dot (2024) (product gallery)",
+    "page": "https://checkout.topeak.com/products/fly-tour-de-france-red-polka-dot-550-ml-016041265",
+    "via": "shopify-gallery"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-130",
+  "product": "Elite Fly Bahrain Victorious Water Bottle",
+  "variant": "",
+  "websiteStatus": "created, unpublished (a601b47d-897b-4b4e-a169-c15606682cd5)",
+  "urls": [
+   "https://www.elite-it.com/en/water-bottles/sport/fly-team",
+   "https://www.tudetic.com/biketic/gb/bicycle-bit/490624-elite-semicarenado-rally-elite-fly-team-bahrein-victorius-2024-elite-fly-team-bahrein-victorius-2024-724635-8020775044346.html"
+  ],
+  "candidates": [
+   {
+    "image": "https://api.elite-it.com/assets/general/016041452.jpg",
+    "label": "Fly Team, Elite’s sports bottle - Sport",
+    "page": "https://www.elite-it.com/en/water-bottles/sport/fly-team",
+    "via": "og:image"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://www.tudetic.com/biketic/gb/bicycle-bit/490624-elite-semicarenado-rally-elite-fly-team-bahrein-victorius-2024-elite-fly-team-bahrein-victorius-2024-724635-8020775044346.html"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-132",
+  "product": "Zéfal Trekking 700 Bottle – Blue (ref. 142B)",
+  "variant": "Blue",
+  "websiteStatus": "created, unpublished (ef390a6c-3999-487a-aaef-97d89e390def)",
+  "urls": [
+   "https://www.zefal.com/en/accueil/205-trekking-700.html",
+   "https://bumsonthesaddle.com/products/zefal-trekking-700ml-bottle",
+   "https://www.johnatkinscycles.co.uk/product/25149/zefal-trekking-700-travel-bottle/"
+  ],
+  "candidates": [
+   {
+    "error": "no og:image",
+    "page": "https://www.zefal.com/en/accueil/205-trekking-700.html"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://bumsonthesaddle.com/products/zefal-trekking-700ml-bottle",
+    "retry": "HTTP 404"
+   },
+   {
+    "image": "https://www.johnatkinscycles.co.uk/content/products/zefal-trekking-700-travel-bottle_25149.jpg",
+    "label": "Zefal Trekking 700 Travel Bottle",
+    "page": "https://www.johnatkinscycles.co.uk/product/25149/zefal-trekking-700-travel-bottle/",
+    "via": "og:image"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-133",
+  "product": "CamelBak Podium Chill 21oz Bike Bottle",
+  "variant": "1874",
+  "websiteStatus": "created, unpublished (e9f983e7-7770-4458-ba2e-716016d4e1a9)",
+  "urls": [
+   "https://camelbak.com/product/podium-chill-21oz,-fiery-red/white/CB-1874605062.html",
+   "https://www.thebikeaffair.com/products/camelbak-podium-chill-21oz-bottle",
+   "https://www.wheelandsprocket.com/product/camelbak-podium-chill-21oz-water-bottle-539204-1.htm"
+  ],
+  "candidates": [
+   {
+    "error": "no og:image",
+    "page": "https://camelbak.com/product/podium-chill-21oz,-fiery-red/white/CB-1874605062.html"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://www.thebikeaffair.com/products/camelbak-podium-chill-21oz-bottle",
+    "retry": "HTTP 404"
+   },
+   {
+    "error": "HTTP fail",
+    "page": "https://www.wheelandsprocket.com/product/camelbak-podium-chill-21oz-water-bottle-539204-1.htm"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-134",
+  "product": "CamelBak Podium Chill 21oz Bike Bottle",
+  "variant": "Teal",
+  "websiteStatus": "created, unpublished (dca278fc-0123-4825-9eb2-19d87ca7f461)",
+  "urls": [
+   "https://poshace.com/buy-camelbak-podium-chill-21oz-insulated-bike-water-bottle-easy-squeeze-fits-most-cages-teal-dot.html",
+   "https://www.wheelandsprocket.com/product/camelbak-podium-chill-21oz-water-bottle-539204-1.htm",
+   "https://www.gearx.com/products/camelbak-podium-chill-21oz-dg2kz-mercury-teal"
+  ],
+  "candidates": [
+   {
+    "error": "HTTP 404",
+    "page": "https://poshace.com/buy-camelbak-podium-chill-21oz-insulated-bike-water-bottle-easy-squeeze-fits-most-cages-teal-dot.html"
+   },
+   {
+    "error": "HTTP fail",
+    "page": "https://www.wheelandsprocket.com/product/camelbak-podium-chill-21oz-water-bottle-539204-1.htm"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://www.gearx.com/products/camelbak-podium-chill-21oz-dg2kz-mercury-teal",
+    "retry": "ok"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0678/6138/1276/files/image_16_780ce45f-8f9b-45d2-95b9-8a8a35c826ff.webp?v=1777302591",
+    "label": "Camelbak - Podium Chill 3.0 21oz - Mercury Teal (product gallery)",
+    "page": "https://www.gearx.com/products/camelbak-podium-chill-21oz-dg2kz-mercury-teal",
+    "via": "shopify-gallery"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0678/6138/1276/files/image_17_b64c8b77-f63c-4ac1-821b-14cdebc14e54.webp?v=1777302591",
+    "label": "Camelbak - Podium Chill 3.0 21oz - Mercury Teal (product gallery)",
+    "page": "https://www.gearx.com/products/camelbak-podium-chill-21oz-dg2kz-mercury-teal",
+    "via": "shopify-gallery"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0678/6138/1276/files/image_19_0e55d57c-8384-444c-8e21-3f576ffff43c.webp?v=1777302592",
+    "label": "Camelbak - Podium Chill 3.0 21oz - Mercury Teal (product gallery)",
+    "page": "https://www.gearx.com/products/camelbak-podium-chill-21oz-dg2kz-mercury-teal",
+    "via": "shopify-gallery"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-135",
+  "product": "CamelBak Podium Chill 21oz Bike Bottle",
+  "variant": "Grey",
+  "websiteStatus": "created, unpublished (da427f05-cec4-4f3d-b63f-53449c0cb950)",
+  "urls": [
+   "https://www.wheelandsprocket.com/product/camelbak-podium-chill-21oz-water-bottle-539204-1.htm"
+  ],
+  "candidates": [
+   {
+    "error": "HTTP fail",
+    "page": "https://www.wheelandsprocket.com/product/camelbak-podium-chill-21oz-water-bottle-539204-1.htm"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-136",
+  "product": "CamelBak Podium 21oz Bike Bottle",
+  "variant": "",
+  "websiteStatus": "created, unpublished (244bc4d0-64c1-4130-a12a-7d7c14e278a2)",
+  "urls": [
+   "https://cambriabike.com/products/camelbak-podium-water-bottle-21oz-mercury-deep-sea",
+   "https://www.probikesupply.com/products/camelbak-podium-bottle-mercury-deep-sea-21oz"
+  ],
+  "candidates": [
+   {
+    "error": "HTTP 429",
+    "page": "https://cambriabike.com/products/camelbak-podium-water-bottle-21oz-mercury-deep-sea",
+    "retry": "ok"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://www.probikesupply.com/products/camelbak-podium-bottle-mercury-deep-sea-21oz",
+    "retry": "ok"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0032/9023/4992/files/38117_F49_1.webp?v=1771930483",
+    "label": "Camelbak Podium Water Bottle - 21oz - Mercury Deep Sea — variant: Mercury Deep Sea",
+    "page": "https://cambriabike.com/products/camelbak-podium-water-bottle-21oz-mercury-deep-sea",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0892/2046/files/18d629d691858fa7646aa2b6be17be23900000f6.jpg?v=1775099080",
+    "label": "Camelbak Podium Bottle Mercury Deep Sea 21oz — variant: Default Title",
+    "page": "https://www.probikesupply.com/products/camelbak-podium-bottle-mercury-deep-sea-21oz",
+    "via": "shopify-variant"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-137",
+  "product": "Trek Star Print Team Water Bottle",
+  "variant": "Stars",
+  "websiteStatus": "created, unpublished (39939793-c0ae-4255-a1de-dfe5d4cc25c1)",
+  "urls": [
+   "https://www.trekbikes.com/in/en_IN/search/?text=Elite%20Recycled%20Water%20Bottle%20Cage",
+   "https://www.trekbikes.com/in/en_IN/equipment/bike-accessories/bike-water-bottles-cages/bike-water-bottles/trek-voda-ice-828-ml-water-bottle/p/45034/",
+   "https://www.wheelworx.ie/product/105249522/trek-flag-water-bottle/option/"
+  ],
+  "candidates": [
+   {
+    "error": "no og:image",
+    "page": "https://www.trekbikes.com/in/en_IN/search/?text=Elite%20Recycled%20Water%20Bottle%20Cage"
+   },
+   {
+    "image": "https://media.trekbikes.com/image/upload/w_1200/TrekVodaIce28ozWaterBottle-45034-D-Primary",
+    "label": "Trek Voda Ice 828 ml Water Bottle - Trek Bikes (IN)",
+    "page": "https://www.trekbikes.com/in/en_IN/equipment/bike-accessories/bike-water-bottles-cages/bike-water-bottles/trek-voda-ice-828-ml-water-bottle/p/45034/",
+    "via": "og:image"
+   },
+   {
+    "image": "https://www.wheelworx.ie/content/products/trek-fly-550ml-water-bottle_105249522.jpg",
+    "label": "Trek Flag Water Bottle",
+    "page": "https://www.wheelworx.ie/product/105249522/trek-flag-water-bottle/option/",
+    "via": "og:image"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-138",
+  "product": "Trek Voda Ice Team Water Bottle",
+  "variant": "",
+  "websiteStatus": "created, unpublished (1b38c641-4baf-4fa4-9cf3-52d3052f52f8)",
+  "urls": [
+   "https://www.trekbikes.com/in/en_IN/equipment/bike-accessories/bike-water-bottles-cages/bike-water-bottles/trek-voda-ice-828-ml-water-bottle/p/45034/",
+   "https://trekbikesflorida.com/products/bottle-trek-voda-ice-28oz-stars-and-stripes-blue-red",
+   "https://www.bikemart.com/products/trek-voda-ice-28oz-stars-and-stripes-blue-red-bottle"
+  ],
+  "candidates": [
+   {
+    "image": "https://media.trekbikes.com/image/upload/w_1200/TrekVodaIce28ozWaterBottle-45034-D-Primary",
+    "label": "Trek Voda Ice 828 ml Water Bottle - Trek Bikes (IN)",
+    "page": "https://www.trekbikes.com/in/en_IN/equipment/bike-accessories/bike-water-bottles-cages/bike-water-bottles/trek-voda-ice-828-ml-water-bottle/p/45034/",
+    "via": "og:image"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://trekbikesflorida.com/products/bottle-trek-voda-ice-28oz-stars-and-stripes-blue-red",
+    "retry": "ok"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://www.bikemart.com/products/trek-voda-ice-28oz-stars-and-stripes-blue-red-bottle",
+    "retry": "ok"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0735/9194/7461/files/TrekVodaIce28ozWaterBottle-45034-A-Primary.jpg?v=1760639865",
+    "label": "Trek Voda Ice 28oz Stars and Stripes Blue/Red Bottle — variant: Default Title",
+    "page": "https://trekbikesflorida.com/products/bottle-trek-voda-ice-28oz-stars-and-stripes-blue-red",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0705/8928/4605/files/TrekVodaIce28ozWaterBottle-45034-A-Primary.jpg?v=1762281466",
+    "label": "Trek Voda Ice 28oz Stars and Stripes Blue/Red Bottle — variant: Default Title",
+    "page": "https://www.bikemart.com/products/trek-voda-ice-28oz-stars-and-stripes-blue-red-bottle",
+    "via": "shopify-variant"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-140",
+  "product": "Elite Fly Giro d'Italia Water Bottle",
+  "variant": "",
+  "websiteStatus": "created, unpublished (dd74136a-250f-4acd-a3d7-c8465522df79)",
+  "urls": [
+   "https://www.elite-it.com/en/water-bottles/special-edition/fly-giro",
+   "https://sportano.com/p/407090/elite-fly-giro-d-italia-2024-bicycle-bottle-550-ml-pink"
+  ],
+  "candidates": [
+   {
+    "image": "https://api.elite-it.com/assets/general/016041854.jpg",
+    "label": "Elite’s Fly Giro, the official bottle of the Giro d’Italia - Special Edition",
+    "page": "https://www.elite-it.com/en/water-bottles/special-edition/fly-giro",
+    "via": "og:image"
+   },
+   {
+    "error": "HTTP 403",
+    "page": "https://sportano.com/p/407090/elite-fly-giro-d-italia-2024-bicycle-bottle-550-ml-pink"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-141",
+  "product": "Elite Fly Team 2025 Bottle 550 ml - Jayco AlUla",
+  "variant": "",
+  "websiteStatus": "created, unpublished (3829f3a9-1b81-4ca4-b789-b9affb0190e1)",
+  "urls": [
+   "https://api.elite-it.com/assets/documents/Schede-tecniche/FLY-TEAM_2025_EN.pdf",
+   "https://checkout.topeak.com/products/fly-team-jayco-alula-550-ml-16041479",
+   "https://www.cooksoncycles.co.uk/product/106103132/elite-fly-2025/option/"
+  ],
+  "candidates": [
+   {
+    "error": "no og:image",
+    "page": "https://api.elite-it.com/assets/documents/Schede-tecniche/FLY-TEAM_2025_EN.pdf"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://checkout.topeak.com/products/fly-team-jayco-alula-550-ml-16041479",
+    "retry": "ok"
+   },
+   {
+    "image": "https://www.cooksoncycles.co.uk/content/products/elite-fly-2025-550-ml_106103132.jpg",
+    "label": "Elite Fly 2025",
+    "page": "https://www.cooksoncycles.co.uk/product/106103132/elite-fly-2025/option/",
+    "via": "og:image"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0628/3609/files/5a697ba5-0a3f-4d24-ac40-1193a369e83b_426c61b5-38e3-4392-ba2c-20b735a5404b.jpg?v=1770321965",
+    "label": "FLY TEAM JAYCO ALULA 550 ml (016041479) (product gallery)",
+    "page": "https://checkout.topeak.com/products/fly-team-jayco-alula-550-ml-16041479",
+    "via": "shopify-gallery"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-142",
+  "product": "Elite Fly Tudor Pro Cycling Team Water Bottle",
+  "variant": "",
+  "websiteStatus": "created, unpublished (6bb75d24-365e-4dfd-a1f6-d9297059534d)",
+  "urls": [
+   "https://www.elite-it.com/en/water-bottles/sport/fly-team",
+   "https://www.bike-components.de/en/Elite/Fly-Teams-2026-Drink-Bottle-550ml-p295371/?o=1001055800-tudor-550-ml",
+   "https://www.bike-components.de/en/Elite/Fly-Teams-2026-Drink-Bottle-550ml-p295371/"
+  ],
+  "candidates": [
+   {
+    "image": "https://api.elite-it.com/assets/general/016041452.jpg",
+    "label": "Fly Team, Elite’s sports bottle - Sport",
+    "page": "https://www.elite-it.com/en/water-bottles/sport/fly-team",
+    "via": "og:image"
+   },
+   {
+    "image": "https://www.bike-components.de/assets/p/i/1280x960/4605574ed765456f.jpg",
+    "label": "Elite Fly Teams 2026 Drink Bottle 550ml",
+    "page": "https://www.bike-components.de/en/Elite/Fly-Teams-2026-Drink-Bottle-550ml-p295371/?o=1001055800-tudor-550-ml",
+    "via": "og:image"
+   },
+   {
+    "image": "https://www.bike-components.de/assets/p/i/1280x960/4605574ed765456f.jpg",
+    "label": "Elite Fly Teams 2026 Drink Bottle 550ml",
+    "page": "https://www.bike-components.de/en/Elite/Fly-Teams-2026-Drink-Bottle-550ml-p295371/",
+    "via": "og:image"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-143",
+  "product": "Elite Fly UAE ADQ Water Bottle",
+  "variant": "",
+  "websiteStatus": "created, unpublished (1ab8c474-f3f7-45d9-8802-469b23c5f4cd)",
+  "urls": [
+   "https://www.elite-it.com/en/water-bottles/sport/fly-team",
+   "https://hollandbikeshop.com/en-gb/water-bottles-accessories/water-bottles/elite-fly-team-2026-uae-team-adq-water-bottle-550ml-926243/"
+  ],
+  "candidates": [
+   {
+    "image": "https://api.elite-it.com/assets/general/016041452.jpg",
+    "label": "Fly Team, Elite’s sports bottle - Sport",
+    "page": "https://www.elite-it.com/en/water-bottles/sport/fly-team",
+    "via": "og:image"
+   },
+   {
+    "error": "HTTP 403",
+    "page": "https://hollandbikeshop.com/en-gb/water-bottles-accessories/water-bottles/elite-fly-team-2026-uae-team-adq-water-bottle-550ml-926243/"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-144",
+  "product": "Elite Fly Team DSM-Firmenich PostNL",
+  "variant": "",
+  "websiteStatus": "created, unpublished (f6c68acd-e315-40dc-8771-082937120405)",
+  "urls": [
+   "https://checkout.topeak.com/products/fly-team-picnic-postnl-550-ml-16041497"
+  ],
+  "candidates": [
+   {
+    "error": "HTTP 429",
+    "page": "https://checkout.topeak.com/products/fly-team-picnic-postnl-550-ml-16041497",
+    "retry": "ok"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0628/3609/files/6298023d5b5871bf0f4599e2b4caf1e8.jpg?v=1770320938",
+    "label": "FLY TEAM PICNIC POSTNL 550 ml (016041497) (product gallery)",
+    "page": "https://checkout.topeak.com/products/fly-team-picnic-postnl-550-ml-16041497",
+    "via": "shopify-gallery"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-145",
+  "product": "Elite Fly Vuelta España Water Bottle",
+  "variant": "Black",
+  "websiteStatus": "created, unpublished (4fe1ff71-0b18-4e68-b051-19c2be9c69fb)",
+  "urls": [
+   "https://www.elite-it.com/en/water-bottles/special-edition/fly-la-vuelta",
+   "https://www.ibkbike.com/water-bottle-elite-fly-vuelta-espana-map-550ml/p"
+  ],
+  "candidates": [
+   {
+    "image": "https://api.elite-it.com/assets/general/016041861.jpg",
+    "label": "Fly La Vuelta, Elite’s official Vuelta bottle - Special Edition",
+    "page": "https://www.elite-it.com/en/water-bottles/special-edition/fly-la-vuelta",
+    "via": "og:image"
+   },
+   {
+    "error": "HTTP 404",
+    "page": "https://www.ibkbike.com/water-bottle-elite-fly-vuelta-espana-map-550ml/p"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-146",
+  "product": "Alligator Brake Shoes Road Block Cartridge",
+  "variant": "",
+  "websiteStatus": "created, unpublished (32cd95ff-7ae4-4d76-bbc9-8ae42f58279f)",
+  "urls": [
+   "https://bumsonthesaddle.com/products/alligator-rd-300uica-diy-carbon-shimano-rim-brake-pads",
+   "https://www.cyclingboutique.in/products/alligator-rim-brake-pads-road-block-cartridge-for-carbon-rim-55mm",
+   "https://thebikeaffair.com/products/alligator-road-block-cartridge-for-carbon-rim-55mm-brake-shoes",
+   "https://www.cobbledclimbs.com/products/brake-shoe-replacement-for-carbon-rim-1"
+  ],
+  "candidates": [
+   {
+    "error": "HTTP 429",
+    "page": "https://bumsonthesaddle.com/products/alligator-rd-300uica-diy-carbon-shimano-rim-brake-pads",
+    "retry": "HTTP 404"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://www.cyclingboutique.in/products/alligator-rim-brake-pads-road-block-cartridge-for-carbon-rim-55mm",
+    "retry": "ok"
+   },
+   {
+    "image": "http://www.thebikeaffair.com/cdn/shop/products/alligator-road-block-cartridge-for-carbon-rim-55mm-brake-shoes-the-bike-affair-760675.jpg?crop=center&height=1200&v=1710586139&width=1200",
+    "label": "Alligator Road Block (Cartridge) for Carbon Rim | The Bike Affair",
+    "page": "https://thebikeaffair.com/products/alligator-road-block-cartridge-for-carbon-rim-55mm-brake-shoes",
+    "via": "og:image"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://www.cobbledclimbs.com/products/brake-shoe-replacement-for-carbon-rim-1",
+    "retry": "ok"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0304/3177/2811/files/Alligator-Rim-Brake-Pads-Road-Block-Cartridge-for-Carbon-Rim-55mm-RD-300UICA_20-1.jpg?v=1699879258",
+    "label": "Alligator Rim Brake Pads | Road Block (Cartridge), for Carbon Rim 55mm — variant: Brown / 20 Pairs",
+    "page": "https://www.cyclingboutique.in/products/alligator-rim-brake-pads-road-block-cartridge-for-carbon-rim-55mm",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0304/3177/2811/files/Alligator-Rim-Brake-Pads-Road-Block-Cartridge-for-Carbon-Rim-55mm-RD-300UICA_20.jpg?v=1699879258",
+    "label": "Alligator Rim Brake Pads | Road Block (Cartridge), for Carbon Rim 55mm — variant: Brown / 1 Pair",
+    "page": "https://www.cyclingboutique.in/products/alligator-rim-brake-pads-road-block-cartridge-for-carbon-rim-55mm",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0401/9958/5953/products/28_d842e2f0-b6cb-45f1-ba23-6d025965051f.png?v=1769309974",
+    "label": "Brake Shoe Replacement for Carbon RIM — variant: Shimano 55mm",
+    "page": "https://www.cobbledclimbs.com/products/brake-shoe-replacement-for-carbon-rim-1",
+    "via": "shopify-variant"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-147",
+  "product": "Alligator Brake Shoes Road 50mm",
+  "variant": "322 DIY",
+  "websiteStatus": "created, unpublished (cfbf9cc0-b4b9-4528-b3c0-55dccfac2251)",
+  "urls": [
+   "https://bumsonthesaddle.com/products/alligator-rd-322-diy-road-reliable-rubber-rim-brake-pads",
+   "https://thebikeaffair.com/products/alligator-rd-322-diy-road-brake-shoes",
+   "https://www.cobbledclimbs.com/products/rd-322-diy-road-brake-shoes-1"
+  ],
+  "candidates": [
+   {
+    "error": "HTTP 429",
+    "page": "https://bumsonthesaddle.com/products/alligator-rd-322-diy-road-reliable-rubber-rim-brake-pads",
+    "retry": "ok"
+   },
+   {
+    "image": "http://www.thebikeaffair.com/cdn/shop/files/alligator-rd-322-diy-road-brake-shoes-the-bike-affair-528664.jpg?crop=center&height=1200&v=1730280080&width=1200",
+    "label": "Alligator RD-322 DIY Road Brake Shoes | The Bike Affair",
+    "page": "https://thebikeaffair.com/products/alligator-rd-322-diy-road-brake-shoes",
+    "via": "og:image"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://www.cobbledclimbs.com/products/rd-322-diy-road-brake-shoes-1",
+    "retry": "ok"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0716/7793/products/alligator-rd-322-diy-road-brake-shoes-bumsonthesaddle.jpg?v=1719810816",
+    "label": "Alligator RD-322 DIY Road Reliable Rubber Rim Brake Pads (product gallery)",
+    "page": "https://bumsonthesaddle.com/products/alligator-rd-322-diy-road-reliable-rubber-rim-brake-pads",
+    "via": "shopify-gallery"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0401/9958/5953/products/alligator-road-bike-brake-shoes-rd-322-diy-1000x1000.jpg?v=1769309989",
+    "label": "Rd-322 Diy Road Brake Shoes (product gallery)",
+    "page": "https://www.cobbledclimbs.com/products/rd-322-diy-road-brake-shoes-1",
+    "via": "shopify-gallery"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-148",
+  "product": "Alligator Organic Disc Brake Pads",
+  "variant": "042 DIY",
+  "websiteStatus": "created, unpublished (e4339579-92e6-4c98-bea9-9ccdcf2fd78f)",
+  "urls": [
+   "https://bumsonthesaddle.com/products/alligator-disc-brake-padshk-vx042-diy",
+   "https://www.cyclingboutique.in/collections/all/products/alligator-disc-brake-pads-organic-for-code-r-hk-vx042-diy",
+   "https://thebikeaffair.com/products/alligator-organic-disc-brake-pads-hk-vx042-diy",
+   "https://www.cobbledclimbs.com/products/disc-brake-pads-organic-hk-vx042-diy-1"
+  ],
+  "candidates": [
+   {
+    "error": "HTTP 429",
+    "page": "https://bumsonthesaddle.com/products/alligator-disc-brake-padshk-vx042-diy",
+    "retry": "HTTP 404"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://www.cyclingboutique.in/collections/all/products/alligator-disc-brake-pads-organic-for-code-r-hk-vx042-diy",
+    "retry": "ok"
+   },
+   {
+    "image": "http://www.thebikeaffair.com/cdn/shop/files/alligator-organic-disc-brake-pads-hk-vx042-diy-the-bike-affair-139810.jpg?crop=center&height=1200&v=1730280080&width=1200",
+    "label": "Alligator Organic Disc Brake Pads HK-VX042-DIY+ | The Bike Affair",
+    "page": "https://thebikeaffair.com/products/alligator-organic-disc-brake-pads-hk-vx042-diy",
+    "via": "og:image"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://www.cobbledclimbs.com/products/disc-brake-pads-organic-hk-vx042-diy-1",
+    "retry": "ok"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0304/3177/2811/files/Alligator-Disc-Brake-Pads-Organic-HK-VX042-DIY.jpg?v=1694951297",
+    "label": "Alligator Disc Brake Pads | Organic, for Code R, HK-VX042-DIY+ (product gallery)",
+    "page": "https://www.cyclingboutique.in/collections/all/products/alligator-disc-brake-pads-organic-for-code-r-hk-vx042-diy",
+    "via": "shopify-gallery"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0304/3177/2811/files/Alligator-Disc-Brake-Pads-Organic-HK-VX042-DIY_Pack.jpg?v=1694951297",
+    "label": "Alligator Disc Brake Pads | Organic, for Code R, HK-VX042-DIY+ (product gallery)",
+    "page": "https://www.cyclingboutique.in/collections/all/products/alligator-disc-brake-pads-organic-for-code-r-hk-vx042-diy",
+    "via": "shopify-gallery"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0401/9958/5953/products/alligator-bicycle-disc-brake-pads-hk-vx042-diy-plus-1000x1000.jpg?v=1769309979",
+    "label": "DISC Brake Pads - Organic (hk-vx042-diy) (product gallery)",
+    "page": "https://www.cobbledclimbs.com/products/disc-brake-pads-organic-hk-vx042-diy-1",
+    "via": "shopify-gallery"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-150",
+  "product": "Ashima AD0106 Disc Brake Pads – Organic, Shimano-compatible",
+  "variant": "S",
+  "websiteStatus": "created, unpublished (24cddef2-2b49-4440-810b-b7142bc2b8cf)",
+  "urls": [
+   "http://www.ashima.com.tw/products_detail.php?Key=34",
+   "https://bumsonthesaddle.com/products/ashima-shimano-disc-brake-pad-ad0106",
+   "https://www.thebikeaffair.com/products/ashima-ad0106-shimano-disc-brake-pads"
+  ],
+  "candidates": [
+   {
+    "error": "no og:image",
+    "page": "http://www.ashima.com.tw/products_detail.php?Key=34"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://bumsonthesaddle.com/products/ashima-shimano-disc-brake-pad-ad0106",
+    "retry": "HTTP 404"
+   },
+   {
+    "image": "http://www.thebikeaffair.com/cdn/shop/products/ashima-ad0106-shimano-disc-brake-pads-the-bike-affair-891968.jpg?crop=center&height=1200&v=1710586289&width=1200",
+    "label": "Ashima AD0106 Shimano Disc Brake Pads | The Bike Affair",
+    "page": "https://www.thebikeaffair.com/products/ashima-ad0106-shimano-disc-brake-pads",
+    "via": "og:image"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-154",
+  "product": "Superfeet Orange High-Impact Performance Insole",
+  "variant": "",
+  "websiteStatus": "created, unpublished (012d56f7-7070-4b73-899b-cb24b605b34c)",
+  "urls": [
+   "https://www.superfeet.com/orange",
+   "https://bumsonthesaddle.com/products/superfeet-shoe-insole-orange"
+  ],
+  "candidates": [
+   {
+    "error": "HTTP 429",
+    "page": "https://www.superfeet.com/orange"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://bumsonthesaddle.com/products/superfeet-shoe-insole-orange",
+    "retry": "ok"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0716/7793/files/superfeet-shoe-insole-orange-bumsonthesaddle.webp?v=1719803500",
+    "label": "Superfeet Shoe Insole (Orange) (product gallery)",
+    "page": "https://bumsonthesaddle.com/products/superfeet-shoe-insole-orange",
+    "via": "shopify-gallery"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-010",
+  "product": "Brompton Quad Lock Phone Mount with Universal Adaptor",
+  "variant": "",
+  "websiteStatus": "pending (not created: no price)",
+  "urls": [
+   "https://us.brompton.com/p/590/brompton-phone-mount-with-universal-adaptor",
+   "https://be.brompton.com/p/571/phone-mount-for-t-line-with-adaptor",
+   "https://us.brompton.com/p/1381/quad-lock-phone-mount-for-g-line-with-adaptor",
+   "https://www.cart2india.com/cargo-racks/brompton-quad-lock-phone-mount-secure-handlebar-mount-bikes/00000000004397150015"
+  ],
+  "candidates": [
+   {
+    "image": "https://cdn11.bigcommerce.com/s-y6rxtt0m81/products/590/images/17917/Q102477_3__88123.1770886631.386.513.jpg?c=1",
+    "label": "Quad Lock® Phone Mount for A,C and P Line with Universal Adaptor",
+    "page": "https://us.brompton.com/p/590/brompton-phone-mount-with-universal-adaptor",
+    "via": "og:image"
+   },
+   {
+    "image": "https://cdn11.bigcommerce.com/s-y6rxtt0m81/products/571/images/75670/Q102600_4__63828.1777558865.386.513.jpg?c=1",
+    "label": "Quad Lock® Phone Mount for T &amp; Electric P Line with Universal Adaptor",
+    "page": "https://be.brompton.com/p/571/phone-mount-for-t-line-with-adaptor",
+    "via": "og:image"
+   },
+   {
+    "image": "https://cdn11.bigcommerce.com/s-y6rxtt0m81/products/1381/images/57570/Q103672_1__23552.1770828263.386.513.jpg?c=1",
+    "label": "Quad Lock® Phone Mount for G Line with Universal Adaptor",
+    "page": "https://us.brompton.com/p/1381/quad-lock-phone-mount-for-g-line-with-adaptor",
+    "via": "og:image"
+   },
+   {
+    "image": "https://m.media-amazon.com/images/I/51QbArd9BVL.jpg",
+    "label": "Brompton Quad Lock® Phone Mount – Secure Handlebar Mount Bikes,Brompton,Cargo Racks,Bike Racks &amp; Bags,Cycling,Outdoor Recreation,Sports ",
+    "page": "https://www.cart2india.com/cargo-racks/brompton-quad-lock-phone-mount-secure-handlebar-mount-bikes/00000000004397150015",
+    "via": "og:image"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-013",
+  "product": "Blackburn Click USB Rear Light",
+  "variant": "",
+  "websiteStatus": "pending (not created: no price)",
+  "urls": [
+   "https://www.blackburndesign.com/p/click-usb-rear-bike-light/BB-7074412.html",
+   "https://bumsonthesaddle.com/products/blackburn-click-20-rear-light-black",
+   "https://jaxgoods.com/products/blackburn-click-usb-rear-light",
+   "https://fortnine.ca/en/blackburn-click-usb-rear-light-7074412",
+   "https://gearwest.com/collections/lights/products/blac-click-usb-rear-pdq-blk"
+  ],
+  "candidates": [
+   {
+    "error": "HTTP 404",
+    "page": "https://www.blackburndesign.com/p/click-usb-rear-bike-light/BB-7074412.html"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://bumsonthesaddle.com/products/blackburn-click-20-rear-light-black",
+    "retry": "ok"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://jaxgoods.com/products/blackburn-click-usb-rear-light",
+    "retry": "ok"
+   },
+   {
+    "error": "HTTP 403",
+    "page": "https://fortnine.ca/en/blackburn-click-usb-rear-light-7074412"
+   },
+   {
+    "error": "HTTP 404",
+    "page": "https://gearwest.com/collections/lights/products/blac-click-usb-rear-pdq-blk"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0716/7793/products/blackburn-click-20-rear-light-black-bumsonthesaddle-1.jpg?v=1761552165",
+    "label": "Blackburn Click 20 Rear Light (Black) (product gallery)",
+    "page": "https://bumsonthesaddle.com/products/blackburn-click-20-rear-light-black",
+    "via": "shopify-gallery"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0716/7793/products/blackburn-click-20-rear-light-black-bumsonthesaddle-2.jpg?v=1761552165",
+    "label": "Blackburn Click 20 Rear Light (Black) (product gallery)",
+    "page": "https://bumsonthesaddle.com/products/blackburn-click-20-rear-light-black",
+    "via": "shopify-gallery"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0716/7793/products/blackburn-click-20-rear-light-black-bumsonthesaddle-3.jpg?v=1761552165",
+    "label": "Blackburn Click 20 Rear Light (Black) (product gallery)",
+    "page": "https://bumsonthesaddle.com/products/blackburn-click-20-rear-light-black",
+    "via": "shopify-gallery"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0708/5077/3267/products/bbn-click-usb-rear-light-black-7074421-hero.jpg?v=1686163997",
+    "label": "Click USB Rear Light — variant: Default Title",
+    "page": "https://jaxgoods.com/products/blackburn-click-usb-rear-light",
+    "via": "shopify-variant"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-060",
+  "product": "Selle SMP Bar Tape Grip Gel 2.0",
+  "variant": "White / 3.0mm",
+  "websiteStatus": "pending (not created: no price)",
+  "urls": [
+   "https://sellesmp.com/en/bar-tape-grip-gel-2-0.html",
+   "https://hollandbikeshop.com/en-gb/bicycle-parts-road-bike/handlebar-tape-parts/handlebar-tape/smp-grip-gel-2-0-handlebar-tape-3-0mm-white-767664"
+  ],
+  "candidates": [
+   {
+    "image": "https://www.sellesmp.com/media/catalog/product/cache/db52aec21e33140693874454fbd5dab7/b/a/bar-tape-gel-20-intro.jpg",
+    "label": "Bar&#x20;Tape&#x20;GRIP&#x20;Gel&#x20;2.0",
+    "page": "https://sellesmp.com/en/bar-tape-grip-gel-2-0.html",
+    "via": "og:image"
+   },
+   {
+    "error": "HTTP 403",
+    "page": "https://hollandbikeshop.com/en-gb/bicycle-parts-road-bike/handlebar-tape-parts/handlebar-tape/smp-grip-gel-2-0-handlebar-tape-3-0mm-white-767664"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-073",
+  "product": "Syncros Capilano Urban Memory Foam Saddle",
+  "variant": "Black / M/L (190mm)",
+  "websiteStatus": "pending (not created: no price)",
+  "urls": [
+   "https://www.scott-sports.com/us/en/product/syncros-capilano-urban-memory-foam-saddle",
+   "https://syncros.com/us/en/product/syncros-capilano-urban-memory-foam-saddle",
+   "https://altitude-sports.com/products/scott-syncros-capilano-urban-memory-foam-saddle-llll-sct-288234"
+  ],
+  "candidates": [
+   {
+    "error": "no og:image",
+    "page": "https://www.scott-sports.com/us/en/product/syncros-capilano-urban-memory-foam-saddle"
+   },
+   {
+    "error": "no og:image",
+    "page": "https://syncros.com/us/en/product/syncros-capilano-urban-memory-foam-saddle"
+   },
+   {
+    "error": "no og:image",
+    "page": "https://altitude-sports.com/products/scott-syncros-capilano-urban-memory-foam-saddle-llll-sct-288234"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-074",
+  "product": "Syncros Capilano Urban Gel Saddle",
+  "variant": "Black / S/M Gel",
+  "websiteStatus": "pending (not created: no price)",
+  "urls": [
+   "https://syncros.com/us/en/product/syncros-capilano-urban-gel-saddle",
+   "https://syncros.com/ca/en/product/syncros-capilano-urban-gel-saddle",
+   "https://www.scott-sports.com/in/en/product/syncros-capilano-urban-gel-saddle",
+   "https://www.viladomat.com/en/saddles/126220-1304691-capilano-urban-gel.html",
+   "https://www.mysport.lv/en/syncros-capilano-urban-gel-saddle-black.html"
+  ],
+  "candidates": [
+   {
+    "error": "no og:image",
+    "page": "https://syncros.com/us/en/product/syncros-capilano-urban-gel-saddle"
+   },
+   {
+    "error": "no og:image",
+    "page": "https://syncros.com/ca/en/product/syncros-capilano-urban-gel-saddle"
+   },
+   {
+    "error": "no og:image",
+    "page": "https://www.scott-sports.com/in/en/product/syncros-capilano-urban-gel-saddle"
+   },
+   {
+    "image": "https://viladomat.com/product-placeholder.svg",
+    "label": "SYNCROS Sillín y Tija SYNCROS SILLIN CAPILANO URBAN GEL Hombre",
+    "page": "https://www.viladomat.com/en/saddles/126220-1304691-capilano-urban-gel.html",
+    "via": "og:image"
+   },
+   {
+    "error": "HTTP 403",
+    "page": "https://www.mysport.lv/en/syncros-capilano-urban-gel-saddle-black.html"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-075",
+  "product": "PRO Stealth Offroad Sport Saddle",
+  "variant": "Black/Grey / 142mm CrMo",
+  "websiteStatus": "pending (not created: no price)",
+  "urls": [
+   "https://pro-bikegear.com/products/pro-stealth-offroad",
+   "https://shop.tunecycles.com.au/pro-stealth-offroad-sport-saddle-142mm-black-crmo",
+   "https://www.freewheel.co.uk/pro-stealth-offroad-sport-saddle-cromo-rail-142mm-anatomic-fit-prssa0400",
+   "https://www.performancebike.com/pro-stealth-offroad-sport-saddle-black-142mm-prsa0368/p1535808"
+  ],
+  "candidates": [
+   {
+    "error": "HTTP 429",
+    "page": "https://pro-bikegear.com/products/pro-stealth-offroad",
+    "retry": "ok"
+   },
+   {
+    "image": "https://shop.tunecycles.com.au/assets/na.gif",
+    "label": "PRO Stealth Offroad Sport Saddle | Tune Cycles",
+    "page": "https://shop.tunecycles.com.au/pro-stealth-offroad-sport-saddle-142mm-black-crmo",
+    "via": "og:image"
+   },
+   {
+    "error": "HTTP 403",
+    "page": "https://www.freewheel.co.uk/pro-stealth-offroad-sport-saddle-cromo-rail-142mm-anatomic-fit-prssa0400"
+   },
+   {
+    "image": "https://images.amain.com/images/large/bikes/pro/prsa0368.jpg",
+    "label": "PRO Stealth Offroad Sport Saddle (Black) (142mm)",
+    "page": "https://www.performancebike.com/pro-stealth-offroad-sport-saddle-black-142mm-prsa0368/p1535808",
+    "via": "og:image"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0922/7829/2808/files/prsa0400_stealthoffroadsport_png_3000x3000_001-ns_1d09d6f8-2969-4d4e-9fae-be4d33514e6e.png?v=1781154942",
+    "label": "PRO STEALTH OFFROAD — variant: Sport / 142",
+    "page": "https://pro-bikegear.com/products/pro-stealth-offroad",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0922/7829/2808/files/prsa0400_stealthoffroadsport_png_3000x3000_001-ns_1d09d6f8-2969-4d4e-9fae-be4d33514e6e.png?v=1781154942",
+    "label": "PRO STEALTH OFFROAD — variant: Sport / 152",
+    "page": "https://pro-bikegear.com/products/pro-stealth-offroad",
+    "via": "shopify-variant"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-076",
+  "product": "PRO Sirin Women's Saddle",
+  "variant": "Black / Women's",
+  "websiteStatus": "pending (not created: no price)",
+  "urls": [
+   "https://pro-bikegear.com/products/pro-sirin",
+   "https://www.360cycles.ie/pro-sirin-sport-saddle-womens-cromo-rail-162mm-ana.html",
+   "https://shop.tunecycles.com.au/pro-sirin-sport-womens-saddle-152mm-black-crmo"
+  ],
+  "candidates": [
+   {
+    "error": "HTTP 429",
+    "page": "https://pro-bikegear.com/products/pro-sirin",
+    "retry": "ok"
+   },
+   {
+    "image": "https://cdn.webshopapp.com/shops/219098/files/490572108/pro-pro-sirin-sport-saddle-womens-cromo-rail-162mm.jpg",
+    "label": "Pro Pro Sirin Sport Saddle, Women&#039;s, Cromo Rail, 162mm, Anatomic Fit",
+    "page": "https://www.360cycles.ie/pro-sirin-sport-saddle-womens-cromo-rail-162mm-ana.html",
+    "via": "og:image"
+   },
+   {
+    "error": "HTTP 403",
+    "page": "https://shop.tunecycles.com.au/pro-sirin-sport-womens-saddle-152mm-black-crmo"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0922/7829/2808/files/prsa0380_sirinperformance_png_1500x1500_001_3c9ac4d2-614e-48ac-83a3-48f6b9c3d6bf.png?v=1781175891",
+    "label": "PRO SIRIN — variant: Performance / 152",
+    "page": "https://pro-bikegear.com/products/pro-sirin",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0922/7829/2808/files/prsa0380_sirinperformance_png_1500x1500_001_3c9ac4d2-614e-48ac-83a3-48f6b9c3d6bf.png?v=1781175891",
+    "label": "PRO SIRIN — variant: Performance / 162",
+    "page": "https://pro-bikegear.com/products/pro-sirin",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0922/7829/2808/files/prsa0388_sirinsport__png_3000x3000_001-ns_bd94ec8d-1f41-4d47-aa8c-fdaad7afb077.png?v=1781175737",
+    "label": "PRO SIRIN — variant: Sport / 152",
+    "page": "https://pro-bikegear.com/products/pro-sirin",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0922/7829/2808/files/prsa0388_sirinsport__png_3000x3000_001-ns_bd94ec8d-1f41-4d47-aa8c-fdaad7afb077.png?v=1781175737",
+    "label": "PRO SIRIN — variant: Sport / 162",
+    "page": "https://pro-bikegear.com/products/pro-sirin",
+    "via": "shopify-variant"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-085",
+  "product": "Brooks Cambium C13 Saddle",
+  "variant": "Black / All Weather",
+  "websiteStatus": "pending (not created: no price)",
+  "urls": [
+   "https://www.sjscycles.co.uk/saddles/brooks-c13-cambium-all-weather-saddle-145-mm-black",
+   "https://www.mec.ca/en/product/6046-084/brooks-england-c13-all-weather-saddle-unisex"
+  ],
+  "candidates": [
+   {
+    "error": "no og:image",
+    "page": "https://www.sjscycles.co.uk/saddles/brooks-c13-cambium-all-weather-saddle-145-mm-black"
+   },
+   {
+    "error": "HTTP 403",
+    "page": "https://www.mec.ca/en/product/6046-084/brooks-england-c13-all-weather-saddle-unisex"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-097",
+  "product": "Scotia Elite Tyre (32C)",
+  "variant": "Black / 700x32C Folding",
+  "websiteStatus": "pending (not created: no price)",
+  "urls": [],
+  "candidates": []
+ },
+ {
+  "masterId": "PB-098",
+  "product": "Scotia Elite Tyre (35C)",
+  "variant": "Black / 700x35C Folding",
+  "websiteStatus": "pending (not created: no price)",
+  "urls": [],
+  "candidates": []
+ },
+ {
+  "masterId": "PB-099",
+  "product": "Vittoria Zaffiro Evo Tube Type Tyre (23c)",
+  "variant": "Black / 700x23c Folding",
+  "websiteStatus": "pending (not created: no price)",
+  "urls": [
+   "https://vittoria.com/products/zaffiro-evo",
+   "https://www.performancebike.com/vittoria-zaffiro-evo-v-g2.0-road-tire-black-700c-23mm-11a00938/p1828717",
+   "https://www.decathlon.ch/en/p/mp/vittoria-zaffiro-evo-700-mm-road-tire-tubetype-foldable-graphene/9ea5b7e9-1410-4d07-9005-a509cb3bdab8/c1"
+  ],
+  "candidates": [
+   {
+    "error": "HTTP 429",
+    "page": "https://vittoria.com/products/zaffiro-evo",
+    "retry": "ok"
+   },
+   {
+    "image": "https://images.amain.com/images/large/bikes/vittoria/11a00938.jpg",
+    "label": "Vittoria Zaffiro Evo V G2.0 Road Tire (Black) (700c) (23mm)",
+    "page": "https://www.performancebike.com/vittoria-zaffiro-evo-v-g2.0-road-tire-black-700c-23mm-11a00938/p1828717",
+    "via": "og:image"
+   },
+   {
+    "error": "HTTP 403",
+    "page": "https://www.decathlon.ch/en/p/mp/vittoria-zaffiro-evo-700-mm-road-tire-tubetype-foldable-graphene/9ea5b7e9-1410-4d07-9005-a509cb3bdab8/c1"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0800/0549/7120/files/zaffiro-evo-01.webp?v=1776968574",
+    "label": "Zaffiro EVO — variant: 700x23c / Black",
+    "page": "https://vittoria.com/products/zaffiro-evo",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0800/0549/7120/files/zaffiro-evo-01.webp?v=1776968574",
+    "label": "Zaffiro EVO — variant: 700x25c / Black",
+    "page": "https://vittoria.com/products/zaffiro-evo",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0800/0549/7120/files/zaffiro-evo-02.webp?v=1776968574",
+    "label": "Zaffiro EVO — variant: 700x25c / Tan",
+    "page": "https://vittoria.com/products/zaffiro-evo",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0800/0549/7120/files/zaffiro-evo-01.webp?v=1776968574",
+    "label": "Zaffiro EVO — variant: 700x28c / Black",
+    "page": "https://vittoria.com/products/zaffiro-evo",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0800/0549/7120/files/zaffiro-evo-02.webp?v=1776968574",
+    "label": "Zaffiro EVO — variant: 700x28c / Tan",
+    "page": "https://vittoria.com/products/zaffiro-evo",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0800/0549/7120/files/zaffiro-evo-01.webp?v=1776968574",
+    "label": "Zaffiro EVO — variant: 700x30c / Black",
+    "page": "https://vittoria.com/products/zaffiro-evo",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0800/0549/7120/files/zaffiro-evo-01.webp?v=1776968574",
+    "label": "Zaffiro EVO — variant: 700x32c / Black",
+    "page": "https://vittoria.com/products/zaffiro-evo",
+    "via": "shopify-variant"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-103",
+  "product": "Vittoria Zaffiro Evo Tube Type Tyre (23c Red)",
+  "variant": "Red / 700x23c Folding",
+  "websiteStatus": "pending (not created: no price)",
+  "urls": [
+   "https://vittoria.com/products/zaffiro-evo-home-trainer-tube-type",
+   "https://bouldernordic.com/products/vittoria-zaffiro-evo-home-trainer-tire-700-x-23-clincher-folding-red-1c",
+   "https://velomine.com/products/vittoria-zaffiro-evo-home-trainer-tire-700-x-23-clincher-folding-red-1c"
+  ],
+  "candidates": [
+   {
+    "error": "HTTP 429",
+    "page": "https://vittoria.com/products/zaffiro-evo-home-trainer-tube-type",
+    "retry": "ok"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://bouldernordic.com/products/vittoria-zaffiro-evo-home-trainer-tire-700-x-23-clincher-folding-red-1c",
+    "retry": "ok"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://velomine.com/products/vittoria-zaffiro-evo-home-trainer-tire-700-x-23-clincher-folding-red-1c",
+    "retry": "ok"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0800/0549/7120/files/zaffiro-evo-home-trainer-01.webp?v=1786029682",
+    "label": "Zaffiro EVO Home Trainer Tube-Type (product gallery)",
+    "page": "https://vittoria.com/products/zaffiro-evo-home-trainer-tube-type",
+    "via": "shopify-gallery"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0800/0549/7120/files/zaffiro-evo-home-trainer-02.webp?v=1786029682",
+    "label": "Zaffiro EVO Home Trainer Tube-Type (product gallery)",
+    "page": "https://vittoria.com/products/zaffiro-evo-home-trainer-tube-type",
+    "via": "shopify-gallery"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0718/4203/8043/files/22abd278b7224c7e1467b108216f4df31854652f_a9641a3a-75d3-4423-9bac-955797456239.jpg?v=1777567327",
+    "label": "Vittoria Zaffiro EVO Home Trainer Tire - 700 x 23 Clincher Folding Red 1C — variant: Default Title",
+    "page": "https://bouldernordic.com/products/vittoria-zaffiro-evo-home-trainer-tire-700-x-23-clincher-folding-red-1c",
+    "via": "shopify-variant"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0327/4483/3156/files/TR9752.jpg?v=1773938122",
+    "label": "Vittoria Zaffiro EVO Home Trainer Tire - 700 x 23, Clincher, Folding, Red, 1C (product gallery)",
+    "page": "https://velomine.com/products/vittoria-zaffiro-evo-home-trainer-tire-700-x-23-clincher-folding-red-1c",
+    "via": "shopify-gallery"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-105",
+  "product": "Pirelli P7 Sport Tyre",
+  "variant": "Black / 700x26c Clincher",
+  "websiteStatus": "pending (not created: no price)",
+  "urls": [
+   "https://www.pirelli.com/tyres/en-gb/bike/tyres/catalogue/p7-sport",
+   "https://www.pirelli.com/tyres/en-gb/bike/tyres/type/road-bike/26-622",
+   "https://ivanhoecycles.com.au/products/tyre-700-x-26-pirelli-p7-sport-folding",
+   "https://www.bikeman.com/TR7068.html",
+   "https://www.cahabacycles.com/products/pirelli-p7-sport-tire-700-x-26-clincher-folding-black"
+  ],
+  "candidates": [
+   {
+    "error": "no og:image",
+    "page": "https://www.pirelli.com/tyres/en-gb/bike/tyres/catalogue/p7-sport"
+   },
+   {
+    "error": "no og:image",
+    "page": "https://www.pirelli.com/tyres/en-gb/bike/tyres/type/road-bike/26-622"
+   },
+   {
+    "image": "http://ivanhoecycles.com.au/cdn/shop/files/pirelli-p7-sport-tyre-700c-2.jpg?crop=center&height=1200&v=1767673053&width=1200",
+    "label": "Tyre 700 x 26 Pirelli P7 Sport Folding",
+    "page": "https://ivanhoecycles.com.au/products/tyre-700-x-26-pirelli-p7-sport-folding",
+    "via": "og:image"
+   },
+   {
+    "error": "HTTP 403",
+    "page": "https://www.bikeman.com/TR7068.html"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://www.cahabacycles.com/products/pirelli-p7-sport-tire-700-x-26-clincher-folding-black",
+    "retry": "ok"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0650/0715/7302/files/011869-02_4.jpg?v=1737760886",
+    "label": "Pirelli P7 Sport Tire - 700 x 26 Clincher Folding Black (product gallery)",
+    "page": "https://www.cahabacycles.com/products/pirelli-p7-sport-tire-700-x-26-clincher-folding-black",
+    "via": "shopify-gallery"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-106",
+  "product": "Pirelli P ZERO Velo Tyre",
+  "variant": "Black / 700x28C Clincher",
+  "websiteStatus": "pending (not created: no price)",
+  "urls": [
+   "https://www.pirelli.com/tyres/en-gb/bike/tyres/type/road-bike/26-622",
+   "https://99bikes.com.au/products/pirelli-pzero-velo-folding-tyre-700x28c"
+  ],
+  "candidates": [
+   {
+    "error": "no og:image",
+    "page": "https://www.pirelli.com/tyres/en-gb/bike/tyres/type/road-bike/26-622"
+   },
+   {
+    "error": "HTTP 429",
+    "page": "https://99bikes.com.au/products/pirelli-pzero-velo-folding-tyre-700x28c",
+    "retry": "ok"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0555/9477/8696/files/dasdasdas_1_994fba81-0cbf-4b1d-b09e-c2912e97a93d.jpg?v=1747980342",
+    "label": "Pirelli PZERO Velo Folding Tyre 700X28C (product gallery)",
+    "page": "https://99bikes.com.au/products/pirelli-pzero-velo-folding-tyre-700x28c",
+    "via": "shopify-gallery"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0555/9477/8696/files/asddsadas.jpg?v=1746058973",
+    "label": "Pirelli PZERO Velo Folding Tyre 700X28C (product gallery)",
+    "page": "https://99bikes.com.au/products/pirelli-pzero-velo-folding-tyre-700x28c",
+    "via": "shopify-gallery"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0555/9477/8696/files/sadasfasg.jpg?v=1747980343",
+    "label": "Pirelli PZERO Velo Folding Tyre 700X28C (product gallery)",
+    "page": "https://99bikes.com.au/products/pirelli-pzero-velo-folding-tyre-700x28c",
+    "via": "shopify-gallery"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-111",
+  "product": "Vittoria Zaffiro Pro Home Trainer Tyre",
+  "variant": "Full Red / 700x23c Trainer",
+  "websiteStatus": "pending (not created: no price)",
+  "urls": [
+   "https://vittoria.com/products/zaffiro-pro-home-trainer-tube-type",
+   "https://www.outlandusa.com/p/vittoria-zaffiro-pro-home-trainer-fold-full-red-700x23c"
+  ],
+  "candidates": [
+   {
+    "error": "HTTP 429",
+    "page": "https://vittoria.com/products/zaffiro-pro-home-trainer-tube-type",
+    "retry": "HTTP 404"
+   },
+   {
+    "image": "https://res.cloudinary.com/outlandusa/image/upload/594af385d535e089eabb59e564b9e81c.jpg",
+    "label": "Vittoria Zaffiro Pro Home Trainer Fold - Full Red - 700x23c",
+    "page": "https://www.outlandusa.com/p/vittoria-zaffiro-pro-home-trainer-fold-full-red-700x23c",
+    "via": "og:image"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-112",
+  "product": "Syncros Tailor Cage 3.0 Left Hand Entry",
+  "variant": "6519222",
+  "websiteStatus": "pending (not created: no price)",
+  "urls": [
+   "https://www.scott-sports.com/us/en/product/syncros-tailor-3-0-bottle-cage",
+   "https://syncros.com/be/en/product/syncros-tailor-3-0-bottle-cage",
+   "https://www.scott-sports.com/in/en/product/syncros-tailor-3-0-bottle-cage",
+   "https://www.sportokay.com/hr_de/syncros-tailor-cage-3-0-flaschenhalter.html"
+  ],
+  "candidates": [
+   {
+    "error": "no og:image",
+    "page": "https://www.scott-sports.com/us/en/product/syncros-tailor-3-0-bottle-cage"
+   },
+   {
+    "error": "no og:image",
+    "page": "https://syncros.com/be/en/product/syncros-tailor-3-0-bottle-cage"
+   },
+   {
+    "error": "no og:image",
+    "page": "https://www.scott-sports.com/in/en/product/syncros-tailor-3-0-bottle-cage"
+   },
+   {
+    "error": "HTTP 401",
+    "page": "https://www.sportokay.com/hr_de/syncros-tailor-cage-3-0-flaschenhalter.html"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-114",
+  "product": "Syncros Tailor Cage 3.0 Left Hand Entry",
+  "variant": "0036222",
+  "websiteStatus": "pending (not created: no price)",
+  "urls": [
+   "https://www.scott-sports.com/us/en/product/syncros-tailor-3-0-bottle-cage",
+   "https://syncros.com/be/en/product/syncros-tailor-3-0-bottle-cage",
+   "https://www.sportokay.com/hr_de/syncros-tailor-cage-3-0-flaschenhalter.html"
+  ],
+  "candidates": [
+   {
+    "error": "no og:image",
+    "page": "https://www.scott-sports.com/us/en/product/syncros-tailor-3-0-bottle-cage"
+   },
+   {
+    "error": "no og:image",
+    "page": "https://syncros.com/be/en/product/syncros-tailor-3-0-bottle-cage"
+   },
+   {
+    "error": "HTTP 401",
+    "page": "https://www.sportokay.com/hr_de/syncros-tailor-cage-3-0-flaschenhalter.html"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-118",
+  "product": "Syncros Tailor Cage 3.0 Left Hand Entry",
+  "variant": "0002222",
+  "websiteStatus": "pending (not created: no price)",
+  "urls": [
+   "https://www.scott-sports.com/us/en/product/syncros-tailor-3-0-bottle-cage",
+   "https://syncros.com/be/en/product/syncros-tailor-3-0-bottle-cage",
+   "https://www.sportokay.com/hr_de/syncros-tailor-cage-3-0-flaschenhalter.html"
+  ],
+  "candidates": [
+   {
+    "error": "no og:image",
+    "page": "https://www.scott-sports.com/us/en/product/syncros-tailor-3-0-bottle-cage"
+   },
+   {
+    "error": "no og:image",
+    "page": "https://syncros.com/be/en/product/syncros-tailor-3-0-bottle-cage"
+   },
+   {
+    "error": "HTTP 401",
+    "page": "https://www.sportokay.com/hr_de/syncros-tailor-cage-3-0-flaschenhalter.html"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-119",
+  "product": "Rockbros Saddle Bag Cage",
+  "variant": "",
+  "websiteStatus": "pending (not created: no price)",
+  "urls": [
+   "https://rockbrosbike.us/products/multifunction-saddle-rail-rear-rack",
+   "https://motivs.eu/en/bicycle-bottle-holders/rockbros-31210013001-multifunctional-saddle-bag-stabilizer-bottle-cage-mount-black",
+   "https://www.decathlon.ie/p/1100000013-1467931-multifunctional-saddle-bag-stabilizer-black.html",
+   "https://sportano.com/p/422298/rockbros-seat-bag-stabiliser-handle-31210013001-black"
+  ],
+  "candidates": [
+   {
+    "error": "HTTP 429",
+    "page": "https://rockbrosbike.us/products/multifunction-saddle-rail-rear-rack",
+    "retry": "ok"
+   },
+   {
+    "image": "https://motivs.eu/images/ext/ht/104044.jpg",
+    "label": "Rockbros 31210013001 Saddle Bag Stabilizer",
+    "page": "https://motivs.eu/en/bicycle-bottle-holders/rockbros-31210013001-multifunctional-saddle-bag-stabilizer-bottle-cage-mount-black",
+    "via": "og:image"
+   },
+   {
+    "error": "HTTP 403",
+    "page": "https://www.decathlon.ie/p/1100000013-1467931-multifunctional-saddle-bag-stabilizer-black.html"
+   },
+   {
+    "error": "HTTP 403",
+    "page": "https://sportano.com/p/422298/rockbros-seat-bag-stabiliser-handle-31210013001-black"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0580/9117/5988/files/1-1_1_4e318080-462d-4e39-84c8-7750480dbc4a.webp?v=1768277649",
+    "label": "Multifunction Saddle Rail Rear Rack (product gallery)",
+    "page": "https://rockbrosbike.us/products/multifunction-saddle-rail-rear-rack",
+    "via": "shopify-gallery"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0580/9117/5988/files/sku.png?v=1768277649",
+    "label": "Multifunction Saddle Rail Rear Rack (product gallery)",
+    "page": "https://rockbrosbike.us/products/multifunction-saddle-rail-rear-rack",
+    "via": "shopify-gallery"
+   },
+   {
+    "image": "https://cdn.shopify.com/s/files/1/0580/9117/5988/files/2_cfdb2e0a-7dbd-41da-86d3-0bcdff5609bc.webp?v=1768277649",
+    "label": "Multifunction Saddle Rail Rear Rack (product gallery)",
+    "page": "https://rockbrosbike.us/products/multifunction-saddle-rail-rear-rack",
+    "via": "shopify-gallery"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-155",
+  "product": "Superfeet Blue Everyday Comfort Insole",
+  "variant": "",
+  "websiteStatus": "pending (not created: no price)",
+  "urls": [
+   "https://www.rei.com/product/724381/superfeet-all-purpose-support-medium-arch-blue-insoles",
+   "https://www.golfgalaxy.com/p/superfeet-all-purpose-support-medium-arch-insoles-15sftusprftblnsrtgsa/15sftusprftblnsrtgsa"
+  ],
+  "candidates": [
+   {
+    "error": "HTTP 403",
+    "page": "https://www.rei.com/product/724381/superfeet-all-purpose-support-medium-arch-blue-insoles"
+   },
+   {
+    "error": "HTTP 403",
+    "page": "https://www.golfgalaxy.com/p/superfeet-all-purpose-support-medium-arch-insoles-15sftusprftblnsrtgsa/15sftusprftblnsrtgsa"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-156",
+  "product": "Superfeet Pain Relief Everyday Insoles",
+  "variant": "",
+  "websiteStatus": "pending (not created: no price)",
+  "urls": [
+   "https://www.superfeet.com/shop/insoles/pain-relief"
+  ],
+  "candidates": [
+   {
+    "error": "HTTP 429",
+    "page": "https://www.superfeet.com/shop/insoles/pain-relief"
+   }
+  ]
+ },
+ {
+  "masterId": "PB-157",
+  "product": "Superfeet Yellow Control Power & Performance Insole",
+  "variant": "",
+  "websiteStatus": "pending (not created: no price)",
+  "urls": [],
+  "candidates": []
+ }
+]

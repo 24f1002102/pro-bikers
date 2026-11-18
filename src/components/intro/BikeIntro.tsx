@@ -10,11 +10,12 @@ import {
   createPhotoRiderRenderer,
 } from "@/components/home/brand-story/PhotoRider";
 import { MECHANIC_CHAINRING, MECHANIC_SIZE, MechanicScene, animateMechanic, createMechanicCrankRenderer } from "./MechanicScene";
+import { CrankArt, createCrankPoser } from "./CrankArt";
 
 /**
  * Landing-page intro in a wireframe-hologram style:
  * spinning crank (loader) → a mechanic repairing a bike materialises (crank docks on its chainring) →
- * a scan sweep turns it into the rider, who pedals with the wheels turning → the crank leaves the bike
+ * a sweep turns it into the rider, who pedals with the wheels turning → the crank leaves the bike
  * and "writes" the real Pro-Bikers logo
  * → the logo flies into the header logo's measured position and the overlay unmounts.
  *
@@ -61,9 +62,6 @@ const WRITE_SCALE = 1.32;
 const HOLO = "#8be3ff"; // matches the wireframe line colour of the artwork
 
 const pct = (v: number, of: number) => `${(v / of) * 100}%`;
-
-/** Stroke starts hidden; revealed by tweening strokeDashoffset 1 → 0. */
-const DRAW = { pathLength: 1, style: { strokeDasharray: 1, strokeDashoffset: 1, visibility: "hidden" } } as const;
 
 const shouldPlayIntro = () => {
   if (typeof window === "undefined") return false;
@@ -113,17 +111,14 @@ const BikeIntro = () => {
     const turnMechanicCrank = createMechanicCrankRenderer(exploded);
     const mechanicCrank = q<SVGGElement>("[data-mech='crank']");
     const riderCrank = q<SVGGElement>("[data-intro-rider] [data-pr='crank']");
-    const arms = Array.from(root.querySelectorAll<SVGLineElement>("[data-arm]"));
-    const scanH = q<HTMLDivElement>("[data-scan='h']");
-    const scanV = q<HTMLDivElement>("[data-scan='v']");
+    const poseLoaderCrank = createCrankPoser(crankEl);
 
     // Single source of truth for the crank; rendered every frame.
     const crank = { ...LOADER, angle: -90 };
     const render = () => {
       crankEl.setAttribute("transform", `translate(${crank.x} ${crank.y}) scale(${crank.s} ${crank.s * crank.sy})`);
       ringEl.setAttribute("transform", `rotate(${crank.angle})`);
-      arms[0]?.setAttribute("x2", String(crank.arm));
-      arms[1]?.setAttribute("x2", String(-crank.arm));
+      poseLoaderCrank(crank.angle, crank.arm); // arms resize as the crank docks; pedals stay level
       poseRider(crank.angle); // the rider pedals with the crank; wheels and chain turn with it
       turnMechanicCrank(crank.angle);
     };
@@ -170,30 +165,25 @@ const BikeIntro = () => {
       tl.timeScale(1.2);
 
       // Stage 1 — crank as loader
-      tl.to("[data-crank-draw]", { strokeDashoffset: 0, visibility: "visible", duration: 0.5, ease: "power2.inOut", stagger: 0.05 }, 0)
-        .to("[data-crank-teeth]", { opacity: 1, duration: 0.4 }, 0.15)
+      tl.to("[data-crank-draw]", { strokeDashoffset: 0, visibility: "visible", duration: 0.5, ease: "power2.inOut", stagger: 0.025 }, 0)
 
-        // Stage 2 — the exploded bike materialises behind a rising scan line; the crank docks on its chainring
+        // Stage 2 — the mechanic's bike materialises (wipes in from the bottom); the crank docks on its chainring
         .addLabel("materialise", 1.0)
         .set(exploded, { autoAlpha: 1 }, "materialise")
-        .fromTo(scanH, { top: "98%", autoAlpha: 1 }, { top: "8%", duration: 1.0, ease: "power2.inOut" }, "materialise")
         .to(exploded, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.0, ease: "power2.inOut" }, "materialise")
         // Brief hologram flicker as it locks in
         .to(exploded, { keyframes: { opacity: [1, 0.45, 1, 0.7, 1] }, duration: 0.5, ease: "none" }, "materialise+=0.2")
-        .to(scanH, { autoAlpha: 0, duration: 0.25 }, "materialise+=1.0")
         .to(crank, { ...RING_EXPLODED, duration: 0.9, ease: "power3.inOut" }, "materialise")
         // Docked: hand over to the bike's own (pixel-identical) crank, so the crank belongs to the bike
         // and is wiped away with it — it never detaches and travels between scenes.
         .set(crankEl, { opacity: 0 }, "materialise+=0.9")
         .set(mechanicCrank, { opacity: 1 }, "materialise+=0.9")
 
-        // Stage 3 — a scan sweep assembles the parts into the rider
+        // Stage 3 — the rider wipes in as the mechanic's bike wipes out
         .addLabel("assemble", "materialise+=1.4")
         .set(rider, { autoAlpha: 1 }, "assemble")
-        .fromTo(scanV, { left: "0%", autoAlpha: 1 }, { left: "100%", duration: 1.1, ease: "power2.inOut" }, "assemble")
         .to(rider, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.1, ease: "power2.inOut" }, "assemble")
         .to(exploded, { clipPath: "inset(0% 0% 0% 100%)", scale: 0.97, duration: 1.1, ease: "power2.inOut" }, "assemble")
-        .to(scanV, { autoAlpha: 0, duration: 0.25 }, "assemble+=1.05")
         // (the rider brings its own crank; the hidden loader crank is parked on the rider's chainring)
         .set(crank, { ...RING_RIDER }, "assemble")
 
@@ -202,10 +192,8 @@ const BikeIntro = () => {
         // Hand back from the rider's crank to the identical loader crank in place, which stays to write the logo
         .set(riderCrank, { opacity: 0 }, "dissolve")
         .set(crankEl, { opacity: 1 }, "dissolve")
-        .fromTo(scanH, { top: "4%", autoAlpha: 1 }, { top: "96%", duration: 0.8, ease: "power2.in" }, "dissolve")
         .to(rider, { clipPath: "inset(100% 0% 0% 0%)", duration: 0.8, ease: "power2.in" }, "dissolve")
-        .to("[data-arm]", { opacity: 0, duration: 0.3 }, "dissolve+=0.5")
-        .to(scanH, { autoAlpha: 0, duration: 0.2 }, "dissolve+=0.8")
+        .to("[data-crank] [data-crank-limb]", { opacity: 0, duration: 0.3 }, "dissolve+=0.5")
         .call(() => spin.kill(), undefined, "dissolve+=0.75")
 
         // Stage 5 — the crank rolls across and writes the real logo
@@ -362,21 +350,10 @@ const BikeIntro = () => {
               data-intro-rider=""
               idPrefix="pb-intro-rider"
               crankStroke={(2 * PHOTO_RING_R) / RING_R}
+              detailedCrank
               className="block h-auto w-full overflow-visible"
             />
           </div>
-
-          {/* Scan lines */}
-          <div
-            data-scan="h"
-            className="absolute inset-x-[6%] h-px"
-            style={{ background: HOLO, boxShadow: `0 0 12px 2px ${HOLO}88`, visibility: "hidden" }}
-          />
-          <div
-            data-scan="v"
-            className="absolute inset-y-[8%] w-px"
-            style={{ background: HOLO, boxShadow: `0 0 12px 2px ${HOLO}88`, visibility: "hidden" }}
-          />
 
           <svg
             viewBox={`0 0 ${STAGE.w} ${STAGE.h}`}
@@ -395,12 +372,7 @@ const BikeIntro = () => {
             {/* Crank — the loader, then the bike's chainring, then the logo "pen" */}
             <g data-crank style={{ filter: `drop-shadow(0 0 3px ${HOLO}99)` }}>
               <g data-ring>
-                <circle r={RING_R} strokeDasharray="3 3" data-crank-teeth opacity={0} />
-                <circle r={22} {...DRAW} data-crank-draw />
-                <circle r={14} {...DRAW} data-crank-draw opacity={0.6} />
-                <circle r={4.5} {...DRAW} data-crank-draw />
-                <line x1={0} y1={0} x2={34} y2={0} {...DRAW} data-crank-draw data-arm />
-                <line x1={0} y1={0} x2={-34} y2={0} opacity={0.45} {...DRAW} data-crank-draw data-arm />
+                <CrankArt arm={LOADER.arm} draw />
               </g>
             </g>
 

@@ -84,6 +84,8 @@ const CATEGORIES_BY_TYPE: Record<string, { key: string; label: string }[]> = {
     { key: "leg-covers",       label: "Leg Covers" },
     { key: "shoes",            label: "Shoes" },
     { key: "shoe-covers",      label: "Shoe Covers" },
+    { key: "insoles",          label: "Insoles" },
+    { key: "headwear",         label: "Headwear" },
   ],
   accessory: [
     { key: "helmets",         label: "Helmets" },
@@ -98,10 +100,17 @@ const CATEGORIES_BY_TYPE: Record<string, { key: string; label: string }[]> = {
     { key: "car-racks",       label: "Car Racks" },
     { key: "training-tech",   label: "Training Tech" },
     { key: "indoor-training", label: "Indoor Training" },
+    { key: "bar-tape",        label: "Bar Tape" },
+    { key: "fenders",         label: "Fenders" },
+    { key: "grips",           label: "Grips" },
+    { key: "mounts",          label: "Mounts" },
   ],
 };
 
-const STORAGE_SETUP_SQL = `-- 1. Create the 'product-images' bucket if it doesn't already exist
+/** MRP is kept in the specifications (shown as information), separate from Price / Original Price. */
+const MRP_SPEC_KEY = "MRP (₹)";
+
+const STORAGE_SETUP_SQL =`-- 1. Create the 'product-images' bucket if it doesn't already exist
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 VALUES (
   'product-images',
@@ -764,6 +773,42 @@ const ProductsManagement = () => {
                     className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-gray-500"
                     placeholder="For showing discount"
                   />
+                  <p className="text-[10px] text-gray-500 mt-1">Higher than Price → product is shown as on sale.</p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-gray-600 mb-1.5">MRP (₹, reference only)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={form.specifications?.[MRP_SPEC_KEY] ?? ""}
+                    onChange={(e) =>
+                      setForm((f) => {
+                        const specs = { ...(f.specifications || {}) };
+                        if (e.target.value) specs[MRP_SPEC_KEY] = e.target.value;
+                        else delete specs[MRP_SPEC_KEY];
+                        return { ...f, specifications: specs };
+                      })
+                    }
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-gray-500"
+                    placeholder="Manufacturer / importer MRP"
+                  />
+                  <p className="text-[10px] text-gray-500 mt-1">Listed with the specifications; never creates a sale badge.</p>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-gray-600 mb-1.5">Visibility</label>
+                  <label className="flex items-center gap-2 border border-gray-300 rounded-lg px-3 py-2 text-sm cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={form.is_active ?? true}
+                      onChange={(e) => setForm((f) => ({ ...f, is_active: e.target.checked }))}
+                      aria-label="Published"
+                    />
+                    <span className="font-semibold">{form.is_active ?? true ? "Published" : "Unpublished"}</span>
+                  </label>
+                  <p className="text-[10px] text-gray-500 mt-1">Unpublished products are hidden from customers, including their direct link.</p>
                 </div>
               </div>
 
@@ -1260,7 +1305,12 @@ const ProductsManagement = () => {
                             </div>
                           )}
                           <div>
-                            <p className="font-semibold text-gray-900">{p.name}</p>
+                            <p className="font-semibold text-gray-900">
+                              {p.name}
+                              {p.is_active === false && (
+                                <span className="ml-2 align-middle text-[10px] font-semibold uppercase bg-gray-200 text-gray-700 px-1.5 py-0.5 rounded">Unpublished</span>
+                              )}
+                            </p>
                             <p className="text-xs text-gray-500">
                               {p.brand} ·{" "}
                               {CATEGORIES_BY_TYPE[p.type]?.find((c) => c.key === p.category)?.label ?? p.category}

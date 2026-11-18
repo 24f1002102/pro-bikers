@@ -1,0 +1,285 @@
+[
+ {
+  "masterId": "PB-036",
+  "resolved": false,
+  "identity": "Castelli Espresso Glove (4525023), colour not confirmed: Belgian Blue (424) or Neon Cobalt (272), size M",
+  "evidence": "There is no gel variant: 4525023 is the only Espresso short-finger glove in the official catalogue (search suggest for gloves also lists only Espresso 2 Glove 4524529, a winter Polartec glove). Castelli describes it as having a medium amount of padding with silicone grip and CDS, so \"Gel\" in the stock data is a description and not a model name. Note: on castelli-cycling.com (US) the Espresso Glove lists at USD 50 and the Premio Evo at USD 65, but the shop MRPs are the other way round (Espresso 5990, Premio Evo 4999). Official Castelli colour codes for Espresso Glove 4525023 (variant ids in the product .js joined to the item_color fields on the product page): 085 Light Black, 021 Smoky Gray, 065 Ivory, 227 Deep Mocha, 245 Mocha, 272 Neon Cobalt, 294 Clay, 310 Sage, 424 Belgian Blue, 625 Deep Bordeaux, 645 Rich Red, 655 Paprika, 712 Mango Mojito, 863 Vivid Orange. Two official colours are blue: 424 Belgian Blue (deep navy-blue) and 272 Neon Cobalt. The stock note says only \"Blue\" and there is no barcode. Official EANs for size M: 424/M = 8056006349300, 272/M = 8056006581106 (castelli-cycling.com product .js).",
+  "barcodeMatches": null,
+  "conflict": "The stock data gives only \"Blue\", which fits either 424 Belgian Blue or 272 Neon Cobalt. The existing record already says \"Belgian Blue\", but no code or barcode supports that.",
+  "imageUrl": null,
+  "imageSourcePage": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+  "imageNote": "Pick by the label code. If 424 Belgian Blue: https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_424.jpg?v=1793880341 (the official variant image for 424/M, checked visually: deep blue). If 272 Neon Cobalt: https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_272.jpg?v=1793880335 (the official variant image for 272/M).",
+  "suggestedCorrections": {
+   "name": "Espresso Glove"
+  },
+  "needed": "Read the swing tag or label. It should show an article code 4525023-<colour>-<size> and an EAN. If the colour code is 424 the colour is Belgian Blue (EAN for M: 8056006349300); if it is 272 it is Neon Cobalt (EAN for M: 8056006581106). Also confirm the article number is 4525023.",
+  "sources": [
+   "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023.js",
+   "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+   "https://www.altitude-sports.com/p/castelli-espresso-glove-cas-4525023",
+   "https://99bikes.com.au/products/gloves-castelli-espresso-glove-belgian-blue"
+  ]
+ },
+ {
+  "masterId": "PB-037",
+  "resolved": false,
+  "identity": "Castelli Espresso Glove (4525023), brown-family colour not confirmed: Deep Mocha (227), Mocha (245) or Clay (294), size M",
+  "evidence": "There is no gel variant: 4525023 is the only Espresso short-finger glove in the official catalogue (search suggest for gloves also lists only Espresso 2 Glove 4524529, a winter Polartec glove). Castelli describes it as having a medium amount of padding with silicone grip and CDS, so \"Gel\" in the stock data is a description and not a model name. Note: on castelli-cycling.com (US) the Espresso Glove lists at USD 50 and the Premio Evo at USD 65, but the shop MRPs are the other way round (Espresso 5990, Premio Evo 4999). Official Castelli colour codes for Espresso Glove 4525023 (variant ids in the product .js joined to the item_color fields on the product page): 085 Light Black, 021 Smoky Gray, 065 Ivory, 227 Deep Mocha, 245 Mocha, 272 Neon Cobalt, 294 Clay, 310 Sage, 424 Belgian Blue, 625 Deep Bordeaux, 645 Rich Red, 655 Paprika, 712 Mango Mojito, 863 Vivid Orange. No official colour is called \"Brown\". From the official variant images (checked visually): 227 Deep Mocha is a mid/dark chocolate brown, the closest match to \"Brown\"; 245 Mocha is a rust/terracotta orange-brown; 294 Clay is a greyish taupe. The current record image (01_4525023_227.jpg) is Deep Mocha. Official EANs for size M: 227/M = 8056006581045, 245/M = 8056006349317, 294/M = 8056006356094.",
+  "barcodeMatches": null,
+  "conflict": "The earlier note suggested Clay, but Clay is a grey-beige taupe, not brown. Deep Mocha (227) is the most brown-looking official colour, but this is not confirmed.",
+  "imageUrl": null,
+  "imageSourcePage": "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023",
+  "imageNote": "Pick by the label code. 227 Deep Mocha: https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_227.jpg?v=1793880344 (same as the current image). 245 Mocha: https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_245_289e6b4f-a55f-4bba-877d-2c50e679a005.jpg?v=1794356152. 294 Clay: https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525023_294_bca3eae0-0711-4547-8fea-de32d66772b1.jpg?v=1791218768.",
+  "suggestedCorrections": {
+   "name": "Espresso Glove"
+  },
+  "needed": "Read the swing tag or label for the colour code (227, 245 or 294) and the EAN. For size M: 8056006581045 = Deep Mocha, 8056006349317 = Mocha, 8056006356094 = Clay.",
+  "sources": [
+   "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023.js",
+   "https://www.castelli-cycling.com/en-us/products/espresso-glove-4525023"
+  ]
+ },
+ {
+  "masterId": "PB-038",
+  "resolved": false,
+  "identity": "Castelli Rosso Corsa Pro V Glove (4521024), most likely Dark Gray (030), size S, but not confirmed",
+  "evidence": "The official castelli-cycling.com product .js and page list only three colours for 4521024: 001 White, 030 Dark Gray and 424 Belgian Blue. Retailer URLs also show a 023 (red) code (castelli-cycling.com/LV/.../4521024_023_52_L). No black (010) colour of the Pro V was found anywhere. The official Pro V description says \"The gel in the palm padding absorbs shocks\", which matches \"RC PRO V / Gel\" in the stock data. The non-V Rosso Corsa Pro Glove (4526028) does come in 010 Black, but it is a lean aero racing glove (Dyneema palm, light padding) with no gel and a USD 80 list price, against USD 59.99 for the Pro V. The shop MRP of 4599 (below the Premio Evo at 4999) fits the Pro V. The official 030 Dark Gray image (checked visually) is a very dark charcoal, almost black, with red Rosso Corsa graphics, so staff could easily call it \"Black\". Official EAN for 030/S: 8050949302408.",
+  "barcodeMatches": null,
+  "conflict": "The stock colour is \"Black\", but no black Pro V exists in the official data. The colour is either Dark Gray 030 recorded as black, or the item is a different model (Rosso Corsa Pro 4526028 in 010 Black).",
+  "imageUrl": null,
+  "imageSourcePage": "https://www.castelli-cycling.com/en-us/products/rosso-corsa-pro-v-glove-4521024",
+  "imageNote": "If the label shows 4521024-030: https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4521024_030.jpg?v=1793872153 (the official Dark Gray image, near-black). If it shows 4526028-010: https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4526028_010_fa4d2cac-0a24-43de-947f-396ce3c80606.jpg?v=1791220848 (Rosso Corsa Pro, Black).",
+  "suggestedCorrections": {},
+  "needed": "Check the label. The article should be 4521024 (Pro V, gel palm and Velcro cuff) or 4526028 (Rosso Corsa Pro, no Velcro, high aero cuff). Also read the colour code (030 = Dark Gray, 010 = Black). For 4521024 in 030/S the EAN should be 8050949302408.",
+  "sources": [
+   "https://www.castelli-cycling.com/en-us/products/rosso-corsa-pro-v-glove-4521024.js",
+   "https://www.castelli-cycling.com/en-us/products/rosso-corsa-pro-v-glove-4521024",
+   "https://www.castelli-cycling.com/en-us/products/rosso-corsa-pro-glove-4526028",
+   "https://www.castelli-cycling.com/en-us/search/suggest.json?q=rosso%20corsa%20pro%20glove&resources[type]=product",
+   "https://www.castelli-cycling.com/LV/en/Men-Spring-Summer-Collection/ROSSO-CORSA-PRO-V-GLOVE/p/4521024_023_52_L",
+   "https://excelsports.com/castelli-rosso-corsa-pro-v-glove"
+  ]
+ },
+ {
+  "masterId": "PB-041",
+  "resolved": false,
+  "identity": "Castelli Premio Evo Glove (4525022), colour not confirmed (most likely Deep Bordeaux 625), size M",
+  "evidence": "The official castelli-cycling.com product .js and page for 4525022 list four colours: 010 Black, 486 Winter Sky, 625 Deep Bordeaux and 860 Vortex Gray. None is brown. The barcode supplied for the family, 8056006355769, is officially 4525022_010_52_S, i.e. Black size S, so it does not identify this unit. Deep Bordeaux (625) is a dark maroon (checked visually on the official image) and is the only colour that could be described as brown. Retailer searches (Galaxus, Saddleback, bike-components, materiel-velo) show only black, red and Deep Bordeaux; no clay, mocha or brown Premio Evo was found. Official EANs for 625: M = 8056006355837, L = 8056006350153, XL = 8056006355844. The official description (\"premium glove for all-day comfort\") does not mention gel.",
+  "barcodeMatches": false,
+  "conflict": "The family barcode 8056006355769 belongs to Black size S, not to a brown glove. No official brown Premio Evo exists.",
+  "imageUrl": null,
+  "imageSourcePage": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+  "imageNote": "If the label shows 625 (Deep Bordeaux): https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_625_cbe9fccc-b2ff-4b26-b605-4c0b74ba3c98.jpg?v=1791218961 (the official variant image, maroon). If it is not 625, check the article number, since this may be a different glove model.",
+  "suggestedCorrections": {},
+  "needed": "Read the label for the colour code and EAN. If it is 4525022-625-M with EAN 8056006355837, the colour is Deep Bordeaux. Confirm the article number is 4525022.",
+  "sources": [
+   "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022.js",
+   "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+   "https://saddleback.co.uk/products/castelli-premio-evo-gloves",
+   "https://www.bike-components.de/en/Castelli/Premio-Evo-Half-Finger-Gloves-p232095/"
+  ]
+ },
+ {
+  "masterId": "PB-042",
+  "resolved": false,
+  "identity": "Castelli Premio Evo Glove (4525022), colour not confirmed (most likely Deep Bordeaux 625), size L",
+  "evidence": "The official castelli-cycling.com product .js and page for 4525022 list four colours: 010 Black, 486 Winter Sky, 625 Deep Bordeaux and 860 Vortex Gray. None is brown. The barcode supplied for the family, 8056006355769, is officially 4525022_010_52_S, i.e. Black size S, so it does not identify this unit. Deep Bordeaux (625) is a dark maroon (checked visually on the official image) and is the only colour that could be described as brown. Retailer searches (Galaxus, Saddleback, bike-components, materiel-velo) show only black, red and Deep Bordeaux; no clay, mocha or brown Premio Evo was found. Official EANs for 625: M = 8056006355837, L = 8056006350153, XL = 8056006355844. The official description (\"premium glove for all-day comfort\") does not mention gel.",
+  "barcodeMatches": false,
+  "conflict": "The family barcode 8056006355769 belongs to Black size S, not to a brown glove. No official brown Premio Evo exists.",
+  "imageUrl": null,
+  "imageSourcePage": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+  "imageNote": "If the label shows 625 (Deep Bordeaux): https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_625_cbe9fccc-b2ff-4b26-b605-4c0b74ba3c98.jpg?v=1791218961 (the official variant image, maroon). If it is not 625, check the article number, since this may be a different glove model.",
+  "suggestedCorrections": {},
+  "needed": "Read the label for the colour code and EAN. If it is 4525022-625-L with EAN 8056006350153, the colour is Deep Bordeaux. Confirm the article number is 4525022.",
+  "sources": [
+   "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022.js",
+   "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+   "https://saddleback.co.uk/products/castelli-premio-evo-gloves",
+   "https://www.bike-components.de/en/Castelli/Premio-Evo-Half-Finger-Gloves-p232095/"
+  ]
+ },
+ {
+  "masterId": "PB-043",
+  "resolved": false,
+  "identity": "Castelli Premio Evo Glove (4525022), colour not confirmed (most likely Deep Bordeaux 625), size XL",
+  "evidence": "The official castelli-cycling.com product .js and page for 4525022 list four colours: 010 Black, 486 Winter Sky, 625 Deep Bordeaux and 860 Vortex Gray. None is brown. The barcode supplied for the family, 8056006355769, is officially 4525022_010_52_S, i.e. Black size S, so it does not identify this unit. Deep Bordeaux (625) is a dark maroon (checked visually on the official image) and is the only colour that could be described as brown. Retailer searches (Galaxus, Saddleback, bike-components, materiel-velo) show only black, red and Deep Bordeaux; no clay, mocha or brown Premio Evo was found. Official EANs for 625: M = 8056006355837, L = 8056006350153, XL = 8056006355844. The official description (\"premium glove for all-day comfort\") does not mention gel.",
+  "barcodeMatches": false,
+  "conflict": "The family barcode 8056006355769 belongs to Black size S, not to a brown glove. No official brown Premio Evo exists.",
+  "imageUrl": null,
+  "imageSourcePage": "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+  "imageNote": "If the label shows 625 (Deep Bordeaux): https://cdn.shopify.com/s/files/1/0963/3307/0720/files/01_4525022_625_cbe9fccc-b2ff-4b26-b605-4c0b74ba3c98.jpg?v=1791218961 (the official variant image, maroon). If it is not 625, check the article number, since this may be a different glove model.",
+  "suggestedCorrections": {},
+  "needed": "Read the label for the colour code and EAN. If it is 4525022-625-XL with EAN 8056006355844, the colour is Deep Bordeaux. Confirm the article number is 4525022.",
+  "sources": [
+   "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022.js",
+   "https://www.castelli-cycling.com/en-us/products/premio-evo-glove-4525022",
+   "https://saddleback.co.uk/products/castelli-premio-evo-gloves",
+   "https://www.bike-components.de/en/Castelli/Premio-Evo-Half-Finger-Gloves-p232095/"
+  ]
+ },
+ {
+  "masterId": "PB-092",
+  "resolved": true,
+  "identity": "Castelli Premio Black Bibshort (4521002), Black (010), Men's XXL",
+  "evidence": "The article number 4521002 is the Premio Black Bibshort per Castelli's own legacy pages (castelli-cycling.com/.../PREMIO-BLACK-BIBSHORT/p/4521002_309_52_L and /p/4521002_414_52_XS) and the Pro-M store (article code 4521002-010). Castelli colour code 010 = Black (official code for Black in the Premio Evo Glove .js; the same code is used across the range). The Altitude Sports image file cas-4521002_black.jpg (Altitude names files cas-<article>_<colour>) shows an all-black bibshort with a perforated bib panel, which matches Castelli's description. The EAN 8050949279113 has a valid check digit and the Castelli 8050949 prefix (the same prefix as the Rosso Corsa Pro V EANs), but no online listing ties it to size XXL. The product is no longer on Castelli's current US store.",
+  "barcodeMatches": null,
+  "conflict": "",
+  "imageUrl": "https://s3.amazonaws.com/syncpigeon/alti_prod/images/cas-4521002_black.jpg",
+  "imageSourcePage": "https://www.altitude-sports.com (Castelli product image store, file cas-4521002_black.jpg)",
+  "imageNote": "The file name gives article 4521002 in black, and the image (checked visually) shows an all-black bibshort. Black is the only colour of the Premio Black.",
+  "suggestedCorrections": {},
+  "needed": "",
+  "sources": [
+   "https://www.castelli-cycling.com/BG/en/Men-Spring-Summer-Collection/PREMIO-BLACK-BIBSHORT/p/4521002_309_52_L",
+   "https://www.castelli-cycling.com/gb/men/bottoms/cycling-bib-shorts/p/452100221P-010",
+   "https://www.pro-mstore.com/en/products/castelli-premio-bib-tight-9131048968447604",
+   "https://excelsports.com/castelli-premio-black-bib-shorts",
+   "https://s3.amazonaws.com/syncpigeon/alti_prod/images/cas-4521002_black.jpg"
+  ]
+ },
+ {
+  "masterId": "PB-121",
+  "resolved": false,
+  "identity": "Castelli shoecover with article 4522036 per the stock data, colour 001 (= White in Castelli coding). Model not confirmed.",
+  "evidence": "Castelli colour code 001 = WHITE. This is confirmed in official data: the castelli-cycling.com Rosso Corsa Pro V .js and page map 001 to WHITE, Bike24 lists 'Fast Feet 4 TT Shoecover - white 001', and the Summer Skullcap 4516043-001 is white. However, article 4522036 does not appear anywhere online. The Fast Feet 2 TT Shoecover is 4523030 (Altitude Sports, TriSports part S4523030010-x) and the Team Soudal Quick-Step version is 4235151 (white = 101). The current Castelli store has no 'Fast Feet 2 Shoecover' (non-TT). The reported EAN 8056086380716 FAILS the EAN-13 check digit, so it was mis-transcribed. Changing the 7th digit 8 to 0 gives 8056006380716, which is valid and uses Castelli's usual 8056006 prefix, but no online listing confirms that number.",
+  "barcodeMatches": false,
+  "conflict": "The EAN has an invalid check digit. Article 4522036 cannot be found online, and the \"Fast Feet 2\" naming would normally go with 4523030 (TT).",
+  "imageUrl": null,
+  "imageSourcePage": "",
+  "imageNote": "No image of an identified white Fast Feet 2 / 4522036 shoecover was found, so none was recorded.",
+  "suggestedCorrections": {
+   "color": "White"
+  },
+  "needed": "Re-read the label: the full article code (is it 4522036 or 4523030?), the exact model name printed (Fast Feet 2 / Fast Feet 2 TT), the size and the 13-digit EAN. The 7th digit is likely a 0, not an 8. Photograph the product.",
+  "sources": [
+   "https://www.castelli-cycling.com/en-us/products/rosso-corsa-pro-v-glove-4521024.js",
+   "https://www.altitude-sports.com/products/castelli-fast-feet-2-tt-shoecover-mens-llll-cas-4523030",
+   "https://www.trisports.com/product/castelli-fast-feet-2-tt-shoecover",
+   "https://www.bike24.com/p2909198.html",
+   "https://www.castelli-cycling.com/en-us/search/suggest.json?q=fast%20feet&resources[type]=product"
+  ]
+ },
+ {
+  "masterId": "PB-122",
+  "resolved": true,
+  "identity": "Castelli Summer Skullcap (4516043), White (001), One size (UNI)",
+  "evidence": "A retailer listing indexed by search (Bushtukah) gives 'White / One Size 8055688216900 4516043-001' and 4516043-010 for black. Castelli's legacy page URL is .../SUMMER-SKULLCAP/p/4516043_001, Nashbar's part is H16043001 (White), and 99 Bikes lists 4516043-001-UNI as White. Code 001 = White (also official Castelli code mapping; see PB-121). The stock EAN 8055680216900 FAILS the EAN-13 check digit. Changing the 7th digit 0 to 8 gives 8055688216900, which is valid and is the retailer-listed EAN for White one-size. The input EAN is therefore a transcription error.",
+  "barcodeMatches": false,
+  "conflict": "The input EAN 8055680216900 has an invalid check digit. The corrected 8055688216900 matches the retailer listing for 4516043-001 White.",
+  "imageUrl": "https://s3.amazonaws.com/syncpigeon/alti_prod/images/cas-4516043_white.jpg",
+  "imageSourcePage": "https://altitude-sports.com/products/castelli-mens-summer-skullcap-llll-cas-4516043",
+  "imageNote": "The file name gives article 4516043 in white. The image (checked visually) shows a white mesh skullcap with the Castelli scorpion logo.",
+  "suggestedCorrections": {
+   "color": "White",
+   "barcode": "8055688216900"
+  },
+  "needed": "",
+  "sources": [
+   "https://shop.bushtukah.com/product/castelli-summer-skullcap-48785.htm",
+   "https://www.castelli-cycling.com/NL/en/Men/Cycling/Accessories/Headwear/SUMMER-SKULLCAP/p/4516043_001",
+   "https://www.nashbar.com/castelli-summer-skullcap-white-universal-adult-h16043001/p1293841?v=1286915",
+   "https://www.99bikes.com.au/headwear-castelli22-summer-skullcap-white-uni",
+   "https://altitude-sports.com/products/castelli-mens-summer-skullcap-llll-cas-4516043"
+  ]
+ },
+ {
+  "masterId": "PB-123",
+  "resolved": false,
+  "identity": "Castelli Fast Feet TT Shoecover (article 4520024 per the stock data, not confirmed). Colour and size unknown.",
+  "evidence": "Article 4520024 does not appear in any search result or on the Castelli store. Known Fast Feet TT articles are 4519031 (Altitude Sports), 4523030 (Fast Feet 2 TT), 4526035 (Fast Feet 4 TT, current) and 4235151 (Soudal Quick-Step Fast Feet 2 TT). The Altitude image name guess cas-4520024_black returns 404. With no colour or barcode in the stock data, no variant can be fixed.",
+  "barcodeMatches": null,
+  "conflict": "The article number cannot be verified online, and the stock data has no colour, size or EAN.",
+  "imageUrl": null,
+  "imageSourcePage": "",
+  "imageNote": "No image was recorded because the colour is unknown.",
+  "suggestedCorrections": {},
+  "needed": "Read the label: article code (4520024?), colour code (010 Black / 001 White etc.), size and EAN. Photograph the product.",
+  "sources": [
+   "https://www.altitude-sports.com/p/castelli-fast-feet-tt-shoecover-cas-4519031",
+   "https://www.castelli-cycling.com/en-us/search/suggest.json?q=fast%20feet&resources[type]=product"
+  ]
+ },
+ {
+  "masterId": "PB-079",
+  "resolved": true,
+  "identity": "Selle Italia Novus Boost EVO Gravel TM Superflow L3, Grey (Selle Italia code 080A920MHC002)",
+  "evidence": "EAN 8030282524675 (valid check digit) is listed as GREY by two independent retailers: 365rider ('Novus EVO Boost Gravel TM L3 Saddle Gray / gris / grau 8030282524675', FR and DE pages) and CyclesUK (GTIN 8030282524675, store stock 'L3 GREY', MPN SI524675). The other colours have different EANs: Tree Fort Bikes gives Blue Granite 080A920MHC011 = 8030282540989 and Mud Brown 080A920MHC012 = 8030282540996, and a search source gives Black = 8030282553088. On selleitalia.com the colours are Grey 080A920MHC002, Black 080A920MHC007, Blue Granite MHC011 and Mud Brown MHC012. The official Grey image (checked visually) is a very dark charcoal grey that looks nearly black, which would explain why the stock list says 'Black'.",
+  "barcodeMatches": true,
+  "conflict": "The stock list says Black, but the barcode is the Grey (080A920MHC002) version. Grey is a dark charcoal and is easily called black. The current record image is the Black (MHC007) version.",
+  "imageUrl": "https://cdn11.bigcommerce.com/s-ubg9970srq/images/stencil/1280x1280/products/131/2258/080A920MHC002_NOVUS_Boost_EVO_Gravel_TM_Superflow_L_L3_THREE_QUARTER__92910.1681314098.jpg?c=1",
+  "imageSourcePage": "https://www.selleitalia.com/novus-boost-evo-gravel-tm-superflow",
+  "imageNote": "The official selleitalia.com image for colour code 080A920MHC002 (Grey), which is the colour the EAN identifies. It replaces the current image, which is the MHC007 Black version.",
+  "suggestedCorrections": {
+   "color": "Grey"
+  },
+  "needed": "Optional: confirm that the box label reads 080A920MHC002 / Grey.",
+  "sources": [
+   "https://www.365rider.com/fr/selles/11172-selle-italia-novus-evo-boost-gravel-tm-l3-gris-8030282524675.html",
+   "https://www.365rider.com/de/sattel/11172-selle-italia-novus-evo-boost-gravel-tm-l3-sattel-grau-8030282524675.html",
+   "https://www.cyclesuk.com/product/126028/selle-italia-novus-boost-evo-superflow-gravel-saddle/",
+   "https://www.treefortbikes.com/Selle-Italia-Novus-Boost-Evo-Gravel-TM-Superflow-Saddle",
+   "https://www.selleitalia.com/novus-boost-evo-gravel-tm-superflow",
+   "https://bikeacademyshop.com/en/46168-selle-italia-sella-novus-boost-evo-gravel-tm-superflow-grey"
+  ]
+ },
+ {
+  "masterId": "PB-082",
+  "resolved": false,
+  "identity": "Selle Royal Ariel saddle, Brown. Code A056HR0000067 not confirmed.",
+  "evidence": "The code A056HR0000067 does not appear in any search result. Indian retailer Cycling Boutique's Shopify product .js for the 'Selle Royal Vintage Saddle ARIEL with Royal comfort Gel' (Brown and Black, 279 x 166 mm, steel rails) carries supplier codes A058HR0008067 and A058HR0008073, which are close but differ from the stock code (A058 vs A056, 0008 vs 0000). The Ariel codes in Selle Royal's recall notice A432 also end in ...067 (e.g. 8058DR0008067, 5058DRC418067), so '067' looks like part of the Ariel model code. Cycling Boutique sells it for INR 2690, against the shop's 1680.",
+  "barcodeMatches": null,
+  "conflict": "The stock code A056HR0000067 does not match the nearest known Indian codes (A058HR0008067 / A058HR0008073). It may be a different or older Ariel version, or a transcription error. The price difference (1680 vs 2690) also suggests a different version.",
+  "imageUrl": null,
+  "imageSourcePage": "https://cyclingboutique.in/products/selle-royal-vintage-saddle-ariel-with-royal-comfort-gel",
+  "imageNote": "Candidate only, to use if staff confirm it is the same saddle: https://cdn.shopify.com/s/files/1/0304/3177/2811/products/selle-royal-saddles-brown-selle-royal-vintage-saddle-ariel-with-royal-comfort-gel-32890097205411.jpg?v=1697808374 (the Brown variant image on Cycling Boutique, checked visually: tan-brown Ariel). Not set as imageUrl because the code or version is not confirmed.",
+  "suggestedCorrections": {},
+  "needed": "Re-read the code on the saddle underside or label (A056 or A058? HR0000067 or HR0008067?). Check for the Royalgel / RVL markings and photograph the saddle, then compare it with the Cycling Boutique brown Ariel image. Also check the Selle Royal recall A432 code list, since some Ariel codes made June 2021 to June 2022 were recalled.",
+  "sources": [
+   "https://cyclingboutique.in/products/selle-royal-vintage-saddle-ariel-with-royal-comfort-gel.js",
+   "https://selleroyal.com/en_eu/safety-recall-a432",
+   "https://www.galaxus.at/en/s3/product/selle-royal-ariel-bike-saddles-23590519"
+  ]
+ },
+ {
+  "masterId": "PB-084",
+  "resolved": false,
+  "identity": "Selle Royal Lookin saddle (MTB), Black with red accents. Code 5200UR0A1096-90 not confirmed.",
+  "evidence": "The code 5200UR0A1096-90 (and its variants 5200UR0A10096 / 5200UR0A1096) does not appear in any search result. The known Lookin codes are 5234HR3A19188 / 5234HR3A09188 (Lookin Athletic, black; Outland USA, RA Cycles, partseurope) and 52E2UR0A18096 (Lookin Evo, black; sportisgood). The shared \"UR0A...096\" pattern with 52E2UR0A18096 suggests a Lookin Evo-family code, but this is not confirmed. No black/red Lookin listing was found online. The Indian listing (BumsOnTheSaddle, Lookin Royal Gel Black, INR 2625, importer Naren International) shows black only.",
+  "barcodeMatches": null,
+  "conflict": "The code does not match any published Lookin code, and no red-accent colourway was found.",
+  "imageUrl": null,
+  "imageSourcePage": "",
+  "imageNote": "No image of a black/red Lookin was found, so none was recorded.",
+  "suggestedCorrections": {},
+  "needed": "Photograph the saddle (top, side, underside) and the full code or EAN sticker. Check the printed model name (Lookin / Lookin Evo / Lookin Basic) and fit (Athletic / Moderate / Relaxed).",
+  "sources": [
+   "https://sportisgood.com/52e2ur0a18096-saddle-saddle-royal-lookin-evo-black",
+   "https://www.outlandusa.com/p/selle-royal-lookin-saddle-black-athletic",
+   "https://partseurope.eu/en/product/08140017",
+   "https://bumsonthesaddle.com/products/selle-royal-lookin-royal-gel-saddle-black"
+  ]
+ },
+ {
+  "masterId": "PB-054",
+  "resolved": true,
+  "identity": "PRO Sport Control Team Handlebar Tape, Limited Edition Aurora (iridescent), EVA, 2.5 mm, PRTA0068",
+  "evidence": "Both identifiers match one listing. The Indian importer's retail listing (BumsOnTheSaddle, imported by Shimano South Asia) 'PRO Bike Gear Sport Control Team Bartape (Aurora)' has variant sku PRTA0068 and barcode 8717009399708 in its Shopify product .js, with thickness 2.5 mm, EVA and a gel layer. Bike24's aurora listing (p2860353) also gives GTIN 8717009399708 / PRTA0068. Jenson USA (MFG # PRTA0068) and Arcadian (Code PRTA0068, Limited Edition Aurora) agree on the code. The black Sport Control Team tape is a different item: EAN 8717009377621 (360cycles, Holland Bike Shop), code PRTA0057.",
+  "barcodeMatches": true,
+  "conflict": "The stock list says 'Black / 3.0mm EVA'. Barcode and SKU both identify the Aurora colourway at 2.5 mm, per the importer listing. Aurora is a dark iridescent purple-teal-black finish (checked visually), so it can look black.",
+  "imageUrl": "https://cdn.shopify.com/s/files/1/0716/7793/files/pro-sport-control-team-handlebar-tape-aurora-1-1730603.jpg?v=1743410193",
+  "imageSourcePage": "https://bumsonthesaddle.com/products/pro-bike-gear-sport-control-team-bartape-aurora",
+  "imageNote": "This is the image on the listing whose SKU (PRTA0068) and barcode (8717009399708) both match the stock. It shows the iridescent Aurora tape with the embossed PRO logo.",
+  "suggestedCorrections": {
+   "name": "Sport Control Team Handlebar Tape - Aurora (Limited Edition)",
+   "color": "Aurora"
+  },
+  "needed": "",
+  "sources": [
+   "https://bumsonthesaddle.com/products/pro-bike-gear-sport-control-team-bartape-aurora.js",
+   "https://www.bike24.com/p2860353.html",
+   "https://www.jensonusa.com/pro-sport-control-team-ltd-aurorabar-tape",
+   "https://www.arcadian.com/dpt/pgr/pro-sport-control-team-eva-handlebar-tape-in-limited-edition-aurora__23183",
+   "https://360cycles.ie/pro-tape-sport-control-team-black.html"
+  ]
+ }
+]

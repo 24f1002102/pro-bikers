@@ -1,0 +1,217 @@
+[
+  {
+    "masterId": "PB-003",
+    "resolved": true,
+    "identity": "Ravemen FR160 daytime front light, base version for Garmin computer mounts (black)",
+    "evidence": "EAN 6970232530702 is listed for the plain 'FR160' at ravemen.ie (SKU field = 6970232530702), at noboundariessport.com ('Ravemen FR160 Headlight', SKU and barcode 6970232530702) and at gambacicli.com ('Ravemen FR160 Led Light for Garmin Computer Mounts', EAN 6970232530702, 'Mounting: on Garmin computer mounts; Wahoo/Bryton with optional adapter'). The Ravemen official Shopify JSON has 3 versions: 'FR160 (For Garmin)' (SKU FR160, USD 37.95), 'FR160+QTM01 (For Wahoo)' and 'FR160+QTM03 (For Bryton)'. The Wahoo and Bryton versions are the same light bundled with an adapter. So this barcode is the base Garmin-mount version.",
+    "barcodeMatches": true,
+    "conflict": "Ravemen's own site does not publish barcodes, so the barcode-to-version link comes from 3 independent retailers that agree.",
+    "imageUrl": "https://cdn.shopify.com/s/files/1/0549/0629/0211/files/11_feeb6d50-d3b0-4db7-b608-b226b540fc79.jpg?v=1711422954",
+    "imageSourcePage": "https://www.ravemen.com/products/fr160-garmin-wahoo-compatible-front-bike-light",
+    "imageNote": "Official Ravemen image assigned to the 'FR160 (For Garmin)' variant (variant featured_image in the product .js). noboundariessport.com uses the same image for barcode 6970232530702.",
+    "suggestedCorrections": {
+      "name": "Ravemen FR160 Daytime Front Light (Garmin mount)"
+    },
+    "needed": "",
+    "sources": [
+      "https://www.ravemen.com/products/fr160-garmin-wahoo-compatible-front-bike-light.js",
+      "https://ravemen.ie/product/fr160/",
+      "https://noboundariessport.com/products/ravemen-fr160-headlight",
+      "https://www.gambacicli.com/en/ravemen-fr160-led-light-for-garmin-computer-mounts.html"
+    ]
+  },
+  {
+    "masterId": "PB-033",
+    "resolved": false,
+    "identity": "Probably Giyo GM-04L CNC Mini Pump with lever, silver/polished (not confirmed)",
+    "evidence": "No Giyo model 'GMC-04' exists. The Giyo official mini-pump finder (giyo.com.tw) lists GM-04BT, GM-04L, GM-04LT, GM-04P and GM-04PL. GM-04L ('CNC Mini Pump W/Lever') is the closest match to the stock text 'GMC-04 L': CNC aluminium, thumb-lock lever, telescopic, Presta only, 120 psi, 140 g, 7 inch long. The 'C' is probably 'CNC' read into the code. GM-04LT is a different, shorter (5 inch) model sold in grey or green. The official GM-04L product image shows a polished silver pump.",
+    "barcodeMatches": null,
+    "conflict": "The stock code 'GMC-04 L' does not exist as written. The closest models are GM-04L and GM-04LT.",
+    "imageUrl": "https://giyo.com.tw/wp-content/uploads/2024/12/GM-04L-1.png",
+    "imageSourcePage": "https://giyo.com.tw/gm-04l-cnc-mini-pump-w-lever/",
+    "imageNote": "Official Giyo GM-04L photo, polished silver body (checked visually). Use it ONLY if staff confirm the pump is a GM-04L (about 18 cm closed, Presta only). It is the wrong image for a GM-04LT (about 14 cm closed).",
+    "suggestedCorrections": {
+      "name": "Giyo GM-04L CNC Mini Pump (Presta)"
+    },
+    "needed": "Read the model code printed on the pump barrel or card (GM-04L vs GM-04LT vs other). Measure the closed length (GM-04L about 7 in / 18 cm; GM-04LT about 5 in / 14 cm). Check whether the head is Presta-only.",
+    "sources": [
+      "https://giyo.com.tw/product-finder/mini-bike-pumps/",
+      "https://giyo.com.tw/gm-04l-cnc-mini-pump-w-lever/",
+      "https://giyo.com.tw/gm-04lt-road-cnc-super-micro-pump-w-lever/",
+      "https://www.tradeinn.com/bikeinn/en/giyo-gm-04l-cnc-telescopic-mini-pump/137591983/p",
+      "https://giyopumps.com/gm-04lt-micro-bike-pump/"
+    ]
+  },
+  {
+    "masterId": "PB-034",
+    "resolved": false,
+    "identity": "Probably Giyo GM-04L CNC Mini Pump with lever, black (not confirmed)",
+    "evidence": "No Giyo model 'GMC-04' exists. The Giyo official mini-pump finder (giyo.com.tw) lists GM-04BT, GM-04L, GM-04LT, GM-04P and GM-04PL. GM-04L ('CNC Mini Pump W/Lever') is the closest match to the stock text 'GMC-04 L': CNC aluminium, thumb-lock lever, telescopic, Presta only, 120 psi, 140 g, 7 inch long. The 'C' is probably 'CNC' read into the code. GM-04LT is a different, shorter (5 inch) model sold in grey or green. No source found that shows a black GM-04L: the official image is silver and Tradeinn's colour is unspecified.",
+    "barcodeMatches": null,
+    "conflict": "The stock code 'GMC-04 L' does not exist as written. No black GM-04L variant was found online.",
+    "imageUrl": null,
+    "imageSourcePage": "",
+    "imageNote": "The only GM-04L image found is silver, so it is not used for the black variant.",
+    "suggestedCorrections": {
+      "name": "Giyo GM-04L CNC Mini Pump (Presta)"
+    },
+    "needed": "Same checks as PB-033 (model code on the barrel, closed length, valve type). Also photograph the black unit: no black GM-04L image exists online.",
+    "sources": [
+      "https://giyo.com.tw/product-finder/mini-bike-pumps/",
+      "https://giyo.com.tw/gm-04l-cnc-mini-pump-w-lever/",
+      "https://www.tradeinn.com/bikeinn/en/giyo-gm-04l-cnc-telescopic-mini-pump/137591983/p"
+    ]
+  },
+  {
+    "masterId": "PB-050",
+    "resolved": false,
+    "identity": "Rockbros BDTK handlebar tape, Black/Blue (PU+EVA) - not confirmed beyond one retailer",
+    "evidence": "Only one retailer listing names 'BDTK': Allstar Bike Shop (Kenya), with PU+EVA, 3 cm x 215 cm, 2 mm, and Black, Black-Red, Black-White and Black-Blue colourways (search snippet; the page now returns 404). No Rockbros official page or other retailer lists the code BDTK-BKBL. Other Rockbros tapes found (e.g. BDTW-BK, EVA embossed) are different products.",
+    "barcodeMatches": null,
+    "conflict": "",
+    "imageUrl": null,
+    "imageSourcePage": "",
+    "imageNote": "No image of BDTK in Black/Blue was found; generic Rockbros tape images are other models and are not used.",
+    "suggestedCorrections": {},
+    "needed": "Photograph the box or tape. Record the full model text on the pack, which Rockbros usually prints with dimensions, and any EAN. Confirm the length (about 215 cm) and the black/blue pattern.",
+    "sources": [
+      "https://allstarbikeshop.myduka.link/rockbros-bdtk-bike-tape"
+    ]
+  },
+  {
+    "masterId": "PB-063",
+    "resolved": false,
+    "identity": "R2 lock-on handlebar grip, 135 mm, black alloy clamp (model HL-G310) - brand and model not found online",
+    "evidence": "Web searches for 'HL-G310', and for R2 grip 135mm alloy clamp, return no bicycle grip. 'R2' appears to be an importer or house brand with no online catalogue.",
+    "barcodeMatches": null,
+    "conflict": "",
+    "imageUrl": null,
+    "imageSourcePage": "",
+    "imageNote": "No image of this exact grip was found; use a shop photo.",
+    "suggestedCorrections": {},
+    "needed": "Photograph the grip and its packaging. Record the brand and model text, the importer name and address on the label, and any barcode.",
+    "sources": []
+  },
+  {
+    "masterId": "PB-094",
+    "resolved": false,
+    "identity": "'Scotia Elite' folding road tyre 700x28C - brand not found online",
+    "evidence": "Searches for Scotia tyre/Elite/700c/India and folding 700x23/25/28 returned no tyre brand named Scotia anywhere (Indian brands found: Ralson, Ortem, Hartex). 'Elite' matches only unrelated products (Challenge Elite, Elite trainer tyres, Kenda Valkyrie Elite).",
+    "barcodeMatches": null,
+    "conflict": "MRP of Rs 2,358 for 28C is lower than Rs 2,374 for 23C/25C (unusual).",
+    "imageUrl": null,
+    "imageSourcePage": "",
+    "imageNote": "No image; brand unverified.",
+    "suggestedCorrections": {},
+    "needed": "Read the tyre sidewall and packaging label. Record the exact brand spelling (it may be a misread brand name), the model, the ETRTO size (e.g. 23-622 / 25-622 / 28-622), TPI, the bead type and any barcode. Photograph the label and sidewall.",
+    "sources": []
+  },
+  {
+    "masterId": "PB-095",
+    "resolved": false,
+    "identity": "'Scotia Elite' folding road tyre 700x25C - brand not found online",
+    "evidence": "Searches for Scotia tyre/Elite/700c/India and folding 700x23/25/28 returned no tyre brand named Scotia anywhere (Indian brands found: Ralson, Ortem, Hartex). 'Elite' matches only unrelated products (Challenge Elite, Elite trainer tyres, Kenda Valkyrie Elite).",
+    "barcodeMatches": null,
+    "conflict": "",
+    "imageUrl": null,
+    "imageSourcePage": "",
+    "imageNote": "No image; brand unverified.",
+    "suggestedCorrections": {},
+    "needed": "Read the tyre sidewall and packaging label. Record the exact brand spelling (it may be a misread brand name), the model, the ETRTO size (e.g. 23-622 / 25-622 / 28-622), TPI, the bead type and any barcode. Photograph the label and sidewall.",
+    "sources": []
+  },
+  {
+    "masterId": "PB-096",
+    "resolved": false,
+    "identity": "'Scotia Elite' folding road tyre 700x23C - brand not found online",
+    "evidence": "Searches for Scotia tyre/Elite/700c/India and folding 700x23/25/28 returned no tyre brand named Scotia anywhere (Indian brands found: Ralson, Ortem, Hartex). 'Elite' matches only unrelated products (Challenge Elite, Elite trainer tyres, Kenda Valkyrie Elite).",
+    "barcodeMatches": null,
+    "conflict": "",
+    "imageUrl": null,
+    "imageSourcePage": "",
+    "imageNote": "No image; brand unverified.",
+    "suggestedCorrections": {},
+    "needed": "Read the tyre sidewall and packaging label. Record the exact brand spelling (it may be a misread brand name), the model, the ETRTO size (e.g. 23-622 / 25-622 / 28-622), TPI, the bead type and any barcode. Photograph the label and sidewall.",
+    "sources": []
+  },
+  {
+    "masterId": "PB-110",
+    "resolved": true,
+    "identity": "Kenda Valkyrie Elite 700x28C (28-622) folding road tyre, black, K-1160A, 60 TPI, R3C, Iron Cap belt",
+    "evidence": "Amazon.ca's product description reads 'Tyre, 700x28C, 28-622, K-1160A, -VALKYRIE Elite, 60 TPI, R3C, Kevlar, Iron Cap Belt, Black, RHP' (title 'KENDA Valkyrie Elite K-1160 X Bicycle Tyre 700 x 28 C, Black', MPN 521756). Bicyclewarehouse.com and velomine.com also tie K-1160A to Valkyrie Elite 700x28 (UPC 047853659245 per extraction). The Pro TLR is listed without the 'A' suffix (Kenda shop SKUs 214012/214013, TLR 120 tpi; rubbex 'K-1160 Pro TLR'). So K1160A = Elite, consistent with the stock record.",
+    "barcodeMatches": null,
+    "conflict": "No barcode is recorded in stock. Rs 4,499 MRP is high for the Elite level, but the model code matches Elite.",
+    "imageUrl": "https://cdn.shopify.com/s/files/1/0327/4483/3156/products/591991.jpg?v=1683400537",
+    "imageSourcePage": "(existing currentImage; source shop not re-identified)",
+    "imageNote": "Checked visually: black tyre with 'VALKYRIE Elite' sidewall, R3C and ICAPB logos, plus a tread close-up. This is the Elite model, not the Pro TLR. The image does not show size, which is acceptable because the tyre looks the same in every size.",
+    "suggestedCorrections": {
+      "name": "Kenda Valkyrie Elite 700x28C Folding Road Tyre (K-1160A)"
+    },
+    "needed": "Optional: confirm 'Elite' (not 'Pro TLR') on the sidewall and record the barcode (expected UPC 047853659245 for the 700x28).",
+    "sources": [
+      "https://www.amazon.ca/Unisex-Adults-Valkyrie-K-1160-Bicycle/dp/B08NZ3VBGF",
+      "https://bicyclewarehouse.com/products/valkyrie-elite-700x28-standard-tire",
+      "https://velomine.com/products/tire-ken-valkyrie-elite-700x28-black-bk-r3c-icapb-60-fold-100psi",
+      "https://shop.kendatire.com/products/valkyrie.js",
+      "https://www.rubbex.com/en-be/kenda-25-622-valkyrie-k-1160-pro-tlr-700x25c-faltreifen-r3c-rhp-ka-schwarz-047853645613"
+    ]
+  },
+  {
+    "masterId": "PB-146",
+    "resolved": true,
+    "identity": "Alligator Road Block cartridge brake shoes (pad inserts) for carbon rims, 55 mm - RD-300UICA#B20 (F91-01RD-300UICA#B20)",
+    "evidence": "The Bike Affair product JSON gives the title 'Alligator Road Block (Cartridge) for Carbon Rim 55mm Brake Shoes', SKU 'F91-01RD-300UICA#B20 (RD-300UICA#B20)' and price Rs 239.00. The name and the Rs 239 price both match the stock record exactly. Bumsonthesaddle also lists RD-300UICA as the carbon Shimano-type insert. RD-500ICA (the 50 mm version mentioned earlier) is a different length and is not what this listing is.",
+    "barcodeMatches": null,
+    "conflict": "No part number or barcode in the stock record; the identification rests on the matching name and price.",
+    "imageUrl": "https://cdn.shopify.com/s/files/1/0558/5869/2257/products/alligator-road-block-cartridge-for-carbon-rim-55mm-brake-shoes-the-bike-affair-760675.jpg?v=1710586139",
+    "imageSourcePage": "https://www.thebikeaffair.com/products/alligator-road-block-cartridge-for-carbon-rim-55mm-brake-shoes",
+    "imageNote": "Image from the exact RD-300UICA#B20 listing. Checked visually: a pair of brown carbon-specific cartridge inserts.",
+    "suggestedCorrections": {
+      "name": "Alligator Road Block Cartridge Brake Inserts for Carbon Rims, 55mm (RD-300UICA)"
+    },
+    "needed": "Confirm 'RD-300UICA' on the pack (not RD-500ICA).",
+    "sources": [
+      "https://www.thebikeaffair.com/products/alligator-road-block-cartridge-for-carbon-rim-55mm-brake-shoes.js",
+      "https://bumsonthesaddle.com/products/alligator-rd-300uica-diy-carbon-shimano-rim-brake-pads"
+    ]
+  },
+  {
+    "masterId": "PB-150",
+    "resolved": true,
+    "identity": "Ashima AD0106 disc brake pads, organic (AD0106-OR-S), Shimano-compatible",
+    "evidence": "The Bike Affair product JSON gives title 'Ashima AD0106 Shimano Disc Brake Pads', SKU AD0106, barcode 4712831659796 and price Rs 480. Both the barcode and the price match the stock record. Bumsonthesaddle lists it as AD0106-OR-S at Rs 480.",
+    "barcodeMatches": true,
+    "conflict": "",
+    "imageUrl": null,
+    "imageSourcePage": "https://www.thebikeaffair.com/products/ashima-ad0106-shimano-disc-brake-pads",
+    "imageNote": "The only image of this exact product, at cdn.shopify.com/s/files/1/0558/5869/2257/products/ashima-ad0106-shimano-disc-brake-pads-the-bike-affair-891968.jpg, is a black-and-white outline drawing of the pad shape, checked visually. No real photo was found: Shopify stores rate-limited me and the ScrapeGraph credits ran out. Photos of other Ashima pads for similar Shimano calipers were not used, because their part numbers are unconfirmed.",
+    "suggestedCorrections": {},
+    "needed": "Photograph a pack of AD0106-OR-S in the shop, or use the line drawing as a fallback.",
+    "sources": [
+      "https://www.thebikeaffair.com/products/ashima-ad0106-shimano-disc-brake-pads.js",
+      "https://bumsonthesaddle.com/products/ashima-shimano-disc-brake-pad-ad0106",
+      "http://www.ashima.com.tw/products_detail.php?Key=34"
+    ]
+  },
+  {
+    "masterId": "PB-152",
+    "resolved": true,
+    "identity": "Zefal DP20 tyre levers, blue/white/red (tricolour) set of 3, ref. 2001B",
+    "evidence": "Zefal's official page gives 2001A = black and 2001B = blue, white and red. The Ciclos Cabello URL for EAN 3420582001023 reads 'blister-zefal-3-desmontables-azul-blanco-rojo-3420582001023' (blister of 3 levers, blue/white/red); the page itself returns 403 from Cloudflare. The black 3-pack is EAN 3420582001016 (360cycles.ie and others), so ...023 is the tricolour version. The tricolour set is also sold by Culturevelo ('set de 3 bleu/blanc/rouge en blister'), Alltricks (P-1204143) and Hirondelle Bike Shop.",
+    "barcodeMatches": true,
+    "conflict": "",
+    "imageUrl": null,
+    "imageSourcePage": "",
+    "imageNote": "No non-zefal.com image could be retrieved. Alltricks, Culturevelo, Ciclos Cabello and bike24 return 403; Hirondelle (Shopify) returns 429. Galaxus and Bunnings images show the black 2001A and are not used.",
+    "suggestedCorrections": {},
+    "needed": "No identity check needed. For an image, retry the Hirondelle or Alltricks tricolour listings later, or photograph the blister in the shop.",
+    "sources": [
+      "https://www.zefal.com/en/repair/166-dp20.html",
+      "https://cicloscabello.com/en/14928-blister-zefal-3-desmontables-azul-blanco-rojo-3420582001023.html",
+      "https://www.culturevelo.com/shop/zefal-demonte-pneus-zefal-set-de-3-bleublancrouge-en-blister-197368",
+      "https://www.alltricks.fr/F-11929-outillage/P-1204143-kit_de_3_demonte_pneus_zefal_dp20_rouge_blanc_bleu",
+      "https://hirondellebikeshop.com/products/pack-of-3-zefal-dp20-tire-levers",
+      "https://360cycles.ie/zefal-dp20-tyres-levers-3pcs.html"
+    ]
+  }
+]

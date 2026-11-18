@@ -1,0 +1,144 @@
+{
+  "table": "db_products",
+  "rowCount": 186,
+  "columns": [
+    {
+      "name": "id",
+      "valueTypes": [
+        "string"
+      ],
+      "rowsWithNonNullValue": 186
+    },
+    {
+      "name": "name",
+      "valueTypes": [
+        "string"
+      ],
+      "rowsWithNonNullValue": 186
+    },
+    {
+      "name": "brand",
+      "valueTypes": [
+        "string"
+      ],
+      "rowsWithNonNullValue": 186
+    },
+    {
+      "name": "category",
+      "valueTypes": [
+        "string"
+      ],
+      "rowsWithNonNullValue": 186
+    },
+    {
+      "name": "type",
+      "valueTypes": [
+        "string"
+      ],
+      "rowsWithNonNullValue": 186
+    },
+    {
+      "name": "price",
+      "valueTypes": [
+        "number"
+      ],
+      "rowsWithNonNullValue": 186
+    },
+    {
+      "name": "original_price",
+      "valueTypes": [
+        "null",
+        "number"
+      ],
+      "rowsWithNonNullValue": 11
+    },
+    {
+      "name": "description",
+      "valueTypes": [
+        "null",
+        "string"
+      ],
+      "rowsWithNonNullValue": 183
+    },
+    {
+      "name": "images",
+      "valueTypes": [
+        "array"
+      ],
+      "rowsWithNonNullValue": 186
+    },
+    {
+      "name": "specifications",
+      "valueTypes": [
+        "object"
+      ],
+      "rowsWithNonNullValue": 186
+    },
+    {
+      "name": "stock_quantity",
+      "valueTypes": [
+        "number"
+      ],
+      "rowsWithNonNullValue": 186
+    },
+    {
+      "name": "stock_status",
+      "valueTypes": [
+        "string"
+      ],
+      "rowsWithNonNullValue": 186
+    },
+    {
+      "name": "tag",
+      "valueTypes": [
+        "null",
+        "string"
+      ],
+      "rowsWithNonNullValue": 171
+    },
+    {
+      "name": "size",
+      "valueTypes": [
+        "null",
+        "string"
+      ],
+      "rowsWithNonNullValue": 155
+    },
+    {
+      "name": "color",
+      "valueTypes": [
+        "null",
+        "string"
+      ],
+      "rowsWithNonNullValue": 149
+    },
+    {
+      "name": "is_active",
+      "valueTypes": [
+        "boolean"
+      ],
+      "rowsWithNonNullValue": 186
+    },
+    {
+      "name": "created_at",
+      "valueTypes": [
+        "string"
+      ],
+      "rowsWithNonNullValue": 186
+    },
+    {
+      "name": "on_sale",
+      "valueTypes": [
+        "boolean"
+      ],
+      "rowsWithNonNullValue": 186
+    },
+    {
+      "name": "variant_stock",
+      "valueTypes": [
+        "object"
+      ],
+      "rowsWithNonNullValue": 186
+    }
+  ]
+}

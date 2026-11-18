@@ -1,0 +1,71 @@
+[
+ {
+  "masterId": "PB-054",
+  "productId": "e2131856-fcb5-4710-96f6-7aaa4e1841d3",
+  "image": "https://cdn.shopify.com/s/files/1/0716/7793/files/pro-sport-control-team-handlebar-tape-aurora-1-1730603.jpg?v=1743410193",
+  "at": "2026-11-17T13:31:35.592Z",
+  "mode": "dry",
+  "status": "published"
+ },
+ {
+  "masterId": "PB-079",
+  "productId": "4b63482e-b057-482f-8af4-ec5b484b9d94",
+  "image": "https://cdn11.bigcommerce.com/s-ubg9970srq/images/stencil/1280x1280/products/131/2258/080A920MHC002_NOVUS_Boost_EVO_Gravel_TM_Superflow_L_L3_THREE_QUARTER__92910.1681314098.jpg?c=1",
+  "at": "2026-11-17T13:31:37.995Z",
+  "mode": "dry",
+  "status": "failed",
+  "error": "stock would change to 2 (expected 1); not saved"
+ },
+ {
+  "masterId": "PB-092",
+  "productId": "9145352d-26ec-49cd-8721-9ad1e3aa3977",
+  "image": "https://s3.amazonaws.com/syncpigeon/alti_prod/images/cas-4521002_black.jpg",
+  "at": "2026-11-17T13:32:01.616Z",
+  "mode": "dry",
+  "status": "failed",
+  "error": "Error: failed to find element matching selector \"input[placeholder^=\"Search by name\"]\""
+ },
+ {
+  "masterId": "PB-122",
+  "productId": "3dbdf7d8-0535-4fda-bcb6-c64381ad368a",
+  "image": "https://s3.amazonaws.com/syncpigeon/alti_prod/images/cas-4516043_white.jpg",
+  "at": "2026-11-17T13:32:22.071Z",
+  "mode": "dry",
+  "status": "failed",
+  "error": "Error: failed to find element matching selector \"input[placeholder^=\"Search by name\"]\""
+ },
+ {
+  "masterId": "PB-037",
+  "productId": "78d7eba5-9567-46a5-bca3-ba5baa9dffef",
+  "at": "2026-11-17T13:32:42.507Z",
+  "mode": "dry",
+  "status": "failed",
+  "error": "Error: failed to find element matching selector \"input[placeholder^=\"Search by name\"]\""
+ },
+ {
+  "masterId": "PB-038",
+  "productId": "b405eb07-b065-4a75-ae3c-6b3d9116e72f",
+  "at": "2026-11-17T13:33:02.965Z",
+  "mode": "dry",
+  "status": "failed",
+  "error": "Error: failed to find element matching selector \"input[placeholder^=\"Search by name\"]\""
+ },
+ {
+  "masterId": "PB-079",
+  "productId": "4b63482e-b057-482f-8af4-ec5b484b9d94",
+  "image": "https://cdn11.bigcommerce.com/s-ubg9970srq/images/stencil/1280x1280/products/131/2258/080A920MHC002_NOVUS_Boost_EVO_Gravel_TM_Superflow_L_L3_THREE_QUARTER__92910.1681314098.jpg?c=1",
+  "at": "2026-11-17T13:33:53.289Z",
+  "mode": "dry",
+  "status": "failed",
+  "error": "stock would change to 2 (expected 1); not saved"
+ },
+ {
+  "masterId": "PB-092",
+  "productId": "9145352d-26ec-49cd-8721-9ad1e3aa3977",
+  "image": "https://s3.amazonaws.com/syncpigeon/alti_prod/images/cas-4521002_black.jpg",
+  "at": "2026-11-17T13:34:17.909Z",
+  "mode": "dry",
+  "status": "failed",
+  "error": "Error: failed to find element matching selector \"input[placeholder^=\"Search by name\"]\""
+ }
+]

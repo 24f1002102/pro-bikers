@@ -1,278 +1,43 @@
-
 import PageShell from "@/components/PageShell";
 import {
-  BookingCalendar,
-  PickupDeliveryOption,
   ServicePackages,
-  ServiceRequestForm,
-  TimeSlotSelector,
   type ServicePackage,
 } from "@/components/services";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { MessageSquare, Wrench, ShieldCheck, FileCheck, Award, CheckCircle2, X } from "lucide-react";
-import { useState } from "react";
-import { supabase } from "@/lib/supabase";
-import { uploadFileToSupabase } from "@/lib/upload";
-import { toast } from "sonner";
+import { Wrench, ShieldCheck, FileCheck, Award, CheckCircle2, X } from "lucide-react";
+import { useState, useEffect } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import bikeServicingHero from "@/assets/bike-servicing-hero.png";
-
-// Service packages data
-const servicePackages: ServicePackage[] = [
-  // Hybrid / MTB Bikes
-  {
-    id: "hybrid-safety-check",
-    name: "Safety Check (Hybrid / MTB)",
-    description: "Essential check. Total peace of mind.",
-    price: 500,
-    features: [
-      "Safety checks",
-      "Brake inspection",
-      "Gear inspection",
-      "Bolt tightening",
-      "Air pressure check",
-      "Lubrication touch up"
-    ],
-    icon: "safety",
-    category: "hybrid-mtb"
-  },
-  {
-    id: "hybrid-performance-tune",
-    name: "Performance Tune (Hybrid / MTB)",
-    description: "Clean. Tune. Ride better.",
-    price: 1000,
-    features: [
-      "Bike wash and cleaning",
-      "Full degreasing of drivetrain",
-      "Deep cleaning of cassette, chain and crank",
-      "Gear tuning",
-      "Brake adjustment",
-      "Frame polishing",
-      "Bottom bracket & headset inspection",
-      "Detailed safety inspection"
-    ],
-    icon: "standard",
-    popular: true,
-    category: "hybrid-mtb"
-  },
-  {
-    id: "hybrid-complete-overhaul",
-    name: "Complete Overhaul (Hybrid / MTB)",
-    description: "Full care. Peak performance.",
-    price: 2500,
-    features: [
-      "Complete bike teardown",
-      "Complete tuning and rebuild",
-      "Complete deep cleaning"
-    ],
-    icon: "premium",
-    category: "hybrid-mtb"
-  },
-  // Road Bikes
-  {
-    id: "road-safety-check",
-    name: "Safety Check (Road)",
-    description: "Essential check. Total peace of mind.",
-    price: 500,
-    features: [
-      "Safety checks",
-      "Brake inspection",
-      "Gear inspection",
-      "Bolt tightening",
-      "Air pressure check",
-      "Lubrication touch up"
-    ],
-    icon: "safety",
-    category: "road"
-  },
-  {
-    id: "road-performance-tune",
-    name: "Performance Tune (Road)",
-    description: "Clean. Tune. Ride better.",
-    price: 1200,
-    features: [
-      "Bike wash and cleaning",
-      "Full degreasing of drivetrain",
-      "Deep cleaning of cassette, chain and crank",
-      "Gear tuning",
-      "Brake adjustment",
-      "Frame polishing",
-      "Bottom bracket & headset inspection",
-      "Detailed safety inspection"
-    ],
-    icon: "standard",
-    popular: true,
-    category: "road"
-  },
-  {
-    id: "road-precision-overhaul-alloy",
-    name: "Precision Overhaul - Alloy (Road)",
-    description: "Complete care for alloy performance.",
-    price: 3500,
-    features: [
-      "Complete bike teardown",
-      "Complete tuning and rebuild",
-      "Complete deep cleaning"
-    ],
-    icon: "overhaul-alloy",
-    category: "road"
-  },
-  {
-    id: "road-precision-overhaul-carbon",
-    name: "Precision Overhaul - Carbon (Road)",
-    description: "Advanced care for high-performance carbon.",
-    price: 5000,
-    features: [
-      "Complete bike teardown",
-      "Complete tuning and rebuild",
-      "Complete deep cleaning"
-    ],
-    icon: "overhaul-carbon",
-    category: "road"
-  }
-];
+import { servicePackages } from "@/data/services";
 
 const BikeServicing = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const [bikeCategory, setBikeCategory] = useState<"hybrid-mtb" | "road">("hybrid-mtb");
-  const [selectedPackage, setSelectedPackage] = useState<ServicePackage | null>(null);
-  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
-  const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
-  const [priorityBooking, setPriorityBooking] = useState(false);
-  const [pickupDelivery, setPickupDelivery] = useState(false);
-  const [currentStep, setCurrentStep] = useState(1);
-
-  const handleCategoryChange = (category: "hybrid-mtb" | "road") => {
-    setBikeCategory(category);
-    setSelectedPackage(null);
-  };
-
-  const filteredPackages = servicePackages.filter((pkg) => pkg.category === bikeCategory);
-
-  const totalPrice = selectedPackage?.price || 0;
-  const pickupDeliveryPrice = pickupDelivery ? 299 : 0;
-  const priorityPrice = priorityBooking ? 199 : 0;
-  const grandTotal = totalPrice + pickupDeliveryPrice + priorityPrice;
-
-  const handlePackageSelect = (pkg: ServicePackage) => {
-    if (selectedPackage?.id === pkg.id) {
-      setSelectedPackage(null);
-      setSelectedDate(null);
-      setSelectedSlot(null);
-      setCurrentStep(1);
-    } else {
-      setSelectedPackage(pkg);
-      setCurrentStep(2);
-    }
-  };
-
-  const handleDateSelect = (date: Date) => {
-    setSelectedDate(date);
-  };
-
-  const handleSlotSelect = (slot: string) => {
-    setSelectedSlot(slot);
-  };
-
-  const [submittingService, setSubmittingService] = useState(false);
   const [successModalData, setSuccessModalData] = useState<{
     customerName: string;
     packageName: string;
     date: string;
     slot: string;
     totalPrice: number;
-  } | null>(null);
+  } | null>(location.state?.successModalData || null);
 
-  const handleServiceRequestSubmit = async (formData: any) => {
-    if (!selectedPackage || !selectedDate || !selectedSlot) {
-      toast.error("Please select a package, date, and time slot first.");
-      return;
+  useEffect(() => {
+    if (location.state?.successModalData) {
+      setSuccessModalData(location.state.successModalData);
+      window.history.replaceState({}, document.title);
     }
+  }, [location.state]);
 
-    setSubmittingService(true);
-    try {
-      const uploadedPhotos: string[] = [];
-      // 1. Upload photos (Supabase storage or Base64 fallback)
-      for (const file of formData.bikePhotos) {
-        const uploadRes = await uploadFileToSupabase(file, "services");
-        uploadedPhotos.push(uploadRes.url);
-      }
-
-      // 2. Upload invoice if any
-      let uploadedInvoiceUrl = "";
-      if (formData.invoice) {
-        const uploadRes = await uploadFileToSupabase(formData.invoice, "services");
-        uploadedInvoiceUrl = uploadRes.url;
-      }
-
-      // 3. Save service request
-      const payload = {
-        customer_name: formData.customerName,
-        customer_email: formData.customerEmail,
-        customer_phone: formData.customerPhone,
-        package_id: selectedPackage.id,
-        package_name: selectedPackage.name,
-        service_date: selectedDate.toLocaleDateString(),
-        service_time_slot: selectedSlot,
-        priority_booking: priorityBooking,
-        pickup_delivery: pickupDelivery,
-        total_price: grandTotal,
-        bike_brand: formData.bikeBrand || null,
-        bike_model: formData.bikeModel || null,
-        problem_description: formData.problemDescription,
-        bike_photos: uploadedPhotos,
-        invoice_url: uploadedInvoiceUrl || null,
-        status: "received",
-      };
-
-      const { error } = await supabase.from("service_requests").insert([payload]);
-      if (error) throw error;
-
-      setSuccessModalData({
-        customerName: formData.customerName,
-        packageName: selectedPackage.name,
-        date: selectedDate.toLocaleDateString(),
-        slot: selectedSlot,
-        totalPrice: grandTotal,
-      });
-
-      // Close selected package and reset booking steps
-      setSelectedPackage(null);
-      setSelectedDate(null);
-      setSelectedSlot(null);
-      setPriorityBooking(false);
-      setPickupDelivery(false);
-
-      toast.success("Service request submitted successfully!");
-    } catch (err: any) {
-      console.error(err);
-      toast.error(err.message || "Failed to submit service request.");
-    } finally {
-      setSubmittingService(false);
-    }
+  const handleCategoryChange = (category: "hybrid-mtb" | "road") => {
+    setBikeCategory(category);
   };
 
-  const handleBookViaWhatsApp = () => {
-    const message = `
-🚴 *Bike Servicing Booking Request*
+  const filteredPackages = servicePackages.filter((pkg) => pkg.category === bikeCategory);
 
-*Package:* ${selectedPackage?.name}
-*Price:* ₹${selectedPackage?.price}
-
-*Appointment:*
-- Date: ${selectedDate?.toLocaleDateString()}
-- Time Slot: ${selectedSlot}
-- Priority: ${priorityBooking ? "Yes (+₹199)" : "No"}
-
-*Pickup & Delivery:* ${pickupDelivery ? "Yes (+₹299)" : "No"}
-
-*Total:* ₹${grandTotal}
-
-_Requested from Pro Riders Hub Website_
-    `.trim();
-
-    const encodedMessage = encodeURIComponent(message);
-    const whatsappUrl = `https://wa.me/919876543210?text=${encodedMessage}`;
-    window.open(whatsappUrl, "_blank");
+  const handlePackageSelect = (pkg: ServicePackage) => {
+    navigate(`/servicing/schedule?package=${pkg.id}`);
   };
 
   return (
@@ -334,9 +99,9 @@ _Requested from Pro Riders Hub Website_
       </section>
 
       <section id="packages-section" className="container mx-auto px-5 md:px-8 py-16 space-y-16">
-        {/* Step 1: Select Package */}
+        {/* Available Services / Packages */}
         <div>
-          {/* Main header block matching the screenshot */}
+          {/* Main header block */}
           <div className="flex flex-col md:flex-row md:items-end justify-between border-b border-gray-100 pb-6 mb-8 gap-4">
             <div>
               <p className="text-sky-500 text-[10px] font-black uppercase tracking-[0.2em] mb-1">
@@ -391,96 +156,8 @@ _Requested from Pro Riders Hub Website_
           <ServicePackages
             packages={filteredPackages}
             onSelectPackage={handlePackageSelect}
-            selectedPackageId={selectedPackage?.id}
           />
         </div>
-
-        {/* Step 2: Select Date & Time */}
-        {selectedPackage && (
-          <div>
-            <div className="flex items-center gap-4 mb-8">
-              <div className="w-10 h-10 rounded-full bg-sky-500 flex items-center justify-center text-white font-bold shadow-sm">
-                2
-              </div>
-              <h2 className="font-heading text-h3">Schedule Your Appointment</h2>
-            </div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <BookingCalendar
-                selectedDate={selectedDate}
-                onDateSelect={handleDateSelect}
-                priorityBooking={priorityBooking}
-                onPriorityChange={setPriorityBooking}
-              />
-              <TimeSlotSelector
-                selectedSlot={selectedSlot}
-                onSlotSelect={handleSlotSelect}
-              />
-            </div>
-          </div>
-        )}
-
-        {/* Step 3: Additional Options */}
-        {selectedDate && selectedSlot && (
-          <div>
-            <div className="flex items-center gap-4 mb-8">
-              <div className="w-10 h-10 rounded-full bg-sky-500 flex items-center justify-center text-white font-bold shadow-sm">
-                3
-              </div>
-              <h2 className="font-heading text-h3">Additional Options</h2>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <PickupDeliveryOption
-                enabled={pickupDelivery}
-                onToggle={setPickupDelivery}
-                price={299}
-              />
-              <ServiceRequestForm onSubmit={handleServiceRequestSubmit} loading={submittingService} />
-            </div>
-          </div>
-        )}
-
-        {/* Booking Summary */}
-        {selectedPackage && selectedDate && selectedSlot && (
-          <Card className="max-w-2xl mx-auto">
-            <CardContent className="p-6">
-              <h3 className="font-heading text-h4 mb-6">Booking Summary</h3>
-              
-              <div className="space-y-3 mb-6">
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Service Package</span>
-                  <span className="font-medium">{selectedPackage.name}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Base Price</span>
-                  <span className="font-medium">₹{selectedPackage.price}</span>
-                </div>
-                {priorityBooking && (
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Priority Booking</span>
-                    <span className="font-medium">₹199</span>
-                  </div>
-                )}
-                {pickupDelivery && (
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Pickup & Delivery</span>
-                    <span className="font-medium">₹299</span>
-                  </div>
-                )}
-                <div className="border-t pt-3 flex justify-between text-lg font-bold">
-                  <span>Total</span>
-                  <span className="text-primary">₹{grandTotal}</span>
-                </div>
-              </div>
-
-              <Button onClick={handleBookViaWhatsApp} className="w-full" size="lg">
-                <MessageSquare className="w-5 h-5 mr-2" />
-                Book via WhatsApp
-              </Button>
-            </CardContent>
-          </Card>
-        )}
-
-
       </section>
 
       {/* Service Request Success Modal */}
@@ -536,4 +213,3 @@ _Requested from Pro Riders Hub Website_
 };
 
 export default BikeServicing;
-

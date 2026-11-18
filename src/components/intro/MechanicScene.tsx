@@ -1,5 +1,6 @@
 import gsap from "gsap";
 import mechanicImg from "@/assets/intro/mechanic-repair.webp";
+import { CrankArt, createCrankPoser } from "./CrankArt";
 
 /**
  * Intro frame: the wireframe mechanic servicing a bike, brought to life with hologram motion that never
@@ -54,8 +55,8 @@ export const MechanicScene = ({ idPrefix = "pb-mech" }: { idPrefix?: string }) =
           <ellipse
             cx={MECHANIC_CHAINRING.x}
             cy={MECHANIC_CHAINRING.y}
-            rx={MECHANIC_CHAINRING.rx + 9}
-            ry={MECHANIC_CHAINRING.ry + 9}
+            rx={MECHANIC_CHAINRING.rx + 4}
+            ry={MECHANIC_CHAINRING.ry + 4}
             fill="#000"
           />
           <path d={CRANK_ARM_HOLE} fill="#000" />
@@ -120,22 +121,21 @@ export const MechanicScene = ({ idPrefix = "pb-mech" }: { idPrefix?: string }) =
         style={{ filter: `drop-shadow(0 0 3px ${HOLO}99)` }}
       >
         <g data-mech="crank-rot">
-          <circle r={28} strokeDasharray="3 3" />
-          <circle r={22} />
-          <circle r={14} opacity={0.6} />
-          <circle r={4.5} />
-          <line x1={0} y1={0} x2={MECHANIC_CHAINRING.arm} y2={0} />
-          <line x1={0} y1={0} x2={-MECHANIC_CHAINRING.arm} y2={0} opacity={0.45} />
+          <CrankArt arm={MECHANIC_CHAINRING.arm} />
         </g>
       </g>
     </svg>
   );
 };
 
-/** Turns the mechanic bike's own crank (degrees). */
+/** Turns the mechanic bike's own crank (degrees); the pedals counter-rotate so they stay level. */
 export const createMechanicCrankRenderer = (root: Element) => {
   const rot = root.querySelector("[data-mech='crank-rot']");
-  return (angleDeg: number) => rot?.setAttribute("transform", `rotate(${angleDeg})`);
+  const pose = createCrankPoser(root);
+  return (angleDeg: number) => {
+    rot?.setAttribute("transform", `rotate(${angleDeg})`);
+    pose(angleDeg);
+  };
 };
 
 /** Starts the looping repair motion inside `root` (call within a gsap.context so it is reverted). */

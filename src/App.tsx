@@ -14,6 +14,7 @@ import Auth from "./pages/Auth";
 import ApparelAccessoryPage from "./pages/ApparelAccessoryPage";
 import CategoryListingPage from "./pages/CategoryListingPage";
 import BikeServicing from "./pages/BikeServicing";
+import ScheduleAppointment from "./pages/ScheduleAppointment";
 import BrandGallery from "./pages/BrandGallery";
 import Community from "./pages/Community";
 import Contact from "./pages/Contact";
@@ -55,6 +56,8 @@ const App = () => {
                 <Route path="/accessories" element={<CategoryListingPage type="accessory" title="Accessories" description="Essential cycling accessories for safer, smoother, and smarter rides." />} />
                 <Route path="/services" element={<Services />} />
                 <Route path="/servicing" element={<BikeServicing />} />
+                <Route path="/servicing/schedule" element={<ScheduleAppointment />} />
+                <Route path="/servicing/schedule/:packageId" element={<ScheduleAppointment />} />
                 <Route path="/rental" element={<Rental />} />
                 <Route path="/community" element={<Community />} />
                 <Route path="/about" element={<About />} />

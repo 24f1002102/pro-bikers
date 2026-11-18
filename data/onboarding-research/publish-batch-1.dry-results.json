@@ -1,0 +1,23 @@
+[
+ {
+  "masterId": "PB-003",
+  "productId": "b17b99eb-21cf-44cb-8f4d-4587236cff8f",
+  "at": "2026-11-17T13:27:30.424Z",
+  "mode": "dry",
+  "status": "published"
+ },
+ {
+  "masterId": "PB-110",
+  "productId": "5f3b3b9b-31e5-4976-8908-ca5f11626945",
+  "at": "2026-11-17T13:27:31.830Z",
+  "mode": "dry",
+  "status": "published"
+ },
+ {
+  "masterId": "PB-146",
+  "productId": "32cd95ff-7ae4-4d76-bbc9-8ae42f58279f",
+  "at": "2026-11-17T13:27:33.347Z",
+  "mode": "dry",
+  "status": "published"
+ }
+]
