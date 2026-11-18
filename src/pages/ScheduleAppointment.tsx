@@ -13,6 +13,7 @@ import { servicePackages } from "@/data/services";
 import { supabase } from "@/lib/supabase";
 import { uploadServiceFile } from "@/lib/upload";
 import { parseRpcError } from "@/lib/cart";
+import { STORE } from "@/lib/storeInfo";
 import {
   ArrowLeft,
   Award,
@@ -198,9 +199,7 @@ const ScheduleAppointment = () => {
 _Requested from Pro Riders Hub Website_
     `.trim();
 
-    const encodedMessage = encodeURIComponent(message);
-    const whatsappUrl = `https://wa.me/919876543210?text=${encodedMessage}`;
-    window.open(whatsappUrl, "_blank");
+    window.open(STORE.whatsappUrl(message), "_blank");
   };
 
   return (

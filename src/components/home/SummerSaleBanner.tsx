@@ -1,21 +1,41 @@
 import { useEffect, useState, useCallback, useRef } from "react";
-import { bikes } from "@/data/bikes";
+import { supabase, DbProduct } from "@/lib/supabase";
+import { getPrimaryProductImage } from "@/components/DbProductCard";
 import useEmblaCarousel from "embla-carousel-react";
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Tag } from "lucide-react";
 
-const saleItems = bikes.filter(
-  (b) =>
-    b.tag === "Sale" ||
-    b.tag === "Stock Clearance/Sale" ||
-    (b.originalPrice && b.originalPrice > b.price)
-);
-
 const SummerSaleBanner = () => {
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, mins: 0, secs: 0 });
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [saleItems, setSaleItems] = useState<DbProduct[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: "start" });
   const autoplayRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    let isCurrent = true;
+    supabase
+      .from("db_products")
+      .select("*")
+      .eq("is_active", true)
+      .order("created_at", { ascending: false })
+      .then(({ data }) => {
+        if (!isCurrent) return;
+        const items = (data || []).filter(
+          (p) =>
+            p.on_sale ||
+            p.tag === "Sale" ||
+            p.tag === "Stock Clearance/Sale" ||
+            (p.original_price && p.original_price > p.price)
+        );
+        setSaleItems(items);
+        setIsLoading(false);
+      });
+    return () => {
+      isCurrent = false;
+    };
+  }, []);
 
   useEffect(() => {
     const endDate = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000);
@@ -51,6 +71,9 @@ const SummerSaleBanner = () => {
     autoplayRef.current = setInterval(() => emblaApi.scrollNext(), 3500);
     return () => { if (autoplayRef.current) clearInterval(autoplayRef.current); };
   }, [emblaApi]);
+
+  // No empty shell: hide the whole promotional section once we know there is nothing on sale.
+  if (!isLoading && saleItems.length === 0) return null;
 
   return (
     <section id="summer-sale" className="bg-white py-16 md:py-24 overflow-hidden border-b border-[#E5E5E5]">
@@ -89,28 +112,44 @@ const SummerSaleBanner = () => {
         </div>
 
         {/* Sale Items Carousel */}
-        {saleItems.length > 0 ? (
+        {isLoading ? (
+          <div className="flex gap-4 justify-center">
+            {[...Array(4)].map((_, i) => (
+              <div
+                key={i}
+                className="shrink-0 basis-[260px] sm:basis-[280px] md:basis-[300px] bg-[#F8FBFF] border border-[#E5E5E5] rounded-2xl overflow-hidden animate-pulse"
+              >
+                <div className="h-44 bg-[#eef3f8]" />
+                <div className="p-4">
+                  <div className="h-3 w-1/2 bg-[#eef3f8] rounded mb-2" />
+                  <div className="h-4 w-3/4 bg-[#eef3f8] rounded mb-3" />
+                  <div className="h-4 w-1/3 bg-[#eef3f8] rounded" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
           <div className="relative">
             <div ref={emblaRef} className="overflow-hidden">
               <div className="flex gap-4">
-                {saleItems.map((bike) => {
-                  const discount = bike.originalPrice
-                    ? Math.round(((bike.originalPrice - bike.price) / bike.originalPrice) * 100)
+                {saleItems.map((product) => {
+                  const discount = product.original_price
+                    ? Math.round(((product.original_price - product.price) / product.original_price) * 100)
                     : 0;
                   return (
                     <div
-                      key={bike.id}
+                      key={product.id}
                       className="shrink-0 basis-[260px] sm:basis-[280px] md:basis-[300px]"
                     >
                       <Link
-                        to={`/product/${bike.id}`}
+                        to={`/db-product/${product.id}`}
                         className="block bg-[#F8FBFF] border border-[#E5E5E5] rounded-2xl overflow-hidden hover:shadow-lg hover:border-primary/30 transition-all duration-300 group"
                       >
                         {/* Image */}
                         <div className="relative h-44 bg-white flex items-center justify-center p-4">
                           <img
-                            src={bike.image}
-                            alt={bike.name}
+                            src={getPrimaryProductImage(product)}
+                            alt={product.name}
                             className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
                           />
                           {discount > 0 && (
@@ -118,9 +157,9 @@ const SummerSaleBanner = () => {
                               {discount}% OFF
                             </span>
                           )}
-                          {bike.tag && (
+                          {product.tag && (
                             <span className="absolute top-3 right-3 bg-primary/10 text-primary text-[9px] font-heading font-bold uppercase tracking-wider px-2 py-1 rounded-full flex items-center gap-1">
-                              <Tag className="w-2.5 h-2.5" />{bike.tag}
+                              <Tag className="w-2.5 h-2.5" />{product.tag}
                             </span>
                           )}
                         </div>
@@ -128,22 +167,22 @@ const SummerSaleBanner = () => {
                         {/* Info */}
                         <div className="p-4 text-left">
                           <p className="text-[10px] font-heading font-bold uppercase tracking-[0.15em] text-primary mb-1">
-                            {bike.brand}
+                            {product.brand}
                           </p>
                           <h3 className="font-heading font-bold text-[#111111] text-sm leading-tight mb-2 line-clamp-2">
-                            {bike.name}
+                            {product.name}
                           </h3>
                           <div className="flex items-baseline gap-2">
                             <span className="text-base font-heading font-black text-[#111111]">
-                              ₹{bike.price.toLocaleString("en-IN")}
+                              ₹{product.price.toLocaleString("en-IN")}
                             </span>
-                            {bike.originalPrice && (
+                            {product.original_price && (
                               <span className="text-xs font-body text-[#888888] line-through">
-                                ₹{bike.originalPrice.toLocaleString("en-IN")}
+                                ₹{product.original_price.toLocaleString("en-IN")}
                               </span>
                             )}
                           </div>
-                          <p className="text-[10px] text-muted-foreground font-body mt-1">{bike.stockStatus}</p>
+                          <p className="text-[10px] text-muted-foreground font-body mt-1">{product.stock_status}</p>
                         </div>
                       </Link>
                     </div>
@@ -191,8 +230,6 @@ const SummerSaleBanner = () => {
               </Link>
             </div>
           </div>
-        ) : (
-          <p className="text-muted-foreground font-body text-sm">No sale items available right now.</p>
         )}
       </div>
     </section>

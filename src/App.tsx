@@ -6,12 +6,11 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { CartProvider } from "@/contexts/CartContext";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useParams } from "react-router-dom";
 import About from "./pages/About";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminLogin from "./pages/AdminLogin";
 import Auth from "./pages/Auth";
-import ApparelAccessoryPage from "./pages/ApparelAccessoryPage";
 import CategoryListingPage from "./pages/CategoryListingPage";
 import BikeServicing from "./pages/BikeServicing";
 import ScheduleAppointment from "./pages/ScheduleAppointment";
@@ -29,6 +28,14 @@ import DBProductPage from "./pages/DBProductPage";
 import SalesPage from "./pages/SalesPage";
 
 const queryClient = new QueryClient();
+
+// The /product/{component,apparel,accessory}/:id routes predate the DB-backed catalogue and always
+// rendered an empty ApparelAccessoryPage (the static src/data/products.ts list is now empty), which
+// immediately redirected to /shop. Send them straight to the real DB product page instead.
+const RedirectToDbProduct = () => {
+  const { id } = useParams<{ id: string }>();
+  return <Navigate to={`/db-product/${id}`} replace />;
+};
 
 const App = () => {
   return (
@@ -69,9 +76,9 @@ const App = () => {
                 <Route path="/dashboard" element={<UserDashboard />} />
                 <Route path="*" element={<NotFound />} />
                 <Route path="/product/:id" element={<ProductPage />} />
-                <Route path="/product/component/:id" element={<ApparelAccessoryPage />} />
-                <Route path="/product/apparel/:id" element={<ApparelAccessoryPage />} />
-                <Route path="/product/accessory/:id" element={<ApparelAccessoryPage />} />
+                <Route path="/product/component/:id" element={<RedirectToDbProduct />} />
+                <Route path="/product/apparel/:id" element={<RedirectToDbProduct />} />
+                <Route path="/product/accessory/:id" element={<RedirectToDbProduct />} />
                 <Route path="/brand/:brandSlug" element={<BrandGallery />} />
                 <Route path="/db-product/:id" element={<DBProductPage />} />
               </Routes>

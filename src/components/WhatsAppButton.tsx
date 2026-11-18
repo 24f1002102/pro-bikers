@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { motion } from "framer-motion";
+import { STORE } from "@/lib/storeInfo";
 
 const WhatsAppButton = () => {
   const btnRef = useRef<HTMLAnchorElement>(null);
@@ -9,7 +10,7 @@ const WhatsAppButton = () => {
       {/* Button */}
       <motion.a
         ref={btnRef}
-        href="https://wa.me/919876543210"
+        href={STORE.whatsappUrl()}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat on WhatsApp"
