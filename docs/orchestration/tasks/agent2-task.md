@@ -27,4 +27,23 @@ Default ownership: migration SQL, RLS, auth, storage, server-side functions (ful
 
 ## Tasks
 
-_None issued. Waiting for owner approval of phase P01._
+## P01-A2-T01: Supabase, data-access and auth audit
+- Status: **ISSUED** (2026-11-18, owner-approved)
+- Phase: P01 (baseline audit, read-only)
+- Assigned agent: Agent2
+- Branch / worktree: `agent2/P01-A2-T01-supabase-audit` @ `C:/Users/HP/Desktop/pro-bikers-wt/agent2` (base: `616f52d`)
+- Objective: map every way the app and scripts touch Supabase, and compare it with the schema and policies in the repo, as input to the S3–S5 security decisions. **No code or SQL changes.**
+- Context / references: `supabase_schema.sql`, `scripts/migration.sql`, `scripts/setup-storage.sql`, `ARCHITECTURE.md` (Database schema, Pending migrations), release-readiness report §6–7
+- Permitted files (create): `docs/audits/P01-A2-supabase-audit.md`
+- Read-only references: `src/**`, `scripts/**`, `*.sql`, `.env.example` (variable names only)
+- Forbidden: changing any file other than the report; live Supabase reads or writes; reading or printing `.env` values; running seed, onboarding or admin scripts; installing new dependencies (`npm ci` is allowed)
+- Dependencies: none (all four P01 audits run in parallel)
+- Port: Vite and e2e only on `8082` (`TEST_BASE_URL=http://localhost:8082`)
+- Required evidence: one commit containing only the report; the handoff lists the commands run and their summarised output
+- Acceptance criteria:
+  1. A data-access matrix: every `supabase.from/rpc/storage/auth` call in `src/` → table or bucket → operation → caller file:line → whether the user must be logged in, admin, or nobody (anonymous).
+  2. The same matrix for `scripts/`, flagging every script that **writes** to the live database.
+  3. Schema drift: TypeScript row types in `src/lib/supabase.ts` vs `supabase_schema.sql` vs columns used in code (including `variant_stock`, `user_id`, `profiles`, `admin_activity_logs`, and the publish/unpublish fields).
+  4. The RLS and storage policies in the repo listed per table, with the risk of each, plus a draft least-privilege target policy table (as prose; **no SQL file**).
+  5. Auth review: the `AuthContext` flow, the admin login gate, the `VITE_*` variables that reach the bundle, and options for S3 (admin role model) and S5 (server-side order/stock), with pros and cons.
+  6. A list of what can only be confirmed with an owner-provided export of the live schema and policies (S4).

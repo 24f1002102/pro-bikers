@@ -1,6 +1,7 @@
 # ProBikers multi-agent orchestration
 
-Status: **Set up, not started.** No phase is active and no worker session has been given a task yet.
+Status: **P01 in progress.** The four read-only audit tasks were issued on 2026-11-18 (owner-approved).
+Baseline: `main` @ `616f52df296711bcd6444a2169ec640f618124e2` (2026-11-18).
 Owner of this folder: **ORCH**. Workers read it and append only to their own handoff file.
 
 ```
@@ -28,7 +29,18 @@ These responsibilities are provisional and ORCH may refine them in each task fil
 - **Phase:** `P01` to `P10`. The phase definitions are **[Pending Verification]** and must be approved before P01 starts.
 - **Task ID:** `P<phase>-A<agent>-T<nn>`, for example `P01-A2-T01`. ORCH-only tasks use `A0`. IDs are never reused.
 - **Branch:** `agentN/<task-id>-<short-slug>`, for example `agent2/P01-A2-T01-admin-rls`.
-- **Worktree:** `../pro-bikers-wt/agentN`, created by ORCH from the agreed base commit (`git worktree add`).
+- **Worktree:** `C:/Users/HP/Desktop/pro-bikers-wt/agentN`, created by ORCH from the agreed base commit. Each starts on the
+  holding branch `agentN/base`. When a task is issued, the worker creates the task branch there:
+  `git switch -c agentN/<task-id>-<slug>`. Workers never check out `main` or another agent's branch.
+- **Canonical orchestration files:** always read and write the copies in the **main checkout**
+  (`C:/Users/HP/Desktop/pro-bikers/docs/orchestration/`), using absolute paths. The `docs/orchestration/` copy inside a worktree
+  is a stale snapshot and must not be edited. **Workers never write in the main checkout.** A worker returns its handoff (in
+  the template format) as its final message to ORCH; ORCH transcribes it into `handoffs/agentN-handoff.md` and commits it.
+- **Dev-server ports:** each worker runs Vite and e2e tests only on its own port, by setting `TEST_BASE_URL=http://localhost:<port>`
+  (the harness reuses any server already running on that port, so port 8080 belongs to the owner's main checkout).
+  Ports: Agent1 `8081`, Agent2 `8082`, Agent3 `8083`, Agent4 `8084`.
+- **Worktree setup:** worktrees have no `node_modules` and no `.env`. Run `npm ci` (this does not modify the lockfile). Do **not**
+  copy `.env` into a worktree; tests use the fake-Supabase harness, and builds run with empty `VITE_*` values.
 - **Review ID:** `R-<task-id>-<n>` in `orch-review.md`.
 
 ## 3. Default file ownership (provisional)
@@ -66,7 +78,7 @@ For every code task: `npm test`, `npx tsc -p tsconfig.app.json --noEmit`, `npx e
 | # | Decision | Notes |
 |---|---|---|
 | D1 | Definition and order of the 10 phases | Not in the repository. Proposed starting point: the P0 security items in the release-readiness report §11 |
-| D2 | Base commit for worktrees | `main` has **11 uncommitted modified files and many untracked files** (2026-11-18). Worktrees created from `HEAD` will not include them. The owner must commit, stash or discard them first |
+| ~~D2~~ | ~~Base commit for worktrees~~ | **Resolved 2026-11-18.** The owner committed the work (`c18a646`, merged as `616f52d`). The baseline is `616f52d` and the worktrees were created from it |
 | D3 | Migration tooling | Supabase CLI with `supabase/migrations/`, or reviewed SQL files applied by hand |
 | D4 | Staging Supabase project | Needed before any DB/RLS work can be verified; none exists today |
 | D5 | Server-side mechanism | Postgres RPC/`SECURITY DEFINER` functions vs Supabase Edge Functions vs Vercel functions |
@@ -74,3 +86,16 @@ For every code task: `npm test`, `npx tsc -p tsconfig.app.json --noEmit`, `npx e
 | D7 | Owners | Business owner, QA owner and client approver are not recorded (release-readiness report §2) |
 | D8 | Lint baseline | Fix the 44 existing lint errors as a task, or only enforce "no new errors" |
 | D9 | Push policy | Whether workers may push their branches to `origin` |
+
+### Security decisions (raised 2026-11-18)
+Every credential that was ever in `.env` (commits `1228531`, `976d305`) is treated as **compromised**, even though no current file contains it.
+
+| # | Decision | Notes |
+|---|---|---|
+| S1 | Rotate exposed credentials | Admin password, EmailJS IDs/keys, and the Supabase anon key (and any service-role key, if one was ever used). Owner action; P01-A4 lists *which variable names* appeared in history |
+| S2 | Git history | Rewrite history (filter-repo + force-push, coordinated) or accept the exposure after rotation. This depends on whether the repo is or was public |
+| S3 | Admin auth model | Supabase Auth plus an admin role (`app_metadata` claim vs `admin_users` table). `scripts/admin-*.mjs` log in with `VITE_ADMIN_*` and will need changing |
+| S4 | RLS design and live policy export | Agents have no dashboard access. The owner must export the live policies/schema (read-only) so P01-A2 can compare them with the repo |
+| S5 | Server-side order/stock logic | Same as D5; blocks any checkout hardening |
+| S6 | Business data in the repo | `data/*.xlsx` (dealer inventory/pricing) and `existing products backup/products_backup.json` are now committed. Confirm the repo is private, or remove them |
+| S7 | `VITE_*` exposure | Everything prefixed `VITE_` ships to the browser. Admin credentials must leave the frontend env entirely |

@@ -27,4 +27,23 @@ Default ownership: pages and components (presentational), styling, assets, motio
 
 ## Tasks
 
-_None issued. Waiting for owner approval of phase P01._
+## P01-A1-T01: Frontend and UI baseline audit
+- Status: **ISSUED** (2026-11-18, owner-approved)
+- Phase: P01 (baseline audit, read-only)
+- Assigned agent: Agent1
+- Branch / worktree: `agent1/P01-A1-T01-ui-audit` @ `C:/Users/HP/Desktop/pro-bikers-wt/agent1` (base: `616f52d`)
+- Objective: produce a factual inventory of the frontend's current state, to plan the UI phases. **No code changes.**
+- Context / references: `CLAUDE.md`, `ARCHITECTURE.md` (routes), release-readiness report §4–5, `src/App.tsx`
+- Permitted files (create): `docs/audits/P01-A1-ui-audit.md`
+- Read-only references: `src/**`, `tests/e2e/**`, `tailwind.config.ts`, `index.html`
+- Forbidden: changing any file other than the report; live Supabase reads or writes; reading or printing `.env` values; running seed, onboarding or admin scripts; installing new dependencies (`npm ci` is allowed)
+- Dependencies: none (all four P01 audits run in parallel)
+- Port: Vite and e2e only on `8081` (`TEST_BASE_URL=http://localhost:8081`)
+- Required evidence: one commit containing only the report; the handoff lists the commands run and their summarised output
+- Acceptance criteria:
+  1. A route table (path → page file → data source: Supabase table / static `src/data` / none → auth requirement) that matches `App.tsx` exactly.
+  2. A list of components and pages still reading the static catalogue (`src/data/*`) instead of `db_products`, with file:line references.
+  3. Responsive check of every public route at 320, 390, 768 and 1440px, run with the existing Puppeteer and fake-Supabase harness, reporting horizontal overflow and console errors. Screenshots go to `scratch/` (untracked) and only the paths are listed.
+  4. An accessibility pass: missing `alt` text, unlabeled form controls, focus traps in dialogs and drawers, and gaps in `prefers-reduced-motion` handling, with file:line references.
+  5. Lint errors in UI-owned files, bundle chunks over 500 kB with their likely cause, and dead or unused components.
+  6. Findings ranked P0/P1/P2 with proposed follow-up tasks. Each item is labelled Verified or Suspected.
