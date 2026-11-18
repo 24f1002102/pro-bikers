@@ -93,3 +93,10 @@ Append-only. Newest entries go at the bottom. Every review cites the actual comm
 - Integration checks: 83/83 tests, tsc 0, lint 42 errors (baseline 44), build OK, checkout.e2e 9/9.
 - Open follow-up F-01: repair search-and-filters and unpublished-visibility e2e against the current Shop UI (pre-existing).
 - Phase gate: **NOT YET.** GATE-P02 needs the owner to run 000 on live (send the output), apply 001-005 plus the checks on staging, and smoke-test the app against staging.
+
+### DEC-PARALLEL-1  (2026-11-18)
+- **Owner approved** three parallel branches from session pro-bikers-97, all based on integration/P02 @ de072f1 and unpushed:
+  - `parallel/P10-readiness-docs` (docs/readiness/**);
+  - `parallel/P08-zoho-evaluation` (docs/research/**);
+  - `parallel/P08-asset-delivery` (86f8289, 42 files: src/assets re-encodes, lazy loading, src/lib/image.ts plus a test, an asset-loading e2e).
+- Owner instruction: keep them unmerged and review them **after GATE-P02 passes**. ORCH will review each diff and re-run the checks before integrating. The asset-delivery branch gets a full code review.
