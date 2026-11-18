@@ -288,12 +288,16 @@ After writing, notify ORCH and stop.
     - the order's badge becomes "Cancelled" and the button disappears afterwards;
     - no horizontal overflow at 390px or 1440px.
   - Not in the task's required-evidence list, but I also spot-checked that the harness change doesn't
-    regress the other suites: `node tests/e2e/search-and-filters.e2e.mjs` still runs and still starts/
-    stops its own dev server correctly, but it has a number of pre-existing `FAIL`s (e.g. SP02-SP09,
-    S30: search-relevance and price-slider issues in `src/lib/search.ts`/`CategoryListingPage.tsx`,
-    nothing I touched). The P03 task-issue commit (`46ec4b2`, "A2 SQL, A3 UI, **A4 e2e repair**") and
-    the file-ownership table both assign that file's repair to Agent4, so I did not attempt to fix it —
-    flagging only so ORCH knows it's pre-existing, not something this branch introduced.
+    regress the other suites: `node tests/e2e/search-and-filters.e2e.mjs` starts its own dev server
+    correctly and runs (it doesn't use `restHandlers`/`rpcHandlers` at all, so my harness addition is
+    inert for it either way), but under `timeout 300` it hit the timeout (`EXIT=124`) partway through
+    the F-series category/brand/colour-filter checks, having already logged a large number of
+    pre-existing `FAIL`s unrelated to orders (e.g. F02-F16, F21-F32: sidebar/brand/colour filters
+    consistently showing all 21 products regardless of the filter applied — `src/lib/search.ts` /
+    `CategoryListingPage.tsx` filter logic, nothing in this diff). The P03 task-issue commit
+    (`46ec4b2`, "A2 SQL, A3 UI, **A4 e2e repair**") and the file-ownership table both assign that
+    file's repair to Agent4, so I did not attempt to fix it or chase the timeout — flagging only so
+    ORCH/Agent4 know it both times out and pre-fails broadly, independent of this branch.
 - Acceptance criteria:
   1. ✅ `src/lib/orderStatus.ts` pure and fully unit-tested (every status, every legacy value, allowed/
      disallowed transitions, customer cancel rule).
