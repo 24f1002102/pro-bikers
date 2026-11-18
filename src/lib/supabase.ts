@@ -50,14 +50,17 @@ export interface Sale {
 }
 
 export interface OrderItem {
-  id: number;
+  id?: number;
+  product_id?: string;
   name: string;
   brand: string;
   image: string;
   color: string;
   size: string;
+  variant_key?: string | null;
   quantity: number;
   price?: number;
+  line_total?: number;
 }
 
 export interface Profile {
@@ -70,15 +73,20 @@ export interface Profile {
 export interface Order {
   id?: string;
   user_id?: string;
+  order_number?: string;
   customer_name: string;
   customer_email?: string;
   customer_phone: string;
   delivery_address: string;
   items: OrderItem[];
   total_amount: number;
+  subtotal?: number;
   payment_method: 'cod' | 'upi';
+  payment_status?: 'pending' | 'paid' | 'failed' | 'refunded';
   order_status?: 'order placed' | 'ready for dispatch' | 'out for delivery' | 'delivered' | 'to_be_delivered';
+  idempotency_key?: string;
   created_at?: string;
+  updated_at?: string;
 }
 
 export interface ProductReview {
@@ -109,16 +117,20 @@ export interface ProductQuery {
 
 export interface ServiceRequest {
   id?: string;
+  user_id?: string;
   customer_name: string;
   customer_email: string;
   customer_phone: string;
   package_id: string;
   package_name: string;
   service_date: string;
+  scheduled_date?: string;
   service_time_slot: string;
   priority_booking: boolean;
   pickup_delivery: boolean;
   total_price: number;
+  reference?: string;
+  idempotency_key?: string;
   bike_brand?: string;
   bike_model?: string;
   problem_description: string;

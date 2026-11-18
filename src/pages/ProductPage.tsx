@@ -7,6 +7,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { bikes, Bike, bikeCategories } from "@/data/bikes";
 import { BikeCard } from "@/components/BikeCard";
 import { supabase, DbProduct } from "@/lib/supabase";
+import { resolveVariantKey } from "@/lib/cart";
+import { toast } from "sonner";
 import {
   ShoppingBag,
   ArrowRight,
@@ -27,13 +29,10 @@ import { useState, useMemo, useEffect } from "react";
 import { Navigate, useNavigate, useParams, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 
-const hashId = (id: string) =>
-  Math.abs(id.split("").reduce((a, c) => a + c.charCodeAt(0), 0)) % 900000 + 100000;
-
 const ProductPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { addItem, updateQuantity } = useCart();
+  const { addItem } = useCart();
   const { user } = useAuth();
 
   const staticBike = useMemo(() => {
@@ -43,6 +42,9 @@ const ProductPage = () => {
 
   const [dbBike, setDbBike] = useState<Bike | null>(null);
   const [loadingDb, setLoadingDb] = useState(false);
+  // The real db_products UUID backing `dbBike`, kept separately because the Bike type's numeric `id` field
+  // (used only for this file's internal bookkeeping below) is not a product identity.
+  const [dbProductId, setDbProductId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!staticBike && id) {
@@ -80,7 +82,10 @@ const ProductPage = () => {
             }
 
             const converted: Bike = {
-              id: hashId(data.id || "0"),
+              // Not a real identity: this bike is addressed via `dbProductId` (the real UUID) below. The
+              // numeric id only satisfies the Bike type for incidental bookkeeping (e.g. excluding this item
+              // from the static similar-bikes list), which static bikes' positive ids never collide with.
+              id: -1,
               name: data.name,
               brand: data.brand,
               price: data.price,
@@ -105,6 +110,7 @@ const ProductPage = () => {
               reviews: 3,
             };
             setDbBike(converted);
+            setDbProductId(data.id || null);
           }
         } catch (e) {
           console.error(e);
@@ -235,23 +241,26 @@ const ProductPage = () => {
 
   const handleAddToCart = () => {
     if (!bike) return;
-    addItem({
-      id: bike.id,
-      name: bike.name,
-      brand: bike.brand,
-      image: bike.image || (images[0] || ""),
-      color: selectedColor || (bike.color ? bike.color.split(" / ")[0] : "Standard"),
-      size: selectedSize || (bike.size ? bike.size.split(" / ")[0] : "Standard"),
-      price: bike.price,
-      dbProductId: !staticBike && id ? id : undefined,
-    });
-    
-    // Update quantity in the cart if more than 1 is selected
-    if (quantity > 1) {
-      setTimeout(() => {
-        updateQuantity(bike.id, quantity);
-      }, 50);
+    if (staticBike || !dbProductId) {
+      toast.error("This bike isn't available for online checkout yet. Please enquire via WhatsApp.");
+      return;
     }
+    const resolvedSize = selectedSize || (bike.size ? bike.size.split(" / ")[0] : "Standard");
+    const resolvedColor = selectedColor || (bike.color ? bike.color.split(" / ")[0] : "Standard");
+    const variantKey = resolveVariantKey(bike.variant_stock, resolvedSize, resolvedColor);
+    addItem(
+      {
+        productId: dbProductId,
+        variantKey,
+        name: bike.name,
+        brand: bike.brand,
+        image: bike.image || (images[0] || ""),
+        color: resolvedColor,
+        size: resolvedSize,
+        price: bike.price,
+      },
+      quantity
+    );
   };
 
   const handleBuyNow = () => {
@@ -716,9 +725,9 @@ const ProductPage = () => {
 
       {/* ── Reviews ── */}
       <section id="reviews-section" className="container mx-auto px-4 md:px-6 py-12 border-t border-border">
-        <ReviewSection 
-          productId={String(bike.id)} 
-          productName={bike.name} 
+        <ReviewSection
+          productId={dbProductId ?? String(bike.id)}
+          productName={bike.name}
           showForm={showReviewForm}
           onShowFormChange={setShowReviewForm}
         />

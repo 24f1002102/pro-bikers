@@ -4,6 +4,7 @@ import PageShell from "@/components/PageShell";
 import { supabase, DbProduct } from "@/lib/supabase";
 import { bikes } from "@/data/bikes";
 import { useCart } from "@/contexts/CartContext";
+import { resolveVariantKey } from "@/lib/cart";
 import ReviewSection from "@/components/ReviewSection";
 import { DbProductCard } from "@/components/DbProductCard";
 import TrimmedProductImage from "@/components/TrimmedProductImage";
@@ -16,13 +17,10 @@ import {
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 
-const hashId = (id: string) =>
-  Math.abs(id.split("").reduce((a, c) => a + c.charCodeAt(0), 0)) % 900000 + 100000;
-
 const DBProductPage = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { addItem, updateQuantity } = useCart();
+  const { addItem } = useCart();
   const [product, setProduct] = useState<DbProduct | null>(null);
   const [loading, setLoading] = useState(true);
   const [currentImg, setCurrentImg] = useState(0);
@@ -230,21 +228,21 @@ const DBProductPage = () => {
   const specs = useMemo(() => allSpecs.filter(([k]) => k !== "Key Features"), [allSpecs]);
 
   const handleAddToCart = () => {
-    if (!product) return;
-    const numId = hashId(product.id!);
-    addItem({
-      id: numId,
-      name: product.name,
-      brand: product.brand,
-      image: images[0] || "",
-      color: selectedColor || "Default",
-      size: selectedSize || product.size || "One Size",
-      price: product.price,
-      dbProductId: product.id!,
-    });
-    if (quantity > 1) {
-      setTimeout(() => updateQuantity(numId, quantity), 50);
-    }
+    if (!product || !product.id) return;
+    const variantKey = resolveVariantKey(product.variant_stock, selectedSize || null, selectedColor || null);
+    addItem(
+      {
+        productId: product.id,
+        variantKey,
+        name: product.name,
+        brand: product.brand,
+        image: images[0] || "",
+        color: selectedColor || "Default",
+        size: selectedSize || product.size || "One Size",
+        price: product.price,
+      },
+      quantity
+    );
     toast.success(`${product.name} added to cart`);
   };
 

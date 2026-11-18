@@ -1,0 +1,312 @@
+/**
+ * Pure cart logic: no Supabase calls, no React, no localStorage access here (CartContext owns the side effects).
+ * Keeping this file pure makes it fully unit-testable (see src/test/cart.test.ts).
+ */
+
+export const CART_STORAGE_VERSION = 2;
+
+export interface CartLineIssue {
+  /** The product no longer exists, or is not active. */
+  unavailable?: boolean;
+  /** The product exists but there isn't enough stock for the quantity in the cart. */
+  insufficientStock?: boolean;
+  /** The server price differs from the price stored on the line. */
+  priceChanged?: boolean;
+  /** Customer-friendly summary of the issue, always set when any flag above is set. */
+  message: string;
+}
+
+export interface CartItem {
+  lineId: string;
+  /** The product's real database UUID. Required: items without one must never reach the cart. */
+  productId: string;
+  /** The exact key used to look up `variant_stock`, or null when the product has no variants. */
+  variantKey: string | null;
+  name: string;
+  brand: string;
+  image: string;
+  size: string;
+  color: string;
+  price: number;
+  quantity: number;
+  /** Set by `applyRevalidation`; stripped before persisting to storage. */
+  issues?: CartLineIssue;
+}
+
+export interface NewCartLine {
+  productId: string;
+  variantKey: string | null;
+  name: string;
+  brand: string;
+  image: string;
+  size: string;
+  color: string;
+  price: number;
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function isUuid(value: unknown): value is string {
+  return typeof value === "string" && UUID_RE.test(value);
+}
+
+/** The exact identity of a cart line: one product plus one resolved variant. */
+export function makeLineId(productId: string, variantKey: string | null): string {
+  return `${productId}::${variantKey ?? ""}`;
+}
+
+/**
+ * Resolves the exact key used to look up a product's `variant_stock` map, mirroring the rule used by
+ * DBProductPage.tsx and ProductPage.tsx: "{size} / {color}" when both are chosen, just the size or just the
+ * color when only one applies, and null when the product carries no variants at all.
+ */
+export function resolveVariantKey(
+  variantStock: Record<string, number> | null | undefined,
+  size: string | null | undefined,
+  color: string | null | undefined
+): string | null {
+  if (!variantStock || Object.keys(variantStock).length === 0) return null;
+  if (size && color) return `${size} / ${color}`;
+  if (size) return size;
+  if (color) return color;
+  return null;
+}
+
+/** Adds a line, merging into an existing line with the same product + variant (by lineId). */
+export function addLine(items: CartItem[], input: NewCartLine, quantity: number = 1): CartItem[] {
+  const safeQty = Math.max(1, Math.floor(Number(quantity)) || 1);
+  const lineId = makeLineId(input.productId, input.variantKey);
+  const idx = items.findIndex((i) => i.lineId === lineId);
+  if (idx >= 0) {
+    const next = [...items];
+    const existing = next[idx];
+    next[idx] = {
+      ...existing,
+      quantity: existing.quantity + safeQty,
+      price: input.price,
+      name: input.name,
+      brand: input.brand,
+      image: input.image,
+      issues: undefined,
+    };
+    return next;
+  }
+  const newItem: CartItem = {
+    lineId,
+    productId: input.productId,
+    variantKey: input.variantKey,
+    name: input.name,
+    brand: input.brand,
+    image: input.image,
+    size: input.size,
+    color: input.color,
+    price: input.price,
+    quantity: safeQty,
+  };
+  return [...items, newItem];
+}
+
+/** quantity <= 0 removes the line, matching the previous behaviour. */
+export function updateLineQuantity(items: CartItem[], lineId: string, quantity: number): CartItem[] {
+  if (quantity <= 0) {
+    return items.filter((i) => i.lineId !== lineId);
+  }
+  return items.map((i) => (i.lineId === lineId ? { ...i, quantity } : i));
+}
+
+export function removeLine(items: CartItem[], lineId: string): CartItem[] {
+  return items.filter((i) => i.lineId !== lineId);
+}
+
+/** Strips the transient `issues` field and stamps the storage version. */
+export function serializeCart(items: CartItem[]): string {
+  const clean = items.map(({ issues: _issues, ...rest }) => rest);
+  return JSON.stringify({ v: CART_STORAGE_VERSION, items: clean });
+}
+
+/**
+ * Parses a persisted cart. Any entry that is malformed, or carries a legacy (pre-v2, numeric or missing)
+ * product id, is silently dropped rather than crashing the app or re-entering the cart with a bad identity.
+ */
+export function deserializeCart(raw: string | null | undefined): CartItem[] {
+  if (!raw) return [];
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return [];
+  }
+  if (
+    !parsed ||
+    typeof parsed !== "object" ||
+    (parsed as { v?: unknown }).v !== CART_STORAGE_VERSION ||
+    !Array.isArray((parsed as { items?: unknown }).items)
+  ) {
+    return [];
+  }
+
+  const result: CartItem[] = [];
+  for (const entry of (parsed as { items: unknown[] }).items) {
+    if (!entry || typeof entry !== "object") continue;
+    const e = entry as Record<string, unknown>;
+    if (!isUuid(e.productId)) continue; // drops malformed/legacy numeric-id entries
+    const variantKey = e.variantKey === null || typeof e.variantKey === "string" ? (e.variantKey as string | null) : null;
+    const quantity = Number(e.quantity);
+    if (!Number.isFinite(quantity) || quantity <= 0) continue;
+    if (
+      typeof e.name !== "string" ||
+      typeof e.brand !== "string" ||
+      typeof e.image !== "string" ||
+      typeof e.size !== "string" ||
+      typeof e.color !== "string"
+    ) {
+      continue;
+    }
+    const price = Number(e.price);
+    result.push({
+      lineId: makeLineId(e.productId as string, variantKey),
+      productId: e.productId as string,
+      variantKey,
+      name: e.name,
+      brand: e.brand,
+      image: e.image,
+      size: e.size,
+      color: e.color,
+      price: Number.isFinite(price) ? price : 0,
+      quantity: Math.floor(quantity),
+    });
+  }
+  return result;
+}
+
+/** The shape read back from `db_products` for revalidation (see the contract's CartContext.revalidate()). */
+export interface RevalidationRow {
+  id: string;
+  name?: string;
+  price: number;
+  is_active?: boolean;
+  stock_quantity?: number;
+  stock_status?: string;
+  variant_stock?: Record<string, number> | null;
+  images?: unknown;
+}
+
+/**
+ * Re-checks every cart line against fresh product rows: updates the price and flags lines that are
+ * `unavailable` (missing or inactive) or `insufficientStock` (not enough stock for the quantity), using the
+ * same variant and "Available on Order" backorder rule as `create_order`.
+ */
+export function applyRevalidation(items: CartItem[], rows: RevalidationRow[]): CartItem[] {
+  const byId = new Map(rows.map((r) => [String(r.id), r]));
+  return items.map((item) => {
+    const row = byId.get(item.productId);
+    if (!row || row.is_active === false) {
+      return { ...item, issues: { unavailable: true, message: "No longer available." } };
+    }
+
+    const priceChanged = typeof row.price === "number" && row.price !== item.price;
+    const nextItem: CartItem = {
+      ...item,
+      price: typeof row.price === "number" ? row.price : item.price,
+      issues: undefined,
+    };
+
+    if (row.stock_status === "Available on Order") {
+      if (priceChanged) nextItem.issues = { priceChanged: true, message: "The price has changed." };
+      return nextItem;
+    }
+
+    const variantStock = row.variant_stock && Object.keys(row.variant_stock).length > 0 ? row.variant_stock : null;
+    if (variantStock) {
+      if (!item.variantKey || !(item.variantKey in variantStock)) {
+        return { ...nextItem, issues: { unavailable: true, message: "This size/colour is no longer available." } };
+      }
+      if ((variantStock[item.variantKey] ?? 0) < item.quantity) {
+        return { ...nextItem, issues: { insufficientStock: true, message: "Not enough stock for the quantity selected." } };
+      }
+    } else if ((row.stock_quantity ?? 0) < item.quantity) {
+      return { ...nextItem, issues: { insufficientStock: true, message: "Not enough stock for the quantity selected." } };
+    }
+
+    if (priceChanged) nextItem.issues = { priceChanged: true, message: "The price has changed." };
+    return nextItem;
+  });
+}
+
+export interface OrderPayloadLine {
+  product_id: string;
+  variant_key: string | null;
+  size: string | null;
+  color: string | null;
+  quantity: number;
+}
+
+/** Builds `p_items` for `create_order`. Never includes a price: the server is the only source of truth for price. */
+export function buildOrderPayload(items: CartItem[]): OrderPayloadLine[] {
+  return items.map((item) => ({
+    product_id: item.productId,
+    variant_key: item.variantKey,
+    size: item.size || null,
+    color: item.color || null,
+    quantity: item.quantity,
+  }));
+}
+
+/**
+ * Maps every error code in the phase-02 contract's shared error table to a customer-friendly message.
+ * RPC errors arrive as `error.message` shaped like `<code>` or `<code>:<detail>`; this splits on the first ':'.
+ */
+export function parseRpcError(message: string | null | undefined): string {
+  if (!message) return "Something went wrong. Please try again.";
+  const idx = message.indexOf(":");
+  const code = idx === -1 ? message : message.slice(0, idx);
+  const detail = idx === -1 ? undefined : message.slice(idx + 1);
+
+  switch (code) {
+    case "invalid_customer":
+      switch (detail) {
+        case "name":
+          return "Please enter your full name (2-100 characters).";
+        case "phone":
+          return "Please enter a valid phone number (10-15 digits).";
+        case "address":
+          return "Please enter a complete delivery address (10-500 characters).";
+        case "email":
+          return "Please enter a valid email address.";
+        default:
+          return "Please check your contact details and try again.";
+      }
+    case "invalid_payment_method":
+      return "Please choose Cash on Delivery or UPI.";
+    case "empty_cart":
+      return "Your cart is empty.";
+    case "too_many_items":
+      return "You can order at most 50 line items at a time. Please remove a few items.";
+    case "invalid_quantity":
+      return "Please choose a quantity between 1 and 20 for each item.";
+    case "product_unavailable":
+      return "One of the items in your cart is no longer available.";
+    case "variant_required":
+      return "Please select a size or colour for one of the items in your cart.";
+    case "invalid_variant":
+      return "The selected size or colour for one of the items is no longer available.";
+    case "insufficient_stock":
+      return "One of the items in your cart doesn't have enough stock for the quantity you selected.";
+    case "price_changed":
+      return "Prices have changed since you added these items. Please review your cart and try again.";
+    case "invalid_package":
+      return "The selected service package is not available.";
+    case "invalid_date":
+      return "Please choose a valid weekday (Monday-Friday), today or later.";
+    case "invalid_slot":
+      return "Please choose a valid time slot.";
+    case "slot_full":
+      return "That time slot is fully booked. Please choose another.";
+    case "invalid_request":
+      return `Please check the ${detail || "form"} field and try again.`;
+    case "not_authenticated":
+      return "Please sign in to continue.";
+    default:
+      return "Something went wrong. Please try again.";
+  }
+}

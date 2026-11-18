@@ -65,8 +65,15 @@ function queryProducts(urlStr, accept) {
   return { status: 200, body: single ? (rows[0] ?? null) : rows };
 }
 
-/** Opens a page wired to the fake Supabase. `stats.writes` counts refused write attempts. */
-export async function openPage(browser, { width = 1440, height = 900 } = {}) {
+/**
+ * Opens a page wired to the fake Supabase. `stats.writes` counts refused write attempts.
+ *
+ * `rpcHandlers` is an **opt-in** addition (default `{}`): a map of RPC function name -> `(body, req) => ({status,
+ * body})` used to answer `POST /rest/v1/rpc/<name>`. When a name has no handler, or the option is omitted
+ * entirely, the request falls through to the pre-existing "writes are disabled" 403 — default behaviour for
+ * every other test is byte-for-byte unchanged.
+ */
+export async function openPage(browser, { width = 1440, height = 900, rpcHandlers = {} } = {}) {
   const page = await browser.newPage();
   await page.setViewport({ width, height });
   const stats = { writes: 0, dbReads: 0, pageErrors: [], consoleErrors: [] };
@@ -80,6 +87,13 @@ export async function openPage(browser, { width = 1440, height = 900 } = {}) {
     if (local) return req.continue();
     if (/\.supabase\.co\//.test(url)) {
       if (req.method() === "OPTIONS") return req.respond({ status: 204, headers: CORS });
+      const rpcMatch = req.method() === "POST" && url.match(/\/rest\/v1\/rpc\/([^/?]+)/);
+      if (rpcMatch && rpcHandlers[rpcMatch[1]]) {
+        let body = {};
+        try { body = JSON.parse(req.postData() || "{}"); } catch { /* ignore malformed body */ }
+        const r = rpcHandlers[rpcMatch[1]](body, req);
+        return req.respond({ status: r.status ?? 200, headers: CORS, contentType: "application/json", body: JSON.stringify(r.body) });
+      }
       if (req.method() !== "GET") { stats.writes++; return req.respond({ status: 403, headers: CORS, contentType: "application/json", body: JSON.stringify({ message: "writes are disabled in tests" }) }); }
       if (/\/rest\/v1\/db_products/.test(url)) {
         stats.dbReads++;

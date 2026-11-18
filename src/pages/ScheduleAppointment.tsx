@@ -5,12 +5,14 @@ import {
   ServiceRequestForm,
   TimeSlotSelector,
   type ServicePackage,
+  type ServiceRequestData,
 } from "@/components/services";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { servicePackages } from "@/data/services";
 import { supabase } from "@/lib/supabase";
-import { uploadFileToSupabase } from "@/lib/upload";
+import { uploadServiceFile } from "@/lib/serviceUploads";
+import { parseRpcError } from "@/lib/cart";
 import {
   ArrowLeft,
   Award,
@@ -55,7 +57,11 @@ const ScheduleAppointment = () => {
     date: string;
     slot: string;
     totalPrice: number;
+    reference: string;
+    serverTotal: number | null;
   } | null>(null);
+  // One idempotency key per booking attempt; reused on retry, replaced only after a successful submission.
+  const [bookingKey, setBookingKey] = useState<string>(() => crypto.randomUUID());
 
   // Update selected package when query parameter changes
   useEffect(() => {
@@ -90,7 +96,16 @@ const ScheduleAppointment = () => {
     setSelectedSlot(slot);
   };
 
-  const handleServiceRequestSubmit = async (formData: any) => {
+  const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+
+  const toLocalIsoDate = (date: Date): string => {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  };
+
+  const handleServiceRequestSubmit = async (formData: ServiceRequestData) => {
     if (!selectedPackage || !selectedDate || !selectedSlot) {
       toast.error("Please select an appointment date and time slot first.");
       const el = document.getElementById("calendar-section");
@@ -98,44 +113,50 @@ const ScheduleAppointment = () => {
       return;
     }
 
+    const allFiles = formData.invoice ? [...formData.bikePhotos, formData.invoice] : formData.bikePhotos;
+    const oversized = allFiles.find((f) => f.size > MAX_UPLOAD_BYTES);
+    if (oversized) {
+      toast.error(`"${oversized.name}" is larger than 10MB. Please choose a smaller file.`);
+      return;
+    }
+
     setSubmittingService(true);
     try {
+      // 1. Upload photos and invoice to the private service-uploads bucket (storage paths, not public URLs).
       const uploadedPhotos: string[] = [];
-      // 1. Upload photos (Supabase storage or Base64 fallback)
       for (const file of formData.bikePhotos) {
-        const uploadRes = await uploadFileToSupabase(file, "services");
-        uploadedPhotos.push(uploadRes.url);
+        uploadedPhotos.push(await uploadServiceFile(file));
       }
 
-      // 2. Upload invoice if any
-      let uploadedInvoiceUrl = "";
+      let invoicePath: string | null = null;
       if (formData.invoice) {
-        const uploadRes = await uploadFileToSupabase(formData.invoice, "services");
-        uploadedInvoiceUrl = uploadRes.url;
+        invoicePath = await uploadServiceFile(formData.invoice);
       }
 
-      // 3. Save service request
-      const payload = {
+      // 2. Server validates the package, date/slot and capacity, and computes the price.
+      const p_request = {
         customer_name: formData.customerName,
         customer_email: formData.customerEmail,
         customer_phone: formData.customerPhone,
         package_id: selectedPackage.id,
-        package_name: selectedPackage.name,
-        service_date: selectedDate.toLocaleDateString(),
-        service_time_slot: selectedSlot,
+        date: toLocalIsoDate(selectedDate),
+        slot_id: selectedSlot,
         priority_booking: priorityBooking,
         pickup_delivery: pickupDelivery,
-        total_price: grandTotal,
         bike_brand: formData.bikeBrand || null,
         bike_model: formData.bikeModel || null,
         problem_description: formData.problemDescription,
         bike_photos: uploadedPhotos,
-        invoice_url: uploadedInvoiceUrl || null,
-        status: "received",
+        invoice_path: invoicePath,
       };
 
-      const { error } = await supabase.from("service_requests").insert([payload]);
+      const { data, error } = await supabase.rpc("create_service_request", {
+        p_request,
+        p_idempotency_key: bookingKey,
+      });
       if (error) throw error;
+
+      const result = data as { id?: string; reference?: string; total_price?: number; created?: boolean } | null;
 
       setSuccessModalData({
         customerName: formData.customerName,
@@ -143,12 +164,16 @@ const ScheduleAppointment = () => {
         date: selectedDate.toLocaleDateString(),
         slot: selectedSlot,
         totalPrice: grandTotal,
+        reference: result?.reference ?? "",
+        serverTotal: typeof result?.total_price === "number" ? result.total_price : null,
       });
+      setBookingKey(crypto.randomUUID());
 
       toast.success("Service request submitted successfully!");
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      toast.error(err.message || "Failed to submit service request.");
+      const message = err instanceof Error ? err.message : undefined;
+      toast.error(message ? parseRpcError(message) : "Failed to submit service request.");
     } finally {
       setSubmittingService(false);
     }
@@ -303,6 +328,7 @@ _Requested from Pro Riders Hub Website_
             <TimeSlotSelector
               selectedSlot={selectedSlot}
               onSlotSelect={handleSlotSelect}
+              dateIso={selectedDate ? toLocalIsoDate(selectedDate) : null}
             />
           </div>
         </section>
@@ -395,6 +421,9 @@ _Requested from Pro Riders Hub Website_
                   <span className="text-foreground">Total Estimate</span>
                   <span className="text-primary text-2xl font-black">₹{grandTotal}</span>
                 </div>
+                <p className="text-xs text-muted-foreground italic -mt-1">
+                  This is an estimate. The final total is confirmed by our system when you submit your request.
+                </p>
               </div>
 
               <div className="space-y-3">
@@ -439,6 +468,12 @@ _Requested from Pro Riders Hub Website_
             </p>
 
             <div className="bg-gray-50 rounded-xl p-4 mb-6 border text-left space-y-2 text-xs">
+              {successModalData.reference && (
+                <div className="flex justify-between text-gray-600">
+                  <span>Reference:</span>
+                  <span className="font-bold text-gray-900 font-mono">{successModalData.reference}</span>
+                </div>
+              )}
               <div className="flex justify-between text-gray-600">
                 <span>Appointment Date:</span>
                 <span className="font-bold text-gray-900">{successModalData.date}</span>
@@ -448,8 +483,10 @@ _Requested from Pro Riders Hub Website_
                 <span className="font-bold text-gray-900">{successModalData.slot}</span>
               </div>
               <div className="flex justify-between text-gray-600 pt-2 border-t border-gray-200">
-                <span>Total Amount:</span>
-                <span className="font-extrabold text-sky-600 text-sm">₹{successModalData.totalPrice}</span>
+                <span>{successModalData.serverTotal !== null ? "Confirmed Total:" : "Estimated Total:"}</span>
+                <span className="font-extrabold text-sky-600 text-sm">
+                  ₹{successModalData.serverTotal !== null ? successModalData.serverTotal : successModalData.totalPrice}
+                </span>
               </div>
             </div>
 

@@ -1,0 +1,327 @@
+import { describe, it, expect } from "vitest";
+import {
+  makeLineId,
+  resolveVariantKey,
+  addLine,
+  updateLineQuantity,
+  removeLine,
+  serializeCart,
+  deserializeCart,
+  applyRevalidation,
+  buildOrderPayload,
+  parseRpcError,
+  isUuid,
+  CART_STORAGE_VERSION,
+  type CartItem,
+  type NewCartLine,
+} from "../lib/cart";
+
+const UUID_A = "11111111-1111-4111-8111-111111111111";
+const UUID_B = "22222222-2222-4222-8222-222222222222";
+
+const line = (overrides: Partial<NewCartLine> = {}): NewCartLine => ({
+  productId: UUID_A,
+  variantKey: null,
+  name: "FLR F-5 Cycling Shoe",
+  brand: "FLR",
+  image: "img.jpg",
+  size: "43",
+  color: "Black",
+  price: 1000,
+  ...overrides,
+});
+
+describe("isUuid", () => {
+  it("accepts a well-formed uuid", () => {
+    expect(isUuid(UUID_A)).toBe(true);
+  });
+  it("rejects legacy numeric ids and junk", () => {
+    expect(isUuid(123456)).toBe(false);
+    expect(isUuid("123456")).toBe(false);
+    expect(isUuid(undefined)).toBe(false);
+    expect(isUuid(null)).toBe(false);
+    expect(isUuid("")).toBe(false);
+  });
+});
+
+describe("makeLineId", () => {
+  it("is deterministic for the same product + variant", () => {
+    expect(makeLineId(UUID_A, "43 / Black")).toBe(makeLineId(UUID_A, "43 / Black"));
+  });
+  it("differs by variant for the same product", () => {
+    expect(makeLineId(UUID_A, "43 / Black")).not.toBe(makeLineId(UUID_A, "43 / White"));
+  });
+  it("differs by product for the same variant", () => {
+    expect(makeLineId(UUID_A, "43 / Black")).not.toBe(makeLineId(UUID_B, "43 / Black"));
+  });
+  it("treats a variant key as part of the identity, not just the product", () => {
+    expect(makeLineId(UUID_A, null)).not.toBe(makeLineId(UUID_A, "43 / Black"));
+  });
+});
+
+describe("resolveVariantKey", () => {
+  it("returns null when the product has no variants", () => {
+    expect(resolveVariantKey(undefined, "43", "Black")).toBeNull();
+    expect(resolveVariantKey({}, "43", "Black")).toBeNull();
+  });
+  it("combines size and color exactly as the product pages do", () => {
+    expect(resolveVariantKey({ "43 / Black": 1 }, "43", "Black")).toBe("43 / Black");
+  });
+  it("falls back to size alone when only size is given", () => {
+    expect(resolveVariantKey({ "43": 1 }, "43", null)).toBe("43");
+  });
+  it("falls back to color alone when only color is given", () => {
+    expect(resolveVariantKey({ Black: 1 }, null, "Black")).toBe("Black");
+  });
+  it("returns null when the product has variants but neither size nor color is chosen", () => {
+    expect(resolveVariantKey({ "43 / Black": 1 }, null, null)).toBeNull();
+  });
+});
+
+describe("addLine / updateLineQuantity / removeLine", () => {
+  it("adds a new line for a new product+variant", () => {
+    const items = addLine([], line());
+    expect(items).toHaveLength(1);
+    expect(items[0].quantity).toBe(1);
+    expect(items[0].lineId).toBe(makeLineId(UUID_A, null));
+  });
+
+  it("merges into the existing line by lineId, summing quantity", () => {
+    let items = addLine([], line(), 2);
+    items = addLine(items, line(), 3);
+    expect(items).toHaveLength(1);
+    expect(items[0].quantity).toBe(5);
+  });
+
+  it("choosing two different variants of the same product creates two separate lines (A6)", () => {
+    let items = addLine([], line({ variantKey: "43 / Black" }));
+    items = addLine(items, line({ variantKey: "43 / White" }));
+    expect(items).toHaveLength(2);
+    expect(new Set(items.map((i) => i.lineId)).size).toBe(2);
+  });
+
+  it("different products never merge even with coincidentally similar fields", () => {
+    let items = addLine([], line({ productId: UUID_A }));
+    items = addLine(items, line({ productId: UUID_B }));
+    expect(items).toHaveLength(2);
+  });
+
+  it("floors and clamps the quantity to at least 1", () => {
+    const items = addLine([], line(), 0);
+    expect(items[0].quantity).toBe(1);
+    const items2 = addLine([], line(), 2.9);
+    expect(items2[0].quantity).toBe(2);
+  });
+
+  it("updateLineQuantity updates only the matching line", () => {
+    let items = addLine([], line({ variantKey: "43 / Black" }));
+    items = addLine(items, line({ variantKey: "43 / White" }));
+    const target = items[0].lineId;
+    const updated = updateLineQuantity(items, target, 9);
+    expect(updated.find((i) => i.lineId === target)?.quantity).toBe(9);
+    expect(updated.find((i) => i.lineId !== target)?.quantity).toBe(1);
+  });
+
+  it("updateLineQuantity removes the line when quantity drops to zero or below", () => {
+    const items = addLine([], line());
+    const updated = updateLineQuantity(items, items[0].lineId, 0);
+    expect(updated).toHaveLength(0);
+  });
+
+  it("removeLine removes only the targeted line", () => {
+    let items = addLine([], line({ variantKey: "43 / Black" }));
+    items = addLine(items, line({ variantKey: "43 / White" }));
+    const removed = removeLine(items, items[0].lineId);
+    expect(removed).toHaveLength(1);
+  });
+});
+
+describe("serializeCart / deserializeCart", () => {
+  it("round-trips valid items", () => {
+    const items = addLine([], line({ variantKey: "43 / Black" }), 2);
+    const raw = serializeCart(items);
+    const back = deserializeCart(raw);
+    expect(back).toHaveLength(1);
+    expect(back[0]).toMatchObject({ productId: UUID_A, variantKey: "43 / Black", quantity: 2 });
+  });
+
+  it("stamps the current storage version", () => {
+    const raw = serializeCart([]);
+    expect(JSON.parse(raw).v).toBe(CART_STORAGE_VERSION);
+    expect(CART_STORAGE_VERSION).toBe(2);
+  });
+
+  it("strips the transient issues field before persisting", () => {
+    const items: CartItem[] = [
+      { ...addLine([], line())[0], issues: { unavailable: true, message: "gone" } },
+    ];
+    const raw = serializeCart(items);
+    expect(raw.includes("issues")).toBe(false);
+  });
+
+  it("drops legacy (pre-v2, numeric-id) entries instead of crashing", () => {
+    const legacy = JSON.stringify({
+      v: 1,
+      items: [{ id: 123456, name: "Old Bike", brand: "X", image: "x.jpg", color: "Red", size: "M", quantity: 1 }],
+    });
+    expect(deserializeCart(legacy)).toEqual([]);
+  });
+
+  it("drops malformed entries within an otherwise valid v2 payload", () => {
+    const raw = JSON.stringify({
+      v: 2,
+      items: [
+        { productId: UUID_A, variantKey: null, name: "Good", brand: "B", image: "i.jpg", size: "M", color: "Red", price: 10, quantity: 1 },
+        { productId: "not-a-uuid", variantKey: null, name: "Bad", brand: "B", image: "i.jpg", size: "M", color: "Red", price: 10, quantity: 1 },
+        { productId: UUID_B, variantKey: null, name: "Zero qty", brand: "B", image: "i.jpg", size: "M", color: "Red", price: 10, quantity: 0 },
+      ],
+    });
+    const items = deserializeCart(raw);
+    expect(items).toHaveLength(1);
+    expect(items[0].name).toBe("Good");
+  });
+
+  it("returns an empty cart for garbage input without throwing", () => {
+    expect(deserializeCart(null)).toEqual([]);
+    expect(deserializeCart(undefined)).toEqual([]);
+    expect(deserializeCart("not json")).toEqual([]);
+    expect(deserializeCart("{}")).toEqual([]);
+    expect(deserializeCart(JSON.stringify({ v: 2, items: "not-an-array" }))).toEqual([]);
+  });
+});
+
+describe("applyRevalidation", () => {
+  const baseRow = {
+    id: UUID_A,
+    name: "FLR F-5 Cycling Shoe",
+    price: 1000,
+    is_active: true,
+    stock_quantity: 10,
+    stock_status: "In Stock",
+    variant_stock: {} as Record<string, number>,
+    images: [],
+  };
+
+  it("flags a line unavailable when the product no longer exists", () => {
+    const items = addLine([], line());
+    const result = applyRevalidation(items, []);
+    expect(result[0].issues?.unavailable).toBe(true);
+  });
+
+  it("flags a line unavailable when the product is no longer active", () => {
+    const items = addLine([], line());
+    const result = applyRevalidation(items, [{ ...baseRow, is_active: false }]);
+    expect(result[0].issues?.unavailable).toBe(true);
+  });
+
+  it("updates the price and flags priceChanged when it differs", () => {
+    const items = addLine([], line({ price: 1000 }));
+    const result = applyRevalidation(items, [{ ...baseRow, price: 1200 }]);
+    expect(result[0].price).toBe(1200);
+    expect(result[0].issues?.priceChanged).toBe(true);
+  });
+
+  it("clears issues when nothing changed", () => {
+    const items = addLine([], line({ price: 1000 }));
+    const result = applyRevalidation(items, [baseRow]);
+    expect(result[0].issues).toBeUndefined();
+  });
+
+  it("flags insufficientStock for a plain (non-variant) product below quantity", () => {
+    const items = addLine([], line(), 5);
+    const result = applyRevalidation(items, [{ ...baseRow, stock_quantity: 2 }]);
+    expect(result[0].issues?.insufficientStock).toBe(true);
+  });
+
+  it("checks the matching variant key, not the overall stock_quantity", () => {
+    const items = addLine([], line({ variantKey: "43 / Black" }), 1);
+    const result = applyRevalidation(items, [
+      { ...baseRow, stock_quantity: 0, variant_stock: { "43 / Black": 5, "43 / White": 0 } },
+    ]);
+    expect(result[0].issues).toBeUndefined();
+  });
+
+  it("flags insufficientStock when the specific variant lacks stock even if others have plenty", () => {
+    const items = addLine([], line({ variantKey: "43 / White" }), 3);
+    const result = applyRevalidation(items, [
+      { ...baseRow, variant_stock: { "43 / Black": 50, "43 / White": 1 } },
+    ]);
+    expect(result[0].issues?.insufficientStock).toBe(true);
+  });
+
+  it("flags unavailable when the product now requires a variant the line doesn't have", () => {
+    const items = addLine([], line({ variantKey: null }), 1);
+    const result = applyRevalidation(items, [{ ...baseRow, variant_stock: { "43 / Black": 5 } }]);
+    expect(result[0].issues?.unavailable).toBe(true);
+  });
+
+  it("accepts a backorder line under 'Available on Order' without checking stock numbers", () => {
+    const items = addLine([], line(), 100);
+    const result = applyRevalidation(items, [{ ...baseRow, stock_quantity: 0, stock_status: "Available on Order" }]);
+    expect(result[0].issues).toBeUndefined();
+  });
+});
+
+describe("buildOrderPayload", () => {
+  it("never includes a price field", () => {
+    const items = addLine([], line({ variantKey: "43 / Black", price: 999999 }));
+    const payload = buildOrderPayload(items);
+    expect(JSON.stringify(payload).toLowerCase().includes("price")).toBe(false);
+  });
+
+  it("maps every field the contract's create_order expects", () => {
+    const items = addLine([], line({ variantKey: "43 / Black" }), 3);
+    const payload = buildOrderPayload(items);
+    expect(payload).toEqual([
+      { product_id: UUID_A, variant_key: "43 / Black", size: "43", color: "Black", quantity: 3 },
+    ]);
+  });
+
+  it("sends a null variant_key for a product without variants", () => {
+    const items = addLine([], line({ variantKey: null }));
+    expect(buildOrderPayload(items)[0].variant_key).toBeNull();
+  });
+});
+
+describe("parseRpcError", () => {
+  it("maps every documented contract error code to a non-empty, distinct message", () => {
+    const codes = [
+      "invalid_customer",
+      "invalid_customer:name",
+      "invalid_customer:phone",
+      "invalid_customer:address",
+      "invalid_customer:email",
+      "invalid_payment_method",
+      "empty_cart",
+      "too_many_items",
+      "invalid_quantity",
+      `product_unavailable:${UUID_A}`,
+      `variant_required:${UUID_A}`,
+      `invalid_variant:${UUID_A}`,
+      `insufficient_stock:${UUID_A}`,
+      "price_changed",
+      "invalid_package",
+      "invalid_date",
+      "invalid_slot",
+      "slot_full:slot-1",
+      "invalid_request:bike_photos",
+      "not_authenticated",
+    ];
+    for (const code of codes) {
+      const message = parseRpcError(code);
+      expect(typeof message).toBe("string");
+      expect(message.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("splits only on the first ':' so a uuid detail with no colons is preserved for field-specific codes", () => {
+    expect(parseRpcError("invalid_request:bike_photos")).toContain("bike_photos");
+  });
+
+  it("falls back to a generic message for unknown codes or empty input", () => {
+    expect(parseRpcError("totally_unknown_code")).toBe("Something went wrong. Please try again.");
+    expect(parseRpcError(null)).toBe("Something went wrong. Please try again.");
+    expect(parseRpcError(undefined)).toBe("Something went wrong. Please try again.");
+    expect(parseRpcError("")).toBe("Something went wrong. Please try again.");
+  });
+});

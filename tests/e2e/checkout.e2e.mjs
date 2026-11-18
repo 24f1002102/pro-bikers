@@ -1,0 +1,200 @@
+/**
+ * Proves the cart + checkout flow from T-P02-A3-01:
+ *   - choosing two different variants (size+colour) of the same product creates two separate cart lines
+ *     (the old hash-based cart id would have merged or collided on this);
+ *   - the cart survives a full page reload (localStorage persistence, version 2);
+ *   - the request sent to `create_order` never includes a price (server is the only source of truth for price);
+ *   - a `price_changed` response is surfaced to the customer and a retry (the same idempotency key) succeeds
+ *     and shows the server's `order_number`.
+ *
+ *   node tests/e2e/checkout.e2e.mjs
+ *
+ * Uses the harness's opt-in `rpcHandlers` option to answer `create_order` locally; the live database is never
+ * contacted, and no write reaches the fake Supabase either (the RPC mock is the only POST this test allows
+ * through, exactly as `openPage`'s default write-refusal documents).
+ */
+import { FIXTURE, launch, openPage, ensureServer, clickText, sleep, BASE } from "./lib/harness.mjs";
+
+/** Waits for a product detail page to finish loading (settle() targets listing pages, not /db-product/:id). */
+const waitForProductPage = async (page) => {
+  await page.waitForSelector(".add-to-cart-button", { timeout: 20000 }).catch(() => {});
+  await sleep(300);
+};
+
+const PRODUCT = FIXTURE.find(
+  (p) => p.variant_stock && Object.keys(p.variant_stock).length >= 2 && p.is_active && p.type === "apparel"
+);
+if (!PRODUCT) throw new Error("Fixture has no suitable variant product for this test");
+
+const results = [];
+const check = (name, pass, detail = "") => {
+  results.push({ name, pass });
+  console.log(`${pass ? "PASS" : "FAIL"}  ${name}${detail ? `  (${detail})` : ""}`);
+};
+
+const readCart = (page) =>
+  page.evaluate(() => {
+    try {
+      const raw = localStorage.getItem("pb_cart_v2");
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed.items) ? parsed.items : [];
+    } catch {
+      return [];
+    }
+  });
+
+const openCartDrawer = async (page) => {
+  await page.evaluate(() => {
+    const btn = [...document.querySelectorAll("button")].find((b) => b.querySelector("svg.lucide-shopping-cart"));
+    btn?.click();
+  });
+  await sleep(400);
+};
+
+/** Waits until the submit button exists and is enabled (not mid-revalidation), then clicks it. */
+const clickSubmit = async (page) => {
+  await page
+    .waitForFunction(() => {
+      const btn = document.querySelector('form button[type="submit"]');
+      return !!btn && !btn.disabled;
+    }, { timeout: 10000 })
+    .catch(() => {});
+  await page.evaluate(() => document.querySelector('form button[type="submit"]')?.click());
+};
+
+const fillCheckoutForm = async (page) => {
+  await page.evaluate(() => {
+    const setVal = (input, value) => {
+      const proto = window.HTMLInputElement.prototype;
+      const setter = Object.getOwnPropertyDescriptor(proto, "value").set;
+      setter.call(input, value);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+    const name = document.querySelector('input[placeholder="Your full name"]');
+    const phone = document.querySelector('input[placeholder="10-digit mobile number"]');
+    const address = document.querySelector('textarea[placeholder="Full delivery address..."]');
+    if (name) setVal(name, "Jamie Rider");
+    if (phone) setVal(phone, "9876543210");
+    if (address) {
+      const protoTA = window.HTMLTextAreaElement.prototype;
+      const setterTA = Object.getOwnPropertyDescriptor(protoTA, "value").set;
+      setterTA.call(address, "221B Baker Street, Chennai, Tamil Nadu 600001");
+      address.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  });
+};
+
+const server = await ensureServer();
+const browser = await launch();
+const capturedCreateOrderBodies = [];
+let createOrderCallCount = 0;
+
+const rpcHandlers = {
+  create_order: (body) => {
+    capturedCreateOrderBodies.push(body);
+    createOrderCallCount++;
+    if (createOrderCallCount === 1) {
+      return { status: 400, body: { message: "price_changed", code: "P0001", details: null, hint: null } };
+    }
+    return {
+      status: 200,
+      body: { order_id: "00000000-0000-4000-8000-0000000000aa", order_number: "PB-261118-00042", total_amount: 1234, created: true },
+    };
+  },
+};
+
+try {
+  // ---- Two variants -> two cart lines, and persistence across reload ----
+  {
+    const { page } = await openPage(browser, { rpcHandlers });
+    await page.goto(`${BASE}/db-product/${PRODUCT.id}`, { waitUntil: "domcontentloaded" });
+    await waitForProductPage(page);
+
+    const [sizeA, colorA] = Object.keys(PRODUCT.variant_stock)[0].split(" / ");
+    const [sizeB, colorB] = Object.keys(PRODUCT.variant_stock)[1].split(" / ");
+
+    await clickText(page, sizeA, ".product-options").catch(() => {});
+    await clickText(page, colorA, ".product-options").catch(() => {});
+    await clickText(page, "Add to Cart", ".product-options");
+    await sleep(300);
+
+    await clickText(page, sizeB, ".product-options").catch(() => {});
+    await clickText(page, colorB, ".product-options").catch(() => {});
+    await clickText(page, "Add to Cart", ".product-options");
+    await sleep(300);
+
+    const afterTwoAdds = await readCart(page);
+    const twoLines = afterTwoAdds.length === 2 && new Set(afterTwoAdds.map((i) => i.variantKey)).size === 2;
+    check("Two different variants of one product create two cart lines", twoLines, `lines=${afterTwoAdds.length}`);
+
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await sleep(500);
+    const afterReload = await readCart(page);
+    check(
+      "The cart survives a page reload",
+      afterReload.length === afterTwoAdds.length && afterReload.every((i) => i.productId === PRODUCT.id),
+      `lines=${afterReload.length}`
+    );
+
+    // ---- Checkout: price_changed then a successful retry ----
+    await openCartDrawer(page);
+    await clickText(page, "Place Order");
+    await sleep(400);
+    await fillCheckoutForm(page);
+    await sleep(150);
+
+    // The submit button's label includes the live total ("Place Order · ₹1,234"), so it's clicked directly
+    // rather than by exact text.
+    await clickSubmit(page);
+    await sleep(900);
+
+    const stillCheckingOut = await page.evaluate(() => !!document.querySelector('form button[type="submit"]'));
+    check("A price_changed response keeps the modal open for the customer to retry", stillCheckingOut);
+
+    await clickSubmit(page);
+    await sleep(900);
+
+    const bodyText = await page.evaluate(() => document.body.innerText);
+    check("The success state shows the server's order number", bodyText.includes("PB-261118-00042"));
+
+    check(
+      "create_order was called exactly twice (price_changed, then a successful retry)",
+      createOrderCallCount === 2,
+      `calls=${createOrderCallCount}`
+    );
+
+    const noPriceFields = capturedCreateOrderBodies.every((b) => {
+      const json = JSON.stringify(b.p_items || []);
+      return !/"price"/i.test(json) && !("p_price" in b);
+    });
+    check("The create_order request body never includes a price field", noPriceFields);
+
+    const sameIdempotencyKey =
+      capturedCreateOrderBodies.length === 2 &&
+      capturedCreateOrderBodies[0].p_idempotency_key === capturedCreateOrderBodies[1].p_idempotency_key;
+    check("The retry reuses the same idempotency key", sameIdempotencyKey);
+
+    await page.close();
+  }
+
+  // ---- Viewport checks: no horizontal overflow at 390px and 1440px ----
+  for (const width of [390, 1440]) {
+    const { page } = await openPage(browser, { width, height: 900, rpcHandlers });
+    await page.goto(`${BASE}/db-product/${PRODUCT.id}`, { waitUntil: "domcontentloaded" });
+    await waitForProductPage(page);
+    await openCartDrawer(page);
+    await clickText(page, "Place Order");
+    await sleep(500);
+    const noOverflow = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 2);
+    check(`Checkout modal has no horizontal overflow at ${width}px`, noOverflow);
+    await page.close();
+  }
+} finally {
+  await browser.close();
+  if (server.started) await server.stop();
+}
+
+const failed = results.filter((r) => !r.pass);
+console.log(`\n${results.length - failed.length} passed, ${failed.length} failed`);
+process.exitCode = failed.length ? 1 : 0;
