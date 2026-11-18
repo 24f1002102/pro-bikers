@@ -348,13 +348,11 @@ export interface AppSetting {
   updated_at: string;
 }
 
-// ---- Phase 8 types (Slice B) ----
-// See docs/orchestration/phase-08-contract.md "Slice B" / "Slice C". `event_registrations` and its three RPCs
-// (`register_for_event`, `cancel_event_registration`, `admin_event_registrations`) are Agent2's parallel Slice C
-// SQL -- called here exactly as named. `event_registrations` is read-only from the client (RLS: own rows or
-// admin, no client writes); every write goes through the two RPCs below.
+// ---- Phase 8 types (Slices B and C: event registrations, accounting export) ----
+// See docs/orchestration/phase-08-contract.md. `event_registrations` is read-only from the client (own rows or
+// admin); writes go through register_for_event / cancel_event_registration. admin_accounting_export is read-only.
 
-/** A row of `event_registrations`. SELECT is own-row or admin only (RLS). */
+/** A row of `event_registrations`. SELECT is your own row, or admin. */
 export interface EventRegistration {
   id: string;
   event_id: string;
@@ -364,19 +362,42 @@ export interface EventRegistration {
   updated_at: string;
 }
 
-/** One row returned by `admin_event_registrations(p_event_id)`: a participant for that event (admin-only). */
-export interface EventRegistrationParticipant {
-  user_id: string;
-  full_name: string | null;
-  email: string | null;
-  status: 'registered' | 'cancelled';
-  created_at: string;
-}
-
-/** The jsonb shape `register_for_event` / `cancel_event_registration` return. */
+/** The `jsonb` shape `register_for_event()` / `cancel_event_registration()` return. */
 export interface EventRegistrationResult {
   event_id: string;
   status: 'registered' | 'cancelled';
 }
+
+/** A row of `admin_event_registrations(p_event_id)`. */
+export interface AdminEventRegistrationRow {
+  registration_id: string;
+  user_id: string;
+  full_name: string | null;
+  email: string | null;
+  status: 'registered' | 'cancelled';
+  registered_at: string;
+}
+
+/** A row of `admin_accounting_export(p_from, p_to)`. Columns that don't apply to a given `kind`
+ * are `null` (see supabase/sql/phase-08/README.md "Assumptions and deviations"). */
+export interface AccountingExportRow {
+  kind: 'order_line' | 'service';
+  doc_number: string;
+  doc_date: string;
+  customer_name: string;
+  customer_email: string | null;
+  customer_phone: string;
+  payment_method: string | null;
+  payment_status: string | null;
+  item_name: string;
+  variant: string | null;
+  quantity: number;
+  unit_price: number;
+  line_total: number;
+  doc_total: number;
+}
+
+/** The participant shape the admin events screen renders (same as the RPC row; ORCH alias at integration). */
+export type EventRegistrationParticipant = AdminEventRegistrationRow;
 
 

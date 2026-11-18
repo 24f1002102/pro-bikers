@@ -21,6 +21,7 @@ import {
   Calendar,
   ClipboardList,
   Bell,
+  Receipt,
 } from "lucide-react";
 import ProductsManagement from "@/components/admin/ProductsManagement";
 import SalesManagement from "@/components/admin/SalesManagement";
@@ -31,8 +32,9 @@ import ServicesManagement from "@/components/admin/ServicesManagement";
 import EventsManagement from "@/components/admin/EventsManagement";
 import LogsManagement from "@/components/admin/LogsManagement";
 import NotificationsManagement from "@/components/admin/NotificationsManagement";
+import AccountingExport from "@/components/admin/AccountingExport";
 
-type Section = "overview" | "products" | "sales" | "orders" | "queries" | "reviews" | "services" | "events" | "logs" | "notifications";
+type Section = "overview" | "products" | "sales" | "orders" | "queries" | "reviews" | "services" | "events" | "logs" | "notifications" | "accounting";
 
 interface Stats {
   products: number;
@@ -52,6 +54,7 @@ const NAV = [
   { id: "reviews" as Section, label: "Reviews", icon: Star },
   { id: "events" as Section, label: "Community Events", icon: Calendar },
   { id: "notifications" as Section, label: "Notifications", icon: Bell },
+  { id: "accounting" as Section, label: "Accounting Export", icon: Receipt },
   { id: "logs" as Section, label: "Activity Logs", icon: ClipboardList },
 ];
 
@@ -230,6 +233,7 @@ const AdminDashboard = () => {
           {section === "reviews" && <ReviewsManagement />}
           {section === "events" && <EventsManagement />}
           {section === "notifications" && <NotificationsManagement />}
+          {section === "accounting" && <AccountingExport />}
           {section === "logs" && <LogsManagement />}
         </main>
       </div>

@@ -397,6 +397,9 @@ export function parseRpcError(message: string | null | undefined): string {
       return "We couldn't find that event. Please refresh and try again.";
     case "registration_not_found":
       return "You don't have an active registration for this event.";
+    // Phase 8 (event registrations + accounting export), see docs/orchestration/phase-08-contract.md "Slice C".
+    case "invalid_range":
+      return "Please choose a valid date range of at most 366 days.";
     default:
       return "Something went wrong. Please try again.";
   }
