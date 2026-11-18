@@ -429,6 +429,14 @@ describe("Phase 3 SQL on a real Postgres (PGlite)", () => {
       expect(afterCancel.stock_quantity).toBe(5); // still untouched: backorder lines are skipped
     });
 
+    it("refuses direct calls to _release_order_stock from anon or authenticated users", async () => {
+      const anonCall = sb.as({ role: "anon" }, "SELECT _release_order_stock($1)", ["00000000-0000-0000-0000-000000000000"]);
+      await expect(anonCall).rejects.toThrow(/permission denied/i);
+
+      const authCall = sb.as({ role: "authenticated", sub: "11111111-1111-1111-1111-111111111111" }, "SELECT _release_order_stock($1)", ["00000000-0000-0000-0000-000000000000"]);
+      await expect(authCall).rejects.toThrow(/permission denied/i);
+    });
+
     it("sets stock_released_at even for a legacy order with no order_items", async () => {
       const orderId = await insertOrderDirect(sb, { orderStatus: "placed" });
       await callAdminSetOrderStatus(sb, admin, orderId, "cancelled");
