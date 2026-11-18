@@ -255,3 +255,12 @@ Append-only. Newest entries go at the bottom. Every review cites the actual comm
   - Duplicate `case` labels for event_not_found and registration_not_found were removed (lint back to 33).
 - Open for the owner: returned orders still appear in the export for their original delivery period.
 - Checks: 422/422 tests, tsc 0, lint 33 errors, build OK.
+
+### R-T-P03-A1-02 / R-T-P08-A1-01  (2026-11-18)
+- T-P03-A1-02: the owner stopped the worker after its final foreground search run (107 passed, 2 KNOWN data, 0 failed). ORCH reverted the regenerated screenshots, re-ran checks (366/366, tsc 0, build OK), committed on the branch (483092c) and merged. This includes the CategoryListingPage price ceiling fix that the storefront worker found.
+- T-P08-A1-01 (c5cb76e) is reviewed:
+  - the CSP was checked against every external origin in src (maps and mail are links only, videos are bundled, YouTube is in frame-src, no inline scripts in index.html);
+  - all WhatsApp numbers and addresses come from storeInfo.ts, and a test fails on a hard-coded number;
+  - the old product routes redirect.
+- App.tsx conflict with route splitting: kept the AppRoutes/lazyWithRetry version, re-applied the 3 `RedirectToDbProduct` routes, removed the now-unused lazy ApparelAccessoryPage import, and added the `Navigate`/`useParams` imports. agent1-handoff.md was union-merged.
+- Final checks: 475/475 unit tests, tsc 0, lint 33 errors (baseline 44), build OK with no chunk warning.
