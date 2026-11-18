@@ -1,17 +1,18 @@
 import { useState, useEffect } from "react";
-import { supabase, Order, OrderItem, OrderStatusHistory } from "@/lib/supabase";
+import { supabase, Order, OrderItem, OrderStatusHistory, type DispatchDetails } from "@/lib/supabase";
 import { parseRpcError } from "@/lib/cart";
 import {
   ORDER_STATUSES,
   ORDER_STATUS_LABELS,
   normalizeOrderStatus,
   allowedAdminTransitions,
+  dispatchBlockReason,
   allowedPaymentTransitions,
   type OrderStatus,
 } from "@/lib/orderStatus";
 import { logAdminActivity } from "@/lib/activityLogger";
 import { toast } from "sonner";
-import { Loader2, ShoppingBag, CheckCircle2, Clock, ChevronDown, ChevronUp, Truck, Package, Ban, History } from "lucide-react";
+import { Loader2, ShoppingBag, CheckCircle2, Clock, ChevronDown, ChevronUp, Truck, Package, Ban, History, RotateCcw, AlertTriangle, PackageSearch } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -25,7 +26,14 @@ import {
 
 type StatusFilter = "all" | "active" | OrderStatus;
 
-const ACTIVE_STATUSES: OrderStatus[] = ORDER_STATUSES.filter((s) => s !== "delivered" && s !== "cancelled");
+/** Statuses dispatch may be recorded against (contract: admin_set_dispatch's "allowed in"). */
+const DISPATCHABLE_STATUSES: OrderStatus[] = ["confirmed", "packed", "shipped", "out_for_delivery", "delivery_failed"];
+
+type DispatchMethod = DispatchDetails["method"];
+
+const ACTIVE_STATUSES: OrderStatus[] = ORDER_STATUSES.filter(
+  (s) => s !== "delivered" && s !== "cancelled" && s !== "returned"
+);
 
 const STATUS_BADGE_CLASS: Record<OrderStatus, string> = {
   placed: "bg-blue-100 text-blue-700",
@@ -33,8 +41,11 @@ const STATUS_BADGE_CLASS: Record<OrderStatus, string> = {
   packed: "bg-purple-100 text-purple-700",
   shipped: "bg-cyan-100 text-cyan-700",
   out_for_delivery: "bg-amber-100 text-amber-700",
+  ready_for_pickup: "bg-teal-100 text-teal-700",
+  delivery_failed: "bg-orange-100 text-orange-700",
   delivered: "bg-green-100 text-green-700",
   cancelled: "bg-red-100 text-red-700",
+  returned: "bg-gray-200 text-gray-700",
 };
 
 const STATUS_ICON: Record<OrderStatus, JSX.Element> = {
@@ -43,8 +54,17 @@ const STATUS_ICON: Record<OrderStatus, JSX.Element> = {
   packed: <Package className="w-5 h-5 text-purple-600" />,
   shipped: <Truck className="w-5 h-5 text-cyan-600" />,
   out_for_delivery: <Truck className="w-5 h-5 text-amber-600" />,
+  ready_for_pickup: <PackageSearch className="w-5 h-5 text-teal-600" />,
+  delivery_failed: <AlertTriangle className="w-5 h-5 text-orange-600" />,
   delivered: <CheckCircle2 className="w-5 h-5 text-green-600" />,
   cancelled: <Ban className="w-5 h-5 text-red-600" />,
+  returned: <RotateCcw className="w-5 h-5 text-gray-600" />,
+};
+
+const DELIVERY_METHOD_LABELS: Record<DispatchMethod, string> = {
+  courier: "Courier",
+  store_delivery: "Store Delivery",
+  pickup: "Store Pickup",
 };
 
 const PAYMENT_BADGE_CLASS: Record<string, string> = {
@@ -80,6 +100,16 @@ const OrdersManagement = () => {
   const [cancelTarget, setCancelTarget] = useState<Order | null>(null);
   const [cancelReason, setCancelReason] = useState("");
   const [cancelSubmitting, setCancelSubmitting] = useState(false);
+
+  // Dispatch dialog (Phase 7): method, courier, AWB, tracking URL, person, note.
+  const [dispatchTarget, setDispatchTarget] = useState<Order | null>(null);
+  const [dispatchMethod, setDispatchMethod] = useState<DispatchMethod | "">("");
+  const [dispatchCourierName, setDispatchCourierName] = useState("");
+  const [dispatchTrackingNumber, setDispatchTrackingNumber] = useState("");
+  const [dispatchTrackingUrl, setDispatchTrackingUrl] = useState("");
+  const [dispatchPerson, setDispatchPerson] = useState("");
+  const [dispatchNote, setDispatchNote] = useState("");
+  const [dispatchSubmitting, setDispatchSubmitting] = useState(false);
 
   useEffect(() => {
     fetchOrders();
@@ -174,6 +204,59 @@ const OrdersManagement = () => {
     if (ok) setCancelTarget(null);
   };
 
+  const openDispatchDialog = (order: Order) => {
+    setDispatchMethod((order.delivery_method as DispatchMethod) || (order.delivery_preference === "pickup" ? "pickup" : ""));
+    setDispatchCourierName(order.courier_name || "");
+    setDispatchTrackingNumber(order.tracking_number || "");
+    setDispatchTrackingUrl(order.tracking_url || "");
+    setDispatchPerson(order.delivery_person || "");
+    setDispatchNote("");
+    setDispatchTarget(order);
+  };
+
+  /** Calls `admin_set_dispatch`, never a direct `.update()` on `orders`. */
+  const confirmDispatch = async () => {
+    if (!dispatchTarget?.id || !dispatchMethod) return;
+    const orderId = dispatchTarget.id;
+    setDispatchSubmitting(true);
+    const p_details: DispatchDetails = {
+      method: dispatchMethod,
+      courier_name: dispatchCourierName.trim() || null,
+      tracking_number: dispatchTrackingNumber.trim() || null,
+      tracking_url: dispatchTrackingUrl.trim() || null,
+      delivery_person: dispatchPerson.trim() || null,
+      note: dispatchNote.trim() || null,
+    };
+    const { data, error } = await supabase.rpc("admin_set_dispatch", { p_order_id: orderId, p_details });
+    setDispatchSubmitting(false);
+    if (error) {
+      toast.error(parseRpcError(error.message));
+      return;
+    }
+    const result = (data as Record<string, unknown>) || {};
+    toast.success("Dispatch details saved.");
+    await logAdminActivity(
+      "UPDATE_ORDER",
+      `Set dispatch (${dispatchMethod}) for customer "${dispatchTarget.customer_name}"`
+    );
+    setOrders((prev) =>
+      prev.map((o) =>
+        o.id === orderId
+          ? {
+              ...o,
+              delivery_method: (result.delivery_method as Order["delivery_method"]) ?? dispatchMethod,
+              courier_name: (result.courier_name as string | null) ?? p_details.courier_name,
+              tracking_number: (result.tracking_number as string | null) ?? p_details.tracking_number,
+              tracking_url: (result.tracking_url as string | null) ?? p_details.tracking_url,
+              delivery_person: (result.delivery_person as string | null) ?? p_details.delivery_person,
+            }
+          : o
+      )
+    );
+    if (historyByOrder[orderId]) fetchHistory(orderId);
+    setDispatchTarget(null);
+  };
+
   const normalizedStatus = (order: Order) => normalizeOrderStatus(order.order_status);
 
   const filtered = orders.filter((o) => {
@@ -249,11 +332,13 @@ const OrdersManagement = () => {
         <div className="space-y-3">
           {filtered.map((order) => {
             const status = normalizedStatus(order);
-            const isTerminal = status === "delivered" || status === "cancelled";
+            const isTerminal = status === "delivered" || status === "cancelled" || status === "returned";
             const isExpanded = expandedOrder === order.id;
             const items: OrderItem[] = Array.isArray(order.items) ? order.items : [];
-            const nextStatuses = allowedAdminTransitions(order.order_status).filter((s) => s !== "cancelled");
-            const canCancel = allowedAdminTransitions(order.order_status).includes("cancelled");
+            const allowed = allowedAdminTransitions(order.order_status, order);
+            const nextStatuses = allowed.filter((s) => s !== "cancelled");
+            const canCancel = allowed.includes("cancelled");
+            const canDispatch = DISPATCHABLE_STATUSES.includes(status);
             const nextPayments = allowedPaymentTransitions(order.payment_status);
             const isActing = !!actionLoading[order.id!];
             const isPayActing = !!actionLoading[`pay-${order.id}`];
@@ -305,20 +390,36 @@ const OrdersManagement = () => {
                       </span>
                     )}
 
-                    {/* Status action buttons: only the allowed next statuses, calling the RPC */}
-                    {nextStatuses.map((s) => (
+                    {/* Status action buttons: only the allowed next statuses, calling the RPC. A transition
+                        whose dispatch condition isn't met yet is still shown, disabled, with the reason as its
+                        title (contract: "a disabled button explains why"). */}
+                    {nextStatuses.map((s) => {
+                      const blockReason = dispatchBlockReason(order.order_status, s, order);
+                      return (
+                        <Button
+                          key={s}
+                          size="sm"
+                          variant="outline"
+                          disabled={isActing || !!blockReason}
+                          title={blockReason || undefined}
+                          onClick={() => runOrderStatusChange(order, s)}
+                          className="text-xs font-semibold"
+                        >
+                          {isActing && <Loader2 className="w-3 h-3 mr-1 animate-spin" />}
+                          Mark {ORDER_STATUS_LABELS[s]}
+                        </Button>
+                      );
+                    })}
+                    {canDispatch && (
                       <Button
-                        key={s}
                         size="sm"
                         variant="outline"
-                        disabled={isActing}
-                        onClick={() => runOrderStatusChange(order, s)}
-                        className="text-xs font-semibold"
+                        onClick={() => openDispatchDialog(order)}
+                        className="text-xs font-semibold text-blue-600 border-blue-200 hover:bg-blue-50 hover:text-blue-700"
                       >
-                        {isActing && <Loader2 className="w-3 h-3 mr-1 animate-spin" />}
-                        Mark {ORDER_STATUS_LABELS[s]}
+                        <Truck className="w-3 h-3 mr-1" /> Dispatch
                       </Button>
-                    ))}
+                    )}
                     {canCancel && (
                       <Button
                         size="sm"
@@ -390,9 +491,44 @@ const OrdersManagement = () => {
                       </div>
                     )}
 
+                    {/* Dispatch summary (Phase 7) */}
+                    <div className="bg-blue-50 border border-blue-100 rounded-lg p-3 text-sm">
+                      <p className="text-xs font-semibold text-blue-700 uppercase tracking-wide mb-1 flex items-center gap-1.5">
+                        <Truck className="w-3.5 h-3.5" />
+                        {order.delivery_preference === "pickup" ? "Store Pickup" : "Home Delivery"}
+                      </p>
+                      {order.delivery_method ? (
+                        <div className="space-y-0.5 text-blue-800">
+                          <p>Method: {DELIVERY_METHOD_LABELS[order.delivery_method]}</p>
+                          {order.courier_name && <p>Courier: {order.courier_name}</p>}
+                          {order.tracking_number && <p>AWB: {order.tracking_number}</p>}
+                          {order.tracking_url && (
+                            <p>
+                              <a
+                                href={order.tracking_url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="underline hover:text-blue-600"
+                              >
+                                Track shipment
+                              </a>
+                            </p>
+                          )}
+                          {order.delivery_person && <p>Delivery person: {order.delivery_person}</p>}
+                          {order.dispatched_at && (
+                            <p>Dispatched: {formatHistoryDate(order.dispatched_at)}</p>
+                          )}
+                          {order.delivery_attempts ? <p>Delivery attempts: {order.delivery_attempts}</p> : null}
+                          {order.delivered_at && <p>Delivered: {formatHistoryDate(order.delivered_at)}</p>}
+                        </div>
+                      ) : (
+                        <p className="text-blue-600">Dispatch details not set yet.</p>
+                      )}
+                    </div>
+
                     <div>
                       <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Delivery Address</p>
-                      <p className="text-sm text-gray-700">{order.delivery_address}</p>
+                      <p className="text-sm text-gray-700">{order.delivery_address || "— (store pickup)"}</p>
                     </div>
 
                     {items.length > 0 && (
@@ -485,6 +621,106 @@ const OrdersManagement = () => {
             <Button variant="destructive" onClick={confirmCancel} disabled={cancelSubmitting}>
               {cancelSubmitting && <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />}
               Confirm Cancellation
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Dispatch dialog (Phase 7): method, courier, AWB, tracking URL, person, note */}
+      <Dialog open={!!dispatchTarget} onOpenChange={(open) => !open && setDispatchTarget(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Dispatch details</DialogTitle>
+            <DialogDescription>
+              {dispatchTarget
+                ? `For ${dispatchTarget.order_number || `#${dispatchTarget.id?.slice(-8).toUpperCase()}`} — ${dispatchTarget.customer_name}`
+                : ""}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <label className="block text-xs font-semibold text-gray-600 mb-1.5">Method *</label>
+              <div className="grid grid-cols-3 gap-2">
+                {(["courier", "store_delivery", "pickup"] as DispatchMethod[]).map((m) => {
+                  const disabled = m === "pickup" && dispatchTarget?.delivery_preference !== "pickup";
+                  return (
+                    <button
+                      key={m}
+                      type="button"
+                      disabled={disabled}
+                      onClick={() => setDispatchMethod(m)}
+                      title={disabled ? "This order was placed for home delivery, not pickup." : undefined}
+                      className={`text-xs font-semibold px-2 py-2 rounded-lg border transition-colors ${
+                        dispatchMethod === m
+                          ? "border-gray-900 bg-gray-900 text-white"
+                          : disabled
+                            ? "border-gray-100 bg-gray-50 text-gray-300 cursor-not-allowed"
+                            : "border-gray-200 bg-white text-gray-700 hover:border-gray-400"
+                      }`}
+                    >
+                      {DELIVERY_METHOD_LABELS[m]}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-gray-600 mb-1.5">Courier name</label>
+              <input
+                type="text"
+                value={dispatchCourierName}
+                onChange={(e) => setDispatchCourierName(e.target.value)}
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-gray-500"
+                placeholder="e.g. BlueDart"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-gray-600 mb-1.5">Tracking number (AWB)</label>
+              <input
+                type="text"
+                value={dispatchTrackingNumber}
+                onChange={(e) => setDispatchTrackingNumber(e.target.value)}
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-gray-500"
+                placeholder="e.g. BD1234567890"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-gray-600 mb-1.5">Tracking URL</label>
+              <input
+                type="text"
+                value={dispatchTrackingUrl}
+                onChange={(e) => setDispatchTrackingUrl(e.target.value)}
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-gray-500"
+                placeholder="https://..."
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-gray-600 mb-1.5">Delivery person</label>
+              <input
+                type="text"
+                value={dispatchPerson}
+                onChange={(e) => setDispatchPerson(e.target.value)}
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-gray-500"
+                placeholder="e.g. Ravi (store rider)"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-gray-600 mb-1.5">Note</label>
+              <Textarea
+                value={dispatchNote}
+                onChange={(e) => setDispatchNote(e.target.value)}
+                placeholder="Optional note (e.g. expected delivery date)"
+                rows={2}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDispatchTarget(null)} disabled={dispatchSubmitting}>
+              Cancel
+            </Button>
+            <Button onClick={confirmDispatch} disabled={dispatchSubmitting || !dispatchMethod}>
+              {dispatchSubmitting && <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />}
+              Save Dispatch
             </Button>
           </DialogFooter>
         </DialogContent>

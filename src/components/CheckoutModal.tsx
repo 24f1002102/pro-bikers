@@ -6,7 +6,7 @@ import type { CartItem } from "@/contexts/CartContext";
 import { buildOrderPayload, parseRpcError } from "@/lib/cart";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { X, Loader2, Truck, Smartphone, MapPin, Phone, User, CheckCircle2, ShoppingBag, AlertTriangle, RefreshCw } from "lucide-react";
+import { X, Loader2, Truck, Smartphone, MapPin, Phone, User, CheckCircle2, ShoppingBag, AlertTriangle, RefreshCw, Store } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface Props {
@@ -15,6 +15,11 @@ interface Props {
 }
 
 type PaymentMethod = "cod" | "upi";
+type DeliveryPreference = "delivery" | "pickup";
+
+/** Placeholder pickup location text (flagged for the owner — see docs/orchestration/phase-04-06-07-contract.md
+ * "Phase 7" UI section). */
+const STORE_PICKUP_ADDRESS = "Pro Bikers store, Chennai";
 
 // RPC error codes that mean "the cart changed since it was shown" — re-run revalidation so the customer sees
 // the current state instead of retrying blindly against stale data.
@@ -33,6 +38,7 @@ const CheckoutModal = ({ open, onClose }: Props) => {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
+  const [deliveryPreference, setDeliveryPreference] = useState<DeliveryPreference>("delivery");
   const [payment, setPayment] = useState<PaymentMethod>("cod");
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -61,6 +67,7 @@ const CheckoutModal = ({ open, onClose }: Props) => {
     setEmail("");
     setPhone("");
     setAddress("");
+    setDeliveryPreference("delivery");
     setPayment("cod");
     setSuccess(false);
     setOrderNumber(null);
@@ -75,7 +82,8 @@ const CheckoutModal = ({ open, onClose }: Props) => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (items.length === 0) return;
-    if (!name.trim() || !phone.trim() || !address.trim()) {
+    // Pickup orders may leave the address blank (contract: "for pickup, address is optional").
+    if (!name.trim() || !phone.trim() || (deliveryPreference === "delivery" && !address.trim())) {
       toast.error("Please fill all required fields.");
       return;
     }
@@ -99,6 +107,7 @@ const CheckoutModal = ({ open, onClose }: Props) => {
         email: email.trim() || null,
         phone: phone.trim(),
         address: address.trim(),
+        delivery_preference: deliveryPreference,
       };
 
       const { data, error } = await supabase.rpc("create_order", {
@@ -210,6 +219,48 @@ const CheckoutModal = ({ open, onClose }: Props) => {
                   </div>
                 </div>
 
+                {/* Delivery / Pickup */}
+                <div>
+                  <label className="block text-xs font-semibold text-gray-600 mb-2 uppercase tracking-wide">Delivery Method</label>
+                  <div className="grid grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setDeliveryPreference("delivery")}
+                      className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all ${
+                        deliveryPreference === "delivery"
+                          ? "border-gray-900 bg-gray-900 text-white"
+                          : "border-gray-200 bg-white text-gray-700 hover:border-gray-400"
+                      }`}
+                    >
+                      <Truck className="w-6 h-6" />
+                      <span className="text-sm font-semibold">Home Delivery</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setDeliveryPreference("pickup")}
+                      className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all ${
+                        deliveryPreference === "pickup"
+                          ? "border-gray-900 bg-gray-900 text-white"
+                          : "border-gray-200 bg-white text-gray-700 hover:border-gray-400"
+                      }`}
+                    >
+                      <Store className="w-6 h-6" />
+                      <span className="text-sm font-semibold">Store Pickup</span>
+                    </button>
+                  </div>
+
+                  {deliveryPreference === "pickup" && (
+                    <div className="mt-3 bg-gray-50 border border-gray-200 rounded-xl p-4 flex items-start gap-2">
+                      <MapPin className="w-4 h-4 text-gray-500 mt-0.5 shrink-0" />
+                      <div>
+                        <p className="text-xs font-semibold text-gray-700">Collect your order from</p>
+                        <p className="text-sm text-gray-600">{STORE_PICKUP_ADDRESS}</p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
                 {/* Contact Info */}
                 <div className="space-y-3">
                   <div>
@@ -254,15 +305,15 @@ const CheckoutModal = ({ open, onClose }: Props) => {
 
                   <div>
                     <label className="block text-xs font-semibold text-gray-600 mb-1.5 flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5" /> Delivery Address *
+                      <MapPin className="w-3.5 h-3.5" /> Delivery Address {deliveryPreference === "delivery" ? "*" : "(optional)"}
                     </label>
                     <textarea
-                      required
+                      required={deliveryPreference === "delivery"}
                       rows={3}
                       value={address}
                       onChange={(e) => setAddress(e.target.value)}
                       className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-gray-500 resize-none"
-                      placeholder="Full delivery address..."
+                      placeholder={deliveryPreference === "pickup" ? "Optional for store pickup..." : "Full delivery address..."}
                     />
                   </div>
                 </div>

@@ -10,11 +10,10 @@ import {
     ORDER_STATUS_LABELS,
     normalizeOrderStatus,
     canCustomerCancel,
-    statusProgress,
     type OrderStatus,
 } from "@/lib/orderStatus";
 import { toast } from "sonner";
-import { ShoppingBag, Calendar, Mail, Package, ChevronDown, ChevronUp, Truck, CheckCircle2, Wrench, Clock, XCircle, Loader2 } from "lucide-react";
+import { ShoppingBag, Calendar, Mail, Package, ChevronDown, ChevronUp, Truck, CheckCircle2, Wrench, Clock, XCircle, Loader2, Store, PackageSearch, AlertTriangle, RotateCcw, ExternalLink } from "lucide-react";
 import { ServiceStatusTracker } from "@/components/services";
 import {
     Dialog,
@@ -25,8 +24,12 @@ import {
     DialogFooter,
 } from "@/components/ui/dialog";
 
-/** The 6 non-terminal statuses, in timeline order (mirrors statusProgress in src/lib/orderStatus.ts). */
+/** The 6 non-terminal statuses of the courier/store-delivery path, in timeline order (mirrors `statusProgress`
+ * in src/lib/orderStatus.ts). */
 const PROGRESS_TIMELINE: OrderStatus[] = ["placed", "confirmed", "packed", "shipped", "out_for_delivery", "delivered"];
+
+/** Phase 7: the pickup path skips `shipped`/`out_for_delivery` entirely in favour of `ready_for_pickup`. */
+const PICKUP_TIMELINE: OrderStatus[] = ["placed", "confirmed", "packed", "ready_for_pickup", "delivered"];
 
 const getOrderStatusInfo = (status?: string | null) => {
     const normalized = normalizeOrderStatus(status);
@@ -37,11 +40,29 @@ const getOrderStatusInfo = (status?: string | null) => {
                 className: "bg-green-100 text-green-700",
                 icon: <CheckCircle2 className="w-3.5 h-3.5" />,
             };
+        case "returned":
+            return {
+                label: ORDER_STATUS_LABELS.returned,
+                className: "bg-gray-200 text-gray-700",
+                icon: <RotateCcw className="w-3.5 h-3.5" />,
+            };
         case "cancelled":
             return {
                 label: ORDER_STATUS_LABELS.cancelled,
                 className: "bg-red-100 text-red-700",
                 icon: <XCircle className="w-3.5 h-3.5" />,
+            };
+        case "delivery_failed":
+            return {
+                label: ORDER_STATUS_LABELS.delivery_failed,
+                className: "bg-orange-100 text-orange-700",
+                icon: <AlertTriangle className="w-3.5 h-3.5" />,
+            };
+        case "ready_for_pickup":
+            return {
+                label: ORDER_STATUS_LABELS.ready_for_pickup,
+                className: "bg-teal-100 text-teal-700",
+                icon: <PackageSearch className="w-3.5 h-3.5" />,
             };
         case "out_for_delivery":
             return {
@@ -77,9 +98,16 @@ const getOrderStatusInfo = (status?: string | null) => {
     }
 };
 
-/** A compact step timeline for an order's delivery progress. Cancelled orders show a reason panel instead. */
+/**
+ * A compact step timeline for an order's delivery progress. Terminal/exception states — cancelled, delivery
+ * failed, returned — show a dedicated panel instead of the step bar (Phase 7 contract: "a timeline variant for
+ * the pickup path and for failed or returned orders"). A pickup order (`delivery_preference === 'pickup'`)
+ * walks a shorter path (`PICKUP_TIMELINE`) that skips `shipped`/`out_for_delivery` in favour of
+ * `ready_for_pickup`.
+ */
 const OrderProgressTimeline = ({ order }: { order: Order }) => {
     const normalized = normalizeOrderStatus(order.order_status);
+
     if (normalized === "cancelled") {
         return (
             <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-start gap-2 text-red-700">
@@ -93,11 +121,42 @@ const OrderProgressTimeline = ({ order }: { order: Order }) => {
             </div>
         );
     }
-    const step = statusProgress(order.order_status) ?? 0;
+
+    if (normalized === "delivery_failed") {
+        return (
+            <div className="bg-orange-50 border border-orange-200 rounded-lg p-3 flex items-start gap-2 text-orange-700">
+                <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
+                <div>
+                    <p className="text-sm font-semibold font-heading">Delivery Attempt Failed</p>
+                    <p className="text-xs text-orange-600 mt-0.5 font-body">
+                        {(order.delivery_attempts ?? 1) > 1
+                            ? `We've attempted delivery ${order.delivery_attempts} times. We'll be in touch to arrange another attempt.`
+                            : "We couldn't deliver your order. We'll be in touch to arrange another attempt."}
+                    </p>
+                </div>
+            </div>
+        );
+    }
+
+    if (normalized === "returned") {
+        return (
+            <div className="bg-gray-100 border border-gray-200 rounded-lg p-3 flex items-start gap-2 text-gray-700">
+                <RotateCcw className="w-4 h-4 mt-0.5 shrink-0" />
+                <div>
+                    <p className="text-sm font-semibold font-heading">Order Returned</p>
+                    <p className="text-xs text-gray-600 mt-0.5 font-body">This order was delivered and later returned.</p>
+                </div>
+            </div>
+        );
+    }
+
+    const isPickup = order.delivery_preference === "pickup";
+    const timeline = isPickup ? PICKUP_TIMELINE : PROGRESS_TIMELINE;
+    const step = Math.max(timeline.indexOf(normalized), 0);
     return (
         <div className="overflow-x-auto no-scrollbar -mx-1 px-1">
             <div className="flex items-center min-w-[480px] sm:min-w-0">
-                {PROGRESS_TIMELINE.map((s, i) => (
+                {timeline.map((s, i) => (
                     <Fragment key={s}>
                         <div className="flex flex-col items-center shrink-0">
                             <div
@@ -115,7 +174,7 @@ const OrderProgressTimeline = ({ order }: { order: Order }) => {
                                 {ORDER_STATUS_LABELS[s]}
                             </span>
                         </div>
-                        {i < PROGRESS_TIMELINE.length - 1 && (
+                        {i < timeline.length - 1 && (
                             <div className={`flex-1 h-0.5 min-w-[16px] ${i < step ? "bg-primary" : "bg-gray-200"}`} />
                         )}
                     </Fragment>
@@ -337,14 +396,45 @@ const UserDashboard = () => {
                                                     </div>
                                                     <div className="grid sm:grid-cols-2 gap-3 text-sm">
                                                         <div>
-                                                            <span className="text-xs text-muted-foreground uppercase tracking-wider font-heading block mb-0.5">Delivery Address</span>
-                                                            <p className="font-body text-foreground">{order.delivery_address}</p>
+                                                            <span className="text-xs text-muted-foreground uppercase tracking-wider font-heading block mb-0.5 flex items-center gap-1">
+                                                                {order.delivery_preference === "pickup" ? <Store className="w-3.5 h-3.5" /> : <Truck className="w-3.5 h-3.5" />}
+                                                                {order.delivery_preference === "pickup" ? "Pickup Location" : "Delivery Address"}
+                                                            </span>
+                                                            <p className="font-body text-foreground">
+                                                                {order.delivery_preference === "pickup"
+                                                                    ? (order.delivery_address || "Pro Bikers store, Chennai")
+                                                                    : order.delivery_address}
+                                                            </p>
                                                         </div>
                                                         <div>
                                                             <span className="text-xs text-muted-foreground uppercase tracking-wider font-heading block mb-0.5">Payment</span>
                                                             <p className="font-body text-foreground uppercase font-semibold">{order.payment_method}</p>
                                                         </div>
                                                     </div>
+
+                                                    {/* Dispatch info (Phase 7): courier/person and a tracking link, when set */}
+                                                    {order.delivery_method && (
+                                                        <div className="bg-white border border-gray-200 rounded-lg p-3 text-sm">
+                                                            <span className="text-xs text-muted-foreground uppercase tracking-wider font-heading block mb-1">
+                                                                {order.delivery_method === "pickup" ? "Pickup" : "Dispatch"} Details
+                                                            </span>
+                                                            <div className="space-y-0.5 font-body text-foreground">
+                                                                {order.courier_name && <p>Courier: {order.courier_name}</p>}
+                                                                {order.tracking_number && <p>Tracking No.: {order.tracking_number}</p>}
+                                                                {order.delivery_person && <p>Delivery person: {order.delivery_person}</p>}
+                                                                {order.tracking_url && (
+                                                                    <a
+                                                                        href={order.tracking_url}
+                                                                        target="_blank"
+                                                                        rel="noopener noreferrer"
+                                                                        className="inline-flex items-center gap-1 text-primary font-semibold hover:underline"
+                                                                    >
+                                                                        Track your order <ExternalLink className="w-3 h-3" />
+                                                                    </a>
+                                                                )}
+                                                            </div>
+                                                        </div>
+                                                    )}
                                                     <div>
                                                         <span className="text-xs text-muted-foreground uppercase tracking-wider font-heading block mb-2">Items ({itemsArr.length})</span>
                                                         <div className="space-y-2">

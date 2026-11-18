@@ -138,3 +138,13 @@ export const PHASE_02 = [
   "supabase/sql/phase-02/004_storage.sql",
   "supabase/sql/phase-02/005_rls_lockdown.sql",
 ];
+
+// Appended for Phase 7 (src/test/sql/phase07.test.ts): Phase 3's own three files, in the
+// apply order its README requires (001 -> 002 -> 003). Phase 7's files CREATE OR REPLACE two
+// of these three functions and depend on objects (order_status_history, the Phase 3 `orders`
+// columns) that only this set creates.
+export const PHASE_03 = [
+  "supabase/sql/phase-03/001_order_status.sql",
+  "supabase/sql/phase-03/002_order_rpcs.sql",
+  "supabase/sql/phase-03/003_create_order_v2.sql",
+];

@@ -1,30 +1,38 @@
 /**
  * Pure order status / payment status logic for Phase 3 (see docs/orchestration/phase-03-contract.md, "Status
- * model" and "Frontend (Agent3)"). No Supabase calls, no React — fully unit-tested in src/test/orderStatus.test.ts.
+ * model" and "Frontend (Agent3)"), extended in Phase 7 (see docs/orchestration/phase-04-06-07-contract.md,
+ * "Phase 7") with the 3 delivery/pickup statuses and method-aware admin transitions. No Supabase calls, no
+ * React — fully unit-tested in src/test/orderStatus.test.ts.
  */
 
-/** The 7 canonical order statuses (contract "Owner decisions"). */
+/** The 10 canonical order statuses: Phase 3's 7, plus Phase 7's `ready_for_pickup`, `delivery_failed` and `returned`. */
 export const ORDER_STATUSES = [
   "placed",
   "confirmed",
   "packed",
   "shipped",
   "out_for_delivery",
+  "ready_for_pickup",
+  "delivery_failed",
   "delivered",
   "cancelled",
+  "returned",
 ] as const;
 
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
-/** Customer-friendly labels for the 7 statuses. */
+/** Customer-friendly labels for the 10 statuses. */
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   placed: "Order Placed",
   confirmed: "Confirmed",
   packed: "Packed",
   shipped: "Shipped",
   out_for_delivery: "Out for Delivery",
+  ready_for_pickup: "Ready for Pickup",
+  delivery_failed: "Delivery Failed",
   delivered: "Delivered",
   cancelled: "Cancelled",
+  returned: "Returned",
 };
 
 const ORDER_STATUS_SET: ReadonlySet<string> = new Set(ORDER_STATUSES);
@@ -52,20 +60,77 @@ export function normalizeOrderStatus(raw: string | null | undefined): OrderStatu
   return LEGACY_STATUS_MAP[raw] ?? "placed";
 }
 
-/** Admin-allowed next statuses, per the contract's "Status model" table. Cancellation is included here. */
+/** Admin-allowed next statuses, per the Phase 7 "Order statuses" table. Cancellation is included here. */
 const ADMIN_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
   placed: ["confirmed", "cancelled"],
   confirmed: ["packed", "cancelled"],
-  packed: ["shipped", "out_for_delivery", "cancelled"],
-  shipped: ["out_for_delivery", "delivered"],
-  out_for_delivery: ["delivered"],
-  delivered: [],
+  packed: ["shipped", "out_for_delivery", "ready_for_pickup", "cancelled"],
+  shipped: ["out_for_delivery", "delivered", "delivery_failed"],
+  out_for_delivery: ["delivered", "delivery_failed"],
+  ready_for_pickup: ["delivered", "cancelled"],
+  delivery_failed: ["out_for_delivery", "shipped", "cancelled"],
+  delivered: ["returned"],
   cancelled: [],
+  returned: [],
 };
 
-/** The statuses an admin may move `status` into next (normalizing legacy values first). Empty when terminal. */
-export function allowedAdminTransitions(status: string | null | undefined): OrderStatus[] {
-  return ADMIN_TRANSITIONS[normalizeOrderStatus(status)];
+/** The delivery-related fields `allowedAdminTransitions`/`dispatchBlockReason` read off an order. A subset of
+ * `Order` (src/lib/supabase.ts) kept narrow and structural so callers can pass a plain object in tests. */
+export interface OrderDeliveryInfo {
+  delivery_preference?: string | null;
+  delivery_method?: string | null;
+  courier_name?: string | null;
+  tracking_number?: string | null;
+}
+
+/**
+ * The statuses an admin may move `status` into next (normalizing legacy values first). Empty when terminal.
+ *
+ * Method-aware (Phase 7): when `order` is given and the current (normalized) status is `packed`, the result is
+ * filtered by the order's `delivery_preference` — `ready_for_pickup` is only offered for a pickup order, and
+ * `shipped`/`out_for_delivery` only for a delivery order — because offering the other path's option makes no
+ * sense for that order regardless of whether its dispatch details are filled in yet. Omitting `order` (or
+ * calling from a status other than `packed`) returns every state-machine-allowed next status, unfiltered —
+ * this keeps every pre-Phase-7 call site and test passing unchanged.
+ */
+export function allowedAdminTransitions(status: string | null | undefined, order?: OrderDeliveryInfo): OrderStatus[] {
+  const normalized = normalizeOrderStatus(status);
+  const base = ADMIN_TRANSITIONS[normalized];
+  if (normalized !== "packed" || !order) return base;
+  const isPickup = order.delivery_preference === "pickup";
+  return base.filter((s) => {
+    if (s === "ready_for_pickup") return isPickup;
+    if (s === "shipped" || s === "out_for_delivery") return !isPickup;
+    return true; // cancelled
+  });
+}
+
+/**
+ * Explains why the button for a still-offered `nextStatus` (one `allowedAdminTransitions` already returned)
+ * should be disabled right now, because the Phase 7 status table's dispatch condition for that transition is
+ * not yet satisfied (contract: "a disabled button explains why"). Returns `null` when there is no condition
+ * for this transition, or it is already met — i.e. the button should be enabled.
+ */
+export function dispatchBlockReason(
+  status: string | null | undefined,
+  nextStatus: OrderStatus,
+  order: OrderDeliveryInfo
+): string | null {
+  if (normalizeOrderStatus(status) !== "packed") return null;
+  if (nextStatus === "shipped") {
+    if (order.delivery_method !== "courier" || !order.courier_name?.trim() || !order.tracking_number?.trim()) {
+      return "Set the courier name and tracking number (Dispatch) before marking Shipped.";
+    }
+  } else if (nextStatus === "out_for_delivery") {
+    if (order.delivery_method !== "store_delivery" && order.delivery_method !== "courier") {
+      return "Choose a delivery method (Dispatch) before marking Out for Delivery.";
+    }
+  } else if (nextStatus === "ready_for_pickup") {
+    if (order.delivery_method !== "pickup") {
+      return "Set the delivery method to Pickup (Dispatch) before marking Ready for Pickup.";
+    }
+  }
+  return null;
 }
 
 /**
@@ -94,18 +159,26 @@ export function allowedPaymentTransitions(status: string | null | undefined): Pa
   return PAYMENT_TRANSITIONS[normalized];
 }
 
-/** The non-terminal statuses, in timeline order, used by `statusProgress`. */
+/** The non-terminal statuses of the **courier/store-delivery** path, in timeline order, used by `statusProgress`. */
 const PROGRESS_STEPS: OrderStatus[] = ["placed", "confirmed", "packed", "shipped", "out_for_delivery", "delivered"];
 
 /**
- * The 0-based step index of `status` within the delivery timeline (`placed` = 0 .. `delivered` = 5).
- * `cancelled` is terminal and out of band for a forward timeline, so it returns `null`; callers render a
+ * The 0-based step index of `status` within the courier/store-delivery timeline (`placed` = 0 .. `delivered` =
+ * 5). `cancelled` is terminal and out of band for a forward timeline, so it returns `null`; callers render a
  * cancelled state separately (per the contract: "a cancelled state showing the reason").
+ *
+ * Phase 7: `ready_for_pickup` belongs to a *different* path (pickup orders skip `shipped`/`out_for_delivery`
+ * entirely), and `delivery_failed`/`returned` are both out-of-band exceptions, so all three also return `null`
+ * here — callers render the pickup path, and the failed/returned states, separately (contract: "a timeline
+ * variant for the pickup path and for failed or returned orders").
  */
 export function statusProgress(status: string | null | undefined): number | null {
   const normalized = normalizeOrderStatus(status);
-  if (normalized === "cancelled") return null;
-  return PROGRESS_STEPS.indexOf(normalized);
+  if (normalized === "cancelled" || normalized === "ready_for_pickup" || normalized === "delivery_failed" || normalized === "returned") {
+    return null;
+  }
+  const index = PROGRESS_STEPS.indexOf(normalized);
+  return index === -1 ? null : index;
 }
 
 /** Total number of (non-cancelled) steps in the timeline, for rendering a "step X of N" progress bar. */
