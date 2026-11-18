@@ -55,3 +55,22 @@ _None issued. Waiting for owner approval of phase P01._
   3. The category-matching logic is extracted into the pure `src/lib/catalogFilters.ts`, with unit tests including the "Matte", "Electric Blue", "race-focused" and gravel-versus-road cases.
   4. `npm test` passes, tsc is clean, lint has at most 41 errors, and the build succeeds.
 - Required evidence: the commands above. e2e is run per the Phase 3 contract's "e2e rules" (port **8151**). search-and-filters may be run in chunks by test-ID prefix if it exceeds the time limit.
+
+## T-P03-A1-02: Fix the remaining Shop/catalogue app defects (F31, F38/F39 C10, C08, P03/P04)
+- Status: ISSUED
+- Phase: P03
+- Assigned agent: Agent1
+- Branch / worktree: agent1/T-P03-A1-02-catalog-defects (base: integration/P03 tip at issue time)
+- Context: on the integration tip, `search-and-filters.e2e.mjs` gives 101 passed, 0 failed and 8 KNOWN. D01 and D02 are catalogue **data** defects and are out of scope (the owner fixes the data). The other 6 are app bugs:
+  - **F31:** every brand that has bikes must be selectable in the Shop Brand filter.
+  - **F38/F39 (C10):** the frame-material filter must work for DB products. It currently reads a field they don't have. Read the material from the fields DB products actually carry (`specifications` keys such as "Frame", "Frame Material" and "Material", case-insensitive, then name/description as a whole-word fallback), and match whole words with aluminium/aluminum and alloy synonyms.
+  - **C08:** brand lists must not contain duplicates differing only in case or whitespace. Normalise for grouping and filtering, and display the most common spelling.
+  - **P03/P04:** "similar products" must prefer the same sub-category (category, then type), then the same brand, then keyword overlap, and must fall back to type only when there aren't enough.
+- Permitted files: `src/pages/Shop.tsx`, `src/pages/CategoryListingPage.tsx`, `src/lib/catalogFilters.ts`, `src/test/catalogFilters.test.ts`, the component(s) or page(s) that render similar products (find them; list them in the handoff), a new `src/lib/similarProducts.ts` with `src/test/similarProducts.test.ts`, `tests/e2e/search-and-filters.e2e.mjs` (**removing KNOWN tags only, for genuinely fixed tests**), `docs/testing/e2e-repair-p03.md` (append), and your handoff.
+- Forbidden: everything else; catalogue data; `.env`; Supabase; package/lock/config files; merges and pushes.
+- Acceptance criteria:
+  - the 6 tests pass with their tags removed;
+  - the suite has 0 failed and only D01/D02 KNOWN;
+  - every other e2e file still passes;
+  - npm test, tsc, lint (at most 39 errors) and build are all green.
+- e2e: port 8152, using the Phase 3 contract's e2e rules.
