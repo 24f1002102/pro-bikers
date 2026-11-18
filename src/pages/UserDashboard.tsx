@@ -3,8 +3,9 @@ import { useNavigate } from "react-router-dom";
 import PageShell from "@/components/PageShell";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { supabase, Enquiry, Order, ServiceRequest, ServiceEstimate } from "@/lib/supabase";
+import { supabase, Enquiry, Order, ServiceRequest, ServiceEstimate, Profile } from "@/lib/supabase";
 import { parseRpcError } from "@/lib/cart";
 import {
     ORDER_STATUS_LABELS,
@@ -19,7 +20,7 @@ import {
     isAtLeast24hAway,
 } from "@/lib/serviceStatus";
 import { toast } from "sonner";
-import { ShoppingBag, Calendar, Mail, Package, ChevronDown, ChevronUp, Truck, CheckCircle2, Wrench, Clock, XCircle, Loader2, CalendarClock, Store, PackageSearch, AlertTriangle, RotateCcw, ExternalLink } from "lucide-react";
+import { ShoppingBag, Calendar, Mail, Package, ChevronDown, ChevronUp, Truck, CheckCircle2, Wrench, Clock, XCircle, Loader2, CalendarClock, Store, PackageSearch, AlertTriangle, RotateCcw, ExternalLink, UserCircle } from "lucide-react";
 import { ServiceStatusTracker, EstimateApproval, BookingCalendar, TimeSlotSelector } from "@/components/services";
 import {
     Dialog,
@@ -217,13 +218,71 @@ const UserDashboard = () => {
     const [rescheduleSlot, setRescheduleSlot] = useState<string | null>(null);
     const [rescheduleSubmitting, setRescheduleSubmitting] = useState(false);
 
+    // --- Profile section state (Phase 8 Slice B, docs/orchestration/phase-08-contract.md: "a profile section in
+    // UserDashboard.tsx lets a customer edit full_name (2-100 characters) with a direct update of their own
+    // profiles row"). A new, self-contained block, added without touching the orders/services state above.
+    const [fullName, setFullName] = useState("");
+    const [profileLoading, setProfileLoading] = useState(true);
+    const [profileSaving, setProfileSaving] = useState(false);
+    const [profileError, setProfileError] = useState<string | null>(null);
+    const [profileSavedAt, setProfileSavedAt] = useState<number | null>(null);
+
     useEffect(() => {
         if (!authLoading && !user) {
             navigate("/auth");
         } else if (user) {
             fetchData(user.email!, user.id);
+            fetchProfile(user.id);
         }
     }, [user, authLoading, navigate]);
+
+    const fetchProfile = async (userId: string) => {
+        setProfileLoading(true);
+        setProfileError(null);
+        try {
+            const { data, error } = await supabase
+                .from("profiles")
+                .select("id, email, full_name, created_at")
+                .eq("id", userId)
+                .maybeSingle();
+            if (error) throw error;
+            setFullName((data as Profile | null)?.full_name || "");
+        } catch (error) {
+            console.error("Error fetching profile:", error);
+        } finally {
+            setProfileLoading(false);
+        }
+    };
+
+    /** Direct update of the caller's own `profiles` row -- RLS allows a user to update only their own row.
+     * Never a request made on anyone else's behalf. */
+    const handleSaveProfile = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!user) return;
+        const trimmed = fullName.trim();
+        if (trimmed.length < 2 || trimmed.length > 100) {
+            setProfileError("Please enter your full name (2-100 characters).");
+            return;
+        }
+        setProfileSaving(true);
+        setProfileError(null);
+        try {
+            const { error } = await supabase
+                .from("profiles")
+                .update({ full_name: trimmed })
+                .eq("id", user.id);
+            if (error) throw error;
+            setFullName(trimmed);
+            setProfileSavedAt(Date.now());
+            toast.success("Your profile has been updated.");
+        } catch (error) {
+            console.error("Error updating profile:", error);
+            setProfileError("We couldn't save your profile. Please try again.");
+            toast.error("We couldn't save your profile. Please try again.");
+        } finally {
+            setProfileSaving(false);
+        }
+    };
 
     const fetchData = async (email: string, userId: string) => {
         try {
@@ -399,6 +458,56 @@ const UserDashboard = () => {
                     <div className="flex gap-3">
                         <Button variant="outline" onClick={() => navigate("/shop")}>Browse Shop</Button>
                         <Button variant="outline" onClick={handleLogout}>Log Out</Button>
+                    </div>
+                </div>
+
+                {/* My Profile (Phase 8 Slice B) */}
+                <div className="mb-14">
+                    <h2 className="text-2xl font-heading font-bold flex items-center gap-2 mb-6">
+                        <UserCircle className="w-5 h-5 text-primary" />
+                        My Profile
+                    </h2>
+                    <div className="border border-gray-200 rounded-xl bg-white p-5 md:p-6 max-w-xl">
+                        {profileLoading ? (
+                            <div className="text-sm text-muted-foreground font-body flex items-center gap-2">
+                                <Loader2 className="w-4 h-4 animate-spin" /> Loading your profile...
+                            </div>
+                        ) : (
+                            <form onSubmit={handleSaveProfile} className="space-y-4">
+                                <div className="space-y-1.5">
+                                    <label htmlFor="profile-full-name" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider font-heading block">
+                                        Full Name
+                                    </label>
+                                    <Input
+                                        id="profile-full-name"
+                                        type="text"
+                                        value={fullName}
+                                        onChange={(e) => {
+                                            setFullName(e.target.value);
+                                            setProfileError(null);
+                                        }}
+                                        placeholder="Your full name"
+                                        maxLength={100}
+                                    />
+                                    {profileError ? (
+                                        <p className="text-xs text-red-600 font-body" role="alert">{profileError}</p>
+                                    ) : (
+                                        <p className="text-xs text-muted-foreground font-body">2-100 characters.</p>
+                                    )}
+                                </div>
+                                <div className="flex items-center gap-3">
+                                    <Button type="submit" disabled={profileSaving} size="sm">
+                                        {profileSaving && <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />}
+                                        Save Changes
+                                    </Button>
+                                    {profileSavedAt && !profileSaving && !profileError && (
+                                        <span className="text-xs text-green-600 font-body flex items-center gap-1">
+                                            <CheckCircle2 className="w-3.5 h-3.5" /> Saved
+                                        </span>
+                                    )}
+                                </div>
+                            </form>
+                        )}
                     </div>
                 </div>
 

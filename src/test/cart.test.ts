@@ -340,6 +340,9 @@ describe("parseRpcError", () => {
       "invalid_dispatch:delivery_person",
       "invalid_dispatch:note",
       "dispatch_not_allowed:placed",
+      // Phase 8 Slice B/C (event registrations), see docs/orchestration/phase-08-contract.md "Slice C".
+      "event_not_found",
+      "registration_not_found",
     ];
     for (const code of codes) {
       const message = parseRpcError(code);
@@ -417,6 +420,16 @@ describe("parseRpcError", () => {
     expect(parseRpcError("invalid_setting:store_notify_email")).toContain("valid email");
     expect(parseRpcError("invalid_setting")).not.toBe("Something went wrong. Please try again.");
     expect(parseRpcError("invalid_setting")).not.toBe(parseRpcError("invalid_setting:store_notify_email"));
+  });
+
+  // Phase 8 Slice B/C (event registrations), see docs/orchestration/phase-08-contract.md "Slice C".
+  it("gives distinct, non-fallback messages for the Phase 8 event-registration codes", () => {
+    const fallback = "Something went wrong. Please try again.";
+    const messages = [parseRpcError("event_not_found"), parseRpcError("registration_not_found")];
+    for (const message of messages) {
+      expect(message).not.toBe(fallback);
+    }
+    expect(new Set(messages).size).toBe(messages.length);
   });
 
   it("falls back to a generic message for unknown codes or empty input", () => {

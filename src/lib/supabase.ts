@@ -348,4 +348,35 @@ export interface AppSetting {
   updated_at: string;
 }
 
+// ---- Phase 8 types (Slice B) ----
+// See docs/orchestration/phase-08-contract.md "Slice B" / "Slice C". `event_registrations` and its three RPCs
+// (`register_for_event`, `cancel_event_registration`, `admin_event_registrations`) are Agent2's parallel Slice C
+// SQL -- called here exactly as named. `event_registrations` is read-only from the client (RLS: own rows or
+// admin, no client writes); every write goes through the two RPCs below.
+
+/** A row of `event_registrations`. SELECT is own-row or admin only (RLS). */
+export interface EventRegistration {
+  id: string;
+  event_id: string;
+  user_id: string;
+  status: 'registered' | 'cancelled';
+  created_at: string;
+  updated_at: string;
+}
+
+/** One row returned by `admin_event_registrations(p_event_id)`: a participant for that event (admin-only). */
+export interface EventRegistrationParticipant {
+  user_id: string;
+  full_name: string | null;
+  email: string | null;
+  status: 'registered' | 'cancelled';
+  created_at: string;
+}
+
+/** The jsonb shape `register_for_event` / `cancel_event_registration` return. */
+export interface EventRegistrationResult {
+  event_id: string;
+  status: 'registered' | 'cancelled';
+}
+
 

@@ -14,7 +14,7 @@ import JoinCta from "@/components/community/JoinCta";
 import EventDetail from "@/components/community/EventDetail";
 
 const Community = () => {
-  const { events, loading } = useCommunityEvents();
+  const { events, loading, error } = useCommunityEvents();
   const [selectedEvent, setSelectedEvent] = useState<CommunityEvent | null>(null);
 
   // Event rows change page height below the pinned story section; re-measure triggers.
@@ -46,7 +46,7 @@ const Community = () => {
           <RideFormats events={events} loading={loading} onOpenEvent={handleOpenDetails} />
           <HumansOfProBikers />
           <RiderIdCard />
-          <NextUpEvents events={events} loading={loading} onOpenEvent={handleOpenDetails} />
+          <NextUpEvents events={events} loading={loading} error={error} onOpenEvent={handleOpenDetails} />
           <JoinCta />
         </div>
       )}

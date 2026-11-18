@@ -1,14 +1,16 @@
 import { useState, useEffect, useRef } from "react";
-import { supabase, CommunityEvent } from "@/lib/supabase";
+import { supabase, CommunityEvent, EventRegistrationParticipant } from "@/lib/supabase";
 import { uploadFileToSupabase } from "@/lib/upload";
 import { logAdminActivity } from "@/lib/activityLogger";
+import { parseRpcError } from "@/lib/cart";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Loader2, Trash2, Calendar, Upload } from "lucide-react";
+import { Loader2, Trash2, Calendar, Upload, Users, ChevronDown, ChevronUp, AlertCircle } from "lucide-react";
 
 const EventsManagement = () => {
   const [events, setEvents] = useState<CommunityEvent[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -25,32 +27,36 @@ const EventsManagement = () => {
   const [location, setLocation] = useState("");
   const [reward, setReward] = useState("");
 
+  // Participants (Phase 8 Slice B: reads `event_registrations` through `admin_event_registrations`, built in
+  // parallel by Agent2's Slice C SQL -- never a direct select on the table from this screen).
+  const [openParticipantsFor, setOpenParticipantsFor] = useState<string | null>(null);
+  const [participantsLoading, setParticipantsLoading] = useState(false);
+  const [participantsError, setParticipantsError] = useState<string | null>(null);
+  const [participantsByEvent, setParticipantsByEvent] = useState<Record<string, EventRegistrationParticipant[]>>({});
+
   useEffect(() => {
     fetchEvents();
   }, []);
 
   const fetchEvents = async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       const { data, error } = await supabase
         .from("community_events")
         .select("*")
         .order("created_at", { ascending: false });
 
-      const local = localStorage.getItem("community_events");
-      const localEvents: CommunityEvent[] = local ? JSON.parse(local) : [];
-
-      const eventMap = new Map<string, CommunityEvent>();
-      if (!error && data) {
-        data.forEach((e) => eventMap.set(e.id || e.name, e));
+      if (error) {
+        setEvents([]);
+        setLoadError("Failed to load community events. Please refresh and try again.");
+        return;
       }
-      localEvents.forEach((e) => eventMap.set(e.id || e.name, e));
-
-      setEvents(Array.from(eventMap.values()));
-    } catch (err: any) {
-      console.warn("Failed to load from Supabase. Loading local events.", err);
-      const local = localStorage.getItem("community_events");
-      setEvents(local ? JSON.parse(local) : []);
+      setEvents(data || []);
+    } catch (err) {
+      console.error("Failed to load community events:", err);
+      setEvents([]);
+      setLoadError("Failed to load community events. Please refresh and try again.");
     } finally {
       setLoading(false);
     }
@@ -64,7 +70,7 @@ const EventsManagement = () => {
       const bannerUrl = await uploadFileToSupabase(file, "events");
       setBannerImage(bannerUrl.url);
       toast.success("Event banner uploaded successfully");
-    } catch (err: any) {
+    } catch (err) {
       console.error(err);
       toast.error("Banner upload failed.");
     } finally {
@@ -73,6 +79,8 @@ const EventsManagement = () => {
     }
   };
 
+  /** Creates a community event. Reports real success or failure only -- no local/localStorage fallback and no
+   * "created successfully" message when the insert itself failed (Phase 8 Slice B). */
   const handleCreateEvent = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !bannerImage.trim() || !description.trim() || !faqs.trim() || !registerDetails.trim() || !rules.trim()) {
@@ -81,21 +89,6 @@ const EventsManagement = () => {
     }
 
     setSubmitting(true);
-    const newEvent: CommunityEvent = {
-      id: Math.random().toString(36).substring(2, 9),
-      name,
-      banner_image: bannerImage,
-      description,
-      faqs,
-      register_details: registerDetails,
-      rules,
-      event_count: eventCount.trim() || undefined,
-      date_range: dateRange.trim() || undefined,
-      location: location.trim() || undefined,
-      reward: reward.trim() || undefined,
-      created_at: new Date().toISOString(),
-    };
-
     try {
       const { error } = await supabase
         .from("community_events")
@@ -113,14 +106,10 @@ const EventsManagement = () => {
         }]);
 
       if (error) {
-        console.warn("Supabase insert failed, saving event locally.", error);
+        console.error("Failed to create event:", error);
+        toast.error(error.message || "Failed to create the event. Please try again.");
+        return;
       }
-
-      // Always update localStorage as well for instant client availability
-      const local = localStorage.getItem("community_events");
-      const currentEvents = local ? JSON.parse(local) : [];
-      const updatedEvents = [newEvent, ...currentEvents.filter((ev: any) => ev.name !== newEvent.name)];
-      localStorage.setItem("community_events", JSON.stringify(updatedEvents));
 
       toast.success("Event created successfully!");
       await logAdminActivity("CREATE_EVENT", `Created community event "${name}"`);
@@ -134,26 +123,10 @@ const EventsManagement = () => {
       setDateRange("");
       setLocation("");
       setReward("");
-      fetchEvents();
-    } catch (err: any) {
-      console.warn("Failed to create in Supabase. Creating in localStorage.", err);
-      const local = localStorage.getItem("community_events");
-      const currentEvents = local ? JSON.parse(local) : [];
-      const updatedEvents = [newEvent, ...currentEvents];
-      localStorage.setItem("community_events", JSON.stringify(updatedEvents));
-      
-      toast.success("Event created successfully!");
-      setName("");
-      setBannerImage("");
-      setDescription("");
-      setFaqs("");
-      setRegisterDetails("");
-      setRules("");
-      setEventCount("");
-      setDateRange("");
-      setLocation("");
-      setReward("");
-      setEvents(updatedEvents);
+      await fetchEvents();
+    } catch (err) {
+      console.error("Failed to create event:", err);
+      toast.error("Failed to create the event. Please try again.");
     } finally {
       setSubmitting(false);
     }
@@ -168,27 +141,41 @@ const EventsManagement = () => {
         .delete()
         .eq("id", id);
 
-      if (error) throw error;
+      if (error) {
+        console.error("Failed to delete event:", error);
+        toast.error(error.message || "Failed to remove the event. Please try again.");
+        return;
+      }
 
-      toast.success("Event removed successfully from Supabase.");
       const deletedEvent = events.find((ev) => ev.id === id);
       const eventLabel = deletedEvent ? `"${deletedEvent.name}"` : `ID ${id}`;
       await logAdminActivity("DELETE_EVENT", `Deleted community event ${eventLabel}`);
+      toast.success("Event removed successfully.");
       setEvents((prev) => prev.filter((ev) => ev.id !== id));
-    } catch (err: any) {
-      console.warn("Failed to delete from Supabase. Deleting from localStorage.", err);
-      const local = localStorage.getItem("community_events");
-      if (local) {
-        const currentEvents = JSON.parse(local);
-        const updatedEvents = currentEvents.filter((ev: any) => ev.id !== id);
-        localStorage.setItem("community_events", JSON.stringify(updatedEvents));
-        setEvents(updatedEvents);
-        toast.success("Event removed locally.");
-      } else {
-        setEvents((prev) => prev.filter((ev) => ev.id !== id));
-        toast.success("Event removed.");
-      }
+    } catch (err) {
+      console.error("Failed to delete event:", err);
+      toast.error("Failed to remove the event. Please try again.");
     }
+  };
+
+  /** Loads (or toggles closed) the participant list/count for one event via `admin_event_registrations`. */
+  const toggleParticipants = async (eventId: string) => {
+    if (openParticipantsFor === eventId) {
+      setOpenParticipantsFor(null);
+      return;
+    }
+    setOpenParticipantsFor(eventId);
+    if (participantsByEvent[eventId]) return; // already loaded
+
+    setParticipantsLoading(true);
+    setParticipantsError(null);
+    const { data, error } = await supabase.rpc("admin_event_registrations", { p_event_id: eventId });
+    setParticipantsLoading(false);
+    if (error) {
+      setParticipantsError(parseRpcError(error.message));
+      return;
+    }
+    setParticipantsByEvent((prev) => ({ ...prev, [eventId]: (data as EventRegistrationParticipant[] | null) || [] }));
   };
 
   return (
@@ -362,6 +349,11 @@ const EventsManagement = () => {
             <div className="flex justify-center py-10 text-gray-400">
               <Loader2 className="w-6 h-6 animate-spin mr-2" /> Loading events...
             </div>
+          ) : loadError ? (
+            <div className="text-center py-12 px-4 border-2 border-dashed border-red-200 rounded-xl bg-red-50 text-red-600">
+              <AlertCircle className="w-10 h-10 mx-auto mb-3 opacity-60" />
+              <p className="font-semibold font-heading">{loadError}</p>
+            </div>
           ) : events.length === 0 ? (
             <div className="text-center py-12 px-4 border-2 border-dashed border-gray-200 rounded-xl bg-white text-gray-400">
               <Calendar className="w-10 h-10 mx-auto mb-3 opacity-50 text-gray-500" />
@@ -370,30 +362,78 @@ const EventsManagement = () => {
             </div>
           ) : (
             <div className="grid gap-4">
-              {events.map((ev) => (
-                <div key={ev.id} className="border border-gray-200 rounded-xl bg-white p-4 shadow-sm flex flex-col md:flex-row gap-4 items-start">
-                  <div className="w-full md:w-32 aspect-video md:aspect-square rounded-lg overflow-hidden bg-gray-100 shrink-0">
-                    <img src={ev.banner_image} alt={ev.name} className="w-full h-full object-cover" />
-                  </div>
-                  <div className="flex-1 min-w-0 space-y-1">
-                    <h4 className="font-heading font-bold text-lg text-gray-900 truncate">{ev.name}</h4>
-                    <p className="text-xs text-gray-500 line-clamp-3 font-body">{ev.description}</p>
-                    <div className="pt-2 flex flex-wrap gap-2 text-xs font-semibold text-gray-600 font-body">
-                      <span className="bg-gray-100 px-2 py-1 rounded">FAQs: {ev.faqs ? "Yes" : "No"}</span>
-                      <span className="bg-gray-100 px-2 py-1 rounded">Register: {ev.register_details ? "Yes" : "No"}</span>
-                      <span className="bg-gray-100 px-2 py-1 rounded">Rules: {ev.rules ? "Yes" : "No"}</span>
+              {events.map((ev) => {
+                const isParticipantsOpen = openParticipantsFor === ev.id;
+                const participants = ev.id ? participantsByEvent[ev.id] : undefined;
+                const registeredCount = participants?.filter((p) => p.status === "registered").length ?? null;
+                return (
+                  <div key={ev.id} className="border border-gray-200 rounded-xl bg-white p-4 shadow-sm space-y-4">
+                    <div className="flex flex-col md:flex-row gap-4 items-start">
+                      <div className="w-full md:w-32 aspect-video md:aspect-square rounded-lg overflow-hidden bg-gray-100 shrink-0">
+                        <img src={ev.banner_image} alt={ev.name} className="w-full h-full object-cover" />
+                      </div>
+                      <div className="flex-1 min-w-0 space-y-1">
+                        <h4 className="font-heading font-bold text-lg text-gray-900 truncate">{ev.name}</h4>
+                        <p className="text-xs text-gray-500 line-clamp-3 font-body">{ev.description}</p>
+                        <div className="pt-2 flex flex-wrap gap-2 text-xs font-semibold text-gray-600 font-body">
+                          <span className="bg-gray-100 px-2 py-1 rounded">FAQs: {ev.faqs ? "Yes" : "No"}</span>
+                          <span className="bg-gray-100 px-2 py-1 rounded">Register: {ev.register_details ? "Yes" : "No"}</span>
+                          <span className="bg-gray-100 px-2 py-1 rounded">Rules: {ev.rules ? "Yes" : "No"}</span>
+                          {registeredCount !== null && (
+                            <span className="bg-blue-50 text-blue-700 px-2 py-1 rounded flex items-center gap-1">
+                              <Users className="w-3 h-3" /> {registeredCount} registered
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex flex-col gap-2 shrink-0">
+                        <Button
+                          onClick={() => ev.id && toggleParticipants(ev.id)}
+                          variant="outline"
+                          size="sm"
+                          className="font-heading font-semibold text-xs px-3 py-1 flex items-center gap-1 cursor-pointer"
+                        >
+                          <Users className="w-3.5 h-3.5" /> Participants
+                          {isParticipantsOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                        </Button>
+                        <Button
+                          onClick={() => handleRemoveEvent(ev.id!)}
+                          variant="destructive"
+                          size="sm"
+                          className="font-heading font-semibold text-xs uppercase px-3 py-1 flex items-center gap-1 cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" /> Remove
+                        </Button>
+                      </div>
                     </div>
+
+                    {isParticipantsOpen && (
+                      <div className="border-t border-gray-100 pt-3">
+                        {participantsLoading && !participants ? (
+                          <div className="flex items-center gap-2 text-gray-400 text-sm">
+                            <Loader2 className="w-4 h-4 animate-spin" /> Loading participants...
+                          </div>
+                        ) : participantsError ? (
+                          <p className="text-sm text-red-600 font-body">{participantsError}</p>
+                        ) : !participants || participants.length === 0 ? (
+                          <p className="text-sm text-gray-500 font-body">No one has registered for this event yet.</p>
+                        ) : (
+                          <ul className="space-y-1.5 max-h-48 overflow-y-auto">
+                            {participants
+                              .filter((p) => p.status === "registered")
+                              .map((p) => (
+                                <li key={p.user_id} className="flex items-center justify-between gap-3 text-sm bg-gray-50 rounded-lg px-3 py-2">
+                                  <span className="font-semibold text-gray-800 font-body truncate">{p.full_name || "Unnamed rider"}</span>
+                                  <span className="text-gray-500 text-xs font-body truncate">{p.email}</span>
+                                </li>
+                              ))}
+                          </ul>
+                        )}
+                      </div>
+                    )}
                   </div>
-                  <Button
-                    onClick={() => handleRemoveEvent(ev.id!)}
-                    variant="destructive"
-                    size="sm"
-                    className="shrink-0 font-heading font-semibold text-xs uppercase px-3 py-1 flex items-center gap-1 cursor-pointer"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" /> Remove
-                  </Button>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
