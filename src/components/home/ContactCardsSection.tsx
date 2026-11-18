@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { MessageCircle, Phone, Mail, MapPin, ArrowRight } from "lucide-react";
+import { STORE } from "@/lib/storeInfo";
 
 export const ContactCardsSection = () => {
   const contactCards = [
@@ -7,7 +8,7 @@ export const ContactCardsSection = () => {
       title: "WhatsApp Us",
       description: "Chat with our experts for quick assistance.",
       cta: "CHAT ON WHATSAPP",
-      href: "https://wa.me/919884057575",
+      href: STORE.whatsappUrl(),
       isExternal: true,
       color: "text-[#25D366]",
       bgHover: "hover:border-[#25D366]/40 hover:shadow-[0_12px_28px_rgba(37,211,102,0.12)]",
@@ -21,9 +22,9 @@ export const ContactCardsSection = () => {
     {
       title: "Call Us",
       description: "Speak to our team",
-      subInfo: "+91 98840 57575",
+      subInfo: STORE.phoneDisplay,
       cta: "CALL NOW",
-      href: "tel:+919884057575",
+      href: `tel:+${STORE.whatsappNumber}`,
       color: "text-[#F5B400]",
       bgHover: "hover:border-[#F5B400]/40 hover:shadow-[0_12px_28px_rgba(245,180,0,0.12)]",
       btnColor: "text-[#F5B400] group-hover:text-[#d49b00]",

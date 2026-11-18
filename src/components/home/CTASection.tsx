@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { MapPin } from "lucide-react";
 import ScrollReveal from "@/components/ScrollReveal";
+import { STORE } from "@/lib/storeInfo";
 
 const WhatsAppIcon = ({ className }: { className?: string }) => (
   <svg 
@@ -25,7 +26,7 @@ const CTASection = () => {
             Visit our store in Chennai or connect with us on WhatsApp for personalized recommendations.
           </ScrollReveal>
           <ScrollReveal delay={0.2} drift={10} className="flex flex-col sm:flex-row gap-4 justify-center">
-            <a href="https://wa.me/919876543210" target="_blank" rel="noopener noreferrer">
+            <a href={STORE.whatsappUrl()} target="_blank" rel="noopener noreferrer">
               <Button variant="secondary" size="lg" className="border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10">
                 <WhatsAppIcon className="w-4 h-4" />
                 WhatsApp Us

@@ -7,7 +7,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { CartProvider } from "@/contexts/CartContext";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Suspense } from "react";
-import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { RouteErrorBoundary, RouteFallback } from "@/components/RouteFallback";
 import { lazyWithRetry } from "@/lib/lazyWithRetry";
 // The home page stays in the main bundle so the first visit paints without an
@@ -18,7 +18,6 @@ const About = lazyWithRetry(() => import("./pages/About"));
 const AdminDashboard = lazyWithRetry(() => import("./pages/AdminDashboard"));
 const AdminLogin = lazyWithRetry(() => import("./pages/AdminLogin"));
 const Auth = lazyWithRetry(() => import("./pages/Auth"));
-const ApparelAccessoryPage = lazyWithRetry(() => import("./pages/ApparelAccessoryPage"));
 const CategoryListingPage = lazyWithRetry(() => import("./pages/CategoryListingPage"));
 const BikeServicing = lazyWithRetry(() => import("./pages/BikeServicing"));
 const ScheduleAppointment = lazyWithRetry(() => import("./pages/ScheduleAppointment"));
@@ -35,6 +34,14 @@ const DBProductPage = lazyWithRetry(() => import("./pages/DBProductPage"));
 const SalesPage = lazyWithRetry(() => import("./pages/SalesPage"));
 
 const queryClient = new QueryClient();
+
+// The /product/{component,apparel,accessory}/:id routes predate the DB-backed catalogue and always
+// rendered an empty ApparelAccessoryPage (the static src/data/products.ts list is now empty), which
+// immediately redirected to /shop. Send them straight to the real DB product page instead.
+const RedirectToDbProduct = () => {
+  const { id } = useParams<{ id: string }>();
+  return <Navigate to={`/db-product/${id}`} replace />;
+};
 
 const App = () => {
   return (
@@ -89,9 +96,9 @@ const AppRoutes = () => {
           <Route path="/dashboard" element={<UserDashboard />} />
           <Route path="*" element={<NotFound />} />
           <Route path="/product/:id" element={<ProductPage />} />
-          <Route path="/product/component/:id" element={<ApparelAccessoryPage />} />
-          <Route path="/product/apparel/:id" element={<ApparelAccessoryPage />} />
-          <Route path="/product/accessory/:id" element={<ApparelAccessoryPage />} />
+          <Route path="/product/component/:id" element={<RedirectToDbProduct />} />
+          <Route path="/product/apparel/:id" element={<RedirectToDbProduct />} />
+          <Route path="/product/accessory/:id" element={<RedirectToDbProduct />} />
           <Route path="/brand/:brandSlug" element={<BrandGallery />} />
           <Route path="/db-product/:id" element={<DBProductPage />} />
         </Routes>

@@ -25,6 +25,7 @@ import { useState, useMemo, useEffect } from "react";
 import { Navigate, useNavigate, useParams, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
+import { STORE } from "@/lib/storeInfo";
 
 const ApparelAccessoryPage = () => {
   const { id } = useParams();
@@ -265,7 +266,7 @@ const ApparelAccessoryPage = () => {
                   </div>
                   <button
                     className="enquire-now-button transition-all cursor-pointer flex items-center justify-center hover:bg-[#0b0f14] hover:text-white"
-                    onClick={() => window.open("https://wa.me/919876543210", "_blank")}
+                    onClick={() => window.open(STORE.whatsappUrl(), "_blank")}
                   >
                     <MessageCircle className="w-4.5 h-4.5 mr-2" />
                     Enquire Now

@@ -14,8 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { rentalOptions, type RentalOption } from "@/data/rentalBikes";
-
-const WHATSAPP_PHONE = "919884057575";
+import { STORE } from "@/lib/storeInfo";
 
 export const RentalBikes = () => {
   const [selectedOption, setSelectedOption] = useState<RentalOption | null>(null);
@@ -34,8 +33,7 @@ export const RentalBikes = () => {
 
   const handleDirectWhatsApp = (option: RentalOption) => {
     const message = `Hello Pro-Bikers! 👋\n\nI would like to enquire about renting the *${option.name}* at ₹${option.pricePerDay}/day.\n\nPlease let me know availability and booking details. Thank you!`;
-    const url = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(message)}`;
-    window.open(url, "_blank");
+    window.open(STORE.whatsappUrl(message), "_blank");
   };
 
   const handleDialogWhatsAppSubmit = () => {
@@ -53,8 +51,7 @@ export const RentalBikes = () => {
       (notes ? `• *Notes:* ${notes}\n` : "") +
       `\n_Enquired via Pro-Bikers Website_`;
 
-    const url = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(message)}`;
-    window.open(url, "_blank");
+    window.open(STORE.whatsappUrl(message), "_blank");
     setIsDialogOpen(false);
   };
 

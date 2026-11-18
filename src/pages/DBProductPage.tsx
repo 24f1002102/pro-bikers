@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
+import { STORE } from "@/lib/storeInfo";
 
 const DBProductPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -489,7 +490,7 @@ const DBProductPage = () => {
                   </div>
                   <button
                     className="enquire-now-button transition-all cursor-pointer flex items-center justify-center hover:bg-[#0b0f14] hover:text-white"
-                    onClick={() => window.open("https://wa.me/919876543210", "_blank")}
+                    onClick={() => window.open(STORE.whatsappUrl(), "_blank")}
                   >
                     <MessageCircle className="w-4 h-4 mr-2" />
                     Enquire Now

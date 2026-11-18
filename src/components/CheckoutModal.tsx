@@ -4,6 +4,7 @@ import { useCart } from "@/contexts/CartContext";
 import { useAuth } from "@/contexts/AuthContext";
 import type { CartItem } from "@/contexts/CartContext";
 import { buildOrderPayload, parseRpcError } from "@/lib/cart";
+import { STORE } from "@/lib/storeInfo";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { X, Loader2, Truck, Smartphone, MapPin, Phone, User, CheckCircle2, ShoppingBag, AlertTriangle, RefreshCw, Store } from "lucide-react";
@@ -17,9 +18,8 @@ interface Props {
 type PaymentMethod = "cod" | "upi";
 type DeliveryPreference = "delivery" | "pickup";
 
-/** Placeholder pickup location text (flagged for the owner — see docs/orchestration/phase-04-06-07-contract.md
- * "Phase 7" UI section). */
-const STORE_PICKUP_ADDRESS = "Pro Bikers store, Chennai";
+/** Pickup location text, centralised in STORE (src/lib/storeInfo.ts) so the owner edits one file. */
+const STORE_PICKUP_ADDRESS = `${STORE.addressLine}, ${STORE.city}`;
 
 // RPC error codes that mean "the cart changed since it was shown" — re-run revalidation so the customer sees
 // the current state instead of retrying blindly against stale data.

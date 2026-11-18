@@ -4,6 +4,7 @@ import storefrontImg from "@/assets/probikers_storefront.jpg";
 import { imageLoadingProps } from "@/lib/image";
 import { RouteOverlay, SearchScene, ShopOutline } from "@/components/home/store-story/StoreStoryArt";
 import { useStoreScrollStory } from "@/components/home/store-story/useStoreScrollStory";
+import { STORE } from "@/lib/storeInfo";
 
 export const StoreShowcaseSection = () => {
   const sectionRef = useRef<HTMLElement>(null);
@@ -119,20 +120,20 @@ export const StoreShowcaseSection = () => {
             {/* Call Us */}
             <a
               data-story-pill
-              href="tel:+919884057575"
+              href={`tel:+${STORE.whatsappNumber}`}
               className="flex items-center gap-3 pt-2 md:pt-0 md:pl-6 group hover:opacity-90"
             >
               <Phone className="w-5 h-5 text-primary shrink-0 group-hover:scale-110 transition-transform" />
               <div>
                 <p className="text-[11px] text-slate-400 font-heading uppercase tracking-wider">Call Us</p>
-                <p className="text-xs md:text-sm font-heading font-bold text-white group-hover:text-primary transition-colors">+91 98840 57575</p>
+                <p className="text-xs md:text-sm font-heading font-bold text-white group-hover:text-primary transition-colors">{STORE.phoneDisplay}</p>
               </div>
             </a>
 
             {/* WhatsApp */}
             <a
               data-story-pill
-              href="https://wa.me/919884057575"
+              href={STORE.whatsappUrl()}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-3 pt-2 md:pt-0 md:pl-6 group hover:opacity-90"

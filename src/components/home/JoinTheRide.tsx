@@ -2,6 +2,7 @@ import { useRef } from "react";
 import communityRideImg from "@/assets/community-ride.jpg";
 import ArrowCta from "@/components/motion/ArrowCta";
 import { gsap, useGsap, revealOnScroll, EASE, DURATION } from "@/lib/motion";
+import { STORE } from "@/lib/storeInfo";
 
 const steps = [
   { title: "Gear up", copy: "Get the right bike, kit and fit at our Perungudi store." },
@@ -89,7 +90,7 @@ const JoinTheRide = () => {
               </ArrowCta>
             </div>
             <div data-join-cta>
-              <ArrowCta variant="outline-light" href="https://wa.me/919884057575" external>
+              <ArrowCta variant="outline-light" href={STORE.whatsappUrl()} external>
                 Chat on WhatsApp
               </ArrowCta>
             </div>
