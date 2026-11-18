@@ -206,3 +206,15 @@ Append-only. Newest entries go at the bottom. Every review cites the actual comm
   7/7 pass.
 - Checks: 318/318 unit tests, tsc 0, lint 39 errors, build OK.
 - Phase 5 issued: `docs/orchestration/phase-05-contract.md`, T-P05-A2-01.
+
+### R-T-P05-A2-01-1  (2026-11-18)
+- Agent2 / agent2/T-P05-A2-01-notifications, commits adca148..e6d311b. Scope matched the ownership list. Merged.
+- Review:
+  - Outbox rows are inserted by triggers in the business transaction, with a UNIQUE `dedupe_key`.
+  - `claim_notifications` and `complete_notification` are revoked from PUBLIC, anon and authenticated, so only service_role can call them.
+  - The Edge Function checks the `CRON_SECRET` bearer, keeps the service key server-side, and sends a Resend `Idempotency-Key` equal to `dedupe_key`.
+  - Templates HTML-escape all customer data (tested).
+- Accepted deviation: 5 attempts with waits of 1/5/15/60 minutes, then `failed`.
+- **ORCH change:** the `app_settings` UPDATE policy was removed, so `admin_set_setting()` is the only writer. A test proves an admin's direct UPDATE affects 0 rows and the RPC works (stack applied 2→3→4→6→7→5).
+- Integration checks: 374/374 tests, tsc 0, lint 39, build OK.
+- Not verifiable here: the Deno runtime, the Resend API and pg_cron (`003_schedule.sql`). Owner smoke test per the README, step 6.

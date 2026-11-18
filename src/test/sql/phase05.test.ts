@@ -391,3 +391,25 @@ describe("Phase 5 SQL on a real Postgres (PGlite)", () => {
     expect(notOwn).toHaveLength(0);
   });
 });
+
+describe("ORCH integration: app_settings has no direct client write path", () => {
+  it("an admin's direct UPDATE changes nothing; admin_set_setting is the only writer", async () => {
+    const sb = await createSupabaseDb(PHASE_02);
+    const scripts = [
+      ["phase-03/001_order_status.sql", "phase-03/002_order_rpcs.sql", "phase-03/003_create_order_v2.sql"],
+      ["phase-04/001_stock_movements.sql", "phase-04/002_stock_triggers.sql", "phase-04/003_admin_adjust_stock.sql"],
+      ["phase-06/001_service_status.sql", "phase-06/002_service_rpcs.sql"],
+      ["phase-07/001_delivery_columns.sql", "phase-07/002_dispatch_and_status.sql", "phase-07/003_create_order_v3.sql"],
+      ["phase-05/001_outbox.sql", "phase-05/002_notification_rpcs.sql"],
+    ];
+    for (const s of scripts) await sb.admin(s.map((f) => readSql(`supabase/sql/${f}`)).join("\n;\n"));
+    const admin = { role: "authenticated" as const, sub: "d0000000-0000-4000-8000-00000000000a", email: "settings-admin@example.com" };
+    await sb.admin(`INSERT INTO auth.users (id, email, email_confirmed_at) VALUES ('${admin.sub}', '${admin.email}', now());
+                    INSERT INTO user_roles (user_id, role) VALUES ('${admin.sub}', 'admin');`);
+    const updated = await sb.as(admin, `UPDATE app_settings SET value = 'not-an-email' WHERE key = 'store_notify_email' RETURNING key`);
+    expect(updated).toEqual([]);
+    await sb.as(admin, `SELECT admin_set_setting('store_notify_email', 'orders@example.com')`);
+    const { rows } = await sb.db.query<{ value: string }>(`SELECT value FROM app_settings WHERE key = 'store_notify_email'`);
+    expect(rows[0].value).toBe("orders@example.com");
+  }, 120_000);
+});

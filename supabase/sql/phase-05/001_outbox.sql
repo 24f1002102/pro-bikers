@@ -60,11 +60,9 @@ CREATE POLICY "app_settings_select" ON app_settings
   FOR SELECT
   USING (is_admin());
 
+-- ORCH (integration): no client UPDATE policy. admin_set_setting() is the only writer, so its
+-- whitelist and email validation cannot be bypassed with a direct PostgREST update.
 DROP POLICY IF EXISTS "app_settings_update" ON app_settings;
-CREATE POLICY "app_settings_update" ON app_settings
-  FOR UPDATE
-  USING (is_admin())
-  WITH CHECK (is_admin());
 
 -- ------------------------------------------------------------
 -- notification_outbox
