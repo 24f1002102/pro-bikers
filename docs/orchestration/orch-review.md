@@ -100,3 +100,27 @@ Append-only. Newest entries go at the bottom. Every review cites the actual comm
   - `parallel/P08-zoho-evaluation` (docs/research/**);
   - `parallel/P08-asset-delivery` (86f8289, 42 files: src/assets re-encodes, lazy loading, src/lib/image.ts plus a test, an asset-loading e2e).
 - Owner instruction: keep them unmerged and review them **after GATE-P02 passes**. ORCH will review each diff and re-run the checks before integrating. The asset-delivery branch gets a full code review.
+
+### GATE-P02  (2026-11-18)
+- Tasks included: T-P02-A2-01 (R-T-P02-A2-01-1) and T-P02-A3-01 (R-T-P02-A3-01-1); integration fixups INT-P02-1.
+- Integration branch: integration/P02. Checks at de072f1: 83/83 unit tests, tsc 0, lint 42 errors (baseline 44), build OK, checkout.e2e 9/9.
+- **Owner decision D4 revised:** there will be no staging project. The owner applies 001-005 directly to the single Supabase project that the deployed site uses, and bootstraps the admin. The rollout order is in `supabase/sql/phase-02/README.md` § "Single-project rollout":
+  - backup;
+  - run 000;
+  - apply 001-003 (additive, so the old site keeps working; ORCH checked there are no DROP or NOT NULL changes that affect old writes);
+  - enable Confirm email and bootstrap the admin;
+  - deploy the new frontend;
+  - **immediately** apply 004 and 005 (these break the old frontend);
+  - smoke tests;
+  - rotate keys.
+  - `tests/phase02_checks.sql` must **not** be run on this project.
+- Waivers accepted by the owner: the SQL was not executed in any test environment, and verification is the post-apply smoke tests on the real project.
+- Open issues carried forward:
+  - F-01: stale search/visibility e2e tests.
+  - Guest-COD stock reservation abuse goes to Phase 3/4.
+  - Moving legacy `services/*` objects is an ops task.
+  - Slot capacity of 2 is unconfirmed.
+  - Key rotation is pending.
+  - Deploying needs the integration/P02 merge to `main`, which only happens with owner approval.
+- Decision: **PHASE APPROVED.** Owner approval: project owner, 2026-11-18, in conversation.
+- Parallel branches (DEC-PARALLEL-1) are now unblocked for ORCH review.

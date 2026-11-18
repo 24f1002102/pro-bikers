@@ -10,6 +10,45 @@ overwritable bucket) and A8 (`product_reviews` leaks `customer_email`).
 directory was run against any database by the agent that wrote it - these
 are files to read and apply by hand.
 
+## Single-project rollout (owner decision 2026-11-18, supersedes the staging steps below)
+
+There is no staging project: 001-005 are applied to the one Supabase project the
+deployed site uses. `004` and `005` **break the currently deployed frontend**. The
+old site inserts orders and service requests directly, uploads to `product-images`
+as anon, logs admins in client-side and reads `product_reviews` directly. So the
+database and the frontend must change together, in this order:
+
+0. **Backup first.** Take a backup before anything else: Dashboard → Database →
+   Backups, or a `pg_dump` with the connection string. Confirm in the dashboard
+   which project ref is the one the site uses (see open item 4).
+1. Run `000_preflight_readonly.sql` (SELECT-only) and keep the output. If
+   `orders.user_id`, `db_products.variant_stock` or `service_requests` are
+   missing, stop and send the output to ORCH.
+2. Apply **`001_roles.sql`, `002_orders_rpc.sql`, `003_service_requests_rpc.sql`**.
+   These are additive (new columns have defaults or are nullable, plus new
+   tables and functions), and the old site keeps working.
+3. Turn on Authentication → Providers → Email → **"Confirm email"**. Sign up your
+   admin account through the site's normal sign-up, confirm the email, then run
+   the bootstrap insert below.
+4. **Deploy the new frontend** (`integration/P02`). This is an owner action:
+   deploying needs the merge to `main` or a Vercel deploy of that branch.
+5. **Immediately** apply **`004_storage.sql`** and then **`005_rls_lockdown.sql`**.
+   Until they are applied, the new site cannot upload service photos (the
+   private bucket doesn't exist yet) and shows no reviews (the public view
+   doesn't exist yet). Nothing is corrupted during that gap; it only lasts as
+   long as the delay between steps 4 and 5.
+6. Run the smoke tests in "Verifying after applying" against the real site,
+   and re-run `000_preflight_readonly.sql` to confirm the policy list.
+7. **Do not run `tests/phase02_checks.sql` on this project.** It creates fixture
+   users and products with fixed UUIDs. It is written to be rolled back, but a
+   failed or half-run SQL-editor session against your only database is not a
+   risk worth taking. Use the smoke tests instead.
+8. Rotate the Supabase anon key and the EmailJS keys (open item 3), then update
+   the host's environment variables and redeploy.
+
+Rollback: use the per-file ROLLBACK sections in reverse order (005 → 001), or
+restore the backup from step 0.
+
 ## Apply order
 
 1. `000_preflight_readonly.sql` - **run on LIVE first.** SELECT-only, writes
