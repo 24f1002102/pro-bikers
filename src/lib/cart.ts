@@ -273,6 +273,8 @@ export function parseRpcError(message: string | null | undefined): string {
           return "Please enter a complete delivery address (10-500 characters).";
         case "email":
           return "Please enter a valid email address.";
+        case "delivery_preference": // Phase 7
+          return "Please choose Home Delivery or Store Pickup.";
         default:
           return "Please check your contact details and try again.";
       }
@@ -359,6 +361,28 @@ export function parseRpcError(message: string | null | undefined): string {
       return "We couldn't find that product. Please refresh and try again.";
     case "stock_change_via_rpc_only":
       return "Stock can only be changed through Adjust Stock or a sale. Please refresh and try again.";
+    // Phase 7 (delivery) error codes, see docs/orchestration/phase-04-06-07-contract.md "Phase 7".
+    case "dispatch_details_required":
+      return "Please complete the dispatch details (method, courier and tracking) for this order first.";
+    case "invalid_dispatch":
+      switch (detail) {
+        case "method":
+          return "Please choose a valid delivery method for this order.";
+        case "courier_name":
+          return "Please enter a valid courier name (up to 100 characters).";
+        case "tracking_number":
+          return "Please enter a valid tracking number (up to 50 characters).";
+        case "tracking_url":
+          return "Please enter a valid tracking link starting with https://.";
+        case "delivery_person":
+          return "Please enter a valid delivery person name (up to 100 characters).";
+        case "note":
+          return "Please shorten the dispatch note (up to 500 characters).";
+        default:
+          return "Please check the dispatch details and try again.";
+      }
+    case "dispatch_not_allowed":
+      return "Dispatch details can't be set for this order in its current status.";
     default:
       return "Something went wrong. Please try again.";
   }

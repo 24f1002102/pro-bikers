@@ -4,6 +4,7 @@ import {
   ORDER_STATUS_LABELS,
   normalizeOrderStatus,
   allowedAdminTransitions,
+  dispatchBlockReason,
   canCustomerCancel,
   PAYMENT_TRANSITIONS,
   allowedPaymentTransitions,
@@ -44,14 +45,17 @@ describe("normalizeOrderStatus", () => {
 });
 
 describe("allowedAdminTransitions", () => {
-  it("matches the contract's status model table exactly", () => {
+  it("matches the Phase 7 status model table exactly (unfiltered, no `order` given)", () => {
     expect(allowedAdminTransitions("placed")).toEqual(["confirmed", "cancelled"]);
     expect(allowedAdminTransitions("confirmed")).toEqual(["packed", "cancelled"]);
-    expect(allowedAdminTransitions("packed")).toEqual(["shipped", "out_for_delivery", "cancelled"]);
-    expect(allowedAdminTransitions("shipped")).toEqual(["out_for_delivery", "delivered"]);
-    expect(allowedAdminTransitions("out_for_delivery")).toEqual(["delivered"]);
-    expect(allowedAdminTransitions("delivered")).toEqual([]);
+    expect(allowedAdminTransitions("packed")).toEqual(["shipped", "out_for_delivery", "ready_for_pickup", "cancelled"]);
+    expect(allowedAdminTransitions("shipped")).toEqual(["out_for_delivery", "delivered", "delivery_failed"]);
+    expect(allowedAdminTransitions("out_for_delivery")).toEqual(["delivered", "delivery_failed"]);
+    expect(allowedAdminTransitions("ready_for_pickup")).toEqual(["delivered", "cancelled"]);
+    expect(allowedAdminTransitions("delivery_failed")).toEqual(["out_for_delivery", "shipped", "cancelled"]);
+    expect(allowedAdminTransitions("delivered")).toEqual(["returned"]);
     expect(allowedAdminTransitions("cancelled")).toEqual([]);
+    expect(allowedAdminTransitions("returned")).toEqual([]);
   });
 
   it("normalizes legacy values before computing transitions", () => {
@@ -66,9 +70,70 @@ describe("allowedAdminTransitions", () => {
     for (const forbidden of ["packed", "shipped", "out_for_delivery", "delivered"]) {
       expect(fromPlaced).not.toContain(forbidden);
     }
-    // delivered and cancelled are terminal
+    // delivered and cancelled/returned are terminal (except delivered -> returned)
     expect(allowedAdminTransitions("delivered")).not.toContain("placed");
     expect(allowedAdminTransitions("cancelled")).not.toContain("placed");
+    expect(allowedAdminTransitions("returned")).not.toContain("placed");
+  });
+
+  describe("method-aware filtering (Phase 7, `order` given while packed)", () => {
+    it("offers shipped/out_for_delivery but not ready_for_pickup for a delivery order", () => {
+      const r = allowedAdminTransitions("packed", { delivery_preference: "delivery" });
+      expect(r).toEqual(["shipped", "out_for_delivery", "cancelled"]);
+    });
+
+    it("offers ready_for_pickup but not shipped/out_for_delivery for a pickup order", () => {
+      const r = allowedAdminTransitions("packed", { delivery_preference: "pickup" });
+      expect(r).toEqual(["ready_for_pickup", "cancelled"]);
+    });
+
+    it("does not filter outside of `packed`, even when `order` is given", () => {
+      expect(allowedAdminTransitions("shipped", { delivery_preference: "pickup" })).toEqual([
+        "out_for_delivery",
+        "delivered",
+        "delivery_failed",
+      ]);
+    });
+
+    it("is unfiltered when `order` is omitted", () => {
+      expect(allowedAdminTransitions("packed")).toEqual(["shipped", "out_for_delivery", "ready_for_pickup", "cancelled"]);
+    });
+  });
+});
+
+describe("dispatchBlockReason", () => {
+  it("returns null outside of `packed`", () => {
+    expect(dispatchBlockReason("shipped", "delivered", {})).toBeNull();
+  });
+
+  it("blocks `shipped` until method=courier with courier_name and tracking_number are all set", () => {
+    expect(dispatchBlockReason("packed", "shipped", {})).toBeTruthy();
+    expect(dispatchBlockReason("packed", "shipped", { delivery_method: "courier" })).toBeTruthy();
+    expect(
+      dispatchBlockReason("packed", "shipped", { delivery_method: "courier", courier_name: "BlueDart" })
+    ).toBeTruthy();
+    expect(
+      dispatchBlockReason("packed", "shipped", {
+        delivery_method: "courier",
+        courier_name: "BlueDart",
+        tracking_number: "BD1",
+      })
+    ).toBeNull();
+  });
+
+  it("blocks `out_for_delivery` until a store_delivery/courier method is set", () => {
+    expect(dispatchBlockReason("packed", "out_for_delivery", {})).toBeTruthy();
+    expect(dispatchBlockReason("packed", "out_for_delivery", { delivery_method: "store_delivery" })).toBeNull();
+    expect(dispatchBlockReason("packed", "out_for_delivery", { delivery_method: "courier" })).toBeNull();
+  });
+
+  it("blocks `ready_for_pickup` until method=pickup is set", () => {
+    expect(dispatchBlockReason("packed", "ready_for_pickup", {})).toBeTruthy();
+    expect(dispatchBlockReason("packed", "ready_for_pickup", { delivery_method: "pickup" })).toBeNull();
+  });
+
+  it("never blocks cancelled", () => {
+    expect(dispatchBlockReason("packed", "cancelled", {})).toBeNull();
   });
 });
 
@@ -78,7 +143,17 @@ describe("canCustomerCancel", () => {
   });
 
   it("is false for every other status, including legacy equivalents of placed-adjacent statuses", () => {
-    for (const status of ["confirmed", "packed", "shipped", "out_for_delivery", "delivered", "cancelled"]) {
+    for (const status of [
+      "confirmed",
+      "packed",
+      "shipped",
+      "out_for_delivery",
+      "ready_for_pickup",
+      "delivery_failed",
+      "delivered",
+      "cancelled",
+      "returned",
+    ]) {
       expect(canCustomerCancel(status)).toBe(false);
     }
     expect(canCustomerCancel("ready for dispatch")).toBe(false);
@@ -122,6 +197,12 @@ describe("statusProgress", () => {
 
   it("returns null for cancelled (handled separately by callers)", () => {
     expect(statusProgress("cancelled")).toBeNull();
+  });
+
+  it("returns null for the 3 Phase 7 statuses outside the courier/store-delivery path", () => {
+    expect(statusProgress("ready_for_pickup")).toBeNull();
+    expect(statusProgress("delivery_failed")).toBeNull();
+    expect(statusProgress("returned")).toBeNull();
   });
 
   it("normalizes legacy values before computing the step", () => {

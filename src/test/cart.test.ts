@@ -330,6 +330,16 @@ describe("parseRpcError", () => {
       "negative_stock",
       "product_not_found",
       "stock_change_via_rpc_only",
+      // Phase 7 (delivery) codes, see docs/orchestration/phase-04-06-07-contract.md "Phase 7".
+      "invalid_customer:delivery_preference",
+      "dispatch_details_required",
+      "invalid_dispatch:method",
+      "invalid_dispatch:courier_name",
+      "invalid_dispatch:tracking_number",
+      "invalid_dispatch:tracking_url",
+      "invalid_dispatch:delivery_person",
+      "invalid_dispatch:note",
+      "dispatch_not_allowed:placed",
     ];
     for (const code of codes) {
       const message = parseRpcError(code);
@@ -373,6 +383,18 @@ describe("parseRpcError", () => {
       expect(message).not.toBe("Something went wrong. Please try again.");
       expect(message.toLowerCase()).toContain(expectedFragment.toLowerCase());
     }
+  });
+
+  it("gives distinct, field-specific messages for every invalid_dispatch detail (Phase 7)", () => {
+    const messages = [
+      "invalid_dispatch:method",
+      "invalid_dispatch:courier_name",
+      "invalid_dispatch:tracking_number",
+      "invalid_dispatch:tracking_url",
+      "invalid_dispatch:delivery_person",
+      "invalid_dispatch:note",
+    ].map(parseRpcError);
+    expect(new Set(messages).size).toBe(messages.length);
   });
 
   it("gives the exact too_many_open_orders message from the contract", () => {

@@ -71,9 +71,11 @@ export interface Profile {
 }
 
 /**
- * The 7 canonical Phase 3 statuses, plus the legacy strings a row may still carry before the migration in
- * `supabase/sql/phase-03/` is applied. Always read through `normalizeOrderStatus` (src/lib/orderStatus.ts)
- * rather than comparing against this union directly, so legacy rows display correctly either way.
+ * The 10 canonical statuses (Phase 3's 7 plus Phase 7's `ready_for_pickup`, `delivery_failed` and `returned` —
+ * see docs/orchestration/phase-04-06-07-contract.md "Phase 7"), plus the legacy strings a row may still carry
+ * before the migration in `supabase/sql/phase-03/` is applied. Always read through `normalizeOrderStatus`
+ * (src/lib/orderStatus.ts) rather than comparing against this union directly, so legacy rows display correctly
+ * either way.
  */
 export type OrderStatusValue =
   | 'placed'
@@ -81,8 +83,11 @@ export type OrderStatusValue =
   | 'packed'
   | 'shipped'
   | 'out_for_delivery'
+  | 'ready_for_pickup' // Phase 7
+  | 'delivery_failed' // Phase 7
   | 'delivered'
   | 'cancelled'
+  | 'returned' // Phase 7
   | 'order placed'
   | 'ready for dispatch'
   | 'out for delivery'
@@ -119,11 +124,40 @@ export interface Order {
   cancelled_at?: string | null;
   cancel_reason?: string | null;
   cancelled_by?: string | null;
-  /** Set once stock has been released back for this order (cancellation only; never written by the client). */
+  /** Set once stock has been released back for this order (cancellation or return; never written by the client). */
   stock_released_at?: string | null;
   idempotency_key?: string;
   created_at?: string;
   updated_at?: string;
+  // ---- Phase 7 fields (docs/orchestration/phase-04-06-07-contract.md "Phase 7") ----
+  /** The choice made at checkout. Defaults to 'delivery' server-side for every pre-Phase-7 row. */
+  delivery_preference?: 'delivery' | 'pickup';
+  /** Set by `admin_set_dispatch`; null until the admin has recorded how the order will move. */
+  delivery_method?: 'courier' | 'store_delivery' | 'pickup' | null;
+  courier_name?: string | null;
+  tracking_number?: string | null;
+  /** Always starts with `https://` when set (enforced by a column CHECK and by `admin_set_dispatch`). */
+  tracking_url?: string | null;
+  delivery_person?: string | null;
+  /** Set once, the first time the order enters `shipped` or `out_for_delivery`. */
+  dispatched_at?: string | null;
+  /** Set once, when the order first enters `delivered`. */
+  delivered_at?: string | null;
+  delivery_note?: string | null;
+  /** Incremented by `admin_set_order_status` each time the order moves into `delivery_failed`. */
+  delivery_attempts?: number;
+}
+
+// ---- Phase 7 types ----
+
+/** The payload shape `admin_set_dispatch`'s `p_details` expects (see the contract's Phase 7 SQL section). */
+export interface DispatchDetails {
+  method: 'courier' | 'store_delivery' | 'pickup';
+  courier_name?: string | null;
+  tracking_number?: string | null;
+  tracking_url?: string | null;
+  delivery_person?: string | null;
+  note?: string | null;
 }
 
 export interface ProductReview {
