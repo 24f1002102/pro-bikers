@@ -27,4 +27,41 @@ Default ownership: migration SQL, RLS, auth, storage, server-side functions (ful
 
 ## Tasks
 
-_None issued. Waiting for owner approval of phase P01._
+## T-P02-A2-01: Admin identity, least-privilege RLS, order and service RPCs, private uploads
+- Status: ISSUED
+- Phase: P02
+- Assigned agent: Agent2
+- Branch / worktree: agent2/T-P02-A2-01-db-security (base: integration/P02)
+- Objective: Close audit findings A1, A2, A3/A4 (server side), A7 and A8, as specified in `docs/orchestration/phase-02-contract.md`.
+- Context / references: `docs/orchestration/phase-02-contract.md` (authoritative), `docs/audit/phase-01-architecture-audit.md`, `supabase_schema.sql`, `scripts/migration.sql`, `scripts/setup-storage.sql`, `src/data/services.ts`, `src/components/services/TimeSlotSelector.tsx`, `src/components/services/BookingCalendar.tsx`
+- Permitted files (create/modify): `supabase/sql/phase-02/**` (all SQL files, tests, README and notes listed in the contract); `src/lib/upload.ts`; `src/lib/activityLogger.ts`; `src/contexts/AuthContext.tsx`; `src/pages/AdminLogin.tsx`; `src/pages/AdminDashboard.tsx`; `src/components/admin/LogsManagement.tsx`; `supabase_schema.sql` and `scripts/migration.sql` (a header warning only, saying the policies are insecure and superseded by `supabase/sql/`); `.env.example` (variable names only); `docs/orchestration/handoffs/agent2-handoff.md` (append only)
+- Forbidden: everything not listed above; `.env` values; any connection to live or staging Supabase; running `scripts/*`; changing `package.json` or lockfiles (`npm ci` is allowed); merges, pushes, deploys
+- Dependencies: none (parallel with T-P02-A3-01)
+- Acceptance criteria:
+  1. The SQL files in the contract layout exist. Each one is idempotent (`IF NOT EXISTS`, `CREATE OR REPLACE`, `DROP POLICY IF EXISTS`), each has a commented ROLLBACK section, and each states which data it affects.
+  2. `create_order`, `claim_guest_orders`, `create_service_request`, `get_slot_availability` and `is_admin` match the contract **exactly**: names, parameter names, return shape and error codes.
+  3. Every SECURITY DEFINER function sets `search_path` and revokes EXECUTE from PUBLIC before granting it to the intended roles.
+  4. `005_rls_lockdown.sql` drops every open policy under **both** naming schemes and produces the contract's RLS matrix. Nothing grants public write except the specific inserts the matrix allows.
+  5. `tests/phase02_checks.sql` asserts, as anon, a customer and an admin, at least:
+     - anon cannot select or update orders, update db_products, read `product_reviews.customer_email`, or write to `product-images`;
+     - a customer sees only their own orders;
+     - `create_order` rejects tampered input (bad quantity, inactive product, insufficient stock, wrong `p_expected_total`) and decrements stock correctly, including `variant_stock`;
+     - replaying an idempotency key returns the same order;
+     - `slot_full` is raised at capacity;
+     - a non-admin cannot insert into `user_roles`.
+     The whole script runs in a transaction that ends in ROLLBACK.
+  6. `supabase/sql/phase-02/notes.md` holds a self-review of the riskiest SQL details (for example `FOR UPDATE` ordering, jsonb `variant_stock` arithmetic, `auth.jwt()` being null for anon, view security, policy recursion), each one checked. Nothing here can run against a database, so re-read every statement against PostgreSQL 15 semantics and Supabase conventions (`auth.uid()`, `auth.jwt()`, `storage.objects`, `storage.buckets`).
+  7. Admin login:
+     - `AdminLogin.tsx` uses `supabase.auth.signInWithPassword`, then `supabase.rpc('is_admin')`. If that returns false, it signs out and shows "Not an admin account".
+     - `VITE_ADMIN_EMAIL` and `VITE_ADMIN_PASSWORD` are removed from `src/` entirely and from `.env.example`.
+     - `sessionStorage` is no longer used for authorisation.
+  8. The `AdminDashboard.tsx` guard requires a Supabase session **and** `is_admin() = true`, and redirects to `/admin` otherwise. Logout calls `supabase.auth.signOut()`. Remove the `ADMIN_SESSION_KEY` export unless something else imports it.
+  9. `activityLogger.ts`:
+     - takes `admin_email` from the current session user;
+     - has no `localStorage` fallback (on failure it calls `console.error` only);
+     - removes `clearAdminActivities`, and with it the clear button in `LogsManagement.tsx`, because logs are append-only.
+  10. `upload.ts` adds `uploadServiceFile` and `getServiceFileUrl` exactly as specified in the contract. The existing `uploadFileToSupabase` stays for admin product and event images, with SVG rejected on the client and `upsert: false`.
+  11. `AuthContext.tsx` calls `supabase.rpc('claim_guest_orders')` once after each `SIGNED_IN` event. Failures are ignored and never block login.
+  12. No new lint errors. `tsc` is clean, `npm test` is green and `npm run build` succeeds.
+- Required evidence: npm test · npx tsc -p tsconfig.app.json --noEmit · npx eslint <changed files> · npm run build · the SQL self-review notes. Commit on your branch and do not merge.
+
