@@ -155,3 +155,23 @@ Append-only. Newest entries go at the bottom. Every review cites the actual comm
   - T-P03-A2-01 (SQL plus PGlite tests);
   - T-P03-A3-01 (UI);
   - T-P03-A4-01 (F-01 e2e repair).
+
+### R-T-P03-A2-01-1  (2026-11-18)
+- Agent2 / agent2/T-P03-A2-01-order-lifecycle, commits 46ec4b2..101f566. Scope: supabase/sql/phase-03/** and src/test/sql/phase03.test.ts. OK
+- Re-run: 120/120 tests (SQL: phase02 3 tests plus phase03 31 tests on PGlite, including a double-apply idempotency check), lint 42.
+- Review:
+  - The transition table matches the contract.
+  - `_release_order_stock` locks the order row FOR UPDATE before the `stock_released_at` check (so it releases exactly once), then locks products in id order. It restores variant stock, skips backorder lines and preserves unmanaged statuses.
+  - `_release_order_stock` is not granted to any client role.
+  - The guard GUC is transaction-local, and `set_config` is not callable via PostgREST.
+  - Admin and customer RPCs are granted to anon and authenticated, and authorise inside the function body. Accepted.
+- Apply rule: 001+002+003 must run as **one script** (a single SQL-editor run is one implicit transaction). The README says so.
+- Note: an order with an unknown legacy status can't be transitioned (ELSE false). The 001 NOTICE reports the count; fix by hand if any are found.
+- Decision: APPROVED. Merged at 53c9717.
+
+### R-T-P03-A3-01-1  (2026-11-18)
+- Agent3 / agent3/T-P03-A3-01-order-lifecycle-ui, commits 46ec4b2..d8ae58a. Scope: the contract's Agent3 list only. OK
+- RPC parameter names verified against the merged SQL: `admin_set_order_status(p_order_id,p_new_status,p_note)`, `admin_set_payment_status(...)`, `customer_cancel_order(p_order_id,p_reason)`. No direct writes to `orders`.
+- Accepted: the admin cancel reason is optional, matching `p_note DEFAULT NULL`.
+- Integration checks (after merge, d8ae58a on top of 53c9717): 139/139 tests, tsc 0, lint 41 errors, build OK, checkout.e2e 9/9, order-lifecycle.e2e 9/9 (port 8095).
+- Decision: APPROVED. Merged.
