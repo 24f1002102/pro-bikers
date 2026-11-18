@@ -243,3 +243,15 @@ Append-only. Newest entries go at the bottom. Every review cites the actual comm
 - ORCH hardening: the sanitiser now also strips PostgREST's `*` wildcard, `"` and `\`, with a test.
 - ORCH change: `vitest.config.ts` testTimeout is 30s. A PGlite test that builds a fresh schema inside the test exceeded 5s under heavy parallel load; it passes alone, and 49/49 pass in that file.
 - Checks: 392/392 tests, tsc 0, lint 33 errors, build OK.
+
+### R-T-P08-A2-01-1  (2026-11-18)
+- Agent2 / agent2/T-P08-A2-01-accounting (e1f8029). Scope matched Slice C. Merged.
+- Review:
+  - The four new SECURITY DEFINER RPCs revoke from PUBLIC, anon and authenticated, and are in the grant allowlist.
+  - The CSV builder handles formula injection and RFC 4180 escaping (tested).
+  - The service "delivered" date comes from service_status_history, because there is no column for it.
+- Integration fixes:
+  - Slice B and C had both declared participant and error-code types. `EventRegistrationParticipant` is now an alias of the SQL-accurate `AdminEventRegistrationRow`. The screen only uses user_id, full_name, email and status, which the SQL returns.
+  - Duplicate `case` labels for event_not_found and registration_not_found were removed (lint back to 33).
+- Open for the owner: returned orders still appear in the export for their original delivery period.
+- Checks: 422/422 tests, tsc 0, lint 33 errors, build OK.
