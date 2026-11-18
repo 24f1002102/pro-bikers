@@ -218,3 +218,14 @@ Append-only. Newest entries go at the bottom. Every review cites the actual comm
 - **ORCH change:** the `app_settings` UPDATE policy was removed, so `admin_set_setting()` is the only writer. A test proves an admin's direct UPDATE affects 0 rows and the RPC works (stack applied 2→3→4→6→7→5).
 - Integration checks: 374/374 tests, tsc 0, lint 39, build OK.
 - Not verifiable here: the Deno runtime, the Resend API and pg_cron (`003_schedule.sql`). Owner smoke test per the README, step 6.
+
+### SEC-2026-11-18-1: internal SECURITY DEFINER functions were executable by anon and authenticated (CORRECTION)
+- Reported by session pro-bikers-97, and reproduced by the owner's reviewer on live: anon restocked a `placed` order (7→10).
+- **R-T-P03-A2-01-1 was wrong** to say `_release_order_stock` "is not granted to any client role". Supabase default privileges grant EXECUTE on new public functions **directly** to anon and authenticated, so `REVOKE ... FROM PUBLIC` does not remove access. The PGlite stub copies this default, but ORCH never asserted grants. That was a review gap.
+- An audit of every public function on the full stack (2→3→4→6→7→5) found three internal non-trigger functions exposed: `_release_order_stock` (critical: inventory inflation), `_notification_order_payload(orders)` (it reads order items) and `_notification_store_name()`. All other client-executable functions are deliberate entry points that authorise inside the function body.
+- Fixes:
+  - phase-03/002, phase-04/003 and phase-05/001 now `REVOKE ... FROM PUBLIC, anon, authenticated`;
+  - live hotfix `supabase/sql/hotfix/2026-11-18_revoke_internal_functions.sql` (idempotent, privileges only, with verification and a forensic query for orders released while still active);
+  - **permanent guard** `src/test/sql/functionGrants.test.ts`: the set of functions anon and authenticated can execute must equal an explicit allowlist, so new functions are closed by default; it also re-runs the exploit, which is now `permission denied`.
+- The pushed branch `origin/feature/phase-02-sql` (010f8aa, not created by this session) has the same bug in `supabase/sql/PHASE_3_ALL_IN_ONE.sql:318`, and its `docs/orchestration/PHASE_2_3_COMPLETED_STATUS_AND_SQL_HANDOFF.md` contains the owner's email, a user UID and the live project URL. These are reported to the owner; ORCH did not modify `origin`.
+- Checks: 378/378 tests.

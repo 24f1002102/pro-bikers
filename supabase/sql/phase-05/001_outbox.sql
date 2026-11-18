@@ -118,7 +118,7 @@ AS $$
   SELECT coalesce((SELECT value FROM app_settings WHERE key = 'store_name'), 'Pro Bikers');
 $$;
 
-REVOKE EXECUTE ON FUNCTION _notification_store_name() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION _notification_store_name() FROM PUBLIC, anon, authenticated;
 
 -- The payload shared by `order_placed` and `order_status`: order number, customer name, the
 -- items snapshot (already carries name/size/color/quantity/price/line_total - see
@@ -145,7 +145,7 @@ AS $$
   );
 $$;
 
-REVOKE EXECUTE ON FUNCTION _notification_order_payload(orders) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION _notification_order_payload(orders) FROM PUBLIC, anon, authenticated;
 
 -- ------------------------------------------------------------
 -- Event: order_placed, order_status (source: order_status_history)

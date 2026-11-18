@@ -131,7 +131,9 @@ BEGIN
 END;
 $$;
 
-REVOKE EXECUTE ON FUNCTION _release_order_stock(uuid) FROM PUBLIC;
+-- Supabase grants EXECUTE on new public functions to anon and authenticated directly, so revoking from
+-- PUBLIC alone is not enough (security fix 2026-11-18).
+REVOKE EXECUTE ON FUNCTION _release_order_stock(uuid) FROM PUBLIC, anon, authenticated;
 -- No GRANT at all: granted to nobody, per the contract (unchanged from Phase 3).
 
 -- ------------------------------------------------------------
