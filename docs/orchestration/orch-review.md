@@ -175,3 +175,16 @@ Append-only. Newest entries go at the bottom. Every review cites the actual comm
 - Accepted: the admin cancel reason is optional, matching `p_note DEFAULT NULL`.
 - Integration checks (after merge, d8ae58a on top of 53c9717): 139/139 tests, tsc 0, lint 41 errors, build OK, checkout.e2e 9/9, order-lifecycle.e2e 9/9 (port 8095).
 - Decision: APPROVED. Merged.
+
+### DEC-P04-P06-P07  (2026-11-18)
+- Owner instruction: fix every known bug, finish all phases quickly without cutting checks.
+- T-P03-A1-01 (Agent1) issued to fix all 25 KNOWN Shop/search/filter defects plus the Shop loading race. It counts toward GATE-P03.
+- Owner decisions:
+  - inventory source of truth is the admin panel plus a stock ledger;
+  - email is "most reliable", which ORCH chose as Resend via Edge Function plus outbox (Phase 5);
+  - delivery is "recommend best", which ORCH chose as all three methods per order (courier, store_delivery, pickup) plus a checkout preference;
+  - service cancel/reschedule is allowed up to 24h before the slot, with 2 per slot.
+- Phases 4, 6 and 7 run in parallel as vertical slices: contract `docs/orchestration/phase-04-06-07-contract.md`, tasks T-P04-A2-01, T-P06-A3-01 and T-P07-A4-01.
+- ORCH assumptions flagged for the owner:
+  - rejecting an estimate moves the service to `ready` (bike returned without service);
+  - the pickup store address text is a placeholder.

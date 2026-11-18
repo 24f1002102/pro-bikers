@@ -96,3 +96,13 @@ Default ownership: migration SQL, RLS, auth, storage, server-side functions (ful
   3. The README states the rollout order and the live-site impact, as the contract requires.
   4. You choose the safe apply order between 001 and 003 (no window in which `create_order` writes a value the CHECK rejects). It is documented and is the order the test uses.
 - Required evidence: npm test (whole suite) · npx tsc -p tsconfig.app.json --noEmit · npx eslint . (problem count must not exceed 42 errors) · npm run build · npx vitest run src/test/sql (all Phase 2 and Phase 3 SQL tests green). Commit on your branch, append your handoff, and do not merge.
+
+## T-P04-A2-01: Inventory ledger, stock adjustments, guard (Phase 4)
+- Status: ISSUED
+- Phase: P00
+- Assigned agent: Agent2
+- Branch / worktree: agent2/T-P04-A2-01-inventory (base: integration/P03 tip at issue time)
+- Objective and acceptance criteria: the "Phase 4" section plus the "Shared rules" section of `docs/orchestration/phase-04-06-07-contract.md`. All of it is authoritative.
+- Permitted files: the "Ownership" line of that section, plus your handoff file (append only).
+- Forbidden: everything not listed; `.env`; any Supabase connection; `package.json` and lockfiles; another phase's SQL directory or functions; `harness.mjs`; merges, pushes, deploys.
+- Required evidence: full `npm test` (including your PGlite test) · tsc · `npx eslint .` (at most 41 errors) · `npm run build` · your new e2e file plus every existing e2e file you touch or that covers screens you changed.

@@ -103,3 +103,13 @@ Default ownership: cart, checkout, orders, stock rules, service booking, admin w
   6. e2e `order-lifecycle.e2e.mjs` passes per the contract, or, if session mocking is infeasible, a precise written reason plus component tests that cover the same assertions.
   7. Layouts work at 390px and 1440px, with an e2e assertion or screenshots in `docs/testing/phase-03/`.
 - Required evidence: npm test (whole suite) · npx tsc -p tsconfig.app.json --noEmit · npx eslint . (problem count must not exceed 42 errors) · npm run build · the e2e command (checkout.e2e.mjs and order-lifecycle.e2e.mjs) per the contract's e2e rules. Commit on your branch, append your handoff, and do not merge.
+
+## T-P06-A3-01: Service management: status machine, estimates, cancel/reschedule (Phase 6)
+- Status: ISSUED
+- Phase: P00
+- Assigned agent: Agent3
+- Branch / worktree: agent3/T-P06-A3-01-service-mgmt (base: integration/P03 tip at issue time)
+- Objective and acceptance criteria: the "Phase 6" section plus the "Shared rules" section of `docs/orchestration/phase-04-06-07-contract.md`. All of it is authoritative.
+- Permitted files: the "Ownership" line of that section, plus your handoff file (append only).
+- Forbidden: everything not listed; `.env`; any Supabase connection; `package.json` and lockfiles; another phase's SQL directory or functions; `harness.mjs`; merges, pushes, deploys.
+- Required evidence: full `npm test` (including your PGlite test) · tsc · `npx eslint .` (at most 41 errors) · `npm run build` · your new e2e file plus every existing e2e file you touch or that covers screens you changed.

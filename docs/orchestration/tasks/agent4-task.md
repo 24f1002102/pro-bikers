@@ -44,3 +44,13 @@ _None issued. Waiting for owner approval of phase P01._
   2. After your fixes, both suites pass except for documented app-bug failures. `checkout.e2e.mjs` and `asset-loading.e2e.mjs` still pass.
   3. Any harness change is backwards-compatible, and `openPage`'s request handler is untouched.
 - Required evidence: npm test (whole suite) · npx tsc -p tsconfig.app.json --noEmit · npx eslint . (problem count must not exceed 42 errors) · npm run build · all four e2e files per the contract's e2e rules, run one at a time. Commit on your branch, append your handoff, and do not merge.
+
+## T-P07-A4-01: Delivery: methods, dispatch, failed delivery, returns, pickup checkout (Phase 7)
+- Status: ISSUED
+- Phase: P00
+- Assigned agent: Agent4
+- Branch / worktree: agent4/T-P07-A4-01-delivery (base: integration/P03 tip at issue time)
+- Objective and acceptance criteria: the "Phase 7" section plus the "Shared rules" section of `docs/orchestration/phase-04-06-07-contract.md`. All of it is authoritative.
+- Permitted files: the "Ownership" line of that section, plus your handoff file (append only).
+- Forbidden: everything not listed; `.env`; any Supabase connection; `package.json` and lockfiles; another phase's SQL directory or functions; `harness.mjs`; merges, pushes, deploys.
+- Required evidence: full `npm test` (including your PGlite test) · tsc · `npx eslint .` (at most 41 errors) · `npm run build` · your new e2e file plus every existing e2e file you touch or that covers screens you changed.
