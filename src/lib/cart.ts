@@ -323,6 +323,29 @@ export function parseRpcError(message: string | null | undefined): string {
       return "You already have 2 orders awaiting confirmation for this phone number. Please wait for us to confirm them, or contact the store.";
     case "status_change_via_rpc_only":
       return "Order status can only be changed through the proper workflow. Please refresh and try again.";
+    // Phase 6 (service management) error codes, see docs/orchestration/phase-04-06-07-contract.md "Phase 6".
+    // Two of this phase's RPCs deliberately reuse codes already handled above (`cannot_cancel`, from
+    // customer_cancel_service, and `invalid_transition`, from admin_set_service_status) with the exact same code
+    // strings the contract gives for orders; that reuse is intentional per the contract, but means the generic
+    // messages above ("order"-worded) also surface for a disallowed service cancel/transition. Not duplicated
+    // here (a duplicate `case` label would be an ESLint error, and only the first match ever runs); flagged in
+    // supabase/sql/phase-06/README.md "Assumptions and deviations" for ORCH to generalise during integration.
+    case "request_not_found":
+      return "We couldn't find that service request.";
+    case "use_estimate":
+      return "This status can only be set by creating an estimate for the customer to approve.";
+    case "invalid_estimate":
+      return "Please check the estimate's line items (each needs a description and a non-negative amount, up to 30 items).";
+    case "estimate_not_pending":
+      return "This estimate has already been decided or replaced by a newer one.";
+    case "invalid_decision":
+      return "Please choose Approve or Reject.";
+    case "too_late_to_change":
+      return "Changes aren't allowed within 24 hours of your appointment. Please call the store.";
+    case "cannot_reschedule":
+      return "This service request can no longer be rescheduled online. Please call the store.";
+    case "service_change_via_rpc_only":
+      return "Service status can only be changed through the proper workflow. Please refresh and try again.";
     default:
       return "Something went wrong. Please try again.";
   }

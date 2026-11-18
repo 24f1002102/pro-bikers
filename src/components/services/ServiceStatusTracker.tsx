@@ -1,7 +1,8 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { motion } from "framer-motion";
-import { Check, CheckCircle2, Clock, Package, Truck, Wrench, Settings, XCircle } from "lucide-react";
+import { Check, CheckCircle2, Clock, Package, Truck, Wrench, Settings, XCircle, Ban } from "lucide-react";
+import { serviceStatusProgress, SERVICE_PROGRESS_STEP_COUNT } from "@/lib/serviceStatus";
 
 export type ServiceStage =
   | "received"
@@ -10,7 +11,8 @@ export type ServiceStage =
   | "in-service"
   | "ready"
   | "delivered"
-  | "denied";
+  | "denied"
+  | "cancelled";
 
 interface ServiceStatusTrackerProps {
   currentStage: ServiceStage;
@@ -47,7 +49,20 @@ const ServiceStatusTracker = ({ currentStage, showLabels = true }: ServiceStatus
       </div>
     );
   }
-  const currentStageIndex = stages.findIndex((s) => s.id === currentStage);
+  if (currentStage === "cancelled") {
+    return (
+      <div className="bg-gray-100 border border-gray-300 rounded-xl p-4 flex items-center gap-3 text-gray-700">
+        <Ban className="w-5 h-5 flex-shrink-0 text-gray-500" />
+        <div>
+          <p className="font-heading font-bold text-sm">Service Request Cancelled</p>
+          <p className="text-xs font-body text-gray-500 mt-0.5">This service request was cancelled.</p>
+        </div>
+      </div>
+    );
+  }
+  // serviceStatusProgress returns null only for denied/cancelled, both already handled above, so this is always
+  // a valid 0..(SERVICE_PROGRESS_STEP_COUNT - 1) index here -- never -1, so the width below is never negative.
+  const currentStageIndex = serviceStatusProgress(currentStage) ?? 0;
 
   return (
     <Card className="w-full border-none shadow-none bg-transparent" style={{ backgroundColor: "transparent", color: "#000000" }}>

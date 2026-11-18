@@ -315,12 +315,43 @@ describe("parseRpcError", () => {
       "invalid_payment_transition:paid->pending",
       "too_many_open_orders",
       "status_change_via_rpc_only",
+      // Phase 6 (service management) codes, see docs/orchestration/phase-04-06-07-contract.md "Phase 6".
+      "request_not_found",
+      "use_estimate",
+      "invalid_estimate",
+      "estimate_not_pending",
+      "invalid_decision",
+      "too_late_to_change",
+      "cannot_reschedule:received",
+      "service_change_via_rpc_only",
     ];
     for (const code of codes) {
       const message = parseRpcError(code);
       expect(typeof message).toBe("string");
       expect(message.length).toBeGreaterThan(0);
     }
+  });
+
+  it("gives distinct, non-fallback messages for the Phase 6 service-management codes", () => {
+    const fallback = "Something went wrong. Please try again.";
+    const messages = [
+      parseRpcError("request_not_found"),
+      parseRpcError("use_estimate"),
+      parseRpcError("invalid_estimate"),
+      parseRpcError("estimate_not_pending"),
+      parseRpcError("invalid_decision"),
+      parseRpcError("too_late_to_change"),
+      parseRpcError("cannot_reschedule:received"),
+      parseRpcError("service_change_via_rpc_only"),
+    ];
+    for (const message of messages) {
+      expect(message).not.toBe(fallback);
+    }
+    expect(new Set(messages).size).toBe(messages.length);
+  });
+
+  it("splits on the first ':' for cannot_reschedule, same as cannot_cancel", () => {
+    expect(parseRpcError("cannot_reschedule:diagnosing")).toBe(parseRpcError("cannot_reschedule:received"));
   });
 
   it("gives the exact too_many_open_orders message from the contract", () => {

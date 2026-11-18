@@ -4,7 +4,7 @@ import PageShell from "@/components/PageShell";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { supabase, Enquiry, Order, ServiceRequest } from "@/lib/supabase";
+import { supabase, Enquiry, Order, ServiceRequest, ServiceEstimate } from "@/lib/supabase";
 import { parseRpcError } from "@/lib/cart";
 import {
     ORDER_STATUS_LABELS,
@@ -13,9 +13,15 @@ import {
     statusProgress,
     type OrderStatus,
 } from "@/lib/orderStatus";
+import {
+    normalizeServiceStatus,
+    canCustomerCancelService,
+    canCustomerRescheduleService,
+    isAtLeast24hAway,
+} from "@/lib/serviceStatus";
 import { toast } from "sonner";
-import { ShoppingBag, Calendar, Mail, Package, ChevronDown, ChevronUp, Truck, CheckCircle2, Wrench, Clock, XCircle, Loader2 } from "lucide-react";
-import { ServiceStatusTracker } from "@/components/services";
+import { ShoppingBag, Calendar, Mail, Package, ChevronDown, ChevronUp, Truck, CheckCircle2, Wrench, Clock, XCircle, Loader2, CalendarClock } from "lucide-react";
+import { ServiceStatusTracker, EstimateApproval, BookingCalendar, TimeSlotSelector } from "@/components/services";
 import {
     Dialog,
     DialogContent,
@@ -139,6 +145,19 @@ const UserDashboard = () => {
     const [cancelReason, setCancelReason] = useState("");
     const [cancelSubmitting, setCancelSubmitting] = useState(false);
 
+    // --- Phase 6 (service management) state: the pending estimate per request, slot start times (for the 24h
+    // rule), and the cancel/reschedule dialogs. Named distinctly from the orders state above (Agent4 owns the
+    // orders section of this file in parallel) so the two sections never collide.
+    const [pendingEstimateByRequest, setPendingEstimateByRequest] = useState<Record<string, ServiceEstimate>>({});
+    const [slotInfoById, setSlotInfoById] = useState<Record<string, { startTime: string; label: string }>>({});
+    const [serviceCancelTarget, setServiceCancelTarget] = useState<ServiceRequest | null>(null);
+    const [serviceCancelReason, setServiceCancelReason] = useState("");
+    const [serviceCancelSubmitting, setServiceCancelSubmitting] = useState(false);
+    const [rescheduleTarget, setRescheduleTarget] = useState<ServiceRequest | null>(null);
+    const [rescheduleDate, setRescheduleDate] = useState<Date | null>(null);
+    const [rescheduleSlot, setRescheduleSlot] = useState<string | null>(null);
+    const [rescheduleSubmitting, setRescheduleSubmitting] = useState(false);
+
     useEffect(() => {
         if (!authLoading && !user) {
             navigate("/auth");
@@ -149,7 +168,7 @@ const UserDashboard = () => {
 
     const fetchData = async (email: string, userId: string) => {
         try {
-            const [enquiryRes, orderRes, servicesRes] = await Promise.allSettled([
+            const [enquiryRes, orderRes, servicesRes, estimatesRes, slotsRes] = await Promise.allSettled([
                 supabase
                     .from("enquiries")
                     .select("*")
@@ -165,6 +184,9 @@ const UserDashboard = () => {
                     .select("*")
                     .eq("user_id", userId)
                     .order("created_at", { ascending: false }),
+                // RLS restricts this to the caller's own requests (or admin), so no extra filter is needed here.
+                supabase.from("service_estimates").select("*").eq("status", "pending"),
+                supabase.from("service_slots").select("id, start_time, label"),
             ]);
 
             if (enquiryRes.status === "fulfilled" && !enquiryRes.value.error) {
@@ -176,11 +198,90 @@ const UserDashboard = () => {
             if (servicesRes.status === "fulfilled" && !servicesRes.value.error) {
                 setServiceRequests(servicesRes.value.data || []);
             }
+            if (estimatesRes.status === "fulfilled" && !estimatesRes.value.error) {
+                const byRequest: Record<string, ServiceEstimate> = {};
+                for (const est of (estimatesRes.value.data || []) as ServiceEstimate[]) {
+                    byRequest[est.service_request_id] = est;
+                }
+                setPendingEstimateByRequest(byRequest);
+            }
+            if (slotsRes.status === "fulfilled" && !slotsRes.value.error) {
+                const byId: Record<string, { startTime: string; label: string }> = {};
+                for (const slot of (slotsRes.value.data || []) as { id: string; start_time: string; label: string }[]) {
+                    byId[slot.id] = { startTime: slot.start_time, label: slot.label };
+                }
+                setSlotInfoById(byId);
+            }
         } catch (error) {
             console.error("Error fetching data:", error);
         } finally {
             setLoading(false);
         }
+    };
+
+    /** Customer self-service-cancel, only while received/diagnosing and >=24h before the slot. Never a direct
+     * `.update()` on service_requests. */
+    const confirmServiceCancel = async () => {
+        if (!serviceCancelTarget?.id) return;
+        setServiceCancelSubmitting(true);
+        const { data, error } = await supabase.rpc("customer_cancel_service", {
+            p_request_id: serviceCancelTarget.id,
+            p_reason: serviceCancelReason.trim() || null,
+        });
+        setServiceCancelSubmitting(false);
+        if (error) {
+            toast.error(parseRpcError(error.message));
+            return;
+        }
+        const resultStatus = (data as { status?: string } | null)?.status ?? "cancelled";
+        setServiceRequests((prev) =>
+            prev.map((r) =>
+                r.id === serviceCancelTarget.id
+                    ? { ...r, status: resultStatus as ServiceRequest["status"], cancel_reason: serviceCancelReason.trim() || null }
+                    : r
+            )
+        );
+        toast.success("Your service request has been cancelled.");
+        setServiceCancelTarget(null);
+    };
+
+    const openRescheduleDialog = (req: ServiceRequest) => {
+        setRescheduleDate(null);
+        setRescheduleSlot(null);
+        setRescheduleTarget(req);
+    };
+
+    const confirmReschedule = async () => {
+        if (!rescheduleTarget?.id || !rescheduleDate || !rescheduleSlot) return;
+        setRescheduleSubmitting(true);
+        const dateIso = `${rescheduleDate.getFullYear()}-${String(rescheduleDate.getMonth() + 1).padStart(2, "0")}-${String(
+            rescheduleDate.getDate()
+        ).padStart(2, "0")}`;
+        const { data, error } = await supabase.rpc("customer_reschedule_service", {
+            p_request_id: rescheduleTarget.id,
+            p_date: dateIso,
+            p_slot_id: rescheduleSlot,
+        });
+        setRescheduleSubmitting(false);
+        if (error) {
+            toast.error(parseRpcError(error.message));
+            return;
+        }
+        const result = data as { scheduled_date?: string; slot_id?: string } | null;
+        setServiceRequests((prev) =>
+            prev.map((r) =>
+                r.id === rescheduleTarget.id
+                    ? {
+                          ...r,
+                          scheduled_date: result?.scheduled_date ?? dateIso,
+                          service_date: result?.scheduled_date ?? dateIso,
+                          service_time_slot: result?.slot_id ?? rescheduleSlot,
+                      }
+                    : r
+            )
+        );
+        toast.success("Your appointment has been rescheduled.");
+        setRescheduleTarget(null);
     };
 
     const handleLogout = async () => {
@@ -405,13 +506,22 @@ const UserDashboard = () => {
                                 <p className="text-muted-foreground font-body mb-4">You haven't requested any services yet.</p>
                                 <Button onClick={() => navigate("/servicing")}>Book a Service</Button>
                             </div>
-                        ) : (
+        ) : (
                             <div className="grid gap-4">
                                 {serviceRequests.map((req) => {
-                                    const date = req.created_at ? new Date(req.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—";
                                     const isDelivered = req.status === "delivered";
                                     const isDenied = req.status === "denied";
+                                    const isCancelled = req.status === "cancelled";
+                                    const status = normalizeServiceStatus(req.status);
                                     const statusLabel = req.status ? req.status.charAt(0).toUpperCase() + req.status.slice(1) : "Received";
+                                    const pendingEstimate = req.id ? pendingEstimateByRequest[req.id] : undefined;
+                                    const slotInfo = req.service_time_slot ? slotInfoById[req.service_time_slot] : undefined;
+                                    const withinWindow = isAtLeast24hAway(Date.now(), req.scheduled_date, slotInfo?.startTime);
+                                    const canCancelNow = canCustomerCancelService(status) && withinWindow;
+                                    const canRescheduleNow = canCustomerRescheduleService(status) && withinWindow;
+                                    const eligibleButTooLate =
+                                        (canCustomerCancelService(status) || canCustomerRescheduleService(status)) && !withinWindow;
+
                                     return (
                                         <div key={req.id} className="border border-gray-200 rounded-xl bg-white p-5 hover:border-gray-300 transition-colors shadow-sm">
                                             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -423,9 +533,11 @@ const UserDashboard = () => {
                                                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground font-body mt-2">
                                                         <span className="flex items-center gap-1">
                                                             <Calendar className="w-3.5 h-3.5" />
-                                                            Scheduled: {req.service_date} ({req.service_time_slot})
+                                                            Scheduled: {req.service_date} ({slotInfo?.label || req.service_time_slot})
                                                         </span>
-                                                        <span>Total: ₹{Number(req.total_price).toLocaleString("en-IN")}</span>
+                                                        <span>
+                                                            Total: ₹{Number(req.approved_estimate_total ?? req.total_price).toLocaleString("en-IN")}
+                                                        </span>
                                                     </div>
                                                 </div>
 
@@ -435,20 +547,47 @@ const UserDashboard = () => {
                                                             ? "bg-green-100 text-green-700"
                                                             : isDenied
                                                             ? "bg-red-100 text-red-700"
+                                                            : isCancelled
+                                                            ? "bg-gray-100 text-gray-600"
                                                             : "bg-blue-100 text-blue-700"
                                                     }`}>
                                                         {isDelivered
                                                             ? <><CheckCircle2 className="w-3.5 h-3.5" /> Completed</>
                                                             : isDenied
                                                             ? <><XCircle className="w-3.5 h-3.5" /> Denied / Rejected</>
+                                                            : isCancelled
+                                                            ? <><XCircle className="w-3.5 h-3.5" /> Cancelled</>
                                                             : <><Clock className="w-3.5 h-3.5" /> {statusLabel}</>
                                                         }
                                                     </span>
                                                 </div>
                                             </div>
 
+                                            {/* Pending estimate: shown through EstimateApproval, rewired to call customer_decide_estimate directly */}
+                                            {pendingEstimate && (
+                                                <div className="mt-6 border-t pt-6">
+                                                    <EstimateApproval
+                                                        estimate={pendingEstimate}
+                                                        onDecided={(newStatus) => {
+                                                            setServiceRequests((prev) =>
+                                                                prev.map((r) =>
+                                                                    r.id === req.id ? { ...r, status: newStatus as ServiceRequest["status"] } : r
+                                                                )
+                                                            );
+                                                            if (req.id) {
+                                                                setPendingEstimateByRequest((prev) => {
+                                                                    const next = { ...prev };
+                                                                    delete next[req.id!];
+                                                                    return next;
+                                                                });
+                                                            }
+                                                        }}
+                                                    />
+                                                </div>
+                                            )}
+
                                             <div className="mt-6 border-t pt-6">
-                                                <ServiceStatusTracker currentStage={req.status || "received"} />
+                                                <ServiceStatusTracker currentStage={status} />
                                             </div>
 
                                             {req.problem_description && (
@@ -456,6 +595,48 @@ const UserDashboard = () => {
                                                     <span className="font-semibold text-gray-700 block mb-1">Issue reported:</span>
                                                     "{req.problem_description}"
                                                 </div>
+                                            )}
+
+                                            {isCancelled && req.cancel_reason && (
+                                                <div className="mt-4 bg-gray-50 rounded-lg p-3 border border-gray-200 text-sm text-gray-600 font-body">
+                                                    <span className="font-semibold text-gray-700 block mb-1">Cancellation reason:</span>
+                                                    "{req.cancel_reason}"
+                                                </div>
+                                            )}
+
+                                            {/* Cancel / Reschedule, or the 24h-rule explanation when a change is no longer allowed */}
+                                            {(canCancelNow || canRescheduleNow) && (
+                                                <div className="mt-4 pt-4 border-t border-gray-100 flex flex-wrap items-center gap-2">
+                                                    {canRescheduleNow && (
+                                                        <Button
+                                                            variant="outline"
+                                                            size="sm"
+                                                            onClick={() => openRescheduleDialog(req)}
+                                                            className="text-xs font-semibold"
+                                                        >
+                                                            <CalendarClock className="w-3.5 h-3.5 mr-1.5" />
+                                                            Reschedule
+                                                        </Button>
+                                                    )}
+                                                    {canCancelNow && (
+                                                        <Button
+                                                            variant="outline"
+                                                            size="sm"
+                                                            onClick={() => {
+                                                                setServiceCancelReason("");
+                                                                setServiceCancelTarget(req);
+                                                            }}
+                                                            className="text-xs font-semibold text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700"
+                                                        >
+                                                            Cancel Request
+                                                        </Button>
+                                                    )}
+                                                </div>
+                                            )}
+                                            {eligibleButTooLate && (
+                                                <p className="mt-4 pt-4 border-t border-gray-100 text-xs text-muted-foreground font-body">
+                                                    {parseRpcError("too_late_to_change")}
+                                                </p>
                                             )}
                                         </div>
                                     );
@@ -524,6 +705,72 @@ const UserDashboard = () => {
                         <Button variant="destructive" onClick={confirmCancelOrder} disabled={cancelSubmitting}>
                             {cancelSubmitting && <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />}
                             Confirm Cancellation
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
+            {/* Cancel service request dialog */}
+            <Dialog open={!!serviceCancelTarget} onOpenChange={(open) => !open && setServiceCancelTarget(null)}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Cancel this service request?</DialogTitle>
+                        <DialogDescription>
+                            {serviceCancelTarget
+                                ? `Cancelling your ${serviceCancelTarget.package_name} appointment cannot be undone. Changes are only allowed until 24 hours before your slot.`
+                                : ""}
+                        </DialogDescription>
+                    </DialogHeader>
+                    <Textarea
+                        value={serviceCancelReason}
+                        onChange={(e) => setServiceCancelReason(e.target.value)}
+                        placeholder="Reason for cancelling (optional)"
+                        rows={3}
+                    />
+                    <DialogFooter>
+                        <Button variant="outline" onClick={() => setServiceCancelTarget(null)} disabled={serviceCancelSubmitting}>
+                            Keep Appointment
+                        </Button>
+                        <Button variant="destructive" onClick={confirmServiceCancel} disabled={serviceCancelSubmitting}>
+                            {serviceCancelSubmitting && <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />}
+                            Confirm Cancellation
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
+            {/* Reschedule service request dialog: reuses BookingCalendar + TimeSlotSelector (get_slot_availability) */}
+            <Dialog open={!!rescheduleTarget} onOpenChange={(open) => !open && setRescheduleTarget(null)}>
+                <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+                    <DialogHeader>
+                        <DialogTitle>Reschedule your appointment</DialogTitle>
+                        <DialogDescription>
+                            {rescheduleTarget
+                                ? `Choose a new date and time for your ${rescheduleTarget.package_name} appointment.`
+                                : ""}
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="grid gap-4 md:grid-cols-2">
+                        <BookingCalendar selectedDate={rescheduleDate} onDateSelect={(d) => { setRescheduleDate(d); setRescheduleSlot(null); }} />
+                        <TimeSlotSelector
+                            selectedSlot={rescheduleSlot}
+                            onSlotSelect={setRescheduleSlot}
+                            dateIso={
+                                rescheduleDate
+                                    ? `${rescheduleDate.getFullYear()}-${String(rescheduleDate.getMonth() + 1).padStart(2, "0")}-${String(
+                                          rescheduleDate.getDate()
+                                      ).padStart(2, "0")}`
+                                    : null
+                            }
+                        />
+                    </div>
+                    <DialogFooter>
+                        <Button variant="outline" onClick={() => setRescheduleTarget(null)} disabled={rescheduleSubmitting}>
+                            Cancel
+                        </Button>
+                        <Button onClick={confirmReschedule} disabled={rescheduleSubmitting || !rescheduleDate || !rescheduleSlot}>
+                            {rescheduleSubmitting && <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />}
+                            Confirm Reschedule
                         </Button>
                     </DialogFooter>
                 </DialogContent>
