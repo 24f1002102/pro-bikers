@@ -314,9 +314,9 @@ export function parseRpcError(message: string | null | undefined): string {
     case "invalid_status":
       return "That status isn't recognised. Please refresh and try again.";
     case "invalid_transition":
-      return "That order can't move to the selected status from where it is right now. Please refresh and try again.";
+      return "That status change isn't allowed from the current status. Please refresh and try again.";
     case "cannot_cancel":
-      return "This order can no longer be cancelled.";
+      return "This can no longer be cancelled online. Please contact the store.";
     case "invalid_payment_transition":
       return "That payment status change isn't allowed from the current payment status.";
     case "too_many_open_orders":
