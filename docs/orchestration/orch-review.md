@@ -236,3 +236,10 @@ Append-only. Newest entries go at the bottom. Every review cites the actual comm
   - WhatsApp number: undecided, so one central placeholder is used and the owner gets a reminder.
   - Pickup address: taken from the Contact page, centralised in `src/lib/storeInfo.ts`.
 - Phase 8 contract `docs/orchestration/phase-08-contract.md`, three parallel slices: T-P08-A1-01, T-P08-A3-01 and T-P08-A2-01. These include every audit finding not assigned to an earlier phase.
+
+### R-T-P08-A3-01-1  (2026-11-18)
+- Agent3 / agent3/T-P08-A3-01-community (8393618). Scope matched Slice B. Merged.
+- Review: fake events and the localStorage override are gone; admin create/delete report real errors; register/cancel RPCs are called as named; the profile edit is limited to the caller's own row (RLS); SalesManagement `.or()` injection is fixed.
+- ORCH hardening: the sanitiser now also strips PostgREST's `*` wildcard, `"` and `\`, with a test.
+- ORCH change: `vitest.config.ts` testTimeout is 30s. A PGlite test that builds a fresh schema inside the test exceeded 5s under heavy parallel load; it passes alone, and 49/49 pass in that file.
+- Checks: 392/392 tests, tsc 0, lint 33 errors, build OK.
