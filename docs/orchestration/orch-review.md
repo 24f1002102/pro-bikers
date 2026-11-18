@@ -124,3 +124,10 @@ Append-only. Newest entries go at the bottom. Every review cites the actual comm
   - Deploying needs the integration/P02 merge to `main`, which only happens with owner approval.
 - Decision: **PHASE APPROVED.** Owner approval: project owner, 2026-11-18, in conversation.
 - Parallel branches (DEC-PARALLEL-1) are now unblocked for ORCH review.
+
+### R-PARALLEL-1  (2026-11-18)
+- Branches: parallel/P10-readiness-docs (6055daf, 7 docs), parallel/P08-zoho-evaluation (228119c, 1 doc), parallel/P08-asset-delivery (86f8289, 42 files). All based on de072f1.
+- Diff scope check: no Phase 2-owned or shared files were touched. The four deleted PNGs have 0 remaining references outside docs. OK
+- Asset-delivery code review: `imageLoadingProps` helper (lazy plus async decode; the hero gets eager loading and high fetch priority), explicit width and height, a video poster with `preload="none"`, and PNG→JPG imports. No behaviour or data changes.
+- Checks on the merged result (0d02b76): 86/86 unit tests, tsc 0, lint 42 errors (0 new), build OK, checkout.e2e 9/9, asset-loading.e2e 32/32 (isolated port 8094).
+- Decision: APPROVED and merged into integration/P02 (b261d26, 774bb14, 0d02b76).
