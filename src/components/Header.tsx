@@ -209,7 +209,7 @@ const Header = () => {
           <div className="flex items-center justify-between w-full h-full">
             {/* Logo */}
             <Link to="/" className={`z-50 mr-2 min-w-0 shrink ${searchOpen ? "hidden sm:block" : ""}`}>
-              <img src={logo} alt="Pro-Bikers" className="block h-auto w-full max-w-[256px] xl:h-7 xl:w-auto xl:max-w-none min-[1600px]:h-10" />
+              <img src={logo} alt="Pro-Bikers" width={640} height={80} className="block h-auto w-full max-w-[256px] xl:h-7 xl:w-auto xl:max-w-none min-[1600px]:h-10" />
             </Link>
             {/* Center nav */}
             <nav className="hidden xl:flex items-center gap-0 min-[1600px]:gap-1">
@@ -673,6 +673,8 @@ const Header = () => {
                                           <img
                                             src={sale.banner_image}
                                             alt={sale.title}
+                                            loading="lazy"
+                                            decoding="async"
                                             className="w-14 h-10 object-cover rounded-md border border-sky-100 shrink-0"
                                           />
                                         ) : (

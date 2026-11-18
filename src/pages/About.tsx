@@ -3,7 +3,7 @@ import probikersStory from "@/assets/about/probikers_story.jpg";
 import balajiInsideStore from "@/assets/about/balaji_inside_store.jpg";
 import sureshEcrArticle from "@/assets/about/suresh_ecr_article.jpg";
 import sureshAwards from "@/assets/about/suresh_awards.jpg";
-import probikersTeamModern from "@/assets/about/probikers_team_modern.png";
+import probikersTeamModern from "@/assets/about/probikers_team_modern.jpg";
 import ajithCustomer from "@/assets/about/ajith.jpg";
 import stalinCustomer from "@/assets/about/stalin.jpg";
 import sivaCustomer from "@/assets/about/siva.jpg";
@@ -12,6 +12,8 @@ import scottAwards2026 from "@/assets/about/scott_awards_2026.jpg";
 import raleighMeet2026 from "@/assets/about/raleigh_meet_2026.jpg";
 import cannondaleLab71 from "@/assets/about/cannondale_lab71.jpg";
 import aboutVideo from "@/assets/about/sudhir_video.mp4";
+import aboutVideoPoster from "@/assets/about/sudhir_video_poster.jpg";
+import { imageLoadingProps } from "@/lib/image";
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext, type CarouselApi } from "@/components/ui/carousel";
 import PageShell from "@/components/PageShell";
 import { motion } from "framer-motion";
@@ -107,6 +109,7 @@ const CustomerCarousel = () => {
                   <img
                     src={customer.image}
                     alt={customer.name}
+                    {...imageLoadingProps()}
                     className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
@@ -181,6 +184,7 @@ const AchievementsCarousel = () => {
                   <img
                     src={item.image}
                     alt={item.title}
+                    {...imageLoadingProps()}
                     className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
@@ -395,6 +399,7 @@ const About = () => {
                   <img
                     src={sureshAwards}
                     alt="L. B. Suresh Kumar with 5 Trek Dealer Awards 2025"
+                    {...imageLoadingProps()}
                     className="absolute top-0 left-1/2 -translate-x-1/2 w-[134%] h-full object-cover max-w-none"
                   />
                 </div>
@@ -459,9 +464,10 @@ const About = () => {
               <div className="relative rounded-2xl overflow-hidden shadow-2xl border-4 border-slate-800 bg-slate-950 w-full max-w-2xl aspect-[16/9]">
                 <video
                   src={aboutVideo}
+                  poster={aboutVideoPoster}
                   controls
                   className="w-full h-full object-cover"
-                  preload="metadata"
+                  preload="none"
                   playsInline
                 />
               </div>
@@ -499,6 +505,9 @@ const About = () => {
                 <img
                   src={probikersStory}
                   alt="The Story of Pro-Bikers Timeline Poster"
+                  width={819}
+                  height={1024}
+                  {...imageLoadingProps()}
                   className="w-full h-auto object-cover"
                 />
               </div>
@@ -582,6 +591,7 @@ const About = () => {
                           <img
                             src={slide.image}
                             alt={slide.title}
+                            {...imageLoadingProps()}
                             className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                           />
                         </div>
@@ -655,7 +665,7 @@ const About = () => {
             viewport={{ once: true }}
             className="relative rounded-2xl overflow-hidden shadow-2xl border-4 border-white mb-12"
           >
-            <img src={probikersTeamModern} alt="Pro-Bikers Expert Team" className="w-full h-auto object-cover" />
+            <img src={probikersTeamModern} alt="Pro-Bikers Expert Team" width={1024} height={384} {...imageLoadingProps()} className="w-full h-auto object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
             <div className="absolute bottom-6 left-6 right-6 text-white">
               <span className="text-[10px] font-heading font-bold uppercase tracking-widest bg-primary px-3 py-1 rounded-full text-white inline-block mb-2">Master Workshop Crew</span>

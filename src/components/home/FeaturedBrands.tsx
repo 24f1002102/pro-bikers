@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useRef } from "react";
 import { BrandBackdrop, BrandRider } from "@/components/home/brand-story/BrandRider";
 import { useBrandScrollStory } from "@/components/home/brand-story/useBrandScrollStory";
+import { imageLoadingProps } from "@/lib/image";
 
 import argon18Logo from "@/assets/brands/logo images/argon-logo.jpg";
 import cannondaleLogo from "@/assets/brands/logo images/Cannondale_logo.svg.png";
@@ -93,6 +94,7 @@ const FeaturedBrands = () => {
                         group-hover:scale-105
                         ${bucketStyles[brand.bucket]} w-full h-full`}
                       draggable={false}
+                      {...imageLoadingProps()}
                     />
                   </div>
                 </div>

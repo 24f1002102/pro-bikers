@@ -825,7 +825,11 @@ const Shop = () => {
               <div className="mt-8 rounded-xl overflow-hidden shadow-sm relative group aspect-[3/4]">
                 <img 
                   src={sidebarBikerBanner} 
-                  alt="Mountain Biking" 
+                  alt="Mountain Biking"
+                  width={1024}
+                  height={1024}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
               </div>

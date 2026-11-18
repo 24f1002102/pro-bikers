@@ -5,8 +5,9 @@ import ArrowCta from "@/components/motion/ArrowCta";
 import { DURATION, EASE, gsap, useGsap, useReducedMotion } from "@/lib/motion";
 import { getEventTag } from "@/hooks/useCommunityEvents";
 import type { CommunityEvent } from "@/lib/supabase";
-import heroImage from "@/assets/community-hero.png";
+import heroImage from "@/assets/community-hero.jpg";
 import groupRideImage from "@/assets/journey/group-ride.jpg";
+import { imageLoadingProps } from "@/lib/image";
 import { FOUNDED_YEAR, WHATSAPP_URL, scrollToEvents } from "./constants";
 
 interface CommunityHeroProps {
@@ -102,6 +103,7 @@ const CommunityHero = ({ events, loading, onOpenEvent }: CommunityHeroProps) => 
                   <img
                     src={heroImage}
                     alt="ProBikers rider pausing on a ride"
+                    {...imageLoadingProps({ priority: true })}
                     className="aspect-[4/5] w-full object-cover"
                   />
                 </div>

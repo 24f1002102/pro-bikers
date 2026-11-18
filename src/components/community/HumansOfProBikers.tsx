@@ -3,8 +3,8 @@ import { Quote } from "lucide-react";
 import { revealOnScroll, useGsap } from "@/lib/motion";
 import suresh from "@/assets/about/suresh_awards.jpg";
 import leaders from "@/assets/about/balaji_inside_store.jpg";
-import crew from "@/assets/about/probikers_team_modern.png";
-import ramesh from "@/assets/reviewer-ramesh.png";
+import crew from "@/assets/about/probikers_team_modern.jpg";
+import ramesh from "@/assets/reviewer-ramesh.jpg";
 import SectionIntro from "./SectionIntro";
 
 interface Person {
