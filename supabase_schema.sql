@@ -3,6 +3,16 @@
 -- Run this entire script in your Supabase SQL Editor:
 -- Supabase Dashboard -> SQL Editor -> New Query -> Run
 -- ============================================================
+--
+-- !! SUPERSEDED - DO NOT RUN THIS FILE ANY MORE (Phase 2, 2026-11-18) !!
+-- Every "Allow public all on <table>" and "Allow public ... product-images"
+-- policy below is `USING (true)` / `WITH CHECK (true)` - i.e. open to
+-- anyone with the anon key, including writes to orders, prices, stock and
+-- admin logs. This file is kept only as a historical reference for which
+-- tables/columns exist. The reviewed, least-privilege replacement is
+-- `supabase/sql/phase-02/` (001-005, apply in that order; see its
+-- README.md). Only the project owner applies SQL to any database.
+-- ============================================================
 
 -- 1. ENQUIRIES TABLE
 CREATE TABLE IF NOT EXISTS enquiries (

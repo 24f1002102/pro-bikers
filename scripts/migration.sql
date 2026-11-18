@@ -1,4 +1,17 @@
 -- ============================================================
+-- !! SUPERSEDED - DO NOT RUN THIS FILE ANY MORE (Phase 2, 2026-11-18) !!
+-- Every "Allow public insert/select/update/delete/read on <table>" policy
+-- below is `USING (true)` / `WITH CHECK (true)` - i.e. open to anyone with
+-- the anon key, including writes to orders and prices. This file is kept
+-- only as a historical reference for which tables/columns it defines
+-- (it covers 6 tables and lacks `user_id`, `on_sale` and `variant_stock`
+-- entirely - see docs/audit/phase-01-architecture-audit.md §2). The
+-- reviewed, least-privilege replacement is `supabase/sql/phase-02/`
+-- (001-005, apply in that order; see its README.md). Only the project
+-- owner applies SQL to any database.
+-- ============================================================
+
+-- ============================================================
 -- ENQUIRIES
 -- ============================================================
 CREATE TABLE IF NOT EXISTS enquiries (
