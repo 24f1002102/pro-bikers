@@ -412,6 +412,13 @@ describe("parseRpcError", () => {
     expect(parseRpcError("invalid_request:bike_photos")).toContain("bike_photos");
   });
 
+  // Phase 5 (notifications), see docs/orchestration/phase-05-contract.md.
+  it("gives a field-specific message for invalid_setting:store_notify_email, and a generic one for any other key", () => {
+    expect(parseRpcError("invalid_setting:store_notify_email")).toContain("valid email");
+    expect(parseRpcError("invalid_setting")).not.toBe("Something went wrong. Please try again.");
+    expect(parseRpcError("invalid_setting")).not.toBe(parseRpcError("invalid_setting:store_notify_email"));
+  });
+
   it("falls back to a generic message for unknown codes or empty input", () => {
     expect(parseRpcError("totally_unknown_code")).toBe("Something went wrong. Please try again.");
     expect(parseRpcError(null)).toBe("Something went wrong. Please try again.");

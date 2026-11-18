@@ -383,6 +383,14 @@ export function parseRpcError(message: string | null | undefined): string {
       }
     case "dispatch_not_allowed":
       return "Dispatch details can't be set for this order in its current status.";
+    // Phase 5 (notifications) error codes, see docs/orchestration/phase-05-contract.md.
+    case "invalid_setting":
+      switch (detail) {
+        case "store_notify_email":
+          return "Please enter a valid email address, or leave it blank to turn off store notifications.";
+        default:
+          return "That setting isn't recognised. Please refresh and try again.";
+      }
     default:
       return "Something went wrong. Please try again.";
   }

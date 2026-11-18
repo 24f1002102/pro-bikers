@@ -311,4 +311,41 @@ export interface AdminAdjustStockResult {
   stock_status: string;
 }
 
+// ---- Phase 5 types ----
+// See docs/orchestration/phase-05-contract.md. `notification_outbox` and `app_settings` are
+// read-only from the client's point of view: every write goes through the SECURITY DEFINER
+// RPCs (`admin_retry_notification`, `admin_set_setting`) or the Phase 5 triggers themselves
+// (never a direct `.insert()`/`.update()`). `notification_outbox` is admin SELECT-only;
+// `app_settings` is admin SELECT (and, per the contract, admin UPDATE - see
+// supabase/sql/phase-05/README.md "Assumptions" for why `admin_set_setting()` is still the
+// only path this codebase's own admin UI actually uses).
+
+/** A row of `notification_outbox`. SELECT is admin-only. */
+export interface NotificationOutboxRow {
+  id: string;
+  event: 'order_placed' | 'order_status' | 'service_booked' | 'service_status' | 'estimate_ready' | 'service_rescheduled';
+  /** NULL means skipped (no email on file for this audience). */
+  recipient: string | null;
+  audience: 'customer' | 'store' | null;
+  /** The order or service request id this notification is about. */
+  subject_ref: string | null;
+  payload: Record<string, unknown>;
+  dedupe_key: string;
+  status: 'pending' | 'sending' | 'sent' | 'failed' | 'skipped';
+  attempts: number;
+  next_attempt_at: string;
+  last_error: string | null;
+  provider_id: string | null;
+  created_at: string;
+  sent_at: string | null;
+}
+
+/** A row of `app_settings`. The only two keys `admin_set_setting()` accepts are
+ * `store_notify_email` and `store_name`. */
+export interface AppSetting {
+  key: 'store_notify_email' | 'store_name' | string;
+  value: string;
+  updated_at: string;
+}
+
 
