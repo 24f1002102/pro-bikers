@@ -113,11 +113,40 @@ export async function launch() {
 
 /* ------------------------------------------------------------------ page helpers */
 
-/** Waits for the product grid (or the empty state) to settle after navigation or a filter change. */
+/**
+ * Tracks (on the page object itself, once per page) how many requests to the fake db_products endpoint are
+ * currently in flight. `settle` uses this to know whether the catalogue fetch behind the current view has
+ * actually finished, rather than guessing from a fixed delay. This only *observes* request/requestfinished/
+ * requestfailed events; it never calls continue/respond/abort, so it does not touch `openPage`'s own
+ * interception handler (which still owns responding to the request).
+ */
+function trackDbProducts(page) {
+  if (page.__dbProductsTracked) return;
+  page.__dbProductsTracked = true;
+  page.__dbProductsInFlight = 0;
+  const isTarget = (url) => /\/rest\/v1\/db_products/.test(url);
+  const done = (req) => { if (isTarget(req.url())) page.__dbProductsInFlight = Math.max(0, page.__dbProductsInFlight - 1); };
+  page.on("request", (req) => { if (isTarget(req.url())) page.__dbProductsInFlight++; });
+  page.on("requestfinished", done);
+  page.on("requestfailed", done);
+}
+
+/**
+ * Waits for the product grid (or the empty state) to settle after navigation or a filter change.
+ *
+ * The pages show a fixed-time loading skeleton that is not tied to when the underlying product fetch actually
+ * resolves, so the grid can briefly read as the empty state ("No Matches Found") before real data arrives (the
+ * skeleton disappears on its own timer regardless of whether the fetch is done). Waiting for the skeleton to
+ * disappear is therefore not enough: this also waits for any catalogue fetch that is still in flight to finish,
+ * then gives the page a brief moment to re-render with it.
+ */
 export async function settle(page) {
+  trackDbProducts(page);
   await sleep(250);
   await page.waitForFunction(() => !document.querySelector(".animate-pulse") && (document.querySelector(".product-card, .bike-product-card") || /No Matches Found|No products/i.test(document.body.innerText)), { timeout: 20000 }).catch(() => {});
   await sleep(350);
+  for (let i = 0; i < 40 && page.__dbProductsInFlight > 0; i++) await sleep(150);
+  await sleep(200);
 }
 
 /** Cards currently on screen: [{ title, price }] */

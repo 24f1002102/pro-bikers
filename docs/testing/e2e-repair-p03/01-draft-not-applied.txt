@@ -1,0 +1,9 @@
+"Road Bikes" clicked in the /shop sidebar (src/pages/Shop.tsx:526 handleSidebarCategoryClick only calls
+setSelectedCategory — the draft state — never setAppliedCategory).
+Cards shown BEFORE clicking "Apply Filters" (src/pages/Shop.tsx:704): 21 (Trek Marlin 4 Gen 3 (Purple Flip/Black Fade); Trek Dual Sport 3 Gen 5 (Pennyflake); Wilier GTR Team Ultegra Disc (Red/Grey); Polygon Path 3 2026 - Green …) — the full, unfiltered default bike list.
+Cards shown AFTER clicking "Apply Filters": 13 (Wilier GTR Team Ultegra Disc (Red/Grey); Merida Reacto 4000 (Mineral Gold); Merida Scultura 4000 (Heritage Red/Grey); Cannondale SuperSix EVO 3 (Black) …) — only road bikes.
+Filtering reads appliedCategory (Shop.tsx:288, recomputed in the combinedItems useMemo at Shop.tsx:359), which
+only changes inside handleApplyFilters (Shop.tsx:423-432). Every pre-existing sidebar/brand/colour/frame-
+material test in search-and-filters.e2e.mjs read results immediately after the sidebar click, so it saw the
+UNFILTERED list rather than the filter it had just selected. Fixed by adding an explicit "Apply Filters" click
+(see applyFilters() in tests/e2e/search-and-filters.e2e.mjs) after every draft-filter interaction.
