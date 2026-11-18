@@ -12,7 +12,13 @@ import {
 import { products, Product } from "@/data/products";
 import { supabase, DbProduct } from "@/lib/supabase";
 import { computeSearchRelevance } from "@/lib/search";
-import { matchesSidebarCategory as matchesCatalogCategory } from "@/lib/catalogFilters";
+import {
+  matchesSidebarCategory as matchesCatalogCategory,
+  matchesFrameMaterial as matchesCatalogFrameMaterial,
+  dedupeBrands,
+  brandMatches,
+  catalogPriceCeiling,
+} from "@/lib/catalogFilters";
 import { getProductBrand } from "@/lib/utils";
 import { useCart } from "@/contexts/CartContext";
 import { motion, AnimatePresence } from "framer-motion";
@@ -36,22 +42,20 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Slider } from "@/components/ui/slider";
 import sidebarBikerBanner from "@/assets/sidebar_biker_banner.png";
 
-// Bike brands to show in the BIKES filter sidebar (only cycle/bike brands)
-const BIKE_FILTER_BRANDS = [
-  "Argon 18",
+// Bike brands the Brand filter always offers, even when the catalogue currently has zero bikes in stock
+// for them (F30: "Specialized" has no bikes right now but must still be selectable, to show the empty
+// state). `bikeBrandOptions` below unions this with every brand the catalogue actually has a bike for
+// (F31), so a brand is never missing just because this list wasn't kept in sync with the catalogue.
+const CURATED_BIKE_BRANDS = [
   "Bergamont",
-  "Cannondale",
   "Cervelo",
   "Colnago",
   "Corratec",
   "Look",
-  "Merida",
   "Pinarello",
-  "Polygon",
   "Scott",
   "Specialized",
   "Surly",
-  "Trek",
 ];
 
 const sidebarCategories = [
@@ -158,14 +162,24 @@ const Shop = () => {
     return Array.from(brands).sort();
   }, [dbProducts]);
 
+  // F31 fix (docs/testing/e2e-repair-p03.md): the Brand filter used to offer a hand-maintained list of
+  // brand names that fell out of sync with the catalogue (missing e.g. Wilier, Marin, Avanti). It now
+  // lists every brand that actually has a bike in the catalogue, derived with `getProductBrand` (which
+  // reads the real brand out of the name — this catalogue's own `brand` field on a bike is sometimes a
+  // distributor's name, not the bike's brand) and deduplicated case/whitespace-insensitively (C08).
+  const bikeBrandOptions = useMemo(() => {
+    const bikeLikeDbProducts = dbProducts.filter(p => p.type === "bike");
+    const catalogueBrands = [...bikes, ...bikeLikeDbProducts].map(getProductBrand);
+    return dedupeBrands([...CURATED_BIKE_BRANDS, ...catalogueBrands]);
+  }, [dbProducts]);
+
   // C9 fix: the price slider's ceiling is derived from the catalogue's own highest price (rounded up to
   // the nearest step) instead of a hardcoded ₹4,50,000, so the most expensive bike is never silently
   // filtered out of the default listing or search. Falls back to DEFAULT_PRICE_CEILING before the
   // catalogue has loaded, or if every price happens to be below it.
   const maxCatalogPrice = useMemo(() => {
     const prices = [...bikes, ...products, ...dbProducts].map(p => p.price || 0);
-    const highest = prices.length ? Math.max(...prices) : 0;
-    return highest > DEFAULT_PRICE_CEILING ? Math.ceil(highest / 5000) * 5000 : DEFAULT_PRICE_CEILING;
+    return catalogPriceCeiling(prices, DEFAULT_PRICE_CEILING, 5000);
   }, [dbProducts]);
 
   // Only auto-track the computed ceiling until the shopper actually moves the slider themselves.
@@ -250,7 +264,7 @@ const Shop = () => {
       const matchesCategory = matchesSidebarCategory(item);
 
       // 3. Brand
-      const matchesBrand = appliedBrand.length === 0 || appliedBrand.includes(getProductBrand(item));
+      const matchesBrand = appliedBrand.length === 0 || brandMatches(appliedBrand, getProductBrand(item));
 
       // 4. Price Slider
       const matchesPrice = item.price >= appliedPriceRange[0] && item.price <= appliedPriceRange[1];
@@ -275,11 +289,11 @@ const Shop = () => {
         });
       })();
 
-      // 7. Frame Material
-      const matchesFrameMaterial = appliedFrameMaterials.length === 0 || (() => {
-        const itemMat = (item.frameMaterial || "").toLowerCase();
-        return appliedFrameMaterials.some(mat => itemMat.includes(mat.toLowerCase()));
-      })();
+      // 7. Frame Material (F38/F39, "C10" fix — database products don't carry the static bikes' plain
+      // `frameMaterial` field; `matchesCatalogFrameMaterial` reads the specification keys they actually
+      // carry instead. See docs/testing/e2e-repair-p03.md.)
+      const matchesFrameMaterial = appliedFrameMaterials.length === 0 ||
+        appliedFrameMaterials.some(mat => matchesCatalogFrameMaterial(item, mat));
 
       // 8. Sale tag
       const isOnSale = item.originalPrice && item.originalPrice > item.price;
@@ -521,7 +535,7 @@ const Shop = () => {
           </button>
           {expandedSections.brand && (
             <div className="mt-4 space-y-2.5 max-h-48 overflow-y-auto pr-1 no-scrollbar">
-              {BIKE_FILTER_BRANDS.map((brand) => {
+              {bikeBrandOptions.map((brand) => {
                 const checked = selectedBrand.includes(brand);
                 return (
                   <div 

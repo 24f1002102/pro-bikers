@@ -62,6 +62,113 @@ function specsText(item: CatalogMatchable): string {
   return Object.values(specs).join(" ").toLowerCase();
 }
 
+/** Every specification value whose *key* matches one of `keys` (case-insensitive), joined into one string. */
+function specsTextForKeys(item: CatalogMatchable, keys: string[]): string {
+  const specs = item.specifications;
+  if (!specs || typeof specs === "string") return "";
+  return Object.entries(specs)
+    .filter(([key]) => keys.includes(key.toLowerCase()))
+    .map(([, value]) => (typeof value === "string" ? value : JSON.stringify(value)))
+    .join(" ");
+}
+
+/**
+ * The text to search for a frame-material synonym (F38/F39, "C10" — see docs/testing/e2e-repair-p03.md).
+ * Database products don't carry the static bikes' plain `frameMaterial` field, so this reads the
+ * specification keys they actually carry ("Frame", "Frame Material", "Material", case-insensitive) and
+ * falls back to the name/description only when none of those are present.
+ */
+export function frameMaterialText(item: CatalogMatchable): string {
+  const legacy = typeof item.frameMaterial === "string" ? item.frameMaterial : "";
+  const specsStr = specsTextForKeys(item, ["frame", "frame material", "material"]);
+  const structured = `${legacy} ${specsStr}`.trim();
+  if (structured) return structured;
+  // Only fall back to the name/description when there is no specifications object to search at all —
+  // a product whose `specifications` is present but simply doesn't list a frame material (an empty `{}`,
+  // which several real catalogue entries have) must not match on unrelated marketing copy that happens
+  // to mention a material word (e.g. "...carbon layup..." on a bike with no recorded frame material).
+  if (item.specifications == null) return `${item.name || ""} ${item.description || ""}`.trim();
+  return "";
+}
+
+/** Synonyms a shopper would expect a frame-material filter option to also match. */
+const FRAME_MATERIAL_SYNONYMS: Record<string, string[]> = {
+  aluminum: ["aluminum", "aluminium", "alloy"],
+  aluminium: ["aluminum", "aluminium", "alloy"],
+  alloy: ["aluminum", "aluminium", "alloy"],
+  "carbon fiber": ["carbon", "carbon fiber", "carbon fibre"],
+  "carbon fibre": ["carbon", "carbon fiber", "carbon fibre"],
+};
+
+/**
+ * True when `item`'s frame material (read from whatever field actually carries it, see
+ * `frameMaterialText`) matches the selected filter option `material`, as a whole word, including the
+ * aluminium/aluminum/alloy synonyms.
+ */
+export function matchesFrameMaterial(item: CatalogMatchable, material: string): boolean {
+  const text = frameMaterialText(item);
+  if (!text) return false;
+  const key = material.trim().toLowerCase();
+  const synonyms = FRAME_MATERIAL_SYNONYMS[key] || [key];
+  return synonyms.some((syn) => containsWord(text, syn));
+}
+
+/** Case/whitespace-insensitive grouping key for a brand name (C08, see docs/testing/e2e-repair-p03.md). */
+export function normalizeBrandKey(brand: unknown): string {
+  return typeof brand === "string" ? brand.trim().toLowerCase().replace(/\s+/g, " ") : "";
+}
+
+/**
+ * Groups raw brand strings (as stored on each product) by case/whitespace-insensitive spelling (so
+ * "Token" and "TOKEN" are one group, not two — C08) and returns one representative label per group: the
+ * spelling used most often, ties broken by whichever spelling was seen first (stable/deterministic).
+ * Empty/blank brands are dropped. The result is sorted alphabetically.
+ */
+export function dedupeBrands(rawBrands: Array<string | null | undefined>): string[] {
+  const spellingCounts = new Map<string, Map<string, number>>();
+  for (const raw of rawBrands) {
+    const trimmed = typeof raw === "string" ? raw.trim() : "";
+    if (!trimmed) continue;
+    const key = normalizeBrandKey(trimmed);
+    if (!spellingCounts.has(key)) spellingCounts.set(key, new Map());
+    const spellings = spellingCounts.get(key)!;
+    spellings.set(trimmed, (spellings.get(trimmed) || 0) + 1);
+  }
+  const labels: string[] = [];
+  for (const spellings of spellingCounts.values()) {
+    let best = "";
+    let bestCount = -1;
+    for (const [spelling, count] of spellings) {
+      if (count > bestCount) {
+        best = spelling;
+        bestCount = count;
+      }
+    }
+    labels.push(best);
+  }
+  return labels.sort((a, b) => a.localeCompare(b));
+}
+
+/** True when `itemBrand` matches one of the `selected` brand options, ignoring case and whitespace. */
+export function brandMatches(selected: string[], itemBrand: unknown): boolean {
+  if (selected.length === 0) return true;
+  const key = normalizeBrandKey(itemBrand);
+  if (!key) return false;
+  return selected.some((s) => normalizeBrandKey(s) === key);
+}
+
+/**
+ * The price slider's ceiling (C9 on Shop.tsx, the same fix applied to `CategoryListingPage.tsx` — see
+ * docs/testing/e2e-repair-p03.md): derived from the catalogue's own highest price, rounded up to `step`,
+ * instead of a hardcoded cap that silently makes anything above it unreachable from the default listing,
+ * every search and every filter on the page. Falls back to `defaultCeiling` before the catalogue has
+ * loaded, or if every price happens to already be at or below it.
+ */
+export function catalogPriceCeiling(prices: number[], defaultCeiling: number, step: number): number {
+  const highest = prices.length ? Math.max(...prices) : 0;
+  return highest > defaultCeiling ? Math.ceil(highest / step) * step : defaultCeiling;
+}
+
 /**
  * Matches the sidebar/pill bike categories used on `Shop.tsx` (`sidebarCategories`/`topCategories`) against a
  * bike-like item. Mirrors the previous `matchesSidebarCategory`/`matchesCategory` behaviour for every category
