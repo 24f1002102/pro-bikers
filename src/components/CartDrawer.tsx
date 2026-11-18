@@ -93,7 +93,7 @@ const CartDrawer = () => {
               <AnimatePresence initial={false}>
                 {items.map((item) => (
                   <motion.div
-                    key={item.id}
+                    key={item.lineId}
                     layout
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
@@ -110,7 +110,7 @@ const CartDrawer = () => {
                       <p className="text-xs text-white mt-0.5">{item.color} · {item.size}</p>
                       <div className="flex items-center gap-2 mt-2">
                         <button
-                          onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                          onClick={() => updateQuantity(item.lineId, item.quantity - 1)}
                           className="w-7 h-7 rounded border border-white/30 flex items-center justify-center text-white hover:text-white/80 hover:border-white/60 transition-colors"
                           aria-label="Decrease quantity"
                         >
@@ -118,14 +118,14 @@ const CartDrawer = () => {
                         </button>
                         <span className="text-sm font-heading font-semibold text-white w-6 text-center">{item.quantity}</span>
                         <button
-                          onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                          onClick={() => updateQuantity(item.lineId, item.quantity + 1)}
                           className="w-7 h-7 rounded border border-white/30 flex items-center justify-center text-white hover:text-white/80 hover:border-white/60 transition-colors"
                           aria-label="Increase quantity"
                         >
                           <Plus className="w-3 h-3" />
                         </button>
                         <button
-                          onClick={() => removeItem(item.id)}
+                          onClick={() => removeItem(item.lineId)}
                           className="ml-auto w-7 h-7 rounded flex items-center justify-center text-black hover:text-red-600 transition-colors"
                           aria-label="Remove item"
                         >
@@ -143,11 +143,8 @@ const CartDrawer = () => {
                 className="w-full gap-2"
                 size="lg"
                 onClick={() => {
-                  if (!user) {
-                    setIsOpen(false);
-                    navigate("/auth?redirect=/shop");
-                    return;
-                  }
+                  // Guests can check out (phase-02-contract.md): create_order takes user_id from auth.uid(),
+                  // which is simply null for a guest. Login is not required to place an order.
                   setIsOpen(false);
                   setCheckoutOpen(true);
                 }}

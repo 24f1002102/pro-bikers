@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { supabase, ServiceRequest } from "@/lib/supabase";
 import { logAdminActivity } from "@/lib/activityLogger";
+import { getServiceFileUrl } from "@/lib/serviceUploads";
 import { toast } from "sonner";
 import {
   Loader2,
@@ -24,6 +25,45 @@ import {
 import { Button } from "@/components/ui/button";
 
 type StatusFilter = "all" | "pending" | "completed" | "denied";
+
+/** Resolves a storage path to a signed URL (or passes a legacy URL through) before rendering a thumbnail. */
+const ResolvedThumbnail = ({ url, alt, onClick }: { url: string; alt: string; onClick: () => void }) => {
+  const [src, setSrc] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    setSrc(null);
+    getServiceFileUrl(url)
+      .then((resolved) => {
+        if (active) setSrc(resolved);
+      })
+      .catch(() => {
+        if (active) setSrc(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [url]);
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="relative w-20 h-20 border rounded-lg overflow-hidden block bg-gray-100 hover:ring-2 hover:ring-primary transition-all shadow-sm focus:outline-none group text-left cursor-pointer"
+    >
+      {src ? (
+        <img src={src} alt={alt} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+      ) : (
+        <div className="w-full h-full flex items-center justify-center">
+          <Loader2 className="w-4 h-4 text-gray-300 animate-spin" />
+        </div>
+      )}
+      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+        <ZoomIn className="w-5 h-5 text-white" />
+      </div>
+    </button>
+  );
+};
 
 const STATUS_OPTIONS = [
   { value: "received", label: "Received", color: "bg-blue-50 text-blue-700 border-blue-200" },
@@ -67,10 +107,12 @@ const ServicesManagement = () => {
     }
   };
 
-  const handleOpenInNewTab = (url: string) => {
-    if (url.startsWith("data:")) {
-      try {
-        const parts = url.split(";base64,");
+  /** Opens a storage path or legacy URL in a new tab. Resolves a signed URL first; never injects markup. */
+  const handleOpenInNewTab = async (pathOrUrl: string) => {
+    try {
+      const resolved = await getServiceFileUrl(pathOrUrl);
+      if (resolved.startsWith("data:")) {
+        const parts = resolved.split(";base64,");
         const contentType = parts[0].split(":")[1] || "image/png";
         const raw = window.atob(parts[1]);
         const uInt8Array = new Uint8Array(raw.length);
@@ -80,14 +122,23 @@ const ServicesManagement = () => {
         const blob = new Blob([uInt8Array], { type: contentType });
         const blobUrl = URL.createObjectURL(blob);
         window.open(blobUrl, "_blank");
-      } catch (err) {
-        const win = window.open();
-        if (win) {
-          win.document.write(`<img src="${url}" style="max-width:100%;height:auto;margin:auto;display:block;" />`);
-        }
+      } else {
+        window.open(resolved, "_blank");
       }
-    } else {
-      window.open(url, "_blank");
+    } catch (err) {
+      console.error(err);
+      toast.error("Could not open this file.");
+    }
+  };
+
+  /** Resolves a storage path (or returns a legacy URL unchanged) so it can be used as an <img>/<iframe> src. */
+  const openPreview = async (title: string, pathOrUrl: string) => {
+    try {
+      const resolved = await getServiceFileUrl(pathOrUrl);
+      setPreviewMedia({ title, url: resolved });
+    } catch (err) {
+      console.error(err);
+      toast.error("Could not load this file.");
     }
   };
 
@@ -379,21 +430,12 @@ const ServicesManagement = () => {
                         {req.bike_photos && req.bike_photos.length > 0 ? (
                           <div className="flex flex-wrap gap-3">
                             {req.bike_photos.map((url, idx) => (
-                              <button
+                              <ResolvedThumbnail
                                 key={idx}
-                                type="button"
-                                onClick={() => setPreviewMedia({ title: `Bike Photo ${idx + 1} - ${req.customer_name}`, url })}
-                                className="relative w-20 h-20 border rounded-lg overflow-hidden block bg-gray-100 hover:ring-2 hover:ring-primary transition-all shadow-sm focus:outline-none group text-left cursor-pointer"
-                              >
-                                <img
-                                  src={url}
-                                  alt={`Bike issue ${idx + 1}`}
-                                  className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                                />
-                                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                  <ZoomIn className="w-5 h-5 text-white" />
-                                </div>
-                              </button>
+                                url={url}
+                                alt={`Bike issue ${idx + 1}`}
+                                onClick={() => openPreview(`Bike Photo ${idx + 1} - ${req.customer_name}`, url)}
+                              />
                             ))}
                           </div>
                         ) : (
@@ -409,7 +451,7 @@ const ServicesManagement = () => {
                         {req.invoice_url ? (
                           <button
                             type="button"
-                            onClick={() => setPreviewMedia({ title: `Invoice - ${req.customer_name}`, url: req.invoice_url! })}
+                            onClick={() => openPreview(`Invoice - ${req.customer_name}`, req.invoice_url!)}
                             className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:underline bg-white border px-3.5 py-2 rounded-lg shadow-sm cursor-pointer"
                           >
                             <FileText className="w-4 h-4 text-blue-600" />

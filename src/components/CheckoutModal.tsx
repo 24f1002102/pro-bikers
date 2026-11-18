@@ -3,12 +3,11 @@ import { supabase } from "@/lib/supabase";
 import { useCart } from "@/contexts/CartContext";
 import { useAuth } from "@/contexts/AuthContext";
 import type { CartItem } from "@/contexts/CartContext";
+import { buildOrderPayload, parseRpcError } from "@/lib/cart";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { X, Loader2, Truck, Smartphone, MapPin, Phone, User, CheckCircle2, ShoppingBag } from "lucide-react";
+import { X, Loader2, Truck, Smartphone, MapPin, Phone, User, CheckCircle2, ShoppingBag, AlertTriangle, RefreshCw } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { bikes } from "@/data/bikes";
-import { products } from "@/data/products";
 
 interface Props {
   open: boolean;
@@ -17,31 +16,45 @@ interface Props {
 
 type PaymentMethod = "cod" | "upi";
 
-const getItemPrice = (item: CartItem): number =>
-  item.price ??
-  bikes.find((b) => b.id === item.id)?.price ??
-  products.find((p) => p.id === item.id)?.price ??
-  0;
+// RPC error codes that mean "the cart changed since it was shown" — re-run revalidation so the customer sees
+// the current state instead of retrying blindly against stale data.
+const REVALIDATE_ON_CODES = new Set([
+  "price_changed",
+  "insufficient_stock",
+  "invalid_variant",
+  "product_unavailable",
+  "variant_required",
+]);
 
 const CheckoutModal = ({ open, onClose }: Props) => {
-  const { items, clearCart } = useCart();
+  const { items, clearCart, revalidate, revalidating } = useCart();
   const { user } = useAuth();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-
-  useEffect(() => {
-    if (user?.email) setEmail(user.email);
-  }, [user]);
   const [address, setAddress] = useState("");
   const [payment, setPayment] = useState<PaymentMethod>("cod");
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [orderNumber, setOrderNumber] = useState<string | null>(null);
+  const [idempotencyKey, setIdempotencyKey] = useState<string | null>(null);
 
-  const total = items.reduce(
-    (sum, item) => sum + getItemPrice(item) * item.quantity,
-    0
-  );
+  useEffect(() => {
+    if (user?.email) setEmail(user.email);
+  }, [user]);
+
+  // Every checkout attempt gets one idempotency key, generated when the modal opens and reused on retry so a
+  // flaky connection or a double click can never create two orders.
+  useEffect(() => {
+    if (open) {
+      setIdempotencyKey(crypto.randomUUID());
+      void revalidate();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const hasBlockingIssues = items.some((item) => !!item.issues);
 
   const reset = () => {
     setName("");
@@ -50,6 +63,8 @@ const CheckoutModal = ({ open, onClose }: Props) => {
     setAddress("");
     setPayment("cod");
     setSuccess(false);
+    setOrderNumber(null);
+    setIdempotencyKey(null);
   };
 
   const handleClose = () => {
@@ -59,76 +74,55 @@ const CheckoutModal = ({ open, onClose }: Props) => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (items.length === 0) return;
     if (!name.trim() || !phone.trim() || !address.trim()) {
       toast.error("Please fill all required fields.");
       return;
     }
-    if (phone.length < 10) {
+    if (phone.trim().replace(/\D/g, "").length < 10) {
       toast.error("Please enter a valid phone number.");
       return;
     }
+    if (hasBlockingIssues) {
+      toast.error("Please resolve the issues shown below before placing your order.");
+      return;
+    }
+
+    const key = idempotencyKey ?? crypto.randomUUID();
+    if (!idempotencyKey) setIdempotencyKey(key);
 
     setSubmitting(true);
     try {
-    const orderItems = items.map((item) => {
-      const price = getItemPrice(item);
-      return {
-        id: item.id,
-        name: item.name,
-        brand: item.brand,
-        image: item.image,
-        color: item.color,
-        size: item.size,
-        quantity: item.quantity,
-        price,
+      const p_items = buildOrderPayload(items);
+      const p_customer = {
+        name: name.trim(),
+        email: email.trim() || null,
+        phone: phone.trim(),
+        address: address.trim(),
       };
-    });
 
-    const orderPayload: Record<string, unknown> = {
-      customer_name: name.trim(),
-      customer_email: email.trim() || null,
-      customer_phone: phone.trim(),
-      delivery_address: address.trim(),
-      items: orderItems,
-      total_amount: total,
-      payment_method: payment,
-      order_status: "order placed",
-      ...(user?.id ? { user_id: user.id } : {}),
-    };
+      const { data, error } = await supabase.rpc("create_order", {
+        p_items,
+        p_customer,
+        p_payment_method: payment,
+        p_idempotency_key: key,
+        p_expected_total: total,
+      });
 
-    let { error } = await supabase.from("orders").insert([orderPayload]);
-
-    // If the user_id column hasn't been migrated yet, retry without it
-    if (error && (error.code === "42703" || error.message?.includes("user_id"))) {
-      const { user_id: _removed, ...payloadWithoutUserId } = orderPayload;
-      const { error: retryError } = await supabase.from("orders").insert([payloadWithoutUserId]);
-      error = retryError;
-    }
-
-    if (error) {
-      toast.error("Failed to place order. Please try again.");
-    } else {
-      // Deduct stock for DB products
-      const dbItems = items.filter((i) => i.dbProductId);
-      for (const item of dbItems) {
-        const { data } = await supabase
-          .from("db_products")
-          .select("stock_quantity")
-          .eq("id", item.dbProductId!)
-          .maybeSingle();
-        if (data) {
-          const newQty = Math.max(0, data.stock_quantity - item.quantity);
-          const newStatus =
-            newQty === 0 ? "Out of Stock" : newQty <= 5 ? "Limited Stock" : "In Stock";
-          await supabase
-            .from("db_products")
-            .update({ stock_quantity: newQty, stock_status: newStatus })
-            .eq("id", item.dbProductId!);
+      if (error) {
+        toast.error(parseRpcError(error.message));
+        const code = (error.message || "").split(":")[0];
+        if (REVALIDATE_ON_CODES.has(code)) {
+          await revalidate();
         }
+        return;
       }
+
+      setOrderNumber((data as { order_number?: string } | null)?.order_number ?? null);
       setSuccess(true);
       clearCart();
-    }
+    } catch {
+      toast.error("Failed to place order. Please try again.");
     } finally {
       setSubmitting(false);
     }
@@ -163,6 +157,11 @@ const CheckoutModal = ({ open, onClose }: Props) => {
                 </div>
                 <h3 className="text-xl font-bold text-gray-900 mb-2">Thank you, {name}!</h3>
                 <p className="text-gray-500 text-sm mb-1">Your order has been placed successfully.</p>
+                {orderNumber && (
+                  <p className="text-gray-700 text-sm font-semibold mb-1">
+                    Order Number: <span className="font-mono">{orderNumber}</span>
+                  </p>
+                )}
                 <p className="text-gray-400 text-xs mb-6">
                   Payment method: <span className="font-semibold uppercase text-gray-600">{payment}</span>
                 </p>
@@ -172,38 +171,43 @@ const CheckoutModal = ({ open, onClose }: Props) => {
               <form onSubmit={handleSubmit} className="px-6 py-5 space-y-5">
                 {/* Order Summary */}
                 <div className="bg-gray-50 rounded-xl p-4">
-                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3 flex items-center gap-1.5">
-                    <ShoppingBag className="w-3.5 h-3.5" /> Order Summary
-                  </p>
+                  <div className="flex items-center justify-between mb-3">
+                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide flex items-center gap-1.5">
+                      <ShoppingBag className="w-3.5 h-3.5" /> Order Summary
+                    </p>
+                    {revalidating && (
+                      <span className="text-[11px] text-gray-400 flex items-center gap-1">
+                        <RefreshCw className="w-3 h-3 animate-spin" /> Checking availability...
+                      </span>
+                    )}
+                  </div>
                   <div className="space-y-2">
-                    {items.map((item) => {
-                      const price = getItemPrice(item);
-                      return (
-                        <div key={item.id} className="flex items-center gap-3">
-                          <img
-                            src={item.image}
-                            alt={item.name}
-                            className="w-10 h-10 rounded-lg object-cover border border-gray-200"
-                          />
-                          <div className="flex-1 min-w-0">
-                            <p className="text-sm font-medium text-gray-800 truncate">{item.name}</p>
-                            <p className="text-xs text-gray-500">{item.color} · {item.size} · ×{item.quantity}</p>
-                          </div>
-                          {price > 0 && (
-                            <p className="text-sm font-semibold text-gray-900 shrink-0">
-                              ₹{(price * item.quantity).toLocaleString()}
+                    {items.map((item: CartItem) => (
+                      <div key={item.lineId} className="flex items-start gap-3">
+                        <img
+                          src={item.image}
+                          alt={item.name}
+                          className="w-10 h-10 rounded-lg object-cover border border-gray-200 shrink-0"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium text-gray-800 truncate">{item.name}</p>
+                          <p className="text-xs text-gray-500">{item.color} · {item.size} · ×{item.quantity}</p>
+                          {item.issues && (
+                            <p className="text-xs text-red-600 font-semibold flex items-center gap-1 mt-0.5">
+                              <AlertTriangle className="w-3 h-3" /> {item.issues.message}
                             </p>
                           )}
                         </div>
-                      );
-                    })}
+                        <p className="text-sm font-semibold text-gray-900 shrink-0">
+                          ₹{(item.price * item.quantity).toLocaleString()}
+                        </p>
+                      </div>
+                    ))}
                   </div>
-                  {total > 0 && (
-                    <div className="mt-3 pt-3 border-t border-gray-200 flex justify-between">
-                      <span className="font-semibold text-gray-900">Total</span>
-                      <span className="font-bold text-gray-900 text-lg">₹{total.toLocaleString()}</span>
-                    </div>
-                  )}
+                  <div className="mt-3 pt-3 border-t border-gray-200 flex justify-between">
+                    <span className="font-semibold text-gray-900">Total</span>
+                    <span className="font-bold text-gray-900 text-lg">₹{total.toLocaleString()}</span>
+                  </div>
                 </div>
 
                 {/* Contact Info */}
@@ -305,13 +309,15 @@ const CheckoutModal = ({ open, onClose }: Props) => {
 
                 <Button
                   type="submit"
-                  disabled={submitting || items.length === 0}
+                  disabled={submitting || items.length === 0 || hasBlockingIssues || revalidating}
                   className="w-full gap-2 h-12 text-base"
                 >
                   {submitting ? (
                     <><Loader2 className="w-5 h-5 animate-spin" /> Placing Order...</>
+                  ) : hasBlockingIssues ? (
+                    "Resolve Cart Issues to Continue"
                   ) : (
-                    <>Place Order{total > 0 ? ` · ₹${total.toLocaleString()}` : ""}</>
+                    <>Place Order · ₹{total.toLocaleString()}</>
                   )}
                 </Button>
               </form>

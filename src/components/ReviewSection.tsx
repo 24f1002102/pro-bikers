@@ -67,8 +67,9 @@ const ReviewSection = ({ productId, productName, showForm: propShowForm, onShowF
 
   const fetchReviews = async () => {
     setLoading(true);
+    // Reads from the public view, which never exposes customer_email.
     const { data } = await supabase
-      .from("product_reviews")
+      .from("product_reviews_public")
       .select("*")
       .eq("product_id", productId)
       .order("created_at", { ascending: false });
@@ -78,8 +79,12 @@ const ReviewSection = ({ productId, productName, showForm: propShowForm, onShowF
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim() || rating === 0 || !text.trim()) {
+    if (!name.trim() || !email.trim() || !text.trim()) {
       toast.error("Please fill all fields and select a rating.");
+      return;
+    }
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+      toast.error("Please select a rating between 1 and 5.");
       return;
     }
     setSubmitting(true);

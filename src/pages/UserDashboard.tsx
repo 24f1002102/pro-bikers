@@ -84,7 +84,7 @@ const UserDashboard = () => {
                 supabase
                     .from("service_requests")
                     .select("*")
-                    .eq("customer_email", email)
+                    .eq("user_id", userId)
                     .order("created_at", { ascending: false }),
             ]);
 
@@ -181,7 +181,9 @@ const UserDashboard = () => {
                                                 <div className="flex items-start gap-4">
                                                     <div className="flex flex-col">
                                                         <span className="text-xs text-muted-foreground font-body uppercase tracking-wider mb-0.5">Order</span>
-                                                        <span className="font-heading font-bold text-sm truncate max-w-[140px]">#{order.id?.slice(-8).toUpperCase()}</span>
+                                                        <span className="font-heading font-bold text-sm truncate max-w-[140px]">
+                                                            {order.order_number || `#${order.id?.slice(-8).toUpperCase()}`}
+                                                        </span>
                                                     </div>
                                                     <div className="flex flex-col">
                                                         <span className="text-xs text-muted-foreground font-body uppercase tracking-wider mb-0.5">Date</span>

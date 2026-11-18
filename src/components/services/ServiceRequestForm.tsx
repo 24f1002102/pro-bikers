@@ -9,6 +9,7 @@ import { Camera, FileText, Upload, X, Loader2 } from "lucide-react";
 import { useRef, useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/lib/supabase";
+import { toast } from "sonner";
 
 interface ServiceRequestFormProps {
   onSubmit?: (data: ServiceRequestData) => void;
@@ -90,7 +91,7 @@ const ServiceRequestForm = ({ onSubmit, loading }: ServiceRequestFormProps) => {
 
   const handleSubmit = () => {
     if (!customerName.trim() || !customerEmail.trim() || !customerPhone.trim() || !problemDescription.trim()) {
-      alert("Please fill in your Name, Email, Phone, and Describe the Problem.");
+      toast.error("Please fill in your Name, Email, Phone, and Describe the Problem.");
       return;
     }
     const data: ServiceRequestData = {

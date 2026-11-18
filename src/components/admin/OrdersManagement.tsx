@@ -166,7 +166,12 @@ const OrdersManagement = () => {
                     <div className="min-w-0">
                       <p className="font-semibold text-gray-900 truncate">{order.customer_name}</p>
                       <p className="text-xs text-gray-500">
-                        {order.customer_phone}
+                        {order.order_number ? (
+                          <span className="font-mono font-semibold text-gray-600">{order.order_number}</span>
+                        ) : (
+                          `#${order.id?.slice(-8).toUpperCase()}`
+                        )}
+                        {" · "}{order.customer_phone}
                         {order.customer_email ? ` · ${order.customer_email}` : ""}
                       </p>
                     </div>
@@ -194,6 +199,19 @@ const OrdersManagement = () => {
                         ? "Ready for Dispatch"
                         : "Order Placed"}
                     </span>
+                    {order.payment_status && (
+                      <span className={`hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wide ${
+                        order.payment_status === "paid"
+                          ? "bg-green-100 text-green-700"
+                          : order.payment_status === "failed"
+                          ? "bg-red-100 text-red-700"
+                          : order.payment_status === "refunded"
+                          ? "bg-gray-200 text-gray-700"
+                          : "bg-yellow-100 text-yellow-700"
+                      }`}>
+                        {order.payment_status}
+                      </span>
+                    )}
                     <div className="flex items-center gap-2">
                       <select
                         value={order.order_status === "to_be_delivered" ? "order placed" : (order.order_status || "order placed")}
@@ -218,10 +236,16 @@ const OrdersManagement = () => {
                 {/* Expanded Details */}
                 {isExpanded && (
                   <div className="border-t border-gray-100 px-4 pb-4 pt-3 space-y-3">
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+                      <div>
+                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Order Number</p>
+                        <p className="font-mono font-semibold text-gray-800 mt-0.5">{order.order_number || "—"}</p>
+                      </div>
                       <div>
                         <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Payment</p>
-                        <p className="font-medium text-gray-800 mt-0.5 uppercase">{order.payment_method}</p>
+                        <p className="font-medium text-gray-800 mt-0.5 uppercase">
+                          {order.payment_method}{order.payment_status ? ` · ${order.payment_status}` : ""}
+                        </p>
                       </div>
                       <div>
                         <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Total</p>
@@ -257,12 +281,17 @@ const OrdersManagement = () => {
                               )}
                               <div className="flex-1 min-w-0">
                                 <p className="font-medium text-sm text-gray-900 truncate">{item.name}</p>
-                                <p className="text-xs text-gray-500">{item.brand} · {item.color} · {item.size}</p>
+                                <p className="text-xs text-gray-500">
+                                  {item.brand} · {item.color} · {item.size}
+                                  {item.variant_key ? ` · variant: ${item.variant_key}` : ""}
+                                </p>
                               </div>
                               <div className="text-right shrink-0">
                                 <p className="text-xs text-gray-500">×{item.quantity}</p>
-                                {item.price && (
-                                  <p className="text-sm font-semibold text-gray-900">₹{(item.price * item.quantity).toLocaleString()}</p>
+                                {(item.line_total || item.price) && (
+                                  <p className="text-sm font-semibold text-gray-900">
+                                    ₹{(item.line_total ?? (item.price ?? 0) * item.quantity).toLocaleString()}
+                                  </p>
                                 )}
                               </div>
                             </div>
