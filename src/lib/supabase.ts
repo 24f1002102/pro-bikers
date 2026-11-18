@@ -173,8 +173,65 @@ export interface ServiceRequest {
   problem_description: string;
   bike_photos?: string[];
   invoice_url?: string;
-  status?: 'received' | 'diagnosing' | 'awaiting-approval' | 'in-service' | 'ready' | 'delivered' | 'denied';
+  // 'cancelled' added for Phase 6 (see the "Phase 6 types" section at the end of this file for why this one
+  // line, unlike everything else Phase 6 adds, is an in-place edit rather than a merged declaration).
+  status?: 'received' | 'diagnosing' | 'awaiting-approval' | 'in-service' | 'ready' | 'delivered' | 'denied' | 'cancelled';
   created_at?: string;
+}
+
+// ---- Phase 6 types ----
+// Phase 6 (docs/orchestration/phase-04-06-07-contract.md): service status machine, estimates, cancel/reschedule.
+//
+// `ServiceRequest.status`'s existing literal union (above) needed `'cancelled'` added in place -- that one-line
+// edit is a deliberate, flagged deviation from "do not edit existing types": TypeScript's declaration merging
+// requires a property redeclared across merged `interface` blocks to have an IDENTICAL type, so a second,
+// non-overlapping `status` member here would be a compile error, not a widening. Every other addition below
+// (new fields, new types) uses declaration merging / new exports only, touching no other existing line.
+
+/** New ServiceRequest fields, merged with the Phase 2 declaration above by TypeScript's interface merging (same
+ * interface name, disjoint field names -- this works without editing the original declaration). */
+export interface ServiceRequest {
+  /** Set once, by `admin_set_service_status` / `customer_cancel_service`, when the request is cancelled. */
+  cancelled_at?: string | null;
+  cancel_reason?: string | null;
+  /** Set by `customer_decide_estimate` on approval: the server's total for the approved estimate. */
+  approved_estimate_total?: number | null;
+}
+
+/** A row of `service_status_history` (see docs/orchestration/phase-04-06-07-contract.md, "Phase 6"). Read-only from the client. */
+export interface ServiceStatusHistory {
+  id: string;
+  service_request_id: string;
+  kind: 'status' | 'estimate' | 'schedule';
+  from_value: string | null;
+  to_value: string;
+  actor_role: 'admin' | 'customer' | 'system';
+  actor_id: string | null;
+  note: string | null;
+  created_at: string;
+}
+
+/** One line item of a `service_estimates.items` jsonb array. */
+export interface ServiceEstimateItem {
+  description: string;
+  amount: number;
+}
+
+/** A row of `service_estimates`. Read-only from the client -- written exclusively by `admin_create_estimate` /
+ * `customer_decide_estimate`. */
+export interface ServiceEstimate {
+  id: string;
+  service_request_id: string;
+  version: number;
+  items: ServiceEstimateItem[];
+  total: number;
+  note: string | null;
+  status: 'pending' | 'approved' | 'rejected' | 'superseded';
+  created_by: string | null;
+  created_at: string;
+  decided_at: string | null;
+  decided_by: string | null;
+  decision_note: string | null;
 }
 
 export interface CommunityEvent {

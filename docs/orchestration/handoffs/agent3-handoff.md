@@ -335,3 +335,191 @@ After writing, notify ORCH and stop.
     contract only.
   - Agent4: `tests/e2e/search-and-filters.e2e.mjs` has pre-existing failures (search relevance / price
     slider) unrelated to this branch — see "Test results" above.
+
+## HANDOFF T-P06-A3-01  (2026-11-18)
+- Status: READY_FOR_REVIEW
+- Branch: agent3/T-P06-A3-01-service-mgmt
+- Base SHA → head commit SHA: ad96c11 → a8a28bf
+- Worktree: E:\probikers\pro-bikers\.claude\worktrees\agent-a0fa2938c967fc55d
+- Completed changes (file → what changed and why):
+  - `supabase/sql/phase-06/001_service_status.sql` (new) — `service_requests` gets `cancelled_at`,
+    `cancel_reason`, `approved_estimate_total`; a `CHECK` on `status` over the 8 values (NOT VALID
+    then VALIDATE, same idiom as Phase 3's `001_order_status.sql`); `service_status_history`
+    (`kind IN ('status','estimate','schedule')`, owner/admin SELECT-only RLS, no client writes);
+    an idempotent backfill; and the `service_requests_guard_status` BEFORE UPDATE trigger (status,
+    the three schedule columns, or `approved_estimate_total` changed by `anon`/`authenticated`
+    raises `service_change_via_rpc_only`, bypassed only by the RPCs' own
+    `set_config('probikers.allow_service_change', 'on', true)`).
+  - `supabase/sql/phase-06/002_service_rpcs.sql` (new) — `service_estimates` table (+ a unique
+    partial index enforcing "at most one pending estimate per request", owner/admin SELECT-only
+    RLS) and five `SECURITY DEFINER` RPCs: `admin_set_service_status` (the contract's transition
+    table; `awaiting-approval` always raises `use_estimate`; cancelling sets `cancelled_at`/
+    `cancel_reason`), `admin_create_estimate` (validates 1-30 items with a non-empty description
+    and non-negative amount, computes the total server-side, supersedes any pending estimate,
+    increments `version`, moves status to `awaiting-approval`), `customer_decide_estimate`
+    (approve → `approved_estimate_total` set + `in-service`; reject → `ready` with the contract's
+    verbatim history note), `customer_cancel_service` and `customer_reschedule_service` (both gate
+    on the current slot's start being ≥24h away via `service_slots.start_time` in Asia/Kolkata;
+    reschedule reuses `create_service_request`'s exact date/slot validation and advisory-lock key
+    format, excluding the request's own row from the destination slot's capacity count). Every
+    `RAISE EXCEPTION` uses the contract's `<code>[:<detail>]` / `ERRCODE = 'P0001'` style; every
+    function `REVOKE`s PUBLIC before granting.
+  - `supabase/sql/phase-06/README.md` (new) — apply order/rollout (mirrors Phase 3's), three
+    flagged assumptions (see "Unresolved issues" below), smoke tests, rollback order.
+  - `src/test/sql/phase06.test.ts` (new) — 49 cases on PGlite via `createSupabaseDb`/`readSql` from
+    `supabaseDb.ts` (untouched): idempotency; every admin transition (happy paths, 8 disallowed,
+    `use_estimate`, `invalid_status`, `request_not_found`, `not_authorized`); the estimate flow
+    (create, supersede+version bump, reject-from-disallowed-status, malformed items, approve,
+    reject-with-note, non-owner, anon, already-decided, bad decision); cancel and reschedule both
+    inside and outside the 24h window, legacy rows with no `scheduled_date`, reschedule capacity
+    (including self-exclusion), weekday-only and past-date rejection, unknown slot, wrong status,
+    non-owner, anon; the guard trigger (status/schedule/total columns, and that unrelated columns
+    are unaffected); `service_status_history`/`service_estimates` RLS; the backfill. All 24h-rule
+    dates are built from the **database's own `now()`** (`extract(epoch FROM now())`), never
+    `Date.now()`/the current calendar day, per the task's instruction — see the file's date
+    helpers (`dbNowMs`, `nextWeekdayIst`, `nextWeekendIst`).
+  - `src/lib/serviceStatus.ts` (new) — pure logic, mirrors `orderStatus.ts`'s shape:
+    `normalizeServiceStatus`, `allowedAdminServiceTransitions`, `canCreateEstimate`,
+    `canCustomerCancelService`/`canCustomerRescheduleService`, `isAtLeast24hAway` (pure,
+    Asia/Kolkata, takes `nowMs` as a parameter so it's deterministic to test), `istDateString`,
+    `isBookableWeekday`, `serviceStatusProgress`/`SERVICE_PROGRESS_STEP_COUNT`, and
+    `sumEstimateItems`/`isValidEstimateDraft` for the estimate builder's live total.
+  - `src/test/serviceStatus.test.ts` (new) — 27 unit tests covering all of the above, including the
+    24h boundary (exactly 24h away counts as allowed) and the IST-vs-UTC date-rollover case.
+  - `src/lib/supabase.ts` — new `// ---- Phase 6 types ----` section at the end of the file:
+    `ServiceStatusHistory`, `ServiceEstimateItem`, `ServiceEstimate`, and a second `ServiceRequest`
+    interface declaration (merged by TypeScript with the Phase 2 one via declaration merging) that
+    adds `cancelled_at`/`cancel_reason`/`approved_estimate_total` without touching the original
+    block. **One flagged, in-place exception**: `ServiceRequest.status`'s existing literal union
+    needed `'cancelled'` added on its own line, because TypeScript's interface merging requires a
+    property redeclared across merged blocks to have an *identical* type — a second, divergent
+    `status` member is a compile error, not a widening. Commented in place at both ends.
+  - `src/lib/cart.ts` — one new contiguous `case` block (8 codes: `request_not_found`,
+    `use_estimate`, `invalid_estimate`, `estimate_not_pending`, `invalid_decision`,
+    `too_late_to_change`, `cannot_reschedule`, `service_change_via_rpc_only`) plus a comment
+    flagging that `customer_cancel_service`/`admin_set_service_status` intentionally reuse Phase
+    3's `cannot_cancel`/`invalid_transition` code strings per the contract, so those two cases were
+    **not** duplicated (duplicate `case` labels are an ESLint error, and only the first match would
+    ever run anyway) — the existing Phase 3 "order"-worded message surfaces for a disallowed
+    service cancel/transition too. Cosmetic only (the UI hides the control when disallowed; the
+    toast only fires on a stale page or a race), documented in the SQL README for ORCH to
+    generalise at integration.
+  - `src/test/cart.test.ts` — added the 8 new codes to the shared "non-empty message" list, a new
+    test asserting all 8 give distinct, non-fallback messages, and a test that `cannot_reschedule`
+    splits on `:` the same way `cannot_cancel` does.
+  - `src/components/admin/ServicesManagement.tsx` — rewritten: no more direct
+    `.from('service_requests').update(...)`. Status buttons come from
+    `allowedAdminServiceTransitions` (+ a separate "Create Estimate" button when
+    `canCreateEstimate`, + a cancel-with-reason dialog mirroring `OrdersManagement.tsx`'s). A new
+    estimate-builder dialog (add/remove line items, live total via `sumEstimateItems`, "Send"
+    disabled until `isValidEstimateDraft`) calls `admin_create_estimate`. Two new per-request,
+    lazy-fetched (on expand) history sections: `service_estimates` (version/status/total/items)
+    and `service_status_history` (reusing the `OrdersManagement.tsx` history-line pattern). The
+    slot is shown as its time label (fetched from `service_slots`, falling back to the Phase 2
+    seed's static labels if the fetch fails) — never the raw `slot-N` id. The `document.write`
+    injection the contract warned about was **not present** in this file (that P0 was already
+    closed in T-P02-A3-01's `getServiceFileUrl` rewrite) — nothing to remove.
+  - `src/components/services/EstimateApproval.tsx` — rewired: takes a real `ServiceEstimate` (line
+    items, total, note) instead of a hardcoded `estimatedCost` number; "Approve"/"Reject" call
+    `supabase.rpc('customer_decide_estimate', ...)` directly (decision `approve`/`reject`), report
+    the server's new status via `onDecided`, and surface RPC errors through `parseRpcError`.
+  - `src/components/services/ServiceStatusTracker.tsx` — added `'cancelled'` to `ServiceStage`
+    with its own early-return panel (mirrors the existing `'denied'` one); the progress-bar index
+    now comes from `serviceStatusProgress` (returns `null` only for `denied`/`cancelled`, both
+    already handled before the index is used), so the width can never go negative.
+  - `src/pages/UserDashboard.tsx` (**service-requests section only** — the orders section, its
+    `cancelTarget`/`cancelReason`/`confirmCancelOrder`, and its JSX are untouched; verified by
+    diffing hunk-by-hunk against the pre-edit file). New, distinctly-named state
+    (`pendingEstimateByRequest`, `slotInfoById`, `serviceCancel*`, `reschedule*`) so it can never
+    collide with Agent4's orders-section state in the same file. `fetchData` gained two more
+    `Promise.allSettled` entries (`service_estimates` where `status='pending'`, `service_slots`)
+    — **the only touch to shared, non-service-section code** (see "Dependencies" below); the
+    existing `enquiries`/`orders`/`service_requests` fetches are unmodified. The service-requests
+    list now: shows the pending estimate through `EstimateApproval`; shows Cancel/Reschedule
+    buttons only when `canCustomerCancelService`/`canCustomerRescheduleService` **and** the current
+    slot is ≥24h away (`isAtLeast24hAway`); shows the 24h-rule message (via `parseRpcError`,
+    so the wording stays centralised) when a request is status-eligible but time-blocked; shows
+    the cancellation reason for cancelled requests; and adds two new `Dialog`s (cancel-with-reason;
+    reschedule, reusing `BookingCalendar` + `TimeSlotSelector` exactly as the contract specifies)
+    appended after the existing orders Cancel dialog, before `</PageShell>`.
+  - `tests/e2e/service-lifecycle.e2e.mjs` (new) — see "Test results" below.
+- Files touched outside the permitted list: none.
+- Test results (command → result):
+  - `npm test` → **217 passed** (whole suite; +49 in the new `phase06.test.ts`, +27 in the new
+    `serviceStatus.test.ts`, cart.test.ts +2 tests to 44).
+  - `npx tsc -p tsconfig.app.json --noEmit` → clean, no errors.
+  - `npx eslint .` → **39 errors** (6 warnings); within the 41-error budget and no new errors in any
+    file this task touched (confirmed per-file: `ServicesManagement.tsx` has exactly 1 error, a
+    pre-existing `catch (err: any)` present unchanged since before this task — verified against
+    `git show ad96c11:src/components/admin/ServicesManagement.tsx`; every other touched file is
+    lint-clean).
+  - `npm run build` → succeeds (same pre-existing "chunk larger than 500kB" advisory as before,
+    unrelated to this change).
+  - `VITE_SUPABASE_URL=https://e2e-fake.supabase.co VITE_SUPABASE_ANON_KEY=e2e-dummy-key
+    TEST_BASE_URL=http://localhost:8171 timeout 600 node tests/e2e/service-lifecycle.e2e.mjs` →
+    **14/14 passed**: a mocked signed-in session with one `awaiting-approval` request (a pending
+    estimate), one far-future `received` request, and one `received` request scheduled later today;
+    asserts the estimate's real line items/total render (not a hardcoded number); "Approve Service"
+    calls `customer_decide_estimate` exactly once with the right estimate id and decision; the card
+    disappears and the tracker shows "In Service" afterward; "Cancel Request"/"Reschedule" each
+    appear exactly once (only for the far-future `received` row — not the `awaiting-approval` one,
+    not the near-future one); the 24h-rule explanation renders for the near-future row; no
+    horizontal overflow at 390px/1440px. Ran on port **8171** in the foreground, confirmed no
+    leftover `LISTENING` process on that port afterward (both before and after every run in this
+    session).
+  - Same env/port, `node tests/e2e/order-lifecycle.e2e.mjs` (covers the same `UserDashboard.tsx` I
+    touched, orders section — Agent4's screen) → **9/9 passed**, unchanged from before this task,
+    confirming the service-section edits (new state, two new `Promise.allSettled` entries, new
+    dialogs) didn't regress the orders flow.
+  - No other existing e2e file references `ServicesManagement`/`BookingCalendar`/
+    `TimeSlotSelector`/`EstimateApproval`/`service_requests` (checked with `grep -rl`), so no further
+    e2e re-runs were required per the task's "every existing e2e file you touch or that covers
+    screens you changed" rule.
+- Acceptance criteria (Phase 6 section + Shared rules, phase-04-06-07-contract.md):
+  1. ✅ SQL in `supabase/sql/phase-06/`, idempotent, commented ROLLBACK, RLS, data-impact notes,
+     README with rollout — all proved in PGlite (49 cases, re-applied twice for idempotency).
+  2. ✅ Every `SECURITY DEFINER` function `SET search_path = public` and `REVOKE`s PUBLIC before
+     granting; errors use `RAISE EXCEPTION '<code>[:<detail>]' USING ERRCODE = 'P0001'`.
+  3. ✅ `service_requests_guard_status` blocks direct status/schedule/total writes by
+     `anon`/`authenticated`, including an admin's own `.update()`; doesn't block unrelated columns.
+  4. ✅ `ServicesManagement.tsx`: allowed-transition-only buttons, estimate builder with live total,
+     estimate + status history, slot shown as its label, no direct `.update()`.
+  5. ✅ `UserDashboard.tsx` service section: pending estimate via (rewired) `EstimateApproval`,
+     Approve/Reject → `customer_decide_estimate`; Cancel/Reschedule gated on status + 24h, reusing
+     `BookingCalendar`/`TimeSlotSelector` + `get_slot_availability`; 24h-rule message when blocked.
+  6. ✅ `ServiceStatusTracker.tsx` handles `denied` and `cancelled` with no negative progress width.
+  7. ✅ `src/lib/supabase.ts`/`src/lib/cart.ts` additions are in my own section/block (one flagged,
+     justified exception on the `status` union — see above); ORCH can resolve any conflict there.
+  8. ✅ 49 PGlite cases cover every item the contract's "Must-test" list asks for, including dates
+     built relative to the database's `now()`.
+- Unresolved issues / risks (all flagged in `supabase/sql/phase-06/README.md` too):
+  - **`invalid_transition:<status>->estimate`** — the contract names the code family for
+    `admin_create_estimate`'s disallowed-status case but not a literal `<to>` token (there's no
+    "next status," only "create an estimate"); I used the literal word `estimate`.
+  - **`cannot_reschedule:<status>`** — the contract states the condition
+    (`customer_reschedule_service` requires `received`) but, unlike `customer_cancel_service`'s
+    explicit `cannot_cancel:<status>`, never names its error code. I mirrored the existing
+    `cannot_<verb>:<status>` shape. If ORCH/the owner wants a different code, it's a one-line
+    change in `002_service_rpcs.sql` plus its `cart.ts` case and the two tests that assert it.
+  - **Shared error codes with Phase 3** (`cannot_cancel`, `invalid_transition`) — see "Completed
+    changes" (`cart.ts`) above. The contract explicitly specifies this reuse; I didn't invent it,
+    but the resulting generic message wording ("order"-worded) is imprecise for the service
+    context. Low severity (UI hides the control when disallowed) but worth a wording pass at
+    integration.
+  - I have not seen Agent2's/anyone else's actual Phase 4 or Phase 7 SQL (written in parallel, per
+    the contract) — nothing in this branch depends on either, and `src/test/sql/phase06.test.ts`
+    applies only Phase 2 + Phase 3 + Phase 6, matching what's actually in this tree.
+  - `fetchData` in `UserDashboard.tsx` is shared infrastructure for both the orders and the
+    service-requests sections; my two new `Promise.allSettled` entries are purely additive (no
+    existing line changed), but if Agent4 also touches `fetchData` in parallel, ORCH will need to
+    merge both sets of additions into the same function by hand.
+- Dependencies or requests for other agents / ORCH:
+  - ORCH: please reconcile the `fetchData` function in `UserDashboard.tsx` if Agent4's Phase 7 task
+    also extends it (see "Unresolved issues" above) — both sides' changes are additive new
+    `Promise.allSettled` entries plus new `setX` calls, so a manual three-way merge should be
+    mechanical.
+  - ORCH: a wording pass on `parseRpcError`'s `cannot_cancel`/`invalid_transition` messages (shared
+    between Phase 3 orders and Phase 6 service requests) would remove the "order"-worded message
+    leaking into a service-request toast — see "Unresolved issues".
+  - Needs Phase 4/Phase 7's SQL (built in parallel) to be combined and re-tested together by ORCH at
+    merge, per the contract's note under Phase 7's "Must-test" list.
