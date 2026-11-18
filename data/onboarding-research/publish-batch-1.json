@@ -1,0 +1,30 @@
+[
+ {
+  "masterId": "PB-003",
+  "publish": true,
+  "why": "barcode 6970232530702 = FR160 for Garmin mounts (ravemen.ie, noboundariessport.com, gambacicli.com); current image shows Garmin-mount FR160",
+  "productId": "b17b99eb-21cf-44cb-8f4d-4587236cff8f",
+  "name": "FR160 Out-Front Bike Mount Light",
+  "size": "",
+  "color": "Black"
+ },
+ {
+  "masterId": "PB-110",
+  "publish": true,
+  "why": "K-1160A = Valkyrie Elite (Amazon.ca listing); image shows VALKYRIE Elite sidewall",
+  "productId": "5f3b3b9b-31e5-4976-8908-ca5f11626945",
+  "name": "Valkyrie Elite Tyre",
+  "size": "700x28c",
+  "color": "Black"
+ },
+ {
+  "masterId": "PB-146",
+  "publish": true,
+  "newName": "Road Block Cartridge Brake Inserts for Carbon Rims (55 mm)",
+  "why": "The Bike Affair SKU RD-300UICA#B20 at the same ₹239; image from that listing",
+  "productId": "32cd95ff-7ae4-4d76-bbc9-8ae42f58279f",
+  "name": "Brake Shoes Road Block Cartridge",
+  "size": "",
+  "color": ""
+ }
+]

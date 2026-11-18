@@ -53,6 +53,7 @@ const ProductPage = () => {
             .from("db_products")
             .select("*")
             .eq("id", id)
+            .eq("is_active", true) // unpublished products are not shown to customers
             .maybeSingle();
 
           if (data && !error) {

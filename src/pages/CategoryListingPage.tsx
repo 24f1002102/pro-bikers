@@ -32,11 +32,23 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
   const [searchParams] = useSearchParams();
 
   const [searchQuery, setSearchQuery] = useState("");
+  // Draft filter state (configured in sidebar)
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedSubType, setSelectedSubType] = useState<string | null>(null);
   const [selectedBrand, setSelectedBrand] = useState<string[]>([]);
   const [selectedAvailability, setSelectedAvailability] = useState<string[]>([]);
   const [priceRange, setPriceRange] = useState<[number, number]>([0, 500000]);
+  const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
+  const [selectedGenders, setSelectedGenders] = useState<string[]>([]);
+
+  // Applied filter state (applied on user action via Apply Filters)
+  const [appliedCategory, setAppliedCategory] = useState("all");
+  const [appliedBrand, setAppliedBrand] = useState<string[]>([]);
+  const [appliedAvailability, setAppliedAvailability] = useState<string[]>([]);
+  const [appliedPriceRange, setAppliedPriceRange] = useState<[number, number]>([0, 500000]);
+  const [appliedSizes, setAppliedSizes] = useState<string[]>([]);
+  const [appliedGenders, setAppliedGenders] = useState<string[]>([]);
+
   const [sortBy, setSortBy] = useState("featured");
   const [showFilters, setShowFilters] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -49,9 +61,6 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
     size: true,
     gender: true,
   });
-
-  const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
-  const [selectedGenders, setSelectedGenders] = useState<string[]>([]);
 
   const toggleSection = (section: string) => {
     setExpandedSections((prev) => ({ ...prev, [section]: !prev[section] }));
@@ -78,6 +87,22 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
   const renderSidebarFilters = () => {
     return (
       <div className="space-y-6">
+        {/* Filter Title & Quick Reset */}
+        <div className="flex items-center justify-between pb-4 border-b border-gray-100">
+          <div className="flex items-center gap-2">
+            <Filter className="w-4 h-4 text-[#111111]" />
+            <span className="font-heading font-black text-xs uppercase tracking-widest text-[#111111]">
+              Filters
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={clearFilters}
+            className="text-[11px] font-heading font-bold text-gray-400 hover:text-red-500 uppercase tracking-wider transition-colors cursor-pointer"
+          >
+            Reset All
+          </button>
+        </div>
         {/* Category */}
         <div className="border-b border-gray-100 pb-5">
           <button 
@@ -340,6 +365,25 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
             </div>
           )}
         </div>
+
+        {/* Apply and Reset Filter Action Buttons */}
+        <div className="pt-4 border-t border-gray-100 space-y-2.5">
+          <Button
+            type="button"
+            onClick={applyFilters}
+            className="w-full bg-[#111111] hover:bg-primary text-white font-heading font-extrabold text-xs uppercase tracking-wider py-3.5 rounded-xl shadow-md transition-all cursor-pointer"
+          >
+            Apply Filters
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={clearFilters}
+            className="w-full border-gray-200 text-gray-700 hover:text-black hover:bg-gray-50 font-heading font-bold text-xs uppercase tracking-wider py-3 rounded-xl transition-all cursor-pointer"
+          >
+            Reset Filters
+          </Button>
+        </div>
       </div>
     );
   };
@@ -449,12 +493,16 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
     if (isMainHeaderClick) {
       setSearchQuery("");
       setSortBy("featured");
+      setPriceRange([0, 500000]);
+      setAppliedPriceRange([0, 500000]);
     }
 
     if (catParam) {
       setSelectedCategory(catParam);
+      setAppliedCategory(catParam);
     } else {
       setSelectedCategory("all");
+      setAppliedCategory("all");
     }
 
     if (subTypeParam) {
@@ -465,8 +513,10 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
 
     if (brandParam) {
       setSelectedBrand([brandParam]);
+      setAppliedBrand([brandParam]);
     } else {
       setSelectedBrand([]);
+      setAppliedBrand([]);
     }
   }, [searchParams]);
 
@@ -479,7 +529,7 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
   const filteredItems = useMemo(() => {
     const matchesCategory = (pCategory: string) => {
       const pCat = pCategory ? pCategory.toLowerCase().trim() : "";
-      const selCat = selectedCategory ? selectedCategory.toLowerCase().trim() : "all";
+      const selCat = appliedCategory ? appliedCategory.toLowerCase().trim() : "all";
       const subType = selectedSubType ? selectedSubType.toLowerCase().trim() : null;
 
       if (selCat === "all") return true;
@@ -534,21 +584,21 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
 
       if (!matchesCategory(p.category)) return false;
 
-      const matchesBrand = selectedBrand.length === 0 || selectedBrand.includes(p.brand);
+      const matchesBrand = appliedBrand.length === 0 || appliedBrand.includes(p.brand);
       if (!matchesBrand) return false;
 
       // Size match
-      if (type === "apparel" && selectedSizes.length > 0) {
+      if (type === "apparel" && appliedSizes.length > 0) {
         if (!p.size) return false;
         const itemSizes = p.size.split("/").map((s: string) => s.trim().toLowerCase());
-        const hasMatchingSize = selectedSizes.some((selectedSize) =>
+        const hasMatchingSize = appliedSizes.some((selectedSize) =>
           itemSizes.includes(selectedSize.toLowerCase())
         );
         if (!hasMatchingSize) return false;
       }
 
       // Gender match
-      if (type === "apparel" && selectedGenders.length > 0) {
+      if (type === "apparel" && appliedGenders.length > 0) {
         const nameLower = p.name.toLowerCase();
         const descLower = (p.description || "").toLowerCase();
         
@@ -566,14 +616,14 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
           itemGender = "unisex";
         }
 
-        if (!selectedGenders.includes(itemGender)) return false;
+        if (!appliedGenders.includes(itemGender)) return false;
       }
 
       // Price match
-      if (p.price < priceRange[0] || p.price > priceRange[1]) return false;
+      if (p.price < appliedPriceRange[0] || p.price > appliedPriceRange[1]) return false;
 
       // Availability match
-      if (selectedAvailability.length > 0) {
+      if (appliedAvailability.length > 0) {
         let isOutOfStock = false;
         if ('stock_status' in p) {
           const st = (p.stock_status || "").toLowerCase();
@@ -587,8 +637,8 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
           }
         }
         
-        const matchesInStock = selectedAvailability.includes("in_stock") && !isOutOfStock;
-        const matchesOutOfStock = selectedAvailability.includes("out_of_stock") && isOutOfStock;
+        const matchesInStock = appliedAvailability.includes("in_stock") && !isOutOfStock;
+        const matchesOutOfStock = appliedAvailability.includes("out_of_stock") && isOutOfStock;
 
         if (!matchesInStock && !matchesOutOfStock) return false;
       }
@@ -609,12 +659,22 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
     }
 
     return combined;
-  }, [typeProducts, dbProducts, searchQuery, selectedCategory, selectedSubType, selectedBrand, selectedSizes, selectedGenders, selectedAvailability, priceRange, sortBy]);
+  }, [typeProducts, dbProducts, searchQuery, appliedCategory, selectedSubType, appliedBrand, appliedSizes, appliedGenders, appliedAvailability, appliedPriceRange, sortBy]);
 
   const toggleBrand = (brand: string) => {
     setSelectedBrand((prev) =>
       prev.includes(brand) ? prev.filter((b) => b !== brand) : [...prev, brand]
     );
+  };
+
+  const applyFilters = () => {
+    setAppliedCategory(selectedCategory);
+    setAppliedBrand(selectedBrand);
+    setAppliedSizes(selectedSizes);
+    setAppliedGenders(selectedGenders);
+    setAppliedAvailability(selectedAvailability);
+    setAppliedPriceRange(priceRange);
+    setShowFilters(false);
   };
 
   const clearFilters = () => {
@@ -625,10 +685,21 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
     setSelectedAvailability([]);
     setPriceRange([0, 500000]);
     setSearchQuery("");
+
+    setAppliedCategory("all");
+    setAppliedBrand([]);
+    setAppliedSizes([]);
+    setAppliedGenders([]);
+    setAppliedAvailability([]);
+    setAppliedPriceRange([0, 500000]);
+    setShowFilters(false);
   };
 
-  const handleSubcategoryClick = (categoryKey: string) => {
+  const handleSubcategoryClick = (categoryKey: string, isDirectApply = false) => {
     setSelectedCategory(categoryKey);
+    if (isDirectApply) {
+      setAppliedCategory(categoryKey);
+    }
     const element = document.getElementById("shop-listings");
     if (element) {
       const offset = 140;
@@ -685,9 +756,12 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
             {/* Category Buttons */}
             <div className="flex items-center justify-start md:justify-center gap-4 flex-1">
               <button
-                onClick={() => setSelectedCategory("all")}
+                onClick={() => {
+                  setSelectedCategory("all");
+                  setAppliedCategory("all");
+                }}
                 className={`whitespace-nowrap flex-shrink-0 px-6 py-2.5 rounded-full font-heading font-bold text-[11px] uppercase tracking-widest transition-all duration-300 border ${
-                  selectedCategory === "all"
+                  appliedCategory === "all"
                     ? "bg-primary border-primary text-white shadow-lg"
                     : "bg-white border-[#E5E5E5] text-[#111111] hover:border-primary hover:text-primary"
                 }`}
@@ -697,9 +771,9 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
               {availableCategories.map((cat) => (
                 <button
                   key={cat}
-                  onClick={() => handleSubcategoryClick(cat)}
+                  onClick={() => handleSubcategoryClick(cat, true)}
                   className={`whitespace-nowrap flex-shrink-0 px-6 py-2.5 rounded-full font-heading font-bold text-[11px] uppercase tracking-widest transition-all duration-300 border ${
-                    selectedCategory === cat
+                    appliedCategory === cat
                       ? "bg-primary border-primary text-white shadow-lg"
                       : "bg-white border-[#E5E5E5] text-[#111111] hover:border-primary hover:text-primary"
                   }`}
@@ -733,26 +807,28 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
                     {filteredItems.length}
                   </span>{" "}
                   items
-                  {selectedCategory !== "all" && (
+                  {appliedCategory !== "all" && (
                     <span>
                       {" "}
                       in{" "}
                       <span className="text-primary font-bold uppercase tracking-wider">
-                        {selectedCategory.replace(/-/g, " ")}
+                        {appliedCategory.replace(/-/g, " ")}
                       </span>
                     </span>
                   )}
                 </p>
 
-                {(selectedCategory !== "all" ||
-                  selectedBrand.length > 0 ||
-                  selectedAvailability.length > 0 ||
-                  priceRange[0] > 0 ||
-                  priceRange[1] < 500000 ||
+                {(appliedCategory !== "all" ||
+                  appliedBrand.length > 0 ||
+                  appliedAvailability.length > 0 ||
+                  appliedSizes.length > 0 ||
+                  appliedGenders.length > 0 ||
+                  appliedPriceRange[0] > 0 ||
+                  appliedPriceRange[1] < 500000 ||
                   searchQuery !== "") && (
                   <button
                     onClick={clearFilters}
-                    className="text-[11px] font-heading font-black text-[#111111] uppercase tracking-[0.15em] flex items-center gap-1 hover:text-primary transition-colors"
+                    className="text-[11px] font-heading font-black text-[#111111] uppercase tracking-[0.15em] flex items-center gap-1 hover:text-primary transition-colors cursor-pointer"
                   >
                     Clear All <X className="w-3.5 h-3.5" />
                   </button>
@@ -887,12 +963,19 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
                   </a>
                 </div>
               </div>
-              <div className="p-6 border-t border-[#E5E5E5] bg-[#F9FBFF]">
+              <div className="p-4 border-t border-[#E5E5E5] bg-[#F9FBFF] space-y-2">
                 <Button
-                  onClick={() => setShowFilters(false)}
-                  className="w-full bg-[#111111] hover:bg-primary text-white rounded-xl h-14 font-heading font-bold uppercase tracking-widest shadow-xl"
+                  onClick={applyFilters}
+                  className="w-full bg-[#111111] hover:bg-primary text-white font-heading font-extrabold text-xs uppercase tracking-wider h-12 rounded-xl shadow-md cursor-pointer"
                 >
-                  Show {filteredItems.length} Results
+                  Apply Filters
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={clearFilters}
+                  className="w-full border-gray-300 text-gray-700 hover:text-black font-heading font-bold text-xs uppercase tracking-wider h-10 rounded-xl cursor-pointer"
+                >
+                  Reset Filters
                 </Button>
               </div>
             </motion.div>

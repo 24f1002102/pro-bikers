@@ -1,5 +1,6 @@
 import type { SVGProps } from "react";
 import riderImg from "@/assets/intro/rider-pedal.webp";
+import { CrankArt, createCrankPoser } from "@/components/intro/CrankArt";
 
 /**
  * The wireframe rider artwork (1473 × 1068) rigged as a cut-out puppet so it genuinely pedals:
@@ -101,9 +102,10 @@ export const PhotoRider = ({
   mirror = false,
   showCrank = true,
   crankStroke = 2.4,
+  detailedCrank = false,
   style,
   ...svgProps
-}: SVGProps<SVGSVGElement> & { idPrefix?: string; mirror?: boolean; showCrank?: boolean; crankStroke?: number; "data-brand"?: string }) => {
+}: SVGProps<SVGSVGElement> & { idPrefix?: string; mirror?: boolean; showCrank?: boolean; crankStroke?: number; detailedCrank?: boolean; "data-brand"?: string }) => {
   const id = (k: string) => `${idPrefix}-${k}`;
   const url = (k: string) => `url(#${id(k)})`;
   const Art = ({ mask }: { mask: string }) => (
@@ -242,12 +244,18 @@ export const PhotoRider = ({
             style={{ filter: `drop-shadow(0 0 3px ${HOLO}99)` }}
           >
             <g data-pr="crank">
-              <circle r={28} strokeDasharray="3 3" />
-              <circle r={22} />
-              <circle r={14} opacity={0.6} />
-              <circle r={4.5} />
-              <line x1={0} y1={0} x2={PHOTO_CRANK_R / ring} y2={0} />
-              <line x1={0} y1={0} x2={-PHOTO_CRANK_R / ring} y2={0} opacity={0.45} />
+              {detailedCrank ? (
+                <CrankArt arm={PHOTO_CRANK_R / ring} />
+              ) : (
+                <>
+                  <circle r={28} strokeDasharray="3 3" />
+                  <circle r={22} />
+                  <circle r={14} opacity={0.6} />
+                  <circle r={4.5} />
+                  <line x1={0} y1={0} x2={PHOTO_CRANK_R / ring} y2={0} />
+                  <line x1={0} y1={0} x2={-PHOTO_CRANK_R / ring} y2={0} opacity={0.45} />
+                </>
+              )}
             </g>
           </g>
         )}
@@ -312,6 +320,7 @@ export const createPhotoRiderRenderer = (svg: Element) => {
   const rear = get("wheel-rear")!;
   const front = get("wheel-front")!;
   const crank = get("crank");
+  const poseCrank = svg.querySelector("[data-crank-pedal]") ? createCrankPoser(svg) : null; // keeps the pedals level
 
   return (angleDeg: number) => {
     const a = (angleDeg * Math.PI) / 180;
@@ -326,5 +335,6 @@ export const createPhotoRiderRenderer = (svg: Element) => {
     rear.setAttribute("transform", wheelTf(REAR, angleDeg * WHEEL_RATIO));
     front.setAttribute("transform", wheelTf(FRONT, angleDeg * WHEEL_RATIO));
     crank?.setAttribute("transform", `rotate(${angleDeg.toFixed(3)})`);
+    poseCrank?.(angleDeg);
   };
 };

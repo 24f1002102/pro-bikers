@@ -93,6 +93,7 @@ const DBProductPage = () => {
           .from("db_products")
           .select("*")
           .eq("id", id)
+          .eq("is_active", true) // unpublished products are not shown to customers
           .maybeSingle();
 
         if (error || !data) {
@@ -106,6 +107,7 @@ const DBProductPage = () => {
             .from("db_products")
             .select("*")
             .eq("type", data.type)
+            .eq("is_active", true)
             .neq("id", data.id)
             .limit(4);
           setSimilarProducts(sim || []);

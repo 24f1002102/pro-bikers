@@ -1,0 +1,328 @@
+[
+  {
+    "masterId": "PB-116",
+    "resolved": true,
+    "identity": "Trek Elite Recycled Water Bottle Cage - Baja Yellow (Trek part 5322914, GTIN 197216058069)",
+    "evidence": "Part number 5322914 is listed on bike24 (p2986668) as 'Trek Elite Recycled Bottle Cage - baja yellow', manufacturer item code 5322914, GTIN 197216058069. Wheelworx also lists part 5322914 with GTIN 197216058069. Sibling part numbers on dbykstore.com (an Indian Trek dealer) are 5322910 Matte Black/Dark Grey, 5322913 Lunar Silver, 5322919 Dark Prismatic/Gold and 5322920 Crimson, so 5322914 is a separate colourway.",
+    "barcodeMatches": null,
+    "conflict": "The stock record has no barcode. Identity rests on the Trek part number only.",
+    "imageUrl": "https://images.bike24.com/media/1020/i/mb/bf/1a/b4/trekelitecagerecycled-47140-e-primary-2015500.jpg",
+    "imageSourcePage": "https://www.bike24.com/p2986668.html",
+    "imageNote": "The image comes from the bike24 listing for item code 5322914 / colour baja yellow. Its filename is Trek's '47140-E' colour asset, so it shows the yellow variant, not whatever colour the current image shows.",
+    "suggestedCorrections": {},
+    "needed": "Optional: confirm the cage is yellow and that its label shows 5322914 / UPC 197216058069. The current image (trek-elite-recycled-water-bottle-cage-821636.jpg) may show a different colour.",
+    "sources": [
+      "https://www.bike24.com/p2986668.html",
+      "https://www.wheelworx.ie/product/131262310/trek-elite-recycled-water-bottle-cage/option/",
+      "https://www.dbykstore.com/products/trek-elite-recycled-water-bottle-cage-matte-black"
+    ]
+  },
+  {
+    "masterId": "PB-117",
+    "resolved": true,
+    "identity": "ROCKBROS One-Piece Aluminium Bottle Cage - Red (SKU 31210030004)",
+    "evidence": "Variant JSON from Rockbros' official DE Shopify store (rockbrosbike.de, products/rockbros-flaschenhalter-...-befestig.js): variant 'Rot' (red), sku 31210030004, barcode 720073143304. The same product's other variants are 31210030001 Schwarz, 31210030002 Blau and 31210030003 Weiss.",
+    "barcodeMatches": true,
+    "conflict": "The stock 'barcode' 31210030004 is actually the Rockbros SKU. The real EAN/UPC for the red variant is 720073143304. MRP is 299 here vs 499 for the black variant (PB-120); check the price labels.",
+    "imageUrl": "https://cdn.shopify.com/s/files/1/0568/8521/5266/files/rockbros-flaschenhalter-fahrradzubehor-fahrrad-leicht-getrankehalter-befestig-52678301352281.jpg?v=1724929450",
+    "imageSourcePage": "https://rockbrosbike.de/products/rockbros-flaschenhalter-fahrradzubehor-fahrrad-leicht-getrankehalter-befestig",
+    "imageNote": "This is the featured_image of variant 'Rot' (sku 31210030004) in the store's product JSON. It is the same image as the current one.",
+    "suggestedCorrections": {
+      "name": "ROCKBROS Aluminium Bottle Cage - Red"
+    },
+    "needed": "",
+    "sources": [
+      "https://rockbrosbike.de/products/rockbros-flaschenhalter-fahrradzubehor-fahrrad-leicht-getrankehalter-befestig.js"
+    ]
+  },
+  {
+    "masterId": "PB-120",
+    "resolved": true,
+    "identity": "ROCKBROS One-Piece Aluminium Bottle Cage - Black (SKU 31210030001)",
+    "evidence": "rockbrosbike.de variant JSON: 'Schwarz' (black), sku 31210030001, barcode 720073143298. dbykstore.com lists SKU 31210030001 as 'ROCKBROS Bottle Cage - Black'. Sportano also lists 31210030001 as black.",
+    "barcodeMatches": true,
+    "conflict": "The stock 'barcode' 31210030001 is the Rockbros SKU. The real barcode is 720073143298. The MRP (499) differs from the red variant's (299, PB-117).",
+    "imageUrl": "https://cdn.shopify.com/s/files/1/0568/8521/5266/files/rockbros-flaschenhalter-fahrradzubehor-fahrrad-leicht-getrankehalter-befestig-52678301319513.jpg?v=1724929423",
+    "imageSourcePage": "https://rockbrosbike.de/products/rockbros-flaschenhalter-fahrradzubehor-fahrrad-leicht-getrankehalter-befestig",
+    "imageNote": "This is the featured_image of variant 'Schwarz' (sku 31210030001) in the official store's product JSON. An alternative is the dbykstore image https://cdn.shopify.com/s/files/1/0784/8384/9447/files/rockbros-bottle-cage-black-6161816.jpg?v=1787688133 (product with SKU 31210030001).",
+    "suggestedCorrections": {
+      "name": "ROCKBROS Aluminium Bottle Cage - Black",
+      "color": "Black"
+    },
+    "needed": "",
+    "sources": [
+      "https://rockbrosbike.de/products/rockbros-flaschenhalter-fahrradzubehor-fahrrad-leicht-getrankehalter-befestig.js",
+      "https://www.dbykstore.com/products/rockbros-bottle-cage-black-1",
+      "https://sportano.com/p/1019978/bottle-cage-rockbros-31210030001-water-bottle-holder-black"
+    ]
+  },
+  {
+    "masterId": "PB-126",
+    "resolved": false,
+    "identity": "Unknown Elite Fly bottle (EAN 8020775043646, code 016043126)",
+    "evidence": "EAN 8020775043646 was not found on go-upc, in all4cycling's barcode search, in dbykstore's catalogue (whose SKUs are EANs) or in web search. The number falls in Elite's 2023-season EAN block (e.g. 8020775043189 = Fly Team Alpecin-Deceuninck 2023 and 8020775043493 = a 2023 Tour de France bottle), so it is probably a 2023-era item. Code 016043126 matches no Elite code seen; Fly 550 team codes are 01604xxxx (e.g. 016041219) and Fly 750 codes are 01607xxx. Nothing ties it to 'MACX Champion Fuel'. The current image is an Amacx-branded bottle from Sigma Sports, which is not established as this item.",
+    "barcodeMatches": null,
+    "conflict": "The name 'Fly MACX Champion Fuel' could not be linked to the EAN or the code. The current image (Amacx Elite Fly 750 ml blue/white) is unverified and may be a different product or capacity.",
+    "imageUrl": null,
+    "imageSourcePage": "",
+    "imageNote": "",
+    "suggestedCorrections": {},
+    "needed": "Read the bottle's printed brand/graphics (Amacx? Champion Fuel?), the capacity moulded or printed on it (550 or 750 ml) and the full item code on the label. Photograph the bottle so it can be matched.",
+    "sources": [
+      "https://go-upc.com/search?q=8020775043646",
+      "https://www.tudetic.com/biketic/es/bidones/380355-elite-bidon-botellin-fly-team-alpecin-deceuninck-2023-fly-team-alpecin-deceuninck-2023-722723-8020775043189.html"
+    ]
+  },
+  {
+    "masterId": "PB-128",
+    "resolved": true,
+    "identity": "Elite Fly Team 550 ml - Alpecin-Deceuninck (Elite code 016041229, EAN 8020775044575; 2024 team livery, still sold in 2025)",
+    "evidence": "EAN 8020775044575 = 'Elite Fly Team Alpecin Deceuninck 550ml' on go-upc. all4cycling.com barcode search returns 'Borraccia Elite Fly Alpecin Deceuninck 2025' with SKU e16041229 and barcode 8020775044575 (handle '...-2024', image 'elite-alpecin-24'). SportOkay lists GTIN 8020775044575 with item number 016041229 (550 ml, white). The stock code '16041229' is this code without its leading zero.",
+    "barcodeMatches": true,
+    "conflict": "Retailers disagree on the edition year (all4cycling's handle and image filename say 2024, its title says 2025; SportOkay says 2025). Code 016041229 sits in Elite's 2024 code block (Cofidis 2024 = 016041219, Ineos 2024 = 016041201). The barcode and code fix the exact item either way.",
+    "imageUrl": "https://cdn.shopify.com/s/files/1/0532/7139/6534/files/elite-alpecin-24_hr.jpg?v=1710312401",
+    "imageSourcePage": "https://www.all4cycling.com/en/products/borraccia-elite-fly-alpecin-deceuninck-2024",
+    "imageNote": "This is the product image of the all4cycling listing whose variant barcode is 8020775044575. It was checked visually: white Fly 550 with a red cap, Alpecin/deceuninck logos and blue side graphics. An alternative is https://cdn.sportokay.com/5638316993/Images/N1-01.jpg (SportOkay listing for GTIN 8020775044575).",
+    "suggestedCorrections": {
+      "name": "Elite Fly Team 550 ml Water Bottle - Alpecin-Deceuninck"
+    },
+    "needed": "",
+    "sources": [
+      "https://go-upc.com/search?q=8020775044575",
+      "https://www.all4cycling.com/en/products/borraccia-elite-fly-alpecin-deceuninck-2024",
+      "https://www.sportokay.com/de_en/elite-fly-alpecin-deceuninck-550ml-trinkflasche-2025.html"
+    ]
+  },
+  {
+    "masterId": "PB-129",
+    "resolved": false,
+    "identity": "Elite Fly Tour de France Red Polka Dot 550 ml - older edition (probably 2023); not confirmed",
+    "evidence": "EAN 8020775043585 was not found on go-upc, all4cycling or dbykstore, or by web search. The current Red Polka Dot bottle (code 016041265, sold as 2024/'2025 collection') has EAN 8020775044735 (bike24 p2823655 and dbykstore.com), so the stocked EAN is a different, earlier item. 8020775043585 falls in Elite's 2023 EAN block (a 2023 Tour de France bottle is 8020775043493). Stock code '01604183' is not a valid 9-digit Elite code and may be a truncated 016041183.",
+    "barcodeMatches": false,
+    "conflict": "The stocked EAN 8020775043585 differs from the EAN of the Red Polka Dot edition in the current image (016041265 / 8020775044735). That image shows the 2024+ graphics and may not match the stocked bottle.",
+    "imageUrl": null,
+    "imageSourcePage": "",
+    "imageNote": "",
+    "suggestedCorrections": {},
+    "needed": "Check that the bottle is the Tour de France polka-dot design and note any year printed on it. Read the full item code on the label (9 digits, 0160411xx?) and confirm the capacity. Photograph the bottle, because the 2023 graphics may differ from the current image.",
+    "sources": [
+      "https://www.bike24.com/p2823655.html",
+      "https://www.dbykstore.com/products/elite-fly-tour-de-france-red-polka-dot-water-bottle-550-ml",
+      "https://checkout.topeak.com/products/fly-tour-de-france-red-polka-dot-550-ml-016041265"
+    ]
+  },
+  {
+    "masterId": "PB-130",
+    "resolved": false,
+    "identity": "Unknown Elite Fly item labelled Bahrain Victorious (EAN 8020775044490, code 016043236)",
+    "evidence": "EAN 8020775044490 was not found on go-upc, all4cycling, dbykstore or by web search. Known Bahrain Victorious Fly EANs are 8020775043110 (2023, blue), 8020775044346 (2024 550 ml; dbykstore and tudetic) and 8020775049112 (2026; bike24 and dbykstore). The Bahrain Victorious 2024 550 ml code is 016041194 (checkout.topeak.com). The stock code 016043236 and the EAN match none of these. The EAN is in Elite's 2024 block (044346-044780).",
+    "barcodeMatches": false,
+    "conflict": "Both the EAN and the item code differ from every known Bahrain Victorious Fly bottle. It may be a 750 ml or a non-team item, or the count may have mixed up labels.",
+    "imageUrl": null,
+    "imageSourcePage": "",
+    "imageNote": "",
+    "suggestedCorrections": {},
+    "needed": "Check the livery (Bahrain Victorious? which year/colour - red 2024, turquoise 2026, blue 2023), the capacity (550 or 750 ml) and the full EAN and item code on the label.",
+    "sources": [
+      "https://checkout.topeak.com/products/fly-bahrain-victorious-550-ml-016041194",
+      "https://www.tudetic.com/biketic/gb/bicycle-bit/490624-elite-semicarenado-rally-elite-fly-team-bahrein-victorius-2024-elite-fly-team-bahrein-victorius-2024-724635-8020775044346.html",
+      "https://www.bike24.com/p21027917.html",
+      "https://www.dbykstore.com/products/elite-fly-team-bahrain-victorious-water-bottle-550-ml"
+    ]
+  },
+  {
+    "masterId": "PB-133",
+    "resolved": false,
+    "identity": "Barcode says: CamelBak Podium Chill Outdoor 24 oz (710 ml) - Gray/Teal Stripe, MPN 1873307071",
+    "evidence": "UPC 886798039732 is listed on go-upc as 'CamelBak Podium Chill Outdoor 24oz, Grey/Teal Stripe'. CampSaver lists UPC 886798039732 with MPN 1873307071, 24 oz, Gray/Teal Stripe (discontinued). Holland Bike Shop ties the same EAN to a 710 ml grey/teal-stripe Podium Chill.",
+    "barcodeMatches": false,
+    "conflict": "The stock record says 'Podium Chill 21oz' (stockVariant/model 1874 = the 21 oz Chill family), but the UPC belongs to the 24 oz Podium Chill Outdoor, family 1873, in Gray/Teal Stripe.",
+    "imageUrl": "https://www.campsaver.com/i/978-550-ffffff-no-upscale/opplanet-camelbak-podium-chill-outdoor-bike-bottle-gray-teal-stripe-1873307071-main.jpg",
+    "imageSourcePage": "https://www.campsaver.com/camelbak-podium-chill-outdoor-bike-bottle.html",
+    "imageNote": "This is the CampSaver image for the variant with UPC 886798039732 / MPN 1873307071 (Gray/Teal Stripe). It is valid only if the bottle on the shelf is 24 oz/710 ml grey with teal stripes.",
+    "suggestedCorrections": {
+      "name": "CamelBak Podium Chill Outdoor 24oz Bike Bottle",
+      "color": "Gray/Teal Stripe"
+    },
+    "needed": "Check the capacity printed on the bottle (21 oz/620 ml vs 24 oz/710 ml), the colourway (grey with teal stripe?) and that the UPC on the label is 886798039732. Note PB-134 (Teal) and PB-135 (Grey) may be the same item.",
+    "sources": [
+      "https://go-upc.com/search?q=886798039732",
+      "https://www.campsaver.com/camelbak-podium-chill-outdoor-bike-bottle.html",
+      "https://hollandbikeshop.com/en-gb/bicycle-bags/camelbak/camelbak-water-bottle/camelbak-podium-chill-out-3-water-bottle-gray-tealstripe-7-858578"
+    ]
+  },
+  {
+    "masterId": "PB-134",
+    "resolved": false,
+    "identity": "CamelBak Podium Chill (capacity/colourway unconfirmed) - 'Teal'",
+    "evidence": "There is no barcode, and the code 10350037-D-Teal is not a CamelBak MPN (CamelBak MPNs look like 1874xxx062 / 1873xxx071). It looks like an internal or distributor code, and no online match was found. The only CamelBak UPC on a sibling record (PB-133) resolves to Podium Chill Outdoor 24 oz Gray/Teal Stripe.",
+    "barcodeMatches": null,
+    "conflict": "Not enough identifiers. 'Teal' could be Mercury Teal, Teal Dot or Gray/Teal Stripe, among others.",
+    "imageUrl": null,
+    "imageSourcePage": "",
+    "imageNote": "",
+    "suggestedCorrections": {},
+    "needed": "Read the UPC (886798...) and the capacity (21 oz/620 ml or 24 oz/710 ml) from the bottle's label or base, and the exact colour name if printed. Compare against PB-133 (Gray/Teal Stripe 24 oz).",
+    "sources": [
+      "https://www.campsaver.com/camelbak-podium-chill-outdoor-bike-bottle.html"
+    ]
+  },
+  {
+    "masterId": "PB-135",
+    "resolved": false,
+    "identity": "CamelBak Podium Chill (capacity/colourway unconfirmed) - 'Grey'",
+    "evidence": "There is no barcode, and code 10350037-D-Grey is not a CamelBak MPN. No online match was found.",
+    "barcodeMatches": null,
+    "conflict": "Not enough identifiers to pick a grey colourway or a capacity.",
+    "imageUrl": null,
+    "imageSourcePage": "",
+    "imageNote": "",
+    "suggestedCorrections": {},
+    "needed": "Read the UPC and capacity from the label/base and note the exact colour name. It may be the same Gray/Teal Stripe 24 oz item as PB-133 (UPC 886798039732).",
+    "sources": []
+  },
+  {
+    "masterId": "PB-136",
+    "resolved": false,
+    "identity": "Barcode says: CamelBak Podium 24 oz (710 ml) - Mercury Deep Sea (CamelBak item 1875410071)",
+    "evidence": "UPC 886798064376 is listed on go-upc as 'CamelBak Podium Bike Bottle 710ml, Mercury Deep Sea'. Cambria Bike's Shopify variant JSON gives barcode 886798064376 for 'Camelbak Podium Water Bottle - 24oz - Mercury Deep Sea'. Bike24 lists GTIN 886798064376 as the 710 ml Mercury Deep Sea, item 1875410071 (search snippet).",
+    "barcodeMatches": false,
+    "conflict": "The colour matches (Mercury Deep Sea) but the size does not. The stock name says 'Podium 21oz', while the UPC is the 24 oz/710 ml Podium. The current image (Cambria 38117_F49_1 = their 21 oz listing) therefore probably shows the wrong size.",
+    "imageUrl": "https://cdn.shopify.com/s/files/1/0032/9023/4992/files/38116_F49_1.webp?v=1771929552",
+    "imageSourcePage": "https://cambriabike.com/products/camelbak-podium-water-bottle-24oz-mercury-deep-sea",
+    "imageNote": "This is the featured_image of the Cambria variant whose barcode is 886798064376 (24 oz Mercury Deep Sea). Use it if the bottle is confirmed as 24 oz/710 ml.",
+    "suggestedCorrections": {
+      "name": "CamelBak Podium 24oz Bike Bottle"
+    },
+    "needed": "Confirm the capacity printed on the bottle (710 ml / 24 oz expected from the UPC) and that the UPC is 886798064376.",
+    "sources": [
+      "https://go-upc.com/search?q=886798064376",
+      "https://cambriabike.com/products/camelbak-podium-water-bottle-24oz-mercury-deep-sea",
+      "https://www.bike24.com/p2958165.html"
+    ]
+  },
+  {
+    "masterId": "PB-137",
+    "resolved": false,
+    "identity": "Unknown Trek bottle (UPC 601842981993, part 5319134, 'Stars')",
+    "evidence": "UPC 601842981993 and part 5319134 were not found online (web search, go-upc, bikemart.com barcode search, Wheel & Sprocket outlet). The neighbouring Trek part 5319135 / UPC 601842982013 is the Lidl-Trek Team 550ml Water Bottle (Light Blue/Light Yellow; trekbikes.com p/46120, bikemart.com). So 5319134 is probably a sibling 550 ml team/Fly-type bottle from the same Trek range, but its design is unconfirmed.",
+    "barcodeMatches": null,
+    "conflict": "",
+    "imageUrl": null,
+    "imageSourcePage": "",
+    "imageNote": "",
+    "suggestedCorrections": {},
+    "needed": "Read the product name and size printed on the bottle or label (e.g. 'Lidl-Trek Team 550ml', 'Trek Fly'), describe or photograph the star design, and confirm the part number 5319134.",
+    "sources": [
+      "https://www.trekbikes.com/us/en_US/equipment/bike-accessories/bike-water-bottles-cages/bike-water-bottles/lidl-trek-team-550ml-water-bottle/p/46120/",
+      "https://www.bikemart.com/products/lidl-trek-team-elite-550ml-x1-bottle"
+    ]
+  },
+  {
+    "masterId": "PB-138",
+    "resolved": false,
+    "identity": "Unknown Trek bottle (UPC 601842982006), recorded as 'Voda Ice Team Water Bottle - Stars & Stripes'",
+    "evidence": "UPC 601842982006 was not found online (bikemart barcode search, go-upc, web search). It sits directly before 601842982013 = Lidl-Trek Team 550ml Water Bottle (part 5319135), and PB-137's UPC 601842981993 is just below it, which suggests a run of 550 ml team bottles rather than the insulated Voda Ice 828 ml.",
+    "barcodeMatches": false,
+    "conflict": "The record name says Voda Ice (828 ml insulated), but the UPC sits in the Lidl-Trek Team 550 ml UPC sequence. The current image (Voda Ice 28oz, '45034-A') is not tied to this UPC.",
+    "imageUrl": null,
+    "imageSourcePage": "",
+    "imageNote": "",
+    "suggestedCorrections": {},
+    "needed": "Check whether the bottle is insulated (double-wall Voda Ice 828 ml) or a thin 550 ml squeeze bottle. Read the product name, size and part number on the label and photograph the stars-and-stripes graphic.",
+    "sources": [
+      "https://www.bikemart.com/products/lidl-trek-team-elite-550ml-x1-bottle",
+      "https://www.trekbikes.com/us/en_US/equipment/bike-accessories/bike-water-bottles-cages/bike-water-bottles/lidl-trek-team-550ml-water-bottle/p/46120/"
+    ]
+  },
+  {
+    "masterId": "PB-140",
+    "resolved": true,
+    "identity": "Elite Fly Giro d'Italia 550 ml - Iconic Rosa (pink) (Elite code 016041258, EAN 8020775044698; 2024-range code)",
+    "evidence": "EAN 8020775044698 = 'Elite Fly Giro D'Italia Iconic Rosa 550 ml' on go-upc. dbykstore.com (Indian Elite dealer; SKU = EAN) lists 'Elite Fly Team Giro D'Italia Iconic Rosa Water Bottle | 550 ml' with SKU 8020775044698. Code 016041258 falls in Elite's 2024 code block (2024 Tour de France editions are 016041264/265), consistent with the earlier Sportano '2024 pink' finding.",
+    "barcodeMatches": true,
+    "conflict": "",
+    "imageUrl": "https://cdn.shopify.com/s/files/1/0784/8384/9447/files/elite-fly-team-giro-dltalia-iconic-rosa-water-bottle-550-ml-3127545.jpg?v=1778490375",
+    "imageSourcePage": "https://www.dbykstore.com/products/elite-fly-team-giro-dltalia-iconic-rosa-water-bottle-550-ml",
+    "imageNote": "This is the product image of the dbykstore listing whose SKU/barcode is 8020775044698. It was checked visually: an all-pink Fly with the Giro d'Italia logo (Iconic Rosa). It replaces the current Elite-site image 016041854, which is the 2026 edition. Alternative: go-upc image https://go-upc.s3.amazonaws.com/images/347451235.jpeg.",
+    "suggestedCorrections": {
+      "name": "Elite Fly Giro d'Italia Iconic Rosa 550 ml Water Bottle"
+    },
+    "needed": "",
+    "sources": [
+      "https://go-upc.com/search?q=8020775044698",
+      "https://www.dbykstore.com/products/elite-fly-team-giro-dltalia-iconic-rosa-water-bottle-550-ml",
+      "https://sportano.com/p/407090/elite-fly-giro-d-italia-2024-bicycle-bottle-550-ml-pink"
+    ]
+  },
+  {
+    "masterId": "PB-142",
+    "resolved": false,
+    "identity": "CONFLICT: the barcode is Elite Fly Team 2026 550 ml - Team Jayco AlUla; the name says Tudor Pro Cycling",
+    "evidence": "EAN 8020775049358 = 'Elite Fly Teams - Drikkedunk 550ml - Team Jayco Alula' (2026) on go-upc. The Tudor 2026 Fly 550 ml has EAN 8020775049396 (dbykstore.com SKU) and code 016041841 (all4cycling). Jayco AlUla 2026 is code 016041827 (all4cycling). The stock code 016041851 matches neither (Elite's 2026 catalogue lists 016041849 NSN and 016041850 Canyon SRAM, but no 016041851).",
+    "barcodeMatches": false,
+    "conflict": "Name (Tudor), barcode (Jayco AlUla 2026) and item code (016041851, unlisted) all disagree.",
+    "imageUrl": null,
+    "imageSourcePage": "",
+    "imageNote": "",
+    "suggestedCorrections": {},
+    "needed": "Look at the bottle's livery (Tudor = white with a Tudor shield; Jayco AlUla = grey/blue) and read the EAN and item code on its label. If it is Tudor 2026, use EAN 8020775049396 and image https://cdn.shopify.com/s/files/1/0784/8384/9447/files/elite-fly-tudor-2026-water-bottle-550-ml-5889141.jpg. If it is Jayco 2026, use EAN 8020775049358.",
+    "sources": [
+      "https://go-upc.com/search?q=8020775049358",
+      "https://www.dbykstore.com/products/elite-fly-tudor-2026-water-bottle-550-ml",
+      "https://www.all4cycling.com/collections/elite"
+    ]
+  },
+  {
+    "masterId": "PB-143",
+    "resolved": false,
+    "identity": "Elite Fly Team 550 ml - UAE Team ADQ, probably the 2025 edition (unconfirmed)",
+    "evidence": "EAN 8020775047194 and code 016041695 were not found online (go-upc, all4cycling, dbykstore, web search). The UAE Team ADQ 2026 bottle has EAN 8020775049600 (dbykstore) and code 016041817 (all4cycling), so this stock is not the 2026 edition. EAN 0471xx sits in Elite's 2025 block (e.g. Jayco AlUla 2025 = 8020775047064, Ineos white 2025 = 8020775047071, Intermarche 2025 = 8020775047385).",
+    "barcodeMatches": null,
+    "conflict": "The edition (2025 vs other) is inferred from EAN ranges only. No image of the 2025 UAE ADQ bottle tied to this EAN was found.",
+    "imageUrl": null,
+    "imageSourcePage": "",
+    "imageNote": "",
+    "suggestedCorrections": {},
+    "needed": "Confirm the livery is UAE Team ADQ (the women's team) and note the year/design. Confirm the 550 ml capacity and EAN 8020775047194 on the label. Photograph the bottle for the listing.",
+    "sources": [
+      "https://www.dbykstore.com/products/elite-fly-uae-adq-2026-water-bottle-550-ml",
+      "https://www.all4cycling.com/en/products/borraccia-elite-fly-uae-team-adq-2026"
+    ]
+  },
+  {
+    "masterId": "PB-144",
+    "resolved": false,
+    "identity": "Elite Fly Team 550 ml - (dsm-firmenich / Picnic) PostNL, probably the 2025 range (unconfirmed)",
+    "evidence": "EAN 8020775047323 and code 016041492 were not found online. Code 016041492 sits in Elite's 2025 team-code block (Groupama 016041449, UAE 016041452, Cofidis 016041477, Ineos 016041481, Canyon 016041494, Picnic PostNL 016041497, Intermarche 016041498), and the EAN is in the 2025 EAN block. The current image is Topeak's 'FLY TEAM PICNIC POSTNL 550 ml (016041497)', which has a different code.",
+    "barcodeMatches": null,
+    "conflict": "The stock code 016041492 is not the Picnic PostNL code 016041497 shown in the current image, so the image may show a different team. In 2025 the team was renamed from 'Team dsm-firmenich PostNL' to 'Team Picnic PostNL'.",
+    "imageUrl": null,
+    "imageSourcePage": "",
+    "imageNote": "",
+    "suggestedCorrections": {},
+    "needed": "Check the livery and team name printed on the bottle (dsm-firmenich PostNL vs Picnic PostNL vs another team), the capacity, and the EAN and code on the label. Fix the category to Water Bottles.",
+    "sources": [
+      "https://checkout.topeak.com/products/fly-team-picnic-postnl-550-ml-16041497",
+      "https://www.all4cycling.com/collections/elite"
+    ]
+  },
+  {
+    "masterId": "PB-145",
+    "resolved": false,
+    "identity": "Elite Fly La Vuelta 550 ml - Black (edition unconfirmed; EAN 8020775047132, code 016041803)",
+    "evidence": "EAN 8020775047132 and code 016041803 were not found online. Known Vuelta Fly EANs differ: Vuelta 2024 Iconic Red = 8020775044780 (dbykstore, tudetic); Vuelta 25 Black Map = 8020775047422 (dbykstore); Vuelta 2026 Iconic = 8020775049525 (Holland Bike Shop). The 2026 Vuelta codes are 016041861 (Iconic) and 016041862 (Map).",
+    "barcodeMatches": false,
+    "conflict": "The EAN does not match any known Vuelta black bottle, including Vuelta 25 Black Map 8020775047422. The EAN is in the 2025 block, so this may be another 2025 item, or the count mixed up a label.",
+    "imageUrl": null,
+    "imageSourcePage": "",
+    "imageNote": "",
+    "suggestedCorrections": {},
+    "needed": "Confirm the bottle is the black La Vuelta design (map graphic?) and note any year printed. Read the EAN and code on the label again. If it matches the Vuelta 2025 Black Map, the dbykstore image (EAN 8020775047422) could be used only after the EAN is reconciled.",
+    "sources": [
+      "https://www.dbykstore.com/products/elite-fly-vuelta-25-black-map-water-bottle-550-ml",
+      "https://www.dbykstore.com/products/elite-fly-la-vuelta-iconic-red-water-bottle-550-ml",
+      "https://hollandbikeshop.com/en-gb/water-bottles-accessories/water-bottles/elite-fly-team-2026-vuelta-iconisch-water-bottle-550ml-926258/"
+    ]
+  }
+]

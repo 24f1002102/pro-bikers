@@ -95,12 +95,22 @@ const Shop = () => {
   const brandParam = searchParams.get("brand");
 
   const [searchQuery, setSearchQuery] = useState("");
+  // Draft filter state (configured in sidebar)
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedBrand, setSelectedBrand] = useState<string[]>([]);
   const [selectedWheelSizes, setSelectedWheelSizes] = useState<string[]>([]);
   const [priceRange, setPriceRange] = useState<[number, number]>([0, 450000]);
   const [selectedColors, setSelectedColors] = useState<string[]>([]);
   const [selectedFrameMaterials, setSelectedFrameMaterials] = useState<string[]>([]);
+
+  // Applied filter state (applied on user action via Apply Filters)
+  const [appliedCategory, setAppliedCategory] = useState("all");
+  const [appliedBrand, setAppliedBrand] = useState<string[]>([]);
+  const [appliedWheelSizes, setAppliedWheelSizes] = useState<string[]>([]);
+  const [appliedPriceRange, setAppliedPriceRange] = useState<[number, number]>([0, 450000]);
+  const [appliedColors, setAppliedColors] = useState<string[]>([]);
+  const [appliedFrameMaterials, setAppliedFrameMaterials] = useState<string[]>([]);
+
   const [sortBy, setSortBy] = useState("featured");
   const [showFilters, setShowFilters] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -143,6 +153,7 @@ const Shop = () => {
     if (isMainHeaderClick) {
       setSearchQuery("");
       setPriceRange([0, 450000]);
+      setAppliedPriceRange([0, 450000]);
       setSortBy("featured");
     }
 
@@ -152,18 +163,23 @@ const Shop = () => {
 
     if (category) {
       setSelectedCategory(category);
+      setAppliedCategory(category);
     } else {
       if (catParam) {
         setSelectedCategory(catParam);
+        setAppliedCategory(catParam);
       } else {
         setSelectedCategory("all");
+        setAppliedCategory("all");
       }
     }
 
     if (brandParam) {
       setSelectedBrand([brandParam]);
+      setAppliedBrand([brandParam]);
     } else {
       setSelectedBrand([]);
+      setAppliedBrand([]);
     }
     setCurrentPage(1);
   }, [category, searchParams, brandParam, isSale]);
@@ -175,9 +191,9 @@ const Shop = () => {
   }, []);
 
   const matchesSidebarCategory = (item: any) => {
-    if (selectedCategory === "all") return true;
+    if (appliedCategory === "all") return true;
 
-    if (selectedCategory === "triathlon") {
+    if (appliedCategory === "triathlon") {
       const name = (item.name || "").toLowerCase();
       const tag = (item.tag || "").toLowerCase();
       const desc = (item.description || "").toLowerCase();
@@ -185,7 +201,7 @@ const Shop = () => {
       const pCat = (item.category || "").toLowerCase();
       return pCat === "triathlon" || tag.includes("triathlon") || name.includes("triathlon") || name.includes("plasma") || name.includes("tt") || name.includes("time trial") || bikeType.includes("triathlon") || bikeType.includes("time trial") || desc.includes("triathlon") || desc.includes("time trial");
     }
-    if (selectedCategory === "track") {
+    if (appliedCategory === "track") {
       const name = (item.name || "").toLowerCase();
       const desc = (item.description || "").toLowerCase();
       const tag = (item.tag || "").toLowerCase();
@@ -193,53 +209,53 @@ const Shop = () => {
       const pCat = (item.category || "").toLowerCase();
       return pCat === "track" || tag.includes("track") || tag.includes("velodrome") || name.includes("track") || name.includes("pista") || bikeType.includes("track") || desc.includes("track") || desc.includes("velodrome") || desc.includes("fixed gear");
     }
-    if (selectedCategory === "ebikes" || selectedCategory === "electric") {
+    if (appliedCategory === "ebikes" || appliedCategory === "electric") {
       const name = (item.name || "").toLowerCase();
       const desc = (item.description || "").toLowerCase();
       const bikeType = (item.bikeType || "").toLowerCase();
       const pCat = (item.category || "").toLowerCase();
       return pCat === "ebikes" || pCat === "electric" || name.includes("electric") || name.includes("e-bike") || desc.includes("electric") || desc.includes("e-bike") || bikeType.includes("electric") || bikeType.includes("e-bike");
     }
-    if (selectedCategory === "framesets") {
+    if (appliedCategory === "framesets") {
       const name = (item.name || "").toLowerCase();
       const desc = (item.description || "").toLowerCase();
       const tag = (item.tag || "").toLowerCase();
       const pCat = (item.category || "").toLowerCase();
       return pCat === "framesets" || pCat === "frameset" || tag.includes("frame") || name.includes("frame") || desc.includes("frameset") || desc.includes("frame set");
     }
-    if (selectedCategory === "folding") {
+    if (appliedCategory === "folding") {
       const name = item.name.toLowerCase();
       return name.includes("folding") || name.includes("fold");
     }
-    if (selectedCategory === "bmx") {
+    if (appliedCategory === "bmx") {
       return item.name.toLowerCase().includes("bmx");
     }
-    if (selectedCategory === "single-speed") {
+    if (appliedCategory === "single-speed") {
       const name = item.name.toLowerCase();
       const gears = (item.gears || "").toLowerCase();
       return gears.includes("1 speed") || gears.includes("single speed") || name.includes("single speed") || name.includes("fixed gear");
     }
-    if (selectedCategory === "junior") {
+    if (appliedCategory === "junior") {
       const name = item.name.toLowerCase();
       return item.category === "kids" || item.size === "24" || name.includes("junior");
     }
-    if (selectedCategory === "womens") {
+    if (appliedCategory === "womens") {
       const name = item.name.toLowerCase();
       return name.includes("women") || name.includes("womens") || name.includes("liv") || name.includes("female");
     }
     
     const pCat = item.category ? item.category.toLowerCase() : "";
-    return pCat === selectedCategory ||
-      (selectedCategory === "road" && (pCat === "road" || pCat === "race-road" || pCat === "endurance-road" || pCat === "race road" || pCat === "endurance road")) ||
-      (selectedCategory === "city-fitness" && (pCat === "hybrid" || pCat === "city & fitness" || pCat === "city fitness" || pCat === "city-fitness")) ||
-      (selectedCategory === "hybrid" && (pCat === "hybrid" || pCat === "city-fitness")) ||
-      (selectedCategory === "race-road" && (pCat === "road" || pCat === "race-road" || pCat === "race road")) ||
-      (selectedCategory === "endurance-road" && (pCat === "road" || pCat === "endurance-road" || pCat === "endurance road")) ||
-      (selectedCategory === "gravel" && (pCat === "gravel" || pCat === "road")) ||
-      (selectedCategory === "mtb" && (pCat === "mtb" || pCat === "mountain")) ||
-      (selectedCategory === "kids" && (item.size === "20" || item.size === "24" || item.name.toLowerCase().includes("kids") || item.name.toLowerCase().includes("junior") || pCat === "kids")) ||
-      (selectedCategory === "pre-owned" && (item.tag === "Pre-Owned" || item.name.toLowerCase().includes("used") || item.name.toLowerCase().includes("pre-owned") || (item.description && item.description.toLowerCase().includes("used")) || pCat === "pre-owned")) ||
-      (selectedCategory === "restoration" && (item.tag === "Restoration" || pCat === "restoration"));
+    return pCat === appliedCategory ||
+      (appliedCategory === "road" && (pCat === "road" || pCat === "race-road" || pCat === "endurance-road" || pCat === "race road" || pCat === "endurance road")) ||
+      (appliedCategory === "city-fitness" && (pCat === "hybrid" || pCat === "city & fitness" || pCat === "city fitness" || pCat === "city-fitness")) ||
+      (appliedCategory === "hybrid" && (pCat === "hybrid" || pCat === "city-fitness")) ||
+      (appliedCategory === "race-road" && (pCat === "road" || pCat === "race-road" || pCat === "race road")) ||
+      (appliedCategory === "endurance-road" && (pCat === "road" || pCat === "endurance-road" || pCat === "endurance road")) ||
+      (appliedCategory === "gravel" && (pCat === "gravel" || pCat === "road")) ||
+      (appliedCategory === "mtb" && (pCat === "mtb" || pCat === "mountain")) ||
+      (appliedCategory === "kids" && (item.size === "20" || item.size === "24" || item.name.toLowerCase().includes("kids") || item.name.toLowerCase().includes("junior") || pCat === "kids")) ||
+      (appliedCategory === "pre-owned" && (item.tag === "Pre-Owned" || item.name.toLowerCase().includes("used") || item.name.toLowerCase().includes("pre-owned") || (item.description && item.description.toLowerCase().includes("used")) || pCat === "pre-owned")) ||
+      (appliedCategory === "restoration" && (item.tag === "Restoration" || pCat === "restoration"));
   };
 
   const combinedItems = useMemo(() => {
@@ -272,23 +288,23 @@ const Shop = () => {
       const matchesCategory = matchesSidebarCategory(item);
 
       // 3. Brand
-      const matchesBrand = selectedBrand.length === 0 || selectedBrand.includes(getProductBrand(item));
+      const matchesBrand = appliedBrand.length === 0 || appliedBrand.includes(getProductBrand(item));
 
       // 4. Price Slider
-      const matchesPrice = item.price >= priceRange[0] && item.price <= priceRange[1];
+      const matchesPrice = item.price >= appliedPriceRange[0] && item.price <= appliedPriceRange[1];
 
       // 5. Wheel Size
-      const matchesWheelSize = selectedWheelSizes.length === 0 || (() => {
+      const matchesWheelSize = appliedWheelSizes.length === 0 || (() => {
         const cleanSize = (s: string) => s.replace(/"/g, "").trim();
         const cleanedItemSize = cleanSize(item.wheelSize || "");
-        return selectedWheelSizes.some(selected => cleanSize(selected) === cleanedItemSize);
+        return appliedWheelSizes.some(selected => cleanSize(selected) === cleanedItemSize);
       })();
 
       // 6. Color
-      const matchesColor = selectedColors.length === 0 || (() => {
+      const matchesColor = appliedColors.length === 0 || (() => {
         const itemColor = (item.color || "").toLowerCase();
         const itemName = (item.name || "").toLowerCase();
-        return selectedColors.some(color => {
+        return appliedColors.some(color => {
           const c = color.toLowerCase();
           if (c === "grey" || c === "gray") {
             return itemColor.includes("grey") || itemColor.includes("gray") || itemName.includes("grey") || itemName.includes("gray");
@@ -298,9 +314,9 @@ const Shop = () => {
       })();
 
       // 7. Frame Material
-      const matchesFrameMaterial = selectedFrameMaterials.length === 0 || (() => {
+      const matchesFrameMaterial = appliedFrameMaterials.length === 0 || (() => {
         const itemMat = (item.frameMaterial || "").toLowerCase();
-        return selectedFrameMaterials.some(mat => itemMat.includes(mat.toLowerCase()));
+        return appliedFrameMaterials.some(mat => itemMat.includes(mat.toLowerCase()));
       })();
 
       // 8. Sale tag
@@ -340,12 +356,12 @@ const Shop = () => {
     return filtered.map(f => f.item);
   }, [
     searchQuery,
-    selectedCategory,
-    selectedBrand,
-    priceRange,
-    selectedWheelSizes,
-    selectedColors,
-    selectedFrameMaterials,
+    appliedCategory,
+    appliedBrand,
+    appliedPriceRange,
+    appliedWheelSizes,
+    appliedColors,
+    appliedFrameMaterials,
     sortBy,
     isSale,
     dbProducts
@@ -355,7 +371,6 @@ const Shop = () => {
     setSelectedBrand(prev => 
       prev.includes(brand) ? prev.filter(b => b !== brand) : [...prev, brand]
     );
-    setCurrentPage(1);
   };
 
   const toggleSection = (section: string) => {
@@ -366,21 +381,18 @@ const Shop = () => {
     setSelectedWheelSizes((prev) =>
       prev.includes(size) ? prev.filter((s) => s !== size) : [...prev, size]
     );
-    setCurrentPage(1);
   };
 
   const toggleColor = (color: string) => {
     setSelectedColors((prev) =>
       prev.includes(color) ? prev.filter((c) => c !== color) : [...prev, color]
     );
-    setCurrentPage(1);
   };
 
   const toggleFrameMaterial = (mat: string) => {
     setSelectedFrameMaterials((prev) =>
       prev.includes(mat) ? prev.filter((m) => m !== mat) : [...prev, mat]
     );
-    setCurrentPage(1);
   };
 
   const isSidebarCategoryActive = (key: string) => {
@@ -406,19 +418,42 @@ const Shop = () => {
       else if (key === "hybrid") setSelectedCategory("hybrid");
       else setSelectedCategory(key);
     }
-    setCurrentPage(1);
   };
 
-  const clearFilters = () => {
+  const handleApplyFilters = () => {
+    setAppliedCategory(selectedCategory);
+    setAppliedBrand(selectedBrand);
+    setAppliedWheelSizes(selectedWheelSizes);
+    setAppliedPriceRange(priceRange);
+    setAppliedColors(selectedColors);
+    setAppliedFrameMaterials(selectedFrameMaterials);
+    setCurrentPage(1);
+    setShowFilters(false);
+  };
+
+  const handleResetFilters = () => {
     setSelectedCategory("all");
     setSelectedBrand([]);
     setSelectedWheelSizes([]);
     setPriceRange([0, 450000]);
     setSelectedColors([]);
     setSelectedFrameMaterials([]);
+
+    setAppliedCategory("all");
+    setAppliedBrand([]);
+    setAppliedWheelSizes([]);
+    setAppliedPriceRange([0, 450000]);
+    setAppliedColors([]);
+    setAppliedFrameMaterials([]);
+
     setSearchQuery("");
     setSearchParams({});
     setCurrentPage(1);
+    setShowFilters(false);
+  };
+
+  const clearFilters = () => {
+    handleResetFilters();
   };
 
   const clearSearch = () => {
@@ -454,6 +489,22 @@ const Shop = () => {
   const renderSidebarFilters = () => {
     return (
       <div className="space-y-6">
+        {/* Filter Title & Quick Reset */}
+        <div className="flex items-center justify-between pb-4 border-b border-gray-100">
+          <div className="flex items-center gap-2">
+            <Filter className="w-4 h-4 text-[#111111]" />
+            <span className="font-heading font-black text-xs uppercase tracking-widest text-[#111111]">
+              Filters
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={clearFilters}
+            className="text-[11px] font-heading font-bold text-gray-400 hover:text-red-500 uppercase tracking-wider transition-colors cursor-pointer"
+          >
+            Reset All
+          </button>
+        </div>
         {/* Category */}
         <div className="border-b border-gray-100 pb-5">
           <button 
@@ -645,6 +696,25 @@ const Shop = () => {
             </div>
           )}
         </div>
+
+        {/* Apply & Reset Action Buttons */}
+        <div className="pt-4 border-t border-gray-100 space-y-2.5">
+          <Button
+            type="button"
+            onClick={handleApplyFilters}
+            className="w-full bg-[#111111] hover:bg-primary text-white font-heading font-extrabold text-xs uppercase tracking-wider py-3.5 rounded-xl shadow-md transition-all cursor-pointer"
+          >
+            Apply Filters
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={clearFilters}
+            className="w-full border-gray-200 text-gray-700 hover:text-black hover:bg-gray-50 font-heading font-bold text-xs uppercase tracking-wider py-3 rounded-xl transition-all cursor-pointer"
+          >
+            Reset Filters
+          </Button>
+        </div>
       </div>
     );
   };
@@ -659,12 +729,13 @@ const Shop = () => {
           <div className="flex flex-col">
             <div className="flex items-center gap-4 overflow-x-auto no-scrollbar pb-3">
               {topCategories.map((cat) => {
-                const isActive = selectedCategory === cat.key;
+                const isActive = appliedCategory === cat.key;
                 return (
                   <button
                     key={cat.key}
                     onClick={() => {
                       setSelectedCategory(cat.key);
+                      setAppliedCategory(cat.key);
                       setCurrentPage(1);
                     }}
                     className={`flex-shrink-0 px-6 py-2.5 rounded-full font-heading font-extrabold text-[12px] uppercase tracking-wider transition-all duration-300 ${
@@ -692,11 +763,11 @@ const Shop = () => {
             <Link to="/" className="hover:text-primary transition-colors">Home</Link>
             <span className="opacity-60 text-[9px]">&gt;</span>
             <Link to="/shop" className="hover:text-primary transition-colors">Bikes</Link>
-            {selectedCategory !== "all" && (
+            {appliedCategory !== "all" && (
               <>
                 <span className="opacity-60 text-[9px]">&gt;</span>
                 <span className="text-[#111111] font-black">
-                  {getCategoryLabel(selectedCategory)}
+                  {getCategoryLabel(appliedCategory)}
                 </span>
               </>
             )}
@@ -936,9 +1007,19 @@ const Shop = () => {
                   </a>
                 </div>
               </div>
-              <div className="p-6 border-t border-[#E5E5E5] bg-[#F9FBFF]">
-                <Button onClick={() => setShowFilters(false)} className="w-full bg-[#111111] hover:bg-[#111111] text-white rounded-xl h-14 font-heading font-bold uppercase tracking-widest shadow-xl">
-                  Show {combinedItems.length} Results
+              <div className="p-4 border-t border-[#E5E5E5] bg-[#F9FBFF] space-y-2">
+                <Button 
+                  onClick={handleApplyFilters} 
+                  className="w-full bg-[#111111] hover:bg-primary text-white font-heading font-extrabold text-xs uppercase tracking-wider h-12 rounded-xl shadow-md cursor-pointer"
+                >
+                  Apply Filters
+                </Button>
+                <Button 
+                  variant="outline"
+                  onClick={clearFilters} 
+                  className="w-full border-gray-300 text-gray-700 hover:text-black font-heading font-bold text-xs uppercase tracking-wider h-10 rounded-xl cursor-pointer"
+                >
+                  Reset Filters
                 </Button>
               </div>
             </motion.div>
