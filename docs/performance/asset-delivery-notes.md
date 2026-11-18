@@ -143,10 +143,10 @@ this is reported, not fixed.
 
 ## 5. Recommendations that need forbidden/shared files or owner approval
 
-1. **Route-level code splitting (`src/App.tsx`, shared).** All pages, including the admin dashboard, are in one
+1. **Done in section 6.** **Route-level code splitting (`src/App.tsx`, shared).** All pages, including the admin dashboard, are in one
    1.44 MB JS chunk (420 kB gzip). `React.lazy` + `Suspense` per route, at least for `/admin*`, `/about`, `/community`,
    would cut the home page's JS substantially. Biggest remaining win.
-2. **Vendor chunking (`vite.config.ts`, shared).** `build.rollupOptions.output.manualChunks` for `react`, `gsap`,
+2. **Done in section 6.** **Vendor chunking (`vite.config.ts`, shared).** `build.rollupOptions.output.manualChunks` for `react`, `gsap`,
    `framer-motion`, `@supabase/supabase-js`, Radix, so they cache across deploys.
 3. **Preload the LCP image (`index.html` or a Vite plugin, shared).** `<link rel="preload" as="image" fetchpriority="high">`
    for the hashed hero URL would start the download before React mounts. Needs a build-time hook because the file name is hashed.
@@ -171,3 +171,47 @@ this is reported, not fixed.
    housekeeping for the orchestrator to schedule.
 10. **Modern formats.** WebP/AVIF would save a further 25–50% on the photos. ffmpeg here can write WebP, but Safari
     < 14 support and a format policy are owner decisions; JPEG was kept for zero-risk compatibility.
+
+## 6. Route splitting and vendor chunks (branch `parallel/P08-route-splitting`, owner-cleared 2026-11-18)
+
+### Changes
+- `src/App.tsx`: every page except the home page (`Index`) is loaded with `lazyWithRetry` (React.lazy). The home
+  page stays in the main bundle so the first visit needs no extra round trip. The route list itself is unchanged.
+  Routes render inside `<RouteErrorBoundary resetKey={pathname}><Suspense fallback={<RouteFallback />}>`.
+- `src/lib/lazyWithRetry.ts`: after a deploy, a tab that is already open asks for chunk files that no longer exist.
+  On that specific error the page reloads **once** (a `sessionStorage` flag prevents loops) to pick up the new build.
+  Any other error, or a second failure, goes to the error boundary.
+- `src/components/RouteFallback.tsx`: a full-height loading indicator that fades in after 300 ms, so fast loads don't
+  flash it, and only spins when motion is allowed. Also an error screen with a "Reload page" button, which clears
+  when the visitor navigates elsewhere.
+- `vite.config.ts`: `manualChunks` gives React/router, Supabase, Framer Motion, GSAP, Radix (and Recharts if it is
+  ever used) their own chunks, so app-only deploys don't invalidate them in returning visitors' caches.
+
+### Before / after (production build, base `1af3d35`)
+| | Before | After |
+|---|---|---|
+| JS the home page downloads | 1,512.65 kB (437.80 kB gzip), 1 file | ≈1,002 kB (≈312 kB gzip): `index` 296 kB + 5 vendor chunks |
+| Largest chunk | 1,512.65 kB | 296.17 kB (84.76 kB gzip) |
+| Admin dashboard code | in every visitor's bundle | own 154 kB chunk, only on `/admin/dashboard` |
+| "Chunk larger than 500 kB" warning | yes | none |
+
+The vendor chunks the home page loads (`vendor-react`, `-radix`, `-supabase`, `-motion`, `-gsap`) are all used on the
+home page today. Making GSAP/Framer Motion lazy within the home page would be a separate, riskier change.
+
+### Evidence
+- `npm test`: 21 files, 386 tests pass, 7 of them new (`src/test/lazyWithRetry.test.tsx`).
+- `npx tsc -p tsconfig.app.json --noEmit`: clean.
+- `npm run lint`: 39 errors / 7 warnings, the same as base `1af3d35`. `npx eslint` on the changed files: 0 problems.
+- `npm run build`: passes, no chunk-size warning.
+- `tests/e2e/route-splitting.e2e.mjs` (port 8198): 22/22 pass at 390px and 1440px. Home fetches no other page's code;
+  the shop's code is fetched on in-app navigation and renders products; a direct link to `/contact` and an unknown
+  URL (404) both work.
+- Existing e2e suites on the split build (port 8198): `asset-loading` 32/32, `checkout` 9/9,
+  `unpublished-visibility` 18/18, `search-and-filters` 101 pass + 8 known (documented app/data defects), 0 failed.
+- Production smoke test (built with placeholder `VITE_` values, `vite preview` on port 8199, fake Supabase):
+  10/10 pass at 390px and 1440px. Home downloads only `index` + `vendor-*`; `/shop` downloads its chunks on
+  navigation and renders products; `/admin` works by direct link; no page errors.
+
+### Still open (owner decision)
+- Long-lived cache headers for `/assets/*` in `vercel.json`. Production configuration, so not done here.
+- Preloading the hero image, and re-encoding the 30 MB About video (unchanged from section 5).
