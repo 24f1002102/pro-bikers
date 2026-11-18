@@ -84,3 +84,22 @@ Default ownership: cart, checkout, orders, stock rules, service booking, admin w
   10. No new lint errors. `tsc` is clean, `npm test` is green and `npm run build` succeeds.
 - Required evidence: npm test · npx tsc -p tsconfig.app.json --noEmit · npx eslint <changed files> · npm run build · node tests/e2e/checkout.e2e.mjs · node tests/e2e/search-and-filters.e2e.mjs · node tests/e2e/unpublished-visibility.e2e.mjs. Commit on your branch and do not merge.
 
+## T-P03-A3-01: Order lifecycle UI (admin actions, customer cancel, timelines)
+- Status: ISSUED
+- Phase: P03
+- Assigned agent: Agent3
+- Branch / worktree: agent3/T-P03-A3-01-order-lifecycle-ui (base: integration/P03 @ 94da434)
+- Objective: Implement the "Frontend (Agent3)" section of `docs/orchestration/phase-03-contract.md`. The RPCs are built in parallel by Agent2, so code against the contract and mock them in tests.
+- Context / references: `docs/orchestration/phase-03-contract.md` (authoritative), plus your Phase 2 work (`src/lib/cart.ts`, the e2e harness `rpcHandlers`)
+- Permitted files (create/modify): the Agent3 column of the contract's ownership table; `docs/orchestration/handoffs/agent3-handoff.md` (append only)
+- Forbidden: everything not listed above; `.env` values; any connection to any Supabase project; running `scripts/*`; changing `package.json` or lockfiles (`npm ci` is allowed); merges, pushes, deploys; any edit to `openPage` in the harness beyond the new opt-in `restHandlers` option
+- Dependencies: none
+- Acceptance criteria:
+  1. `src/lib/orderStatus.ts` is pure and fully unit-tested: every status, every legacy value, allowed and disallowed transitions, and the customer cancel rule.
+  2. `OrdersManagement` makes no direct `.update()` on `orders`. Status buttons appear only for allowed next statuses, cancelling requires a reason dialog, payment actions are present, a history timeline is shown, and errors go through `parseRpcError`.
+  3. `UserDashboard` has the progress timeline. Cancel appears only for `placed`, with a confirm dialog. Cancelled orders show their reason. Legacy status values display correctly through `normalizeOrderStatus`.
+  4. The `AdminDashboard` pending count follows the contract.
+  5. `parseRpcError` covers all new codes, with tests.
+  6. e2e `order-lifecycle.e2e.mjs` passes per the contract, or, if session mocking is infeasible, a precise written reason plus component tests that cover the same assertions.
+  7. Layouts work at 390px and 1440px, with an e2e assertion or screenshots in `docs/testing/phase-03/`.
+- Required evidence: npm test (whole suite) · npx tsc -p tsconfig.app.json --noEmit · npx eslint . (problem count must not exceed 42 errors) · npm run build · the e2e command (checkout.e2e.mjs and order-lifecycle.e2e.mjs) per the contract's e2e rules. Commit on your branch, append your handoff, and do not merge.

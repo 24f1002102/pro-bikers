@@ -143,3 +143,15 @@ Append-only. Newest entries go at the bottom. Every review cites the actual comm
 - `src/test/setup.ts` is guarded for node-environment tests.
 - Suite: 89/89, tsc 0, lint 42, build OK.
 - Limits: PGlite is not Supabase. Storage API behaviour, PostgREST and the real `auth` schema are stubbed, so the post-apply smoke tests on the real project are still required.
+
+### DEC-P03  (2026-11-18)
+- Owner decisions for Phase 3:
+  - 7 statuses (placed, confirmed, packed, shipped, out_for_delivery, delivered, cancelled);
+  - a customer may cancel their own order while it is `placed`;
+  - at most 2 `placed` orders per phone;
+  - PGlite approved for SQL tests.
+- Contract: `docs/orchestration/phase-03-contract.md`. Integration branch: `integration/P03`, created from integration/P02 @ b99c1b6.
+- Tasks issued in parallel:
+  - T-P03-A2-01 (SQL plus PGlite tests);
+  - T-P03-A3-01 (UI);
+  - T-P03-A4-01 (F-01 e2e repair).

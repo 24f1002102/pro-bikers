@@ -65,3 +65,34 @@ Default ownership: migration SQL, RLS, auth, storage, server-side functions (ful
   12. No new lint errors. `tsc` is clean, `npm test` is green and `npm run build` succeeds.
 - Required evidence: npm test · npx tsc -p tsconfig.app.json --noEmit · npx eslint <changed files> · npm run build · the SQL self-review notes. Commit on your branch and do not merge.
 
+## T-P03-A2-01: Order status machine, cancellation with exactly-once restock, payment status, per-phone limit
+- Status: ISSUED
+- Phase: P03
+- Assigned agent: Agent2
+- Branch / worktree: agent2/T-P03-A2-01-order-lifecycle (base: integration/P03 @ 94da434)
+- Objective: Implement the SQL in `docs/orchestration/phase-03-contract.md` ("SQL layout") and prove it in PGlite.
+- Context / references: `docs/orchestration/phase-03-contract.md` (authoritative); `supabase/sql/phase-02/**` (style, and the functions you are replacing); `src/test/sql/supabaseDb.ts` and `src/test/sql/phase02.test.ts` (the harness and an example)
+- Permitted files (create/modify): `supabase/sql/phase-03/**`; `src/test/sql/phase03.test.ts`; `src/test/sql/supabaseDb.ts` (append-only, new exports at the end); `docs/orchestration/handoffs/agent2-handoff.md` (append only)
+- Forbidden: everything not listed above; `.env` values; any connection to any Supabase project; running `scripts/*`; changing `package.json` or lockfiles (`npm ci` is allowed); merges, pushes, deploys
+- Dependencies: none (parallel with T-P03-A3-01 and T-P03-A4-01)
+- Acceptance criteria:
+  1. The files, names, signatures, return shapes and error codes match the contract exactly. `create_order` keeps the Phase 2 signature and return shape.
+  2. `src/test/sql/phase03.test.ts` applies `supabase_schema.sql`, then Phase 2 001-005, then Phase 3 in your documented order. It applies everything **twice**, to prove idempotency. It has a separate test for each of these:
+     - legacy status mapping, including NULL and an unknown value;
+     - history backfill;
+     - every allowed transition succeeds, and at least 4 disallowed ones raise `invalid_transition:...`;
+     - a non-admin calling admin RPCs gets `not_authorized`;
+     - admin cancel restores `stock_quantity` and `variant_stock` once, and a second cancel attempt raises and changes no stock;
+     - backorder lines are not restocked;
+     - a customer can cancel their own `placed` order;
+     - a customer cannot cancel a `confirmed` order (`cannot_cancel:confirmed`);
+     - a customer cannot cancel another customer's order (`order_not_found`);
+     - anon cannot cancel (`not_authenticated`);
+     - a direct UPDATE of `order_status` by an admin through RLS raises `status_change_via_rpc_only`;
+     - the payment transitions, one valid and one invalid;
+     - the third `placed` order for the same phone raises `too_many_open_orders`, and one is allowed again after an admin confirms one;
+     - history rows are written with the correct `actor_role`;
+     - customers can read only their own order's history.
+  3. The README states the rollout order and the live-site impact, as the contract requires.
+  4. You choose the safe apply order between 001 and 003 (no window in which `create_order` writes a value the CHECK rejects). It is documented and is the order the test uses.
+- Required evidence: npm test (whole suite) · npx tsc -p tsconfig.app.json --noEmit · npx eslint . (problem count must not exceed 42 errors) · npm run build · npx vitest run src/test/sql (all Phase 2 and Phase 3 SQL tests green). Commit on your branch, append your handoff, and do not merge.
