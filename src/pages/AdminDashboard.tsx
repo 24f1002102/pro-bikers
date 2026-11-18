@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
-import { ADMIN_SESSION_KEY } from "@/pages/AdminLogin";
 import { toast } from "sonner";
 import {
   LayoutDashboard,
@@ -60,11 +59,20 @@ const AdminDashboard = () => {
   const [loadingStats, setLoadingStats] = useState(true);
 
   useEffect(() => {
-    if (sessionStorage.getItem(ADMIN_SESSION_KEY) !== "true") {
-      navigate("/admin");
-    } else {
+    const guard = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        navigate("/admin");
+        return;
+      }
+      const { data: isAdmin, error } = await supabase.rpc("is_admin");
+      if (error || !isAdmin) {
+        navigate("/admin");
+        return;
+      }
       fetchStats();
-    }
+    };
+    guard();
   }, [navigate]);
 
   const fetchStats = async () => {
@@ -91,8 +99,8 @@ const AdminDashboard = () => {
     }
   };
 
-  const handleLogout = () => {
-    sessionStorage.removeItem(ADMIN_SESSION_KEY);
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
     toast.success("Logged out");
     navigate("/admin");
   };

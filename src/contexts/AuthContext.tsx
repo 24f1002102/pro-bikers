@@ -25,6 +25,17 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         await supabase.from("profiles").upsert({ id: userId, email: email ?? null }, { onConflict: "id" });
     };
 
+    // Links earlier guest orders/service requests (matched by email) to this
+    // account, once the account's email is confirmed. Failures are ignored:
+    // this is a convenience, never a login-blocking step.
+    const claimGuestOrders = async () => {
+        try {
+            await supabase.rpc("claim_guest_orders");
+        } catch (err) {
+            console.error("claim_guest_orders failed:", err);
+        }
+    };
+
     useEffect(() => {
         // Check initial auth state
         supabase.auth.getSession().then(({ data: { session } }) => {
@@ -42,6 +53,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             setUser(session?.user ?? null);
             if (session?.user && _event === "SIGNED_IN") {
                 upsertProfile(session.user.id, session.user.email).catch(console.error);
+                claimGuestOrders();
             }
             setLoading(false);
         });
