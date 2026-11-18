@@ -324,6 +324,12 @@ describe("parseRpcError", () => {
       "too_late_to_change",
       "cannot_reschedule:received",
       "service_change_via_rpc_only",
+      // Phase 4 (inventory) codes, see docs/orchestration/phase-04-06-07-contract.md "Phase 4".
+      "invalid_reason",
+      "invalid_delta",
+      "negative_stock",
+      "product_not_found",
+      "stock_change_via_rpc_only",
     ];
     for (const code of codes) {
       const message = parseRpcError(code);
@@ -352,6 +358,21 @@ describe("parseRpcError", () => {
 
   it("splits on the first ':' for cannot_reschedule, same as cannot_cancel", () => {
     expect(parseRpcError("cannot_reschedule:diagnosing")).toBe(parseRpcError("cannot_reschedule:received"));
+  });
+
+  it("maps every Phase 4 (inventory) error code to its own, non-default message", () => {
+    const cases: Array<[string, string]> = [
+      ["invalid_reason", "reason"],
+      ["invalid_delta", "quantity"],
+      ["negative_stock", "zero"],
+      ["product_not_found", "product"],
+      ["stock_change_via_rpc_only", "Adjust Stock"],
+    ];
+    for (const [code, expectedFragment] of cases) {
+      const message = parseRpcError(code);
+      expect(message).not.toBe("Something went wrong. Please try again.");
+      expect(message.toLowerCase()).toContain(expectedFragment.toLowerCase());
+    }
   });
 
   it("gives the exact too_many_open_orders message from the contract", () => {

@@ -249,4 +249,32 @@ export interface CommunityEvent {
   created_at?: string;
 }
 
+// ---- Phase 4 types ----
+// See docs/orchestration/phase-04-06-07-contract.md "Phase 4". `stock_movements` is
+// read-only from the client (admin SELECT only, no client write policy at all); stock is
+// only ever changed by calling the `admin_adjust_stock` RPC (ProductsManagement.tsx),
+// never by writing this table or `db_products.stock_quantity`/`variant_stock` directly.
+
+/** A row of `stock_movements`, the append-only inventory ledger. SELECT is admin-only. */
+export interface StockMovement {
+  id: string;
+  product_id: string;
+  variant_key: string | null;
+  delta: number;
+  reason: 'opening' | 'receipt' | 'sale' | 'cancel_release' | 'return' | 'adjustment' | 'damage' | 'correction';
+  order_id: string | null;
+  note: string | null;
+  actor_role: 'admin' | 'customer' | 'guest' | 'system';
+  actor_id: string | null;
+  created_at: string;
+}
+
+/** The `jsonb` shape `admin_adjust_stock()` returns. */
+export interface AdminAdjustStockResult {
+  product_id: string;
+  stock_quantity: number;
+  variant_stock: Record<string, number>;
+  stock_status: string;
+}
+
 
