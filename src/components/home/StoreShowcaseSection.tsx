@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { MapPin, Navigation, Clock, Wrench, Phone, MessageCircle, Car, Train, ArrowRight } from "lucide-react";
 import storefrontImg from "@/assets/probikers_storefront.jpg";
+import { imageLoadingProps } from "@/lib/image";
 import { RouteOverlay, SearchScene, ShopOutline } from "@/components/home/store-story/StoreStoryArt";
 import { useStoreScrollStory } from "@/components/home/store-story/useStoreScrollStory";
 
@@ -77,6 +78,9 @@ export const StoreShowcaseSection = () => {
               <img
                 src={storefrontImg}
                 alt="ProBikers Storefront in Perungudi, Chennai"
+                width={1376}
+                height={768}
+                {...imageLoadingProps()}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />

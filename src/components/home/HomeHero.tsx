@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import heroImg from "@/assets/coastal_road_cyclist.jpg";
 import ArrowCta from "@/components/motion/ArrowCta";
+import { imageLoadingProps } from "@/lib/image";
 import { gsap, useGsap, EASE, DURATION } from "@/lib/motion";
 
 const trustPoints = [
@@ -70,7 +71,9 @@ const HomeHero = () => {
           data-hero-img
           src={heroImg}
           alt="Road cyclist riding along a coastal highway"
-          decoding="async"
+          width={1376}
+          height={768}
+          {...imageLoadingProps({ priority: true })}
           className="h-full w-full object-cover object-center"
         />
       </div>

@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { Star, Quote } from "lucide-react";
 import ScrollReveal from "@/components/ScrollReveal";
-import reviewerRamesh from "@/assets/reviewer-ramesh.png";
+import reviewerRamesh from "@/assets/reviewer-ramesh.jpg";
 
 const testimonials = [
   {
