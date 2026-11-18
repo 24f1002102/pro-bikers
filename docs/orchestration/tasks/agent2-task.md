@@ -106,3 +106,13 @@ Default ownership: migration SQL, RLS, auth, storage, server-side functions (ful
 - Permitted files: the "Ownership" line of that section, plus your handoff file (append only).
 - Forbidden: everything not listed; `.env`; any Supabase connection; `package.json` and lockfiles; another phase's SQL directory or functions; `harness.mjs`; merges, pushes, deploys.
 - Required evidence: full `npm test` (including your PGlite test) · tsc · `npx eslint .` (at most 41 errors) · `npm run build` · your new e2e file plus every existing e2e file you touch or that covers screens you changed.
+
+## T-P05-A2-01: Notifications (outbox, Edge Function via Resend, admin log) (Phase 5)
+- Status: ISSUED
+- Phase: P05
+- Assigned agent: Agent2
+- Branch / worktree: agent2/T-P05-A2-01-notifications (base: integration/P03 tip at issue time)
+- Objective and acceptance criteria: `docs/orchestration/phase-05-contract.md` (authoritative).
+- Permitted files: the contract's "Ownership" section, plus your handoff (append only).
+- Forbidden: everything not listed; `.env`; any Supabase or Resend connection; `package.json`, lockfiles and tsconfig; other phases' SQL; `harness.mjs`; merges, pushes, deploys.
+- Required evidence: full `npm test` · tsc · `npx eslint .` (at most 39 errors) · `npm run build` · the notifications-admin e2e (port 8162).

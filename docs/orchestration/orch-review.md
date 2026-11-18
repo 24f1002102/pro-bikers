@@ -188,3 +188,21 @@ Append-only. Newest entries go at the bottom. Every review cites the actual comm
 - ORCH assumptions flagged for the owner:
   - rejecting an estimate moves the service to `ready` (bike returned without service);
   - the pickup store address text is a placeholder.
+
+### R-P06-P04-P07  (2026-11-18)
+- T-P06-A3-01 (1f8954c), T-P04-A2-01 (9eeb77a) and T-P07-A4-01 (a11b8de) were reviewed and merged into integration/P03. Scopes matched their ownership lines.
+- Integration fixes:
+  - the shared `invalid_transition` and `cannot_cancel` messages were generalised (orders and services);
+  - the cart.ts / cart.test.ts conflicts were resolved by keeping every phase's block;
+  - the UserDashboard icon imports were unioned.
+- **New `src/test/sql/combined.test.ts`** (ORCH) applies Phases 2→3→4→6→7, each as one script, then **re-applies the whole stack**. It checks:
+  - courier sale → dispatch → ship → deliver → return restocks exactly once and logs `return`;
+  - customer cancel logs `cancel_release`;
+  - admin adjust, with the guard blocking direct edits;
+  - the ledger reconciles;
+  - the pickup path without an address;
+  - the service book → estimate → approve flow.
+
+  7/7 pass.
+- Checks: 318/318 unit tests, tsc 0, lint 39 errors, build OK.
+- Phase 5 issued: `docs/orchestration/phase-05-contract.md`, T-P05-A2-01.
