@@ -87,21 +87,27 @@ describe("search: several words", () => {
 });
 
 describe("search: known weaknesses (documented in docs/testing/)", () => {
-  // The loose "similar word" rule (similarity >= 0.55 on letter pairs) matches unrelated words:
-  // merida~riders, light~high, tape~shape, helmt~help, mount~country, helmets~meets.
+  // `mentions()` lists every field computeSearchRelevance actually searches (matching the e2e oracle's
+  // `allText()` in tests/e2e/search-and-filters.e2e.mjs) so "allowed" here means the same thing it means
+  // in the browser tests: a real word (or a plural/truncation of it, `w.startsWith(q)`) somewhere in the
+  // product's own data, never a loose letter-pair similarity to an unrelated word (the padding bug fixed
+  // below: merida~riders, light~high, tape~shape, helmt~help, mount~country, helmets~meets).
   const unrelated = (q: string, allowed: (p: P) => boolean) => matches(q).filter((r) => !allowed(r.p)).map((r) => r.p.name);
-  const mentions = (q: string) => (p: P) => words(`${p.name} ${p.brand} ${p.category} ${p.type} ${p.description ?? ""} ${Object.values(p.specifications ?? {}).join(" ")}`).some((w) => w === q || w.startsWith(q));
+  const mentions = (q: string) => (p: P) => words(`${p.name} ${p.brand} ${p.category} ${p.type} ${p.tag ?? ""} ${p.color ?? ""} ${p.size ?? ""} ${p.description ?? ""} ${Object.values(p.specifications ?? {}).join(" ")}`).some((w) => w === q || w.startsWith(q));
 
-  it.fails('"merida" only matches products that contain the word merida', () => {
+  // Fixed: computeSearchRelevance now only matches a whole word, a plural/truncation of one (>=4
+  // letters), or a small typo of one (one edit, two for queries of 7+ letters) — never a loose
+  // letter-pair similarity to an unrelated word. These four used to be `it.fails`; they now hold.
+  it('"merida" only matches products that contain the word merida', () => {
     expect(unrelated("merida", mentions("merida"))).toEqual([]);
   });
-  it.fails('"light" only matches products that contain the word light', () => {
+  it('"light" only matches products that contain the word light', () => {
     expect(unrelated("light", mentions("light"))).toEqual([]);
   });
-  it.fails('"tape" only matches products that contain the word tape', () => {
+  it('"tape" only matches products that contain the word tape', () => {
     expect(unrelated("tape", mentions("tape"))).toEqual([]);
   });
-  it.fails('"mount" only matches products that contain the word mount', () => {
+  it('"mount" only matches products that contain the word mount', () => {
     expect(unrelated("mount", mentions("mount"))).toEqual([]);
   });
   it.fails("a search with several words requires ALL of them (today ANY one word is enough)", () => {

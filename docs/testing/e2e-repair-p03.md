@@ -127,3 +127,109 @@ partway through the `C` tests). Verification for this task was done in two chunk
 each completing within 400 s; together they cover all 109 tests. `docs/testing/search-and-filter-test-results.json`
 was reconstructed from both chunks' output (see the file's `note` field) rather than a single run's direct write.
 ORCH may want to either raise the per-file time budget or split this file in a future task.
+
+## Fixed (T-P03-A1-01)
+
+Agent1 fixed the four app defects this task listed. Evidence: `src/test/catalogFilters.test.ts`,
+`src/test/search.catalogue.test.ts`, `src/test/search.test.ts` (all passing), and the three
+`search-and-filters.e2e.mjs` runs below (`docs/testing/search-and-filter-test-results.json`, reconstructed
+from two chunks — `S F` and `C P D` — for the same time-budget reason as above).
+
+1. **APP-1 (category matching), fixed.** The whole of `matchesSidebarCategory` was extracted to the pure
+   `src/lib/catalogFilters.ts` (`matchesSidebarCategory(item, appliedCategory)`, plus the `containsWord` /
+   `stripVariantSuffix` helpers it's built from) and `Shop.tsx` now just calls it. Gravel no longer falls back
+   to accepting every `category: "road"` bike; Triathlon/TT, E-Bikes/Electric Bikes and Frame Sets now match
+   on the structured category/tag/specification fields and on whole words only (never a substring buried in
+   another word, e.g. "tt" in "Matte", and never a colour — this catalogue writes a product's colour as a
+   trailing "(Colour Variant)" suffix on the name, which `stripVariantSuffix` strips before any name check);
+   Pre-Owned now uses a whole-word check for "used" so "race-**focused**" no longer matches. The Triathlon/TT
+   fix also had to *add* a signal: the one triathlon bike in the fixture (Trek Speed Concept SLR 7) is filed
+   under `category: "road"` with `specifications["Intended Use"] = "Triathlon/TT"`, so `catalogFilters.ts` also
+   checks specification text (still whole-word) for "triathlon"/"tt"/"time trial". `CategoryListingPage.tsx`
+   was checked for the same pattern: its own `matchesCategory` only ever reads the structured `category` field
+   (never name/description/colour), so it does not have this bug and was not changed.
+   Unit tests: `src/test/catalogFilters.test.ts` (20 tests), including the exact "Matte", "Electric Blue" and
+   "race-focused" cases and the gravel-vs-road case named in the task.
+2. **Search padding, fixed.** `computeSearchRelevance` (`src/lib/search.ts`) no longer does substring or
+   loose bigram-similarity matching; a query token now has to equal, be a whole-word plural/truncation of
+   (>=4 letters, prefix either direction), or be a small typo of (1 edit, 2 for 7+-letter queries, and never a
+   same-length substitution — see the comment on `isSingleEditTypo`, which is what distinguishes "helmt" ->
+   "helmet" from the unrelated same-length "mount" -> "count") an actual word in a product's data. Verified
+   against the full 80-product fixture: SP01-09 all show zero stray products now. `src/test/search.catalogue.test.ts`:
+   the four `it.fails` weaknesses that are now fixed (merida/light/tape/mount) were converted to plain `it`
+   (and `mentions()` was extended to include the `tag` field — it was missing compared to the app's own and
+   the e2e oracle's field list, which is what made "mount" -> "Mountain" tag a false "stray" before this fix);
+   the 5th (`"...requires ALL of them"`) is a different, out-of-scope feature (AND vs OR across query words)
+   and stays `it.fails`. `src/test/search.test.ts` was not changed (`stringSimilarity` itself is unchanged and
+   still used for ranking order; only the match/no-match decision no longer uses it).
+3. **C9 (price slider cap), fixed — with a significant, unavoidable side effect, see below.** `Shop.tsx`
+   now derives the slider's ceiling (`maxCatalogPrice`) from the real catalogue (`Math.max` over
+   bikes+products+dbProducts' prices, rounded up to the nearest ₹5,000 step), instead of a hardcoded
+   ₹4,50,000, and keeps it in sync (via a `hasUserMovedPriceRef` so a shopper's own adjustment is never
+   silently overwritten) as the catalogue loads. The Slider's own `step` (₹5,000) and the rest of the UI are
+   unchanged. S30, F01 and F40 (the three tests this defect's "known" tags named) all now pass and their tags
+   are removed.
+4. **Loading race, fixed** in both `Shop.tsx` and `CategoryListingPage.tsx` (the task explicitly asked to
+   check both). `isLoading` is no longer a fixed `setTimeout`; it is now set to `true` at the start of the
+   `db_products` fetch and `false` only in that fetch's own `.then()` (guarded by an `isCurrent` flag so a
+   superseded request, e.g. a fast category change on `CategoryListingPage.tsx`, can't resurrect a stale
+   loading state). This is also what made deriving `maxCatalogPrice` from `dbProducts` safe to keep in sync.
+
+### The C9 fix's side effect: the suite's own `CAP`/`overCap()` constant
+
+Fixing C9 exposes one bike — Trek Speed Concept SLR 7, ₹8,65,799, the catalogue's most expensive bike,
+previously **completely unreachable from the Shop page**: not in the default listing, not findable by any
+search, not reachable with the price slider at any position — in every place a shopper would actually see it:
+the default listing, "Road Bikes"/"Race Road", a Trek brand filter, every sort order, and so on. That is the
+correct, intended fix (and arguably the more serious bug than the padding/category issues, since it made the
+shop's single most expensive item unsellable).
+
+`search-and-filters.e2e.mjs` was written — including by the immediately prior task, T-P03-A4-01 — entirely
+around the *un-fixed* ₹4,50,000 cap: `const CAP = 450000` (top of the file) and the `overCap()`/`defaultBikes()`
+helpers built on it are used as the expected-value basis for roughly thirty other tests beyond S30/F01/F40 —
+every sidebar/pill category test, every brand test, every colour test, sort, pagination, the brand-reset check,
+and the `strongFor()`/`assertSearch()` ranking oracle used by every plain search test. Those tests' own expected
+values were written to *exclude* this bike (`!overCap(p)`), on the implicit assumption that it would keep being
+invisible. Once it is correctly made visible, every one of those oracles that happens to also match this bike
+(Trek brand, "road" category, or simply "no filter at all") now disagrees with the (now-correct) app by exactly
+one product — and two of them (`F41`, `F50`, `F52`) also hardcode the number of ₹50,000 keyboard presses needed
+to reach a target price assuming a ₹4,50,000 starting point, which no longer holds once the default is the
+catalogue's real max.
+
+This is **not an app bug** — every one of the 14 tests below was independently re-derived by hand against the
+fixture and the fixed app's actual (correct) behaviour, and all 14 agree the app is right and the test's own
+oracle is stale. It is also not something this task's file permissions allow fixing: `search-and-filters.e2e.mjs`
+may only be edited to remove `known` tags on tests that are now fixed, not to update `CAP` or the oracles built
+on it, and doing so would be exactly the kind of test-weakening this task was told not to do. The fix for this
+is for ORCH (or a dedicated follow-up task) to update `CAP` to `maxCatalogPrice`'s value (or remove the
+`overCap()`/`defaultBikes()` filtering entirely, since every one of the 80 fixture products should now be
+reachable) and recompute the `F41`/`F50`/`F52` keyboard-press counts for the new default.
+
+Newly affected (all **still carry no `known` tag** — not touched, per this task's file permissions — and are
+reported as plain `FAIL`, not `KNOWN`):
+
+| Test | Why it now disagrees with the (fixed) app |
+|---|---|
+| S01 | "trek": the Speed Concept bike is a genuine Trek name/brand match and now ranks in the top results; `strongFor()`'s `!overCap(p)` filter excludes it from the required set, so `assertSearch`'s "no weaker match ranked above a real one" check sees it as weak. |
+| F02 / F17 | "Road Bikes" / "Race Road": the bike's `category` is `"road"`; `CATEGORY_EXPECT`/`PILL_EXPECT`'s `!overCap(p)` post-filter excludes it. |
+| F24 / F29 | Brand "Trek" / "Trek + Merida": the bike's brand is Trek; same `!overCap(p)` post-filter. |
+| F30 | Reset-filters check reads `defaultBikes()` (`!overCap(p)`) for the post-reset list. |
+| F41 / F50 / F52 | Hardcode "press PageDown N times, expect the slider to land on ₹X", derived from a ₹4,50,000 starting point that no longer holds. |
+| F42 | "bikes from ₹1,00,000": keeps the slider's (now much higher) max, so the Speed Concept bike is within range; oracle still excludes it via `!overCap(p)`. |
+| F43 / F44 / F55 | Sort / pagination read `defaultBikes()` for their expected count/order. |
+| F45 | "Newest" sort also reads a `!overCap(p)`-filtered list. |
+
+One test (`F06`, "Triathlon / TT Bikes") **keeps its `known` tag** (text unchanged, since this task's file
+permissions only cover removing a tag, not editing one that stays) for a related but distinct reason: APP-1
+*is* fixed for it — `catalogFilters.ts` now correctly identifies the Speed Concept bike as the catalogue's one
+triathlon/TT bike via its `specifications["Intended Use"]`, and no longer matches "Matte" — but
+`CATEGORY_EXPECT["Triathlon / TT Bikes"]`'s own expected value (`bikes.filter(p => /speed concept/i.test(p.name))`,
+i.e. exactly that one bike) is then run through the *same* generic `!overCap(p)` post-filter as every other
+category in that loop, which strips the one bike the oracle was trying to require, leaving an expected value of
+0 against the app's (correct) 1. Not fixable without touching that shared post-filter.
+
+Full accounting of the 109-test suite after this task (`docs/testing/search-and-filter-test-results.json`):
+**86 PASS, 9 KNOWN, 14 FAIL, 0 ERROR.** The 9 `KNOWN`: F06 (above), F31/F38/F39/C08/P03/P04/D01/D02 (all
+explicitly out of this task's scope — missing brand options, frame-material field mismatch, duplicate brand
+spelling, "similar products" ranking, and catalogue data filing; none touched). The 14 `FAIL` are exactly the
+list above, all one root cause (the suite's stale `CAP`/`overCap()` constant), none an app defect.
