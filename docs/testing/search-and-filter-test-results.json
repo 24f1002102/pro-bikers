@@ -1,771 +1,988 @@
 {
- "ran": "2026-11-18T14:30:14.178Z",
- "base": "http://localhost:8141",
+ "ran": "2026-11-18T14:50:09.000Z",
+ "base": "http://localhost:8096",
  "fixtureProducts": 80,
- "note": "Reconstructed from two chunked runs (test-id prefixes 'S F' and 'F54 F55 C P D') because the full 109-test suite now takes longer than the mandated 400s foreground timeout to run in one invocation; see docs/testing/e2e-repair-p03.md.",
  "results": [
   {
    "id": "S01",
-   "status": "PASS",
+   "area": "Search",
    "title": "Brand keyword \"trek\": every Trek product, none unrelated, Trek products ranked first",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 6373
   },
   {
    "id": "S02",
-   "status": "PASS",
+   "area": "Search",
    "title": "Brand keyword \"giro\": Giro-brand products and the bike whose model is named Giro",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 3048
   },
   {
    "id": "S03",
-   "status": "PASS",
+   "area": "Search",
    "title": "Product-type keyword \"helmet\"",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 3229
   },
   {
    "id": "S04",
-   "status": "PASS",
+   "area": "Search",
    "title": "Plural \"helmets\" finds the same products as \"helmet\"",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 3151
   },
   {
    "id": "S05",
-   "status": "PASS",
+   "area": "Search",
    "title": "Product-type keyword \"pump\"",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 2113
   },
   {
    "id": "S06",
-   "status": "PASS",
+   "area": "Search",
    "title": "Product-type keyword \"shoes\"",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 2132
   },
   {
    "id": "S07",
-   "status": "PASS",
+   "area": "Search",
    "title": "Partial product name \"tape\" finds bar tape",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 2659
   },
   {
    "id": "S08",
-   "status": "PASS",
+   "area": "Search",
    "title": "Model keyword \"synapse\"",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 2133
   },
   {
    "id": "S09",
-   "status": "PASS",
+   "area": "Search",
    "title": "Model keyword \"marlin\"",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 2188
   },
   {
    "id": "S10",
-   "status": "PASS",
+   "area": "Search",
    "title": "Brand held in the name but not the brand field (\"merida\")",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 3225
   },
   {
    "id": "S11",
-   "status": "PASS",
+   "area": "Search",
    "title": "Brand held in the name but not the brand field (\"cannondale\")",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 2198
   },
   {
    "id": "S12",
-   "status": "PASS",
+   "area": "Search",
    "title": "Typo \"helmt\" still finds helmets",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 3236
   },
   {
    "id": "S13",
-   "status": "PASS",
+   "area": "Search",
    "title": "Typo \"marlinn\" still finds Marlin bikes",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 2216
   },
   {
    "id": "S14",
-   "status": "PASS",
+   "area": "Search",
    "title": "Truncated brand \"cannondal\"",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 2165
   },
   {
    "id": "S15",
-   "status": "PASS",
+   "area": "Search",
    "title": "Product-type keyword \"light\"",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 4836
   },
   {
    "id": "S16",
-   "status": "PASS",
+   "area": "Search",
    "title": "Accessory keyword \"mount\"",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 3821
   },
   {
    "id": "SP01",
-   "status": "PASS",
+   "area": "Search precision",
    "title": "\"trek\" shows only products that actually mention it",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "new (loose word matching)",
+   "ms": 2729
   },
   {
    "id": "SP02",
-   "status": "KNOWN",
+   "area": "Search precision",
    "title": "\"merida\" shows only products that actually mention it",
+   "status": "KNOWN",
    "detail": "24 of 26 products shown never contain \"merida\" (or a close spelling): FLR F-3 Cycling shoe - White; Trek Marlin 4 Gen 3 (Purple Flip/Black Fade); Trek Emonda SL 5 (Solid Charcoal); Trek Madone SL 6 Gen 8 (Gloss Fury Red/Matte Deep Smoke); Argon 18 SUM … (+19 more)",
-   "known": "yes"
+   "known": "new (loose word matching)",
+   "ms": 3225
   },
   {
    "id": "SP03",
-   "status": "KNOWN",
+   "area": "Search precision",
    "title": "\"light\" shows only products that actually mention it",
+   "status": "KNOWN",
    "detail": "14 of 46 products shown never contain \"light\" (or a close spelling): A351 VeloClub High Pressure Pump; Trek Emonda ALR 5 (Prismatic/Black Prismatic Fade); Ocarina Torque Wrench Set; Trek Marlin 4 Gen 3 (Purple Flip/Black Fade); Trek Marlin 5 Gen 3 (Fury Red) … (+9 more)",
-   "known": "yes"
+   "known": "new (loose word matching)",
+   "ms": 4734
   },
   {
    "id": "SP04",
-   "status": "KNOWN",
+   "area": "Search precision",
    "title": "\"tape\" shows only products that actually mention it",
+   "status": "KNOWN",
    "detail": "1 of 16 products shown never contain \"tape\" (or a close spelling): Aerohead MIPS Helmet (White/Silver)",
-   "known": "yes"
+   "known": "new (loose word matching)",
+   "ms": 2733
   },
   {
    "id": "SP05",
-   "status": "KNOWN",
+   "area": "Search precision",
    "title": "\"mount\" shows only products that actually mention it",
+   "status": "KNOWN",
    "detail": "3 of 29 products shown never contain \"mount\" (or a close spelling): Fizik Vento Cycling Shoe; Roam Helmet (Grey); Roam MIPS Helmet (Black/Red)",
-   "known": "yes"
+   "known": "new (loose word matching)",
+   "ms": 3768
   },
   {
    "id": "SP06",
-   "status": "KNOWN",
+   "area": "Search precision",
    "title": "\"helmets\" shows only products that actually mention it",
+   "status": "KNOWN",
    "detail": "1 of 22 products shown never contain \"helmets\" (or a close spelling): EJK1613 Super Lite Seat Clamp",
-   "known": "yes"
+   "known": "new (loose word matching)",
+   "ms": 3151
   },
   {
    "id": "SP07",
-   "status": "KNOWN",
+   "area": "Search precision",
    "title": "\"pump\" shows only products that actually mention it",
+   "status": "KNOWN",
    "detail": "2 of 5 products shown never contain \"pump\" (or a close spelling): Marin Rift Zone 1 2023 (Orange/Blue); Trek Dual Sport 3 Gen 5 (Pennyflake)",
-   "known": "yes"
+   "known": "new (loose word matching)",
+   "ms": 2187
   },
   {
    "id": "SP08",
-   "status": "PASS",
+   "area": "Search precision",
    "title": "\"shoes\" shows only products that actually mention it",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "new (loose word matching)",
+   "ms": 2200
   },
   {
    "id": "SP09",
-   "status": "KNOWN",
+   "area": "Search precision",
    "title": "\"helmt\" shows only products that actually mention it",
+   "status": "KNOWN",
    "detail": "4 of 25 products shown never contain \"helmt\" (or a close spelling): FLR F-3 Cycling shoe - White; Trek Marlin 4 Gen 3 (Purple Flip/Black Fade); Marin Rift Zone 1 2023 (Orange/Blue); Trek Marlin 5 Gen 3 (Fury Red)",
-   "known": "yes"
+   "known": "new (loose word matching)",
+   "ms": 3268
   },
   {
    "id": "S17",
-   "status": "PASS",
+   "area": "Search",
    "title": "Case and surrounding spaces do not change the results (trek / TREK / '  tReK  ')",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 7899
   },
   {
    "id": "S18",
-   "status": "PASS",
+   "area": "Search",
    "title": "Two keywords \"trek marlin\": products matching both words come before products matching only one",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 2987
   },
   {
    "id": "S19",
-   "status": "PASS",
+   "area": "Search",
    "title": "Two keywords \"giro helmet\": Giro helmets come before other Giro or other helmets",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 3505
   },
   {
    "id": "S20",
-   "status": "PASS",
+   "area": "Search",
    "title": "Words that match more than one thing are all-words-first: \"giro helmet\" must not list non-helmet, non-Giro products",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 3490
   },
   {
    "id": "S21",
-   "status": "PASS",
+   "area": "Search",
    "title": "Colour keyword \"black\" finds products with black in the name or colour",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 4043
   },
   {
    "id": "S22",
-   "status": "PASS",
+   "area": "Search",
    "title": "Specification keyword \"mips\" finds helmets that mention MIPS",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 3002
   },
   {
    "id": "S23",
-   "status": "PASS",
+   "area": "Search",
    "title": "Groupset keyword \"105\" finds bikes whose specification lists Shimano 105",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 2990
   },
   {
    "id": "S24",
-   "status": "PASS",
+   "area": "Search",
    "title": "Size keyword \"xl\" finds products offered in XL",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 2991
   },
   {
    "id": "S25",
-   "status": "PASS",
+   "area": "Search",
    "title": "A word that matches nothing shows the empty state and a zero count",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 2509
   },
   {
    "id": "S26",
-   "status": "PASS",
+   "area": "Search",
    "title": "Hostile or odd input (HTML, quotes, %, very long text, emoji) never breaks the page or runs script",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 17346
   },
   {
    "id": "S27",
-   "status": "PASS",
+   "area": "Search",
    "title": "Searching from the header search box lands on the same results as the URL",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 7170
   },
   {
    "id": "S28",
-   "status": "PASS",
+   "area": "Search",
    "title": "\"Clear Search\" returns to the normal bike list",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 8142
   },
   {
    "id": "S29",
-   "status": "PASS",
+   "area": "Search",
    "title": "Search covers every product type (not just bikes): pump, shoes, helmet all return non-bike products",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 6995
   },
   {
    "id": "S30",
-   "status": "KNOWN",
+   "area": "Search",
    "title": "A very expensive product can be found by searching its name (Trek Speed Concept SLR 7, ₹8,65,799)",
-   "detail": "not found. Shown: Cannondale SuperSix EVO 3 (Black); Cannondale Synapse Carbon 5 (Phoenix Yellow); Marin Rift Zone 1 2023 (Orange/Blue); FLR F-3 Cycling shoe - White; Continental Tyre 700X25C | 28\" UltraSport III Black; Polygon Path 3 2026 - Green; Merida Reacto 4000 (Mineral Gold); Merida Scultura 4000 (Heritage Red/Grey) … (+17 more). Likely cause: the price slider (max ₹4,50,000) silently filte",
-   "known": "yes"
+   "status": "KNOWN",
+   "detail": "not found. Shown: Cannondale SuperSix EVO 3 (Black); Cannondale Synapse Carbon 5 (Phoenix Yellow); Marin Rift Zone 1 2023 (Orange/Blue); FLR F-3 Cycling shoe - White; Continental Tyre 700X25C | 28\" UltraSport III Black; Polygon Path 3 2026 - Green; Merida Reacto 4000 (Mineral Gold); Merida Scultura 4000 (Heritage Red/Grey) … (+17 more). Likely cause: the price slider (max ₹4,50,000) silently filters it out of every search",
+   "known": "C9 (price slider cap)",
+   "ms": 3143
   },
   {
    "id": "S31",
-   "status": "PASS",
+   "area": "Search",
    "title": "Result count text matches the number of products across all pages (several queries)",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 11640
   },
   {
    "id": "F01",
-   "status": "KNOWN",
+   "area": "Shop filters",
    "title": "With no search or filter, /shop lists every bike (and only bikes)",
+   "status": "KNOWN",
    "detail": "default bike list: expected 22 product(s), site showed 21. Missing: Trek Speed Concept SLR 7 (Emerald Iris/Trek Black). Unexpected: none.",
-   "known": "yes"
+   "known": "C9 (price slider cap)",
+   "ms": 3148
   },
   {
    "id": "F02",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "Sidebar category \"Road Bikes\" lists exactly the matching bikes",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 4282
   },
   {
    "id": "F03",
-   "status": "KNOWN",
+   "area": "Shop filters",
    "title": "Sidebar category \"Gravel Bikes\" lists exactly the matching bikes",
-   "detail": "category \"Gravel Bikes\": expected 0 product(s), site showed 11. Missing: none. Unexpected: Wilier GTR Team Ultegra Disc (Red/Grey); Merida Reacto 4000 (Mineral Gold); Merida Scultura 4000 (Heritage Red/Grey); Cannondale SuperSix EVO 3 (Black); Cannondale Synapse Carbon 5 (Phoenix Yellow); Cannondale CAAD Optimo 4 (Electric Blue); Trek Emonda SL 5 (Solid Charcoal); Trek Emonda ALR 5 (Prismatic/Blac",
-   "known": "yes"
+   "status": "KNOWN",
+   "detail": "category \"Gravel Bikes\": expected 0 product(s), site showed 11. Missing: none. Unexpected: Wilier GTR Team Ultegra Disc (Red/Grey); Merida Reacto 4000 (Mineral Gold); Merida Scultura 4000 (Heritage Red/Grey); Cannondale SuperSix EVO 3 (Black); Cannondale Synapse Carbon 5 (Phoenix Yellow); Cannondale CAAD Optimo 4 (Electric Blue); Trek Emonda SL 5 (Solid Charcoal); Trek Emonda ALR 5 (Prismatic/Black Prismatic Fade) … (+3 more).",
+   "known": "APP-1 (Shop.tsx:254 — appliedCategory 'gravel' also accepts every category:'road' bike)",
+   "ms": 4271
   },
   {
    "id": "F04",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "Sidebar category \"Mountain Bikes\" lists exactly the matching bikes",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 3764
   },
   {
    "id": "F05",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "Sidebar category \"Hybrid Bikes\" lists exactly the matching bikes",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 3773
   },
   {
    "id": "F06",
-   "status": "KNOWN",
+   "area": "Shop filters",
    "title": "Sidebar category \"Triathlon / TT Bikes\" lists exactly the matching bikes",
+   "status": "KNOWN",
    "detail": "category \"Triathlon / TT Bikes\": expected 0 product(s), site showed 1. Missing: none. Unexpected: Trek Madone SL 6 Gen 8 (Gloss Fury Red/Matte Deep Smoke).",
-   "known": "yes"
+   "known": "APP-1 (Shop.tsx:202 — name.includes('tt') also matches 'Matte' in a colour name)",
+   "ms": 3794
   },
   {
    "id": "F07",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "Sidebar category \"Track Bikes\" lists exactly the matching bikes",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 3777
   },
   {
    "id": "F08",
-   "status": "KNOWN",
+   "area": "Shop filters",
    "title": "Sidebar category \"E-Bikes\" lists exactly the matching bikes",
+   "status": "KNOWN",
    "detail": "category \"E-Bikes\": expected 0 product(s), site showed 3. Missing: none. Unexpected: Trek Marlin 4 Gen 3 (Purple Flip/Black Fade); Cannondale CAAD Optimo 4 (Electric Blue); Trek Marlin 5 Gen 3 (Fury Red).",
-   "known": "yes"
+   "known": "APP-1 (Shop.tsx:217 — name/description.includes('electric') also matches an 'Electric Blue' colour name and boilerplate copy)",
+   "ms": 3819
   },
   {
    "id": "F09",
-   "status": "KNOWN",
+   "area": "Shop filters",
    "title": "Sidebar category \"Frame Sets\" lists exactly the matching bikes",
+   "status": "KNOWN",
    "detail": "category \"Frame Sets\": expected 0 product(s), site showed 2. Missing: none. Unexpected: Cannondale SuperSix EVO 3 (Black); Cannondale Synapse Carbon 5 (Phoenix Yellow).",
-   "known": "yes"
+   "known": "APP-1 (Shop.tsx:224 — description.includes('frameset') also matches marketing copy on complete bikes)",
+   "ms": 3783
   },
   {
    "id": "F10",
-   "status": "KNOWN",
+   "area": "Shop filters",
    "title": "Sidebar category \"Electric Bikes\" lists exactly the matching bikes",
+   "status": "KNOWN",
    "detail": "category \"Electric Bikes\": expected 0 product(s), site showed 3. Missing: none. Unexpected: Trek Marlin 4 Gen 3 (Purple Flip/Black Fade); Cannondale CAAD Optimo 4 (Electric Blue); Trek Marlin 5 Gen 3 (Fury Red).",
-   "known": "yes"
+   "known": "APP-1 (Shop.tsx:217 — name/description.includes('electric') also matches an 'Electric Blue' colour name and boilerplate copy)",
+   "ms": 3818
   },
   {
    "id": "F11",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "Sidebar category \"Folding Bikes\" lists exactly the matching bikes",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 3787
   },
   {
    "id": "F12",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "Sidebar category \"BMX Bikes\" lists exactly the matching bikes",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 3818
   },
   {
    "id": "F13",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "Sidebar category \"Single Speed Bikes\" lists exactly the matching bikes",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 3768
   },
   {
    "id": "F14",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "Sidebar category \"Kids Bikes\" lists exactly the matching bikes",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 3787
   },
   {
    "id": "F15",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "Sidebar category \"Junior Bikes\" lists exactly the matching bikes",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 3792
   },
   {
    "id": "F16",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "Sidebar category \"Womens Bikes\" lists exactly the matching bikes",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 3788
   },
   {
    "id": "F17",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "Top category button \"Race Road\" lists exactly the matching bikes",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 3497
   },
   {
    "id": "F18",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "Top category button \"MTB (XC & Trail)\" lists exactly the matching bikes",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 2959
   },
   {
    "id": "F19",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "Top category button \"Hybrid\" lists exactly the matching bikes",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 2952
   },
   {
    "id": "F20",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "Top category button \"City & Fitness\" lists exactly the matching bikes",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 2970
   },
   {
    "id": "F21",
-   "status": "KNOWN",
+   "area": "Shop filters",
    "title": "Top category button \"Gravel & Adventure\" lists exactly the matching bikes",
-   "detail": "top button \"Gravel & Adventure\": expected 0 product(s), site showed 11. Missing: none. Unexpected: Wilier GTR Team Ultegra Disc (Red/Grey); Merida Reacto 4000 (Mineral Gold); Merida Scultura 4000 (Heritage Red/Grey); Cannondale SuperSix EVO 3 (Black); Cannondale Synapse Carbon 5 (Phoenix Yellow); Cannondale CAAD Optimo 4 (Electric Blue); Trek Emonda SL 5 (Solid Charcoal); Trek Emonda ALR 5 (Prisma",
-   "known": "yes"
+   "status": "KNOWN",
+   "detail": "top button \"Gravel & Adventure\": expected 0 product(s), site showed 11. Missing: none. Unexpected: Wilier GTR Team Ultegra Disc (Red/Grey); Merida Reacto 4000 (Mineral Gold); Merida Scultura 4000 (Heritage Red/Grey); Cannondale SuperSix EVO 3 (Black); Cannondale Synapse Carbon 5 (Phoenix Yellow); Cannondale CAAD Optimo 4 (Electric Blue); Trek Emonda SL 5 (Solid Charcoal); Trek Emonda ALR 5 (Prismatic/Black Prismatic Fade) … (+3 more).",
+   "known": "APP-1 (Shop.tsx:254 — appliedCategory 'gravel' also accepts every category:'road' bike)",
+   "ms": 3454
   },
   {
    "id": "F22",
-   "status": "KNOWN",
+   "area": "Shop filters",
    "title": "Top category button \"Pre-Owned Bikes\" lists exactly the matching bikes",
+   "status": "KNOWN",
    "detail": "top button \"Pre-Owned Bikes\": expected 0 product(s), site showed 1. Missing: none. Unexpected: Trek Madone SL 6 Gen 8 (Gloss Fury Red/Matte Deep Smoke).",
-   "known": "yes"
+   "known": "APP-1 (Shop.tsx:257 — name/description.includes('used') also matches 'race-focused')",
+   "ms": 2950
   },
   {
    "id": "F23",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "Category pages by URL (/shop/mtb, /shop/hybrid, /shop?category=mtb) agree with the sidebar",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 6047
   },
   {
    "id": "F24",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "Brand filter \"Trek\" lists exactly that brand's bikes (brand is read from the product name)",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 5128
   },
   {
    "id": "F25",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "Brand filter \"Cannondale\" lists exactly that brand's bikes (brand is read from the product name)",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 4579
   },
   {
    "id": "F26",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "Brand filter \"Merida\" lists exactly that brand's bikes (brand is read from the product name)",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 4608
   },
   {
    "id": "F27",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "Brand filter \"Argon 18\" lists exactly that brand's bikes (brand is read from the product name)",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 4619
   },
   {
    "id": "F28",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "Brand filter \"Polygon\" lists exactly that brand's bikes (brand is read from the product name)",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 4639
   },
   {
    "id": "F29",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "Two brands together (Trek + Merida) list the union",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 5942
   },
   {
    "id": "F30",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "A brand with no bikes in the catalogue (Specialized) shows the empty state, and 'Reset All Filters' restores the list",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 6940
   },
   {
    "id": "F31",
-   "status": "KNOWN",
+   "area": "Shop filters",
    "title": "Every brand that has bikes in the catalogue can be chosen in the Brand filter",
+   "status": "KNOWN",
    "detail": "no filter option for: Wilier, Marin, Avanti (the site sells these but they cannot be selected)",
-   "known": "yes"
+   "known": "new",
+   "ms": 2993
   },
   {
    "id": "F32",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "Colour filter \"Red\" lists bikes with that colour in the name or colour field",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 3795
   },
   {
    "id": "F33",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "Colour filter \"Blue\" lists bikes with that colour in the name or colour field",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 3780
   },
   {
    "id": "F34",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "Colour filter \"Green\" lists bikes with that colour in the name or colour field",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 3731
   },
   {
    "id": "F35",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "Colour filter \"Grey\" lists bikes with that colour in the name or colour field",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 3770
   },
   {
    "id": "F36",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "Colour filter \"Orange\" lists bikes with that colour in the name or colour field",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 3751
   },
   {
    "id": "F37",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "Colour filter \"Dark Blue\" lists bikes with that colour in the name or colour field",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 3746
   },
   {
    "id": "F38",
-   "status": "KNOWN",
+   "area": "Shop filters",
    "title": "Frame material \"Carbon\" lists bikes whose specification says carbon",
+   "status": "KNOWN",
    "detail": "frame material Carbon: expected 7 product(s), site showed 0. Missing: Wilier GTR Team Ultegra Disc (Red/Grey); Merida Reacto 4000 (Mineral Gold); Merida Scultura 4000 (Heritage Red/Grey); Cannondale SuperSix EVO 3 (Black); Cannondale Synapse Carbon 5 (Phoenix Yellow); Trek Emonda SL 5 (Solid Charcoal); Trek Madone SL 6 Gen 8 (Gloss Fury Red/Matte Deep Smoke). Unexpected: none.",
-   "known": "yes"
+   "known": "C10 (frame-material filter reads a field database products do not have)",
+   "ms": 4602
   },
   {
    "id": "F39",
-   "status": "KNOWN",
+   "area": "Shop filters",
    "title": "Frame material \"Aluminum\" lists bikes whose specification says aluminum",
-   "detail": "frame material Aluminum: expected 10 product(s), site showed 0. Missing: Trek Marlin 4 Gen 3 (Purple Flip/Black Fade); Trek Dual Sport 3 Gen 5 (Pennyflake); Cannondale CAAD Optimo 4 (Electric Blue); Trek Emonda ALR 5 (Prismatic/Black Prismatic Fade); Trek Domane AL 2 Gen 4 (Fury Red); Trek FX 3 Gen 4 (Lunar Silver); Marin Rift Zone 1 2023 (Orange/Blue); Trek Domane AL 5 Gen 4 (Litchen Green) … (+2",
-   "known": "yes"
+   "status": "KNOWN",
+   "detail": "frame material Aluminum: expected 10 product(s), site showed 0. Missing: Trek Marlin 4 Gen 3 (Purple Flip/Black Fade); Trek Dual Sport 3 Gen 5 (Pennyflake); Cannondale CAAD Optimo 4 (Electric Blue); Trek Emonda ALR 5 (Prismatic/Black Prismatic Fade); Trek Domane AL 2 Gen 4 (Fury Red); Trek FX 3 Gen 4 (Lunar Silver); Marin Rift Zone 1 2023 (Orange/Blue); Trek Domane AL 5 Gen 4 (Litchen Green) … (+2 more). Unexpected: none.",
+   "known": "C10 (frame-material filter reads a field database products do not have)",
+   "ms": 4634
   },
   {
    "id": "F40",
-   "status": "KNOWN",
+   "area": "Shop filters",
    "title": "The price slider can reach the dearest bike in the catalogue (₹8,65,799)",
+   "status": "KNOWN",
    "detail": "the slider stops at ₹4,50,000, below the dearest bike (₹8,65,799)",
-   "known": "yes"
+   "known": "C9 (price slider cap)",
+   "ms": 2117
   },
   {
    "id": "F41",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "Lowering the slider maximum to ₹1,00,000 shows only bikes up to that price",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 3800
   },
   {
    "id": "F42",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "Raising the slider minimum to ₹1,00,000 shows only bikes from that price",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 3775
   },
   {
    "id": "F43",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "Sort \"Price: Low to High\" orders every result correctly across all pages",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 3972
   },
   {
    "id": "F44",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "Sort \"Price: High to Low\" orders every result correctly across all pages",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 4007
   },
   {
    "id": "F45",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "Sort \"Newest\" puts the most recently added products first",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 4013
   },
   {
    "id": "F50",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "Combined filters: Trek + Mountain Bikes + up to ₹50,000",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 5849
   },
   {
    "id": "F51",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "Search and filter together: \"trek\" + Mountain Bikes shows only Trek mountain bikes",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 3780
   },
   {
    "id": "F52",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "Search and price together: \"trek\" up to ₹1,00,000",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 3337
   },
   {
    "id": "F53",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "Search and sort together: \"helmet\" sorted low to high is in price order",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 3992
   },
   {
    "id": "F54",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "Filters survive paging: with Trek selected, page 2 and later are still all Trek",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 5096
   },
   {
    "id": "F55",
-   "status": "PASS",
+   "area": "Shop filters",
    "title": "Pagination: 9 per page, no product lost or repeated",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 3147
   },
   {
    "id": "C01",
-   "status": "PASS",
+   "area": "Category pages",
    "title": "/accessories lists every accessory (and nothing else)",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 1911
   },
   {
    "id": "C02",
-   "status": "PASS",
+   "area": "Category pages",
    "title": "/accessories?category=helmets lists every kind of helmet",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 1913
   },
   {
    "id": "C03",
-   "status": "PASS",
+   "area": "Category pages",
    "title": "Sub-category \"road helmets\" lists only road helmets",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 3587
   },
   {
    "id": "C04",
-   "status": "PASS",
+   "area": "Category pages",
    "title": "Brand filter \"Giro\" lists only Giro accessories",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 3597
   },
   {
    "id": "C05",
-   "status": "PASS",
+   "area": "Category pages",
    "title": "Brand + sub-category together: Giro road helmets",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 4431
   },
   {
    "id": "C06",
-   "status": "PASS",
+   "area": "Category pages",
    "title": "Availability: 'In Stock' shows in-stock items; 'Out of Stock' shows only out-of-stock items",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 6085
   },
   {
    "id": "C07",
-   "status": "PASS",
+   "area": "Category pages",
    "title": "Price range: moving the maximum down hides dearer items, the minimum up hides cheaper ones",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 2407
   },
   {
    "id": "C08",
-   "status": "KNOWN",
+   "area": "Category pages",
    "title": "The brand list has no duplicate spellings (e.g. 'Token' and 'TOKEN')",
+   "status": "KNOWN",
    "detail": "duplicate brand options: TOKEN / Token",
-   "known": "yes"
+   "known": "new (data quality)",
+   "ms": 1904
   },
   {
    "id": "C09",
-   "status": "PASS",
+   "area": "Category pages",
    "title": "/apparels lists every apparel item",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 1924
   },
   {
    "id": "C10",
-   "status": "PASS",
+   "area": "Category pages",
    "title": "?brand=Giro in the address opens the page already filtered",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 1898
   },
   {
    "id": "P01",
-   "status": "PASS",
+   "area": "Similar products",
    "title": "Every sampled product page shows a 'Similar …' section with up to 4 products, never the product itself",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 75099
   },
   {
    "id": "P02",
-   "status": "PASS",
+   "area": "Similar products",
    "title": "Similar products are the same kind of product (bike → bikes, helmet → accessories, shoes → apparel)",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 75005
   },
   {
    "id": "P03",
-   "status": "KNOWN",
+   "area": "Similar products",
    "title": "Similar products relate to the product being viewed: same sub-category (e.g. road bike → road bikes, road helmet → road helmets) whenever enough exist",
-   "detail": "Trek Domane AL 2 Gen 4 (Fury Red) [road]: 1 of 4 shown are the same sub-category (could show 4); shown: Trek Marlin 4 Gen 3 (Purple Flip/Black Fade) [mtb]; Trek Dual Sport 3 Gen 5 (Pennyflake) [hybrid]; Wilier GTR Team Ultegra Disc (Red/Grey) [road]; Polygon Path 3 2026 - Green [hybrid] || Cannondale SuperSix EVO 3 (Black) [road]: 1 of 4 shown are the same sub-category (could show 4); shown: Trek",
-   "known": "yes"
+   "status": "KNOWN",
+   "detail": "Trek Domane AL 2 Gen 4 (Fury Red) [road]: 1 of 4 shown are the same sub-category (could show 4); shown: Trek Marlin 4 Gen 3 (Purple Flip/Black Fade) [mtb]; Trek Dual Sport 3 Gen 5 (Pennyflake) [hybrid]; Wilier GTR Team Ultegra Disc (Red/Grey) [road]; Polygon Path 3 2026 - Green [hybrid] || Cannondale SuperSix EVO 3 (Black) [road]: 1 of 4 shown are the same sub-category (could show 4); shown: Trek Marlin 4 Gen 3 (Purple Flip/Black Fade) [mtb]; Trek Dual Sport 3 Gen 5 (Pennyflake) [hybrid]; Wilier GTR Team Ultegra Disc (Red/Grey) [road]; Polygon Path 3 2026 - Green [hybrid] || Trek Marlin 5 Gen 3 (Fury Red) [mtb]: 1 of 4 shown are the same sub-category (could show 3); shown: Trek Marlin 4 Gen 3 (Purple Flip/Black Fade) [mtb]; Trek Dual Sport 3 Gen 5 (Pennyflake) [hybrid]; Wilier GTR Team Ultegra Disc (Red/Grey) [road]; Polygon Path 3 2026 - Green [hybrid] || Merida Scultura 4000 (Heritage Red/Grey) [road]: 1 of 4 shown are the same sub-category (could show 4); shown: Trek Marlin 4 Gen 3 (Purple Flip/Black Fade) [mtb]; Trek Dual Sport 3 Gen 5 (Pennyflake) [hybrid]; Wilier GTR Team Ultegra Disc (Red/Grey) [road]; Polygon Path 3 2026 - Green [hybrid] || Trek FX 3 Gen 4 (Lunar Silver) [h",
+   "known": "new (similar products only filter by type)",
+   "ms": 74970
   },
   {
    "id": "P04",
-   "status": "KNOWN",
+   "area": "Similar products",
    "title": "A product's own brand and keywords influence similar products (same brand preferred when the sub-category has several brands)",
+   "status": "KNOWN",
    "detail": "Trek Domane AL 2 Gen 4 (Fury Red): 0 of 4 similar items are Trek road bikes (5 exist). Shown: Trek Marlin 4 Gen 3 (Purple Flip/Black Fade); Trek Dual Sport 3 Gen 5 (Pennyflake); Wilier GTR Team Ultegra Disc (Red/Grey); Polygon Path 3 2026 - Green",
-   "known": "yes"
+   "known": "new (similar products only filter by type)",
+   "ms": 1762
   },
   {
    "id": "P05",
-   "status": "PASS",
+   "area": "Similar products",
    "title": "\"View All\" on a bike page opens the bike listing, on an accessory page the accessory listing",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 3426
   },
   {
    "id": "P06",
-   "status": "PASS",
+   "area": "Similar products",
    "title": "Similar products are stable: the same product always shows the same similar products",
+   "status": "PASS",
    "detail": "",
-   "known": ""
+   "known": "",
+   "ms": 3451
   },
   {
    "id": "D01",
-   "status": "KNOWN",
+   "area": "Catalogue data",
    "title": "Mountain bikes are filed under the mountain category (Marlin, Rift Zone, Sky Trail, Dual Sport…)",
+   "status": "KNOWN",
    "detail": "mis-filed: Trek Marlin 4 Gen 3 is \"race-road\"",
-   "known": "yes"
+   "known": "new (data)",
+   "ms": 0
   },
   {
    "id": "D02",
-   "status": "KNOWN",
+   "area": "Catalogue data",
    "title": "Every bike has a colour a shopper can filter by (colour field filled, or colour in the name)",
+   "status": "KNOWN",
    "detail": "no recognisable colour for: Trek Dual Sport 3 Gen 5 (Pennyflake)",
-   "known": "yes"
+   "known": "new (data)",
+   "ms": 0
   }
  ]
 }

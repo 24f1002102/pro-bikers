@@ -106,7 +106,7 @@ Default ownership: cart, checkout, orders, stock rules, service booking, admin w
 
 ## T-P06-A3-01: Service management: status machine, estimates, cancel/reschedule (Phase 6)
 - Status: ISSUED
-- Phase: P00
+- Phase: P06
 - Assigned agent: Agent3
 - Branch / worktree: agent3/T-P06-A3-01-service-mgmt (base: integration/P03 tip at issue time)
 - Objective and acceptance criteria: the "Phase 6" section plus the "Shared rules" section of `docs/orchestration/phase-04-06-07-contract.md`. All of it is authoritative.

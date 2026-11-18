@@ -99,7 +99,7 @@ Default ownership: migration SQL, RLS, auth, storage, server-side functions (ful
 
 ## T-P04-A2-01: Inventory ledger, stock adjustments, guard (Phase 4)
 - Status: ISSUED
-- Phase: P00
+- Phase: P04
 - Assigned agent: Agent2
 - Branch / worktree: agent2/T-P04-A2-01-inventory (base: integration/P03 tip at issue time)
 - Objective and acceptance criteria: the "Phase 4" section plus the "Shared rules" section of `docs/orchestration/phase-04-06-07-contract.md`. All of it is authoritative.

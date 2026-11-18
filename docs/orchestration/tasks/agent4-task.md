@@ -47,7 +47,7 @@ _None issued. Waiting for owner approval of phase P01._
 
 ## T-P07-A4-01: Delivery: methods, dispatch, failed delivery, returns, pickup checkout (Phase 7)
 - Status: ISSUED
-- Phase: P00
+- Phase: P07
 - Assigned agent: Agent4
 - Branch / worktree: agent4/T-P07-A4-01-delivery (base: integration/P03 tip at issue time)
 - Objective and acceptance criteria: the "Phase 7" section plus the "Shared rules" section of `docs/orchestration/phase-04-06-07-contract.md`. All of it is authoritative.
