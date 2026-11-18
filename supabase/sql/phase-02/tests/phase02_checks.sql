@@ -74,6 +74,7 @@ ON CONFLICT (id) DO NOTHING;
 
 -- A reusable future weekday date for the service-booking checks.
 CREATE TEMP TABLE _test_vars (test_date date) ON COMMIT DROP;
+GRANT SELECT ON _test_vars TO anon, authenticated; -- read by checks that run under SET ROLE
 DO $$
 DECLARE
   v_test_date date := current_date + 1;

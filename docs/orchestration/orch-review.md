@@ -131,3 +131,15 @@ Append-only. Newest entries go at the bottom. Every review cites the actual comm
 - Asset-delivery code review: `imageLoadingProps` helper (lazy plus async decode; the hero gets eager loading and high fetch priority), explicit width and height, a video poster with `preload="none"`, and PNG→JPG imports. No behaviour or data changes.
 - Checks on the merged result (0d02b76): 86/86 unit tests, tsc 0, lint 42 errors (0 new), build OK, checkout.e2e 9/9, asset-loading.e2e 32/32 (isolated port 8094).
 - Decision: APPROVED and merged into integration/P02 (b261d26, 774bb14, 0d02b76).
+
+### INFRA-SQLTEST-1  (2026-11-18)
+- Owner approved adding `@electric-sql/pglite` as a **devDependency** (test-only; not in the app bundle).
+- `src/test/sql/supabaseDb.ts`: PGlite plus a Supabase stub (anon/authenticated/service_role with Supabase default grants, `auth.uid()/jwt()/users`, `storage.buckets/objects` with RLS). It applies `supabase_schema.sql`, then the migration files as written.
+- `src/test/sql/phase02.test.ts`:
+  - 001-005 apply cleanly, **and re-apply cleanly (idempotent)**, on PostgreSQL 18 (PGlite 0.5.16);
+  - `tests/phase02_checks.sql` runs end to end with **17/17 PASS** (RLS denials, customer isolation, create_order validation, atomic stock and variant decrement, idempotent replay, slot capacity, is_admin);
+  - anon cannot insert orders or update products.
+- This found and fixed a bug in `phase02_checks.sql`: the temp table `_test_vars` was unreadable under `SET ROLE authenticated`. A GRANT was added. The same failure would have happened on real Supabase.
+- `src/test/setup.ts` is guarded for node-environment tests.
+- Suite: 89/89, tsc 0, lint 42, build OK.
+- Limits: PGlite is not Supabase. Storage API behaviour, PostgREST and the real `auth` schema are stubbed, so the post-apply smoke tests on the real project are still required.
