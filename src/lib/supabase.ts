@@ -70,6 +70,37 @@ export interface Profile {
   created_at?: string;
 }
 
+/**
+ * The 7 canonical Phase 3 statuses, plus the legacy strings a row may still carry before the migration in
+ * `supabase/sql/phase-03/` is applied. Always read through `normalizeOrderStatus` (src/lib/orderStatus.ts)
+ * rather than comparing against this union directly, so legacy rows display correctly either way.
+ */
+export type OrderStatusValue =
+  | 'placed'
+  | 'confirmed'
+  | 'packed'
+  | 'shipped'
+  | 'out_for_delivery'
+  | 'delivered'
+  | 'cancelled'
+  | 'order placed'
+  | 'ready for dispatch'
+  | 'out for delivery'
+  | 'to_be_delivered';
+
+/** A row of `order_status_history` (see docs/orchestration/phase-03-contract.md). Read-only from the client. */
+export interface OrderStatusHistory {
+  id: string;
+  order_id: string;
+  kind: 'status' | 'payment';
+  from_value: string | null;
+  to_value: string;
+  actor_role: 'admin' | 'customer' | 'guest' | 'system';
+  actor_id: string | null;
+  note: string | null;
+  created_at: string;
+}
+
 export interface Order {
   id?: string;
   user_id?: string;
@@ -83,7 +114,13 @@ export interface Order {
   subtotal?: number;
   payment_method: 'cod' | 'upi';
   payment_status?: 'pending' | 'paid' | 'failed' | 'refunded';
-  order_status?: 'order placed' | 'ready for dispatch' | 'out for delivery' | 'delivered' | 'to_be_delivered';
+  order_status?: OrderStatusValue;
+  /** Set once, by `admin_set_order_status` / `customer_cancel_order`, when the order is cancelled. */
+  cancelled_at?: string | null;
+  cancel_reason?: string | null;
+  cancelled_by?: string | null;
+  /** Set once stock has been released back for this order (cancellation only; never written by the client). */
+  stock_released_at?: string | null;
   idempotency_key?: string;
   created_at?: string;
   updated_at?: string;

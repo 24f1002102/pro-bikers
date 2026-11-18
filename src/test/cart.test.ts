@@ -306,12 +306,32 @@ describe("parseRpcError", () => {
       "slot_full:slot-1",
       "invalid_request:bike_photos",
       "not_authenticated",
+      // Phase 3 (order lifecycle) codes, see docs/orchestration/phase-03-contract.md "New error codes".
+      "not_authorized",
+      "order_not_found",
+      "invalid_status",
+      "invalid_transition:placed->packed",
+      "cannot_cancel:confirmed",
+      "invalid_payment_transition:paid->pending",
+      "too_many_open_orders",
+      "status_change_via_rpc_only",
     ];
     for (const code of codes) {
       const message = parseRpcError(code);
       expect(typeof message).toBe("string");
       expect(message.length).toBeGreaterThan(0);
     }
+  });
+
+  it("gives the exact too_many_open_orders message from the contract", () => {
+    expect(parseRpcError("too_many_open_orders")).toBe(
+      "You already have 2 orders awaiting confirmation for this phone number. Please wait for us to confirm them, or contact the store."
+    );
+  });
+
+  it("splits only on the first ':' for a transition code whose detail itself contains '->' ", () => {
+    expect(parseRpcError("invalid_transition:placed->packed")).not.toBe("Something went wrong. Please try again.");
+    expect(parseRpcError("invalid_payment_transition:paid->pending")).not.toBe("Something went wrong. Please try again.");
   });
 
   it("splits only on the first ':' so a uuid detail with no colons is preserved for field-specific codes", () => {

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
+import { ORDER_STATUSES } from "@/lib/orderStatus";
 import {
   LayoutDashboard,
   Package,
@@ -81,7 +82,14 @@ const AdminDashboard = () => {
       const [productsRes, salesRes, ordersRes, queriesRes, servicesRes] = await Promise.allSettled([
         supabase.from("db_products").select("id", { count: "exact", head: true }),
         supabase.from("sales").select("id", { count: "exact", head: true }).eq("is_active", true),
-        supabase.from("orders").select("id", { count: "exact", head: true }).neq("order_status", "delivered"),
+        // Phase 3: "pending" orders are placed/confirmed/packed/shipped/out_for_delivery (not delivered or
+        // cancelled). Using .in() with the explicit active list — rather than .neq("order_status", "delivered")
+        // — also fixes the old NULL bug: `col != 'delivered'` is NULL (excluded) for a NULL order_status row,
+        // silently under-counting legacy rows. See docs/orchestration/phase-03-contract.md "AdminDashboard".
+        supabase.from("orders").select("id", { count: "exact", head: true }).in(
+          "order_status",
+          ORDER_STATUSES.filter((s) => s !== "delivered" && s !== "cancelled")
+        ),
         supabase.from("product_queries").select("id", { count: "exact", head: true }).eq("status", "pending"),
         supabase.from("service_requests").select("id", { count: "exact", head: true }).neq("status", "delivered"),
       ]);

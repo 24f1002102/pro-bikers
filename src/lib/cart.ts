@@ -306,6 +306,23 @@ export function parseRpcError(message: string | null | undefined): string {
       return `Please check the ${detail || "form"} field and try again.`;
     case "not_authenticated":
       return "Please sign in to continue.";
+    // Phase 3 (order lifecycle) error codes, see docs/orchestration/phase-03-contract.md "New error codes".
+    case "not_authorized":
+      return "You don't have permission to do that.";
+    case "order_not_found":
+      return "We couldn't find that order.";
+    case "invalid_status":
+      return "That status isn't recognised. Please refresh and try again.";
+    case "invalid_transition":
+      return "That order can't move to the selected status from where it is right now. Please refresh and try again.";
+    case "cannot_cancel":
+      return "This order can no longer be cancelled.";
+    case "invalid_payment_transition":
+      return "That payment status change isn't allowed from the current payment status.";
+    case "too_many_open_orders":
+      return "You already have 2 orders awaiting confirmation for this phone number. Please wait for us to confirm them, or contact the store.";
+    case "status_change_via_rpc_only":
+      return "Order status can only be changed through the proper workflow. Please refresh and try again.";
     default:
       return "Something went wrong. Please try again.";
   }
