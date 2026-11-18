@@ -389,13 +389,22 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
   };
 
   useEffect(() => {
+    let isCurrent = true;
+    setIsLoading(true);
     supabase
       .from("db_products")
       .select("*")
       .eq("is_active", true)
       .eq("type", type)
       .order("created_at", { ascending: false })
-      .then(({ data }) => setDbProducts(data || []));
+      .then(({ data }) => {
+        if (!isCurrent) return;
+        setDbProducts(data || []);
+        setIsLoading(false);
+      });
+    return () => {
+      isCurrent = false;
+    };
   }, [type]);
 
   // Get all products of this type
@@ -519,12 +528,6 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
       setAppliedBrand([]);
     }
   }, [searchParams]);
-
-  useEffect(() => {
-    setIsLoading(true);
-    const timer = setTimeout(() => setIsLoading(false), 600);
-    return () => clearTimeout(timer);
-  }, [type]);
 
   const filteredItems = useMemo(() => {
     const matchesCategory = (pCategory: string) => {

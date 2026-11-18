@@ -46,10 +46,56 @@ export interface SearchRelevanceResult {
   isMatch: boolean;
 }
 
+/** Plain Levenshtein edit distance (insertions, deletions, substitutions). */
+function levenshteinDistance(a: string, b: string): number {
+  const rows: number[][] = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) rows[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      rows[i][j] = Math.min(
+        rows[i - 1][j] + 1,
+        rows[i][j - 1] + 1,
+        rows[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
+      );
+    }
+  }
+  return rows[a.length][b.length];
+}
+
+/**
+ * True when `fieldWord` is a whole-word plural/truncation of `queryToken` (or vice versa): the
+ * shorter word, at least 4 letters, is a prefix of the longer one. Covers "helmet" <-> "helmets"
+ * and a shortened brand like "cannondal" -> "cannondale".
+ */
+function isPrefixMatch(fieldWord: string, queryToken: string): boolean {
+  const [shorter, longer] = fieldWord.length <= queryToken.length ? [fieldWord, queryToken] : [queryToken, fieldWord];
+  return shorter.length >= 4 && longer.startsWith(shorter);
+}
+
+/**
+ * True when `fieldWord` is a small typo of `queryToken` — one or two edits (insertions/deletions),
+ * longer queries tolerating a second edit the way a longer typo naturally can. Two rules keep this
+ * from over-matching: the words must actually differ in length (so a same-length word such as
+ * "count" is never treated as a typo of "mount" — that is a substitution of an unrelated word, not
+ * a typo), and the edit budget never exceeds the length difference.
+ */
+function isSingleEditTypo(fieldWord: string, queryToken: string): boolean {
+  if (Math.min(fieldWord.length, queryToken.length) < 4) return false;
+  const lengthDiff = Math.abs(fieldWord.length - queryToken.length);
+  if (lengthDiff === 0) return false;
+  const maxEdits = queryToken.length >= 7 ? 2 : 1;
+  if (lengthDiff > maxEdits) return false;
+  return levenshteinDistance(fieldWord, queryToken) <= maxEdits;
+}
+
 /**
  * Computes search relevance score for a product based on a query.
- * Splits the query into tokens, matches against key product fields using
- * exact, substring, and bigram similarity matching, and weights results accordingly.
+ * Splits the query into tokens and matches each one against key product fields as a whole word:
+ * an exact word, a plural/truncation (prefix, >=4 letters), or a single-letter typo (one
+ * insertion/deletion, >=4 letters). Unlike a raw substring or a loose letter-pair similarity
+ * score, this never matches a word buried inside another word or an unrelated same-length word,
+ * so results actually mention the query while typo tolerance (helmt -> helmet, marlinn ->
+ * marlin, cannondal -> cannondale) still works.
  */
 export function computeSearchRelevance(item: any, query: string): SearchRelevanceResult {
   if (!query || query.trim() === "") {
@@ -107,36 +153,22 @@ export function computeSearchRelevance(item: any, query: string): SearchRelevanc
 
   for (const qToken of queryTokens) {
     let bestTokenScore = 0;
-    
-    for (const field of fieldTexts) {
-      // 1. Check exact word match or substring match
-      if (field.raw === qToken) {
-        const matchScore = field.weight * 12;
-        if (matchScore > bestTokenScore) {
-          bestTokenScore = matchScore;
-        }
-      } else if (field.raw.includes(qToken)) {
-        const matchScore = field.weight * 6;
-        if (matchScore > bestTokenScore) {
-          bestTokenScore = matchScore;
-        }
-      }
 
-      // 2. Token-by-token comparison for similarity/typos
+    for (const field of fieldTexts) {
+      // Whole-word matching only: a query token must equal, be a plural/truncation of, or be a
+      // single-letter typo of an actual word in the field — never a substring buried inside an
+      // unrelated word (the padding bug this replaces) and never an unrelated same-length word.
       for (const fToken of field.tokens) {
+        let matchScore = 0;
         if (fToken === qToken) {
-          const matchScore = field.weight * 10;
-          if (matchScore > bestTokenScore) {
-            bestTokenScore = matchScore;
-          }
-        } else {
-          const similarity = stringSimilarity(qToken, fToken);
-          if (similarity >= 0.55) {
-            const simScore = field.weight * similarity * 5;
-            if (simScore > bestTokenScore) {
-              bestTokenScore = simScore;
-            }
-          }
+          matchScore = field.weight * 12;
+        } else if (isPrefixMatch(fToken, qToken)) {
+          matchScore = field.weight * 8;
+        } else if (isSingleEditTypo(fToken, qToken)) {
+          matchScore = field.weight * 7;
+        }
+        if (matchScore > bestTokenScore) {
+          bestTokenScore = matchScore;
         }
       }
     }

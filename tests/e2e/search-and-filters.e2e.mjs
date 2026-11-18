@@ -21,7 +21,9 @@ import { BASE, FIXTURE, ensureServer, launch, openPage, settle, readCards, readA
 /* ================================================================== oracle (independent of the site's code) */
 const bikes = FIXTURE.filter((p) => p.type === "bike");
 const accessories = FIXTURE.filter((p) => p.type === "accessory");
-const CAP = 450000; // the Shop's price slider tops out here, so dearer bikes cannot be shown (tested separately, S30/F40)
+// The Shop slider ceiling is the catalogue's highest price rounded up to the ₹5,000 step (C9 fix, Shop.tsx maxCatalogPrice),
+// so nothing in the catalogue is above it. Kept as a helper so the oracle mirrors the app's rule exactly.
+const CAP = Math.ceil(Math.max(...FIXTURE.map((p) => p.price || 0)) / 5000) * 5000;
 const overCap = (p) => p.price > CAP;
 const T = (p) => p.name.trim();
 const names = (arr) => arr.map(T);
@@ -106,7 +108,7 @@ const precisionTest = (id, q, o = {}) => test(id, "Search precision", `"${q}" sh
   const allowed = new Set(names(allowedFor(q, o.fuzzy)));
   const stray = r.shown.filter((n) => !allowed.has(n));
   check(stray.length === 0, `${stray.length} of ${r.shown.length} products shown never contain "${q}" (or a close spelling): ${show(stray, 5)}`);
-}), { known: "new (loose word matching)" });
+}));
 
 searchTest("S01", "trek", 'Brand keyword "trek": every Trek product, none unrelated, Trek products ranked first');
 searchTest("S02", "giro", 'Brand keyword "giro": Giro-brand products and the bike whose model is named Giro');
@@ -242,7 +244,7 @@ test("S29", "Search", "Search covers every product type (not just bikes): pump, 
 test("S30", "Search", "A very expensive product can be found by searching its name (Trek Speed Concept SLR 7, ₹8,65,799)", () => withPage(async (page) => {
   const r = await search(page, "speed concept");
   check(r.shown.some((n) => /speed concept/i.test(n)), `not found. Shown: ${show(r.shown)}. Likely cause: the price slider (max ₹4,50,000) silently filters it out of every search`);
-}), { known: "C9 (price slider cap)" });
+}));
 
 test("S31", "Search", "Result count text matches the number of products across all pages (several queries)", () => withPage(async (page) => {
   for (const q of ["trek", "helmet", "black", "giro"]) consistency(await search(page, q));
@@ -264,17 +266,16 @@ test("F01", "Shop filters", "With no search or filter, /shop lists every bike (a
   const r = await readAllResults(page); const shown = titles(r);
   check(new Set(shown).size === shown.length, "duplicate card(s)");
   sameSet(shown, names(bikes), "default bike list");
-}), { known: "C9 (price slider cap)" });
+}));
 
 // Shop.tsx's matchesSidebarCategory() (src/pages/Shop.tsx:196-258) matches several categories on a loose
 // substring of the name/description/tag instead of a real field, so some buttons pull in unrelated bikes.
 // See defect APP-1 in docs/testing/e2e-repair-p03.md for the evidence behind each entry.
+// T-P03-A1-01: gravel/E-Bikes/Electric Bikes/Frame Sets are fixed (src/lib/catalogFilters.ts) — their tags
+// are removed below. "Triathlon / TT Bikes" keeps its tag: see e2e-repair-p03.md's "Fixed" section for why
+// it still fails (not APP-1 any more; a different, pre-existing oracle issue this task cannot edit).
 const CATEGORY_MATCH_BUG = {
-  "Gravel Bikes": "APP-1 (Shop.tsx:254 — appliedCategory 'gravel' also accepts every category:'road' bike)",
   "Triathlon / TT Bikes": "APP-1 (Shop.tsx:202 — name.includes('tt') also matches 'Matte' in a colour name)",
-  "E-Bikes": "APP-1 (Shop.tsx:217 — name/description.includes('electric') also matches an 'Electric Blue' colour name and boilerplate copy)",
-  "Electric Bikes": "APP-1 (Shop.tsx:217 — name/description.includes('electric') also matches an 'Electric Blue' colour name and boilerplate copy)",
-  "Frame Sets": "APP-1 (Shop.tsx:224 — description.includes('frameset') also matches marketing copy on complete bikes)",
 };
 
 let n = 2;
@@ -290,7 +291,7 @@ for (const [label, expected] of Object.entries(CATEGORY_EXPECT)) {
   }), CATEGORY_MATCH_BUG[label] ? { known: CATEGORY_MATCH_BUG[label] } : {});
 }
 
-const PILL_MATCH_BUG = { "Gravel & Adventure": CATEGORY_MATCH_BUG["Gravel Bikes"], "Pre-Owned Bikes": "APP-1 (Shop.tsx:257 — name/description.includes('used') also matches 'race-focused')" };
+const PILL_MATCH_BUG = { "Gravel & Adventure": CATEGORY_MATCH_BUG["Gravel Bikes"] };
 const PILL_EXPECT = { "Race Road": CATEGORY_EXPECT["Road Bikes"], "MTB (XC & Trail)": CATEGORY_EXPECT["Mountain Bikes"], "Hybrid": CATEGORY_EXPECT["Hybrid Bikes"], "City & Fitness": CATEGORY_EXPECT["Hybrid Bikes"], "Gravel & Adventure": [], "Pre-Owned Bikes": [] };
 for (const [label, expected] of Object.entries(PILL_EXPECT)) {
   const id = `F${String(n++).padStart(2, "0")}`;
@@ -371,15 +372,23 @@ async function pressOn(page, thumbIndex, key, times) {
   for (let i = 0; i < times; i++) await page.keyboard.press(key);
   await sleep(300);
 }
+/** Moves a slider thumb down to exactly `target`, whatever the starting ceiling (PageDown = 10 steps, ArrowDown = 1 step). */
+async function lowerMaxTo(page, target) {
+  for (let i = 0; i < 400; i++) {
+    const [, max] = await rangeLabel(page);
+    if (max <= target) return;
+    await pressOn(page, 1, max - target >= 50000 ? "PageDown" : "ArrowDown", 1);
+  }
+}
 test("F40", "Shop filters", "The price slider can reach the dearest bike in the catalogue (₹8,65,799)", () => withPage(async (page) => {
   await go(page, "/shop");
   const [, max] = await rangeLabel(page);
   const top = Math.max(...bikes.map((p) => p.price));
   check(max >= top, `the slider stops at ₹${max.toLocaleString("en-IN")}, below the dearest bike (₹${top.toLocaleString("en-IN")})`);
-}), { known: "C9 (price slider cap)" });
+}));
 test("F41", "Shop filters", "Lowering the slider maximum to ₹1,00,000 shows only bikes up to that price", () => withPage(async (page) => {
   await go(page, "/shop");
-  await pressOn(page, 1, "PageDown", 7);
+  await lowerMaxTo(page, 100000);
   const [min, max] = await rangeLabel(page);
   check(max === 100000, `slider label shows ₹${max} (expected 1,00,000); the keyboard step may differ`);
   await applyFilters(page);
@@ -418,7 +427,7 @@ test("F45", "Shop filters", 'Sort "Newest" puts the most recently added products
 test("F50", "Shop filters", "Combined filters: Trek + Mountain Bikes + up to ₹50,000", () => withPage(async (page) => {
   await go(page, "/shop"); await openBrandSection(page); await clickText(page, "Trek", "aside"); await clickText(page, "Mountain Bikes", "aside");
   const target = 50000;
-  await pressOn(page, 1, "PageDown", 8); // 8 large steps of 50,000 from 4,50,000
+  await lowerMaxTo(page, target);
   const [, max2] = await rangeLabel(page);
   check(max2 === target, `slider at ₹${max2}, expected ₹${target}`);
   await applyFilters(page);
@@ -429,7 +438,7 @@ test("F51", "Shop filters", 'Search and filter together: "trek" + Mountain Bikes
   sameSet(titles(await readAllResults(page)), names(bikes.filter((p) => brandOf(p, "Trek") && ["mtb", "mountain"].includes(p.category))), "search trek + mountain");
 }));
 test("F52", "Shop filters", 'Search and price together: "trek" up to ₹1,00,000', () => withPage(async (page) => {
-  await go(page, "/shop?q=trek"); await pressOn(page, 1, "PageDown", 7);
+  await go(page, "/shop?q=trek"); await lowerMaxTo(page, 100000);
   const [, max] = await rangeLabel(page); check(max === 100000, `slider at ₹${max}`);
   await applyFilters(page);
   sameSet(titles(await readAllResults(page)), names(FIXTURE.filter((p) => nameBrandWords(p).includes("trek") && p.price <= 100000)), "trek ≤ ₹1,00,000");

@@ -12,6 +12,7 @@ import {
 import { products, Product } from "@/data/products";
 import { supabase, DbProduct } from "@/lib/supabase";
 import { computeSearchRelevance } from "@/lib/search";
+import { matchesSidebarCategory as matchesCatalogCategory } from "@/lib/catalogFilters";
 import { getProductBrand } from "@/lib/utils";
 import { useCart } from "@/contexts/CartContext";
 import { motion, AnimatePresence } from "framer-motion";
@@ -30,7 +31,7 @@ import {
   ChevronLeft,
   ChevronRight
 } from "lucide-react";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Slider } from "@/components/ui/slider";
 import sidebarBikerBanner from "@/assets/sidebar_biker_banner.png";
@@ -87,6 +88,10 @@ const topCategories = [
   { key: "pre-owned", label: "Pre-Owned Bikes" },
 ];
 
+// Price slider's ceiling before the catalogue has loaded (or if it's ever empty). Once products are in,
+// the real ceiling is derived from the catalogue's own highest price (C9 fix) — see `maxCatalogPrice` below.
+const DEFAULT_PRICE_CEILING = 450000;
+
 const Shop = () => {
   const { addItem } = useCart();
   const { category } = useParams<{ category?: string }>();
@@ -99,7 +104,7 @@ const Shop = () => {
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedBrand, setSelectedBrand] = useState<string[]>([]);
   const [selectedWheelSizes, setSelectedWheelSizes] = useState<string[]>([]);
-  const [priceRange, setPriceRange] = useState<[number, number]>([0, 450000]);
+  const [priceRange, setPriceRange] = useState<[number, number]>([0, DEFAULT_PRICE_CEILING]);
   const [selectedColors, setSelectedColors] = useState<string[]>([]);
   const [selectedFrameMaterials, setSelectedFrameMaterials] = useState<string[]>([]);
 
@@ -107,7 +112,7 @@ const Shop = () => {
   const [appliedCategory, setAppliedCategory] = useState("all");
   const [appliedBrand, setAppliedBrand] = useState<string[]>([]);
   const [appliedWheelSizes, setAppliedWheelSizes] = useState<string[]>([]);
-  const [appliedPriceRange, setAppliedPriceRange] = useState<[number, number]>([0, 450000]);
+  const [appliedPriceRange, setAppliedPriceRange] = useState<[number, number]>([0, DEFAULT_PRICE_CEILING]);
   const [appliedColors, setAppliedColors] = useState<string[]>([]);
   const [appliedFrameMaterials, setAppliedFrameMaterials] = useState<string[]>([]);
 
@@ -128,12 +133,21 @@ const Shop = () => {
   });
 
   useEffect(() => {
+    let isCurrent = true;
+    setIsLoading(true);
     supabase
       .from("db_products")
       .select("*")
       .eq("is_active", true)
       .order("created_at", { ascending: false })
-      .then(({ data }) => setDbProducts(data || []));
+      .then(({ data }) => {
+        if (!isCurrent) return;
+        setDbProducts(data || []);
+        setIsLoading(false);
+      });
+    return () => {
+      isCurrent = false;
+    };
   }, []);
 
   const allBrands = useMemo(() => {
@@ -144,6 +158,25 @@ const Shop = () => {
     return Array.from(brands).sort();
   }, [dbProducts]);
 
+  // C9 fix: the price slider's ceiling is derived from the catalogue's own highest price (rounded up to
+  // the nearest step) instead of a hardcoded ₹4,50,000, so the most expensive bike is never silently
+  // filtered out of the default listing or search. Falls back to DEFAULT_PRICE_CEILING before the
+  // catalogue has loaded, or if every price happens to be below it.
+  const maxCatalogPrice = useMemo(() => {
+    const prices = [...bikes, ...products, ...dbProducts].map(p => p.price || 0);
+    const highest = prices.length ? Math.max(...prices) : 0;
+    return highest > DEFAULT_PRICE_CEILING ? Math.ceil(highest / 5000) * 5000 : DEFAULT_PRICE_CEILING;
+  }, [dbProducts]);
+
+  // Only auto-track the computed ceiling until the shopper actually moves the slider themselves.
+  const hasUserMovedPriceRef = useRef(false);
+  useEffect(() => {
+    if (!hasUserMovedPriceRef.current) {
+      setPriceRange([0, maxCatalogPrice]);
+      setAppliedPriceRange([0, maxCatalogPrice]);
+    }
+  }, [maxCatalogPrice]);
+
   // Sync parameters from URL
   useEffect(() => {
     const catParam = searchParams.get("category");
@@ -152,8 +185,9 @@ const Shop = () => {
 
     if (isMainHeaderClick) {
       setSearchQuery("");
-      setPriceRange([0, 450000]);
-      setAppliedPriceRange([0, 450000]);
+      hasUserMovedPriceRef.current = false;
+      setPriceRange([0, maxCatalogPrice]);
+      setAppliedPriceRange([0, maxCatalogPrice]);
       setSortBy("featured");
     }
 
@@ -184,79 +218,7 @@ const Shop = () => {
     setCurrentPage(1);
   }, [category, searchParams, brandParam, isSale]);
 
-  useEffect(() => {
-    // Simulate loading for skeletons
-    const timer = setTimeout(() => setIsLoading(false), 800);
-    return () => clearTimeout(timer);
-  }, []);
-
-  const matchesSidebarCategory = (item: any) => {
-    if (appliedCategory === "all") return true;
-
-    if (appliedCategory === "triathlon") {
-      const name = (item.name || "").toLowerCase();
-      const tag = (item.tag || "").toLowerCase();
-      const desc = (item.description || "").toLowerCase();
-      const bikeType = (item.bikeType || "").toLowerCase();
-      const pCat = (item.category || "").toLowerCase();
-      return pCat === "triathlon" || tag.includes("triathlon") || name.includes("triathlon") || name.includes("plasma") || name.includes("tt") || name.includes("time trial") || bikeType.includes("triathlon") || bikeType.includes("time trial") || desc.includes("triathlon") || desc.includes("time trial");
-    }
-    if (appliedCategory === "track") {
-      const name = (item.name || "").toLowerCase();
-      const desc = (item.description || "").toLowerCase();
-      const tag = (item.tag || "").toLowerCase();
-      const bikeType = (item.bikeType || "").toLowerCase();
-      const pCat = (item.category || "").toLowerCase();
-      return pCat === "track" || tag.includes("track") || tag.includes("velodrome") || name.includes("track") || name.includes("pista") || bikeType.includes("track") || desc.includes("track") || desc.includes("velodrome") || desc.includes("fixed gear");
-    }
-    if (appliedCategory === "ebikes" || appliedCategory === "electric") {
-      const name = (item.name || "").toLowerCase();
-      const desc = (item.description || "").toLowerCase();
-      const bikeType = (item.bikeType || "").toLowerCase();
-      const pCat = (item.category || "").toLowerCase();
-      return pCat === "ebikes" || pCat === "electric" || name.includes("electric") || name.includes("e-bike") || desc.includes("electric") || desc.includes("e-bike") || bikeType.includes("electric") || bikeType.includes("e-bike");
-    }
-    if (appliedCategory === "framesets") {
-      const name = (item.name || "").toLowerCase();
-      const desc = (item.description || "").toLowerCase();
-      const tag = (item.tag || "").toLowerCase();
-      const pCat = (item.category || "").toLowerCase();
-      return pCat === "framesets" || pCat === "frameset" || tag.includes("frame") || name.includes("frame") || desc.includes("frameset") || desc.includes("frame set");
-    }
-    if (appliedCategory === "folding") {
-      const name = item.name.toLowerCase();
-      return name.includes("folding") || name.includes("fold");
-    }
-    if (appliedCategory === "bmx") {
-      return item.name.toLowerCase().includes("bmx");
-    }
-    if (appliedCategory === "single-speed") {
-      const name = item.name.toLowerCase();
-      const gears = (item.gears || "").toLowerCase();
-      return gears.includes("1 speed") || gears.includes("single speed") || name.includes("single speed") || name.includes("fixed gear");
-    }
-    if (appliedCategory === "junior") {
-      const name = item.name.toLowerCase();
-      return item.category === "kids" || item.size === "24" || name.includes("junior");
-    }
-    if (appliedCategory === "womens") {
-      const name = item.name.toLowerCase();
-      return name.includes("women") || name.includes("womens") || name.includes("liv") || name.includes("female");
-    }
-    
-    const pCat = item.category ? item.category.toLowerCase() : "";
-    return pCat === appliedCategory ||
-      (appliedCategory === "road" && (pCat === "road" || pCat === "race-road" || pCat === "endurance-road" || pCat === "race road" || pCat === "endurance road")) ||
-      (appliedCategory === "city-fitness" && (pCat === "hybrid" || pCat === "city & fitness" || pCat === "city fitness" || pCat === "city-fitness")) ||
-      (appliedCategory === "hybrid" && (pCat === "hybrid" || pCat === "city-fitness")) ||
-      (appliedCategory === "race-road" && (pCat === "road" || pCat === "race-road" || pCat === "race road")) ||
-      (appliedCategory === "endurance-road" && (pCat === "road" || pCat === "endurance-road" || pCat === "endurance road")) ||
-      (appliedCategory === "gravel" && (pCat === "gravel" || pCat === "road")) ||
-      (appliedCategory === "mtb" && (pCat === "mtb" || pCat === "mountain")) ||
-      (appliedCategory === "kids" && (item.size === "20" || item.size === "24" || item.name.toLowerCase().includes("kids") || item.name.toLowerCase().includes("junior") || pCat === "kids")) ||
-      (appliedCategory === "pre-owned" && (item.tag === "Pre-Owned" || item.name.toLowerCase().includes("used") || item.name.toLowerCase().includes("pre-owned") || (item.description && item.description.toLowerCase().includes("used")) || pCat === "pre-owned")) ||
-      (appliedCategory === "restoration" && (item.tag === "Restoration" || pCat === "restoration"));
-  };
+  const matchesSidebarCategory = (item: any) => matchesCatalogCategory(item, appliedCategory);
 
   const combinedItems = useMemo(() => {
     // If we have a search query, calculate relevance scores for all items
@@ -432,17 +394,18 @@ const Shop = () => {
   };
 
   const handleResetFilters = () => {
+    hasUserMovedPriceRef.current = false;
     setSelectedCategory("all");
     setSelectedBrand([]);
     setSelectedWheelSizes([]);
-    setPriceRange([0, 450000]);
+    setPriceRange([0, maxCatalogPrice]);
     setSelectedColors([]);
     setSelectedFrameMaterials([]);
 
     setAppliedCategory("all");
     setAppliedBrand([]);
     setAppliedWheelSizes([]);
-    setAppliedPriceRange([0, 450000]);
+    setAppliedPriceRange([0, maxCatalogPrice]);
     setAppliedColors([]);
     setAppliedFrameMaterials([]);
 
@@ -598,12 +561,12 @@ const Shop = () => {
           </button>
           {expandedSections.price && (
             <div className="mt-4 px-1">
-              <Slider 
+              <Slider
                 min={0}
-                max={450000}
+                max={maxCatalogPrice}
                 step={5000}
                 value={priceRange}
-                onValueChange={(val) => { setPriceRange(val as [number, number]); setCurrentPage(1); }}
+                onValueChange={(val) => { hasUserMovedPriceRef.current = true; setPriceRange(val as [number, number]); setCurrentPage(1); }}
                 className="my-5"
               />
               <div className="flex items-center justify-between text-[11px] text-[#555] font-semibold mt-2">
