@@ -93,8 +93,10 @@ Baseline on 2026-10-23: build and type-check pass, unit tests pass, **lint fails
   The default ownership map is in `docs/orchestration/README.md` §3.
 - **Shared files** (`src/App.tsx`, `src/lib/supabase.ts`, `package.json`, lockfiles, configs, `CLAUDE.md`, `docs/orchestration/**`)
   may be changed only when the task file grants it explicitly.
-- When finished, append a handoff to `docs/orchestration/handoffs/agentN-handoff.md` (see the template in that file) and stop.
-  Do not start the next task until ORCH issues one.
+- Read the current task from the canonical file in the main checkout (`C:/Users/HP/Desktop/pro-bikers/docs/orchestration/tasks/agentN-task.md`),
+  but never write in the main checkout. When finished, **append** a handoff block to `docs/orchestration/handoffs/agentN-handoff.md`
+  **in your own worktree and task branch** (template in that file), commit it, notify `orch` by session message, and stop.
+  Do not start the next task until ORCH issues one. ORCH alone edits `tasks/`, `orch-review.md`, `README.md` and this file.
 - Blocked or need a file you don't own? Record it in the handoff as a dependency; do not edit the file.
 - ORCH reviews the actual diff and test evidence, records the decision in `docs/orchestration/orch-review.md`, and only then
   integrates.

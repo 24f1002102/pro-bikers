@@ -1,6 +1,6 @@
 # ProBikers multi-agent orchestration
 
-Status: **P01 in progress.** The four read-only audit tasks were issued on 2026-11-18 (owner-approved).
+Status: **P01 complete; consolidated audit awaiting owner approval** (`docs/audits/P01-consolidated-audit.md`). P02 is not issued.
 Baseline: `main` @ `616f52df296711bcd6444a2169ec640f618124e2` (2026-11-18).
 Owner of this folder: **ORCH**. Workers read it and append only to their own handoff file.
 
@@ -32,10 +32,17 @@ These responsibilities are provisional and ORCH may refine them in each task fil
 - **Worktree:** `C:/Users/HP/Desktop/pro-bikers-wt/agentN`, created by ORCH from the agreed base commit. Each starts on the
   holding branch `agentN/base`. When a task is issued, the worker creates the task branch there:
   `git switch -c agentN/<task-id>-<slug>`. Workers never check out `main` or another agent's branch.
-- **Canonical orchestration files:** always read and write the copies in the **main checkout**
-  (`C:/Users/HP/Desktop/pro-bikers/docs/orchestration/`), using absolute paths. The `docs/orchestration/` copy inside a worktree
-  is a stale snapshot and must not be edited. **Workers never write in the main checkout.** A worker returns its handoff (in
-  the template format) as its final message to ORCH; ORCH transcribes it into `handoffs/agentN-handoff.md` and commits it.
+- **Canonical orchestration files** live on `main` in the main checkout (`C:/Users/HP/Desktop/pro-bikers/docs/orchestration/`).
+  Workers **read** their current task from the canonical `tasks/agentN-task.md`, by absolute path, because ORCH may issue a task after
+  the worktree was synced. **Workers never write in the main checkout.**
+- **Handoffs (from P02, persistent sessions):** the worker **appends** its handoff block to `docs/orchestration/handoffs/agentN-handoff.md`
+  **inside its own worktree and task branch**, and commits it as the last commit of the task. It never edits earlier blocks, other
+  agents' handoff files, `tasks/`, `orch-review.md` or `README.md`. ORCH reviews the branch, then integrates the appended block into
+  the canonical file on `main` without losing history. The P01 handoffs were transcribed by ORCH from temporary subagents.
+- **Sessions:** the workers are the persistent Sonnet sessions `agent1`–`agent4`. ORCH dispatches tasks, receives completion notices
+  and requests corrections through direct session messages. A message only points to the task ID; the files are the source of truth.
+- **Sync:** at each phase gate ORCH moves `agentN/base` to the approved `main` commit and switches each clean worktree to it. Finished task
+  branches are kept, never deleted or rebased, until their content is integrated.
 - **Dev-server ports:** each worker runs Vite and e2e tests only on its own port, by setting `TEST_BASE_URL=http://localhost:<port>`
   (the harness reuses any server already running on that port, so port 8080 belongs to the owner's main checkout).
   Ports: Agent1 `8081`, Agent2 `8082`, Agent3 `8083`, Agent4 `8084`.

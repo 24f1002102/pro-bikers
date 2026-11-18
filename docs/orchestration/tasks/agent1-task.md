@@ -28,7 +28,7 @@ Default ownership: pages and components (presentational), styling, assets, motio
 ## Tasks
 
 ## P01-A1-T01: Frontend and UI baseline audit
-- Status: **ISSUED** (2026-11-18, owner-approved)
+- Status: **DONE** (2026-11-18). Report integrated to `main`; review in orch-review.md
 - Phase: P01 (baseline audit, read-only)
 - Assigned agent: Agent1
 - Branch / worktree: `agent1/P01-A1-T01-ui-audit` @ `C:/Users/HP/Desktop/pro-bikers-wt/agent1` (base: `616f52d`)

@@ -28,7 +28,7 @@ Default ownership: migration SQL, RLS, auth, storage, server-side functions (ful
 ## Tasks
 
 ## P01-A2-T01: Supabase, data-access and auth audit
-- Status: **ISSUED** (2026-11-18, owner-approved)
+- Status: **DONE** (2026-11-18). Report integrated to `main`; review in orch-review.md
 - Phase: P01 (baseline audit, read-only)
 - Assigned agent: Agent2
 - Branch / worktree: `agent2/P01-A2-T01-supabase-audit` @ `C:/Users/HP/Desktop/pro-bikers-wt/agent2` (base: `616f52d`)

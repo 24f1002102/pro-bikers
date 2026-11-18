@@ -28,7 +28,7 @@ Default ownership: src/test, tests/e2e, fixtures, vitest config, docs/testing; s
 ## Tasks
 
 ## P01-A4-T01: QA baseline and security audit
-- Status: **ISSUED** (2026-11-18, owner-approved)
+- Status: **DONE** (2026-11-18). Report integrated to `main`; review in orch-review.md
 - Phase: P01 (baseline audit, read-only)
 - Assigned agent: Agent4
 - Branch / worktree: `agent4/P01-A4-T01-qa-security-audit` @ `C:/Users/HP/Desktop/pro-bikers-wt/agent4` (base: `616f52d`)

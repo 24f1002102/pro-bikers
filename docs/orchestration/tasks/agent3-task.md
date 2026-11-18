@@ -28,7 +28,7 @@ Default ownership: cart, checkout, orders, stock rules, service booking, admin w
 ## Tasks
 
 ## P01-A3-T01: E-commerce workflow audit
-- Status: **ISSUED** (2026-11-18, owner-approved)
+- Status: **DONE** (2026-11-18). Report integrated to `main`; review in orch-review.md
 - Phase: P01 (baseline audit, read-only)
 - Assigned agent: Agent3
 - Branch / worktree: `agent3/P01-A3-T01-commerce-audit` @ `C:/Users/HP/Desktop/pro-bikers-wt/agent3` (base: `616f52d`)
