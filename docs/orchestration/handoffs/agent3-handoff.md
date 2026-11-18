@@ -523,3 +523,95 @@ After writing, notify ORCH and stop.
     leaking into a service-request toast — see "Unresolved issues".
   - Needs Phase 4/Phase 7's SQL (built in parallel) to be combined and re-tested together by ORCH at
     merge, per the contract's note under Phase 7's "Must-test" list.
+
+## HANDOFF T-P08-A3-01  (2026-11-18)
+- Status: READY_FOR_REVIEW
+- Branch: agent3/T-P08-A3-01-community
+- Base SHA -> head commit SHA: cf72208 -> (committed together with this handoff, see the branch tip)
+- Completed changes (file -> what changed and why):
+  - `src/hooks/useCommunityEvents.ts` -> removed `DEFAULT_EVENTS` and the `localStorage` override/fallback.
+    `community_events` is now the only source of truth; the hook returns `{ events, loading, error, refetch }`,
+    where `error` is set (and `events` cleared) only when the fetch itself fails, distinct from a legitimate
+    zero-row result.
+  - `src/pages/Community.tsx` / `src/components/community/NextUpEvents.tsx` -> threaded the new `error` through
+    to the "Next up" section, which now shows a dedicated red error panel on fetch failure, separate from the
+    existing "No upcoming events at this moment." empty state (CommunityHero/RideFormats already degraded
+    cleanly on an empty list, so neither needed a change).
+  - `src/components/community/EventDetail.tsx` -> added ride sign-up persistence. On mount (signed-in only) it
+    reads the caller's own `event_registrations` row directly (RLS already scopes SELECT to own rows or admin,
+    per the contract); the Register tab shows either a "Register for this Event" button
+    (`rpc('register_for_event', {p_event_id})`) or, once registered, a "You're registered" badge plus a
+    "Cancel Registration" button (`rpc('cancel_event_registration', {p_event_id})`). A logged-out click
+    redirects to `/auth?redirect=%2Fcommunity` instead of calling the RPC. Errors go through `parseRpcError`.
+  - `src/components/admin/EventsManagement.tsx` -> removed every `localStorage` read/write and the
+    merge-with-DB pattern. Create/delete now report the real Supabase error
+    (`toast.error(error.message)`) instead of a blind "created/removed successfully", and never fall back to a
+    local-only event. Added a "Participants" disclosure per event that calls
+    `rpc('admin_event_registrations', {p_event_id})` and shows the registered count/list (name + email), with
+    its own loading/error state.
+  - `src/components/admin/SalesManagement.tsx` -> the `.or()` filter-injection defect at the old line 74 (raw
+    search text interpolated into a PostgREST `.or()` string) is fixed by routing the search term through the
+    new `buildOrIlikeFilter(["name","brand"], query)` before calling `.or()` (skipped entirely when the
+    sanitised term is empty).
+  - `src/lib/postgrestFilter.ts` (new) + `src/test/postgrestFilter.test.ts` (new) -> `sanitizeOrLikeTerm` (strips
+    `,()%_`) and `buildOrIlikeFilter`, with tests including an explicit injection-payload case.
+  - `src/pages/UserDashboard.tsx` -> added only a new "My Profile" section (its own state block, its own
+    `fetchProfile`/`handleSaveProfile`, inserted between the header and "My Orders") that lets the customer edit
+    `full_name` (2-100 chars, validated client-side) via a direct `.update()` on their own `profiles` row (RLS
+    allows it), with inline success/error states. The existing orders and services sections, and `fetchData`,
+    are untouched.
+  - `src/lib/cart.ts` -> own Phase 8 block in `parseRpcError`: `event_not_found`, `registration_not_found`
+    (`not_authenticated`/`not_authorized` are already handled and reused, per the contract).
+  - `src/lib/supabase.ts` -> own Phase 8 block: `EventRegistration`, `EventRegistrationParticipant`,
+    `EventRegistrationResult` types for the Slice C table/RPCs.
+  - `src/test/cart.test.ts` -> added the two new codes to the existing "every documented code" test plus a
+    dedicated distinct-message test, following the file's existing per-phase pattern.
+  - `tests/e2e/community.e2e.mjs` (new) -> reuses the session-seeding and `restHandlers`/`rpcHandlers` pattern
+    from `order-lifecycle.e2e.mjs`. Asserts: no hardcoded default event names ever appear; the empty state shows
+    when `community_events` returns zero rows; a signed-in Register click calls `register_for_event` with the
+    right `p_event_id` and then shows "You're registered" (plus a bonus cancel-RPC check); a logged-out click
+    redirects to `/auth` with a `redirect` param and never calls the RPC; no horizontal overflow at 390px/1440px.
+- Files touched outside the permitted list: none.
+- Test results (command -> result):
+  - `npm test` (full `vitest run`) -> 21 files, 390/390 passed.
+  - `npx tsc -p tsconfig.app.json --noEmit` -> clean, no errors.
+  - `npx eslint .` -> 33 errors, 7 warnings (limit was 39; all 33 errors are pre-existing, in files I did not
+    touch -- none in my changed files).
+  - `npm run build` -> succeeds (`vite build`, chunk-size warning only, pre-existing).
+  - `node tests/e2e/community.e2e.mjs` (port 8172, `VITE_SUPABASE_URL=https://e2e-fake.supabase.co
+    VITE_SUPABASE_ANON_KEY=e2e-dummy-key TEST_BASE_URL=http://localhost:8172`) -> 13/13 passed.
+  - `node tests/e2e/order-lifecycle.e2e.mjs` -> 9/9 passed (unchanged by my work).
+  - `node tests/e2e/service-lifecycle.e2e.mjs` -> 14/14 passed (unchanged by my work).
+  - Also ran (screens I touched): `node tests/e2e/delivery.e2e.mjs` -> 19/19 passed;
+    `node tests/e2e/asset-loading.e2e.mjs` (covers the Community hero) -> 32/32 passed.
+- Acceptance criteria (Slice B, docs/orchestration/phase-08-contract.md):
+  1. DONE -- Community events: `DEFAULT_EVENTS` removed, `localStorage` override/fallback removed, proper
+     empty/error state shown.
+  2. DONE -- Admin EventsManagement reports real success/failure; no local-only events.
+  3. DONE -- Ride sign-up persistence UI: Register/Cancel via the named RPCs, login required with redirect,
+     admin participant count/list via `admin_event_registrations`.
+  4. DONE -- Customer profile section in `UserDashboard.tsx`, new section only, direct `profiles` update,
+     success/error states.
+  5. DONE -- `SalesManagement.tsx` filter-injection defect fixed via `src/lib/postgrestFilter.ts`, with unit
+     tests.
+- Unresolved issues / risks:
+  - I have not seen Agent2's actual Slice C SQL (`event_registrations`, `register_for_event`,
+    `cancel_event_registration`, `admin_event_registrations`) -- it is being built in parallel. I called the
+    RPCs exactly as named in the contract and mocked them in `community.e2e.mjs`; nothing here depends on the
+    SQL's actual shape beyond the contract's description (upsert-idempotent register, `{event_id, status}`
+    return, admin participant rows with `full_name`/`email`). If the real RPC's error codes or return shape
+    differ, only `EventDetail.tsx`'s two handlers, `EventsManagement.tsx`'s `toggleParticipants`, and the two
+    `parseRpcError` cases need to change.
+  - `EventDetail.tsx` reads `event_registrations` directly (`select("status").eq("event_id",...).eq("user_id",
+    ...).maybeSingle()`) to show initial Register/Cancel state, since the contract gives no "get my
+    registration status" RPC. This relies on Slice C's stated RLS ("SELECT for your own rows, or admin"); if
+    ORCH/Agent2 decides SELECT should also be RPC-only, this one query needs to move behind a new RPC.
+  - The lint baseline in this tree (base cf72208) is 33 errors, not the 44 mentioned in `CLAUDE.md`'s
+    2026-10-23 snapshot -- the gap is pre-existing, from phases merged since then; I made no eslint-relevant
+    change in any file with an error.
+- Dependencies or requests for other agents / ORCH:
+  - Needs Agent2's Slice C SQL (`supabase/sql/phase-08/001_event_registrations.sql`) merged alongside this
+    branch before the Register/Cancel/admin-participants UI can be exercised against a real database; nothing
+    in this branch blocks on it functionally since every RPC is mocked in tests.
+  - Slice A (storefront hygiene) and Slice C (accounting CSV) own disjoint files; I saw no overlap with this
+    branch's file list.

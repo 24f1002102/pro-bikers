@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { supabase, DbProduct } from "@/lib/supabase";
 import { logAdminActivity } from "@/lib/activityLogger";
+import { buildOrIlikeFilter } from "@/lib/postgrestFilter";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -67,12 +68,12 @@ const SalesManagement = () => {
 
     const timer = setTimeout(async () => {
       setIsSearching(true);
-      const { data, error } = await supabase
-        .from("db_products")
-        .select("*")
-        .eq("is_active", true)
-        .or(`name.ilike.%${query}%,brand.ilike.%${query}%`)
-        .limit(8);
+      // Sanitised before interpolation into the raw PostgREST `.or()` string: see src/lib/postgrestFilter.ts
+      // (Phase 8 Slice B fix for the filter-injection defect at SalesManagement.tsx:74).
+      const orFilter = buildOrIlikeFilter(["name", "brand"], query);
+      let request = supabase.from("db_products").select("*").eq("is_active", true);
+      if (orFilter) request = request.or(orFilter);
+      const { data, error } = await request.limit(8);
 
       if (!error && data) setSearchResults(data);
       setIsSearching(false);

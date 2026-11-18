@@ -391,6 +391,12 @@ export function parseRpcError(message: string | null | undefined): string {
         default:
           return "That setting isn't recognised. Please refresh and try again.";
       }
+    // Phase 8 Slice B/C (event registrations), see docs/orchestration/phase-08-contract.md "Slice C".
+    // "not_authenticated" and "not_authorized" are already handled above and are shared with these RPCs.
+    case "event_not_found":
+      return "We couldn't find that event. Please refresh and try again.";
+    case "registration_not_found":
+      return "You don't have an active registration for this event.";
     default:
       return "Something went wrong. Please try again.";
   }
