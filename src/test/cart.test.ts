@@ -419,6 +419,13 @@ describe("parseRpcError", () => {
     expect(parseRpcError("invalid_setting")).not.toBe(parseRpcError("invalid_setting:store_notify_email"));
   });
 
+  // Phase 8 (event registrations + accounting export), see docs/orchestration/phase-08-contract.md "Slice C".
+  it("gives specific messages for the Phase 8 error codes", () => {
+    for (const code of ["event_not_found", "registration_not_found", "invalid_range"]) {
+      expect(parseRpcError(code)).not.toBe("Something went wrong. Please try again.");
+    }
+  });
+
   it("falls back to a generic message for unknown codes or empty input", () => {
     expect(parseRpcError("totally_unknown_code")).toBe("Something went wrong. Please try again.");
     expect(parseRpcError(null)).toBe("Something went wrong. Please try again.");

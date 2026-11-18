@@ -14,15 +14,17 @@ const STACK = [
   ["phase-06/001_service_status.sql", "phase-06/002_service_rpcs.sql"],
   ["phase-07/001_delivery_columns.sql", "phase-07/002_dispatch_and_status.sql", "phase-07/003_create_order_v3.sql"],
   ["phase-05/001_outbox.sql", "phase-05/002_notification_rpcs.sql"],
+  ["phase-08/001_event_registrations.sql", "phase-08/002_accounting_export.sql"],
 ];
 
 /** Client entry points. Each one authorises its caller in its own body (is_admin() / auth.uid()). */
 const CLIENT_CALLABLE = [
-  "admin_adjust_stock", "admin_create_estimate", "admin_retry_notification", "admin_set_dispatch",
-  "admin_set_order_status", "admin_set_payment_status", "admin_set_service_status", "admin_set_setting",
-  "claim_guest_orders", "create_order", "create_service_request", "customer_cancel_order",
-  "customer_cancel_service", "customer_decide_estimate", "customer_reschedule_service",
-  "get_slot_availability", "is_admin",
+  "admin_accounting_export", "admin_adjust_stock", "admin_create_estimate", "admin_event_registrations",
+  "admin_retry_notification", "admin_set_dispatch", "admin_set_order_status", "admin_set_payment_status",
+  "admin_set_service_status", "admin_set_setting", "cancel_event_registration", "claim_guest_orders",
+  "create_order", "create_service_request", "customer_cancel_order", "customer_cancel_service",
+  "customer_decide_estimate", "customer_reschedule_service", "get_slot_availability", "is_admin",
+  "register_for_event",
 ].sort();
 
 describe("function EXECUTE grants for client roles", () => {

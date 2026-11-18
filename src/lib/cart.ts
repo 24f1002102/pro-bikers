@@ -391,6 +391,13 @@ export function parseRpcError(message: string | null | undefined): string {
         default:
           return "That setting isn't recognised. Please refresh and try again.";
       }
+    // Phase 8 (event registrations + accounting export), see docs/orchestration/phase-08-contract.md "Slice C".
+    case "event_not_found":
+      return "We couldn't find that event.";
+    case "registration_not_found":
+      return "You're not registered for this event.";
+    case "invalid_range":
+      return "Please choose a valid date range of at most 366 days.";
     default:
       return "Something went wrong. Please try again.";
   }

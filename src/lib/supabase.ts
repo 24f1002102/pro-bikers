@@ -348,4 +348,55 @@ export interface AppSetting {
   updated_at: string;
 }
 
+// ---- Phase 8 types (Slice C: event registrations + accounting export) ----
+// See docs/orchestration/phase-08-contract.md "Slice C". `event_registrations` is read-only
+// from the client (SELECT only own row, or admin); every write goes through `register_for_event`
+// / `cancel_event_registration`. `admin_accounting_export` is a read-only, admin-only RPC - it
+// never writes anything.
+
+/** A row of `event_registrations`. SELECT is your own row, or admin. */
+export interface EventRegistration {
+  id: string;
+  event_id: string;
+  user_id: string;
+  status: 'registered' | 'cancelled';
+  created_at: string;
+  updated_at: string;
+}
+
+/** The `jsonb` shape `register_for_event()` / `cancel_event_registration()` return. */
+export interface EventRegistrationResult {
+  event_id: string;
+  status: 'registered' | 'cancelled';
+}
+
+/** A row of `admin_event_registrations(p_event_id)`. */
+export interface AdminEventRegistrationRow {
+  registration_id: string;
+  user_id: string;
+  full_name: string | null;
+  email: string | null;
+  status: 'registered' | 'cancelled';
+  registered_at: string;
+}
+
+/** A row of `admin_accounting_export(p_from, p_to)`. Columns that don't apply to a given `kind`
+ * are `null` (see supabase/sql/phase-08/README.md "Assumptions and deviations"). */
+export interface AccountingExportRow {
+  kind: 'order_line' | 'service';
+  doc_number: string;
+  doc_date: string;
+  customer_name: string;
+  customer_email: string | null;
+  customer_phone: string;
+  payment_method: string | null;
+  payment_status: string | null;
+  item_name: string;
+  variant: string | null;
+  quantity: number;
+  unit_price: number;
+  line_total: number;
+  doc_total: number;
+}
+
 
