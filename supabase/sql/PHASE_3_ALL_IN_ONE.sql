@@ -315,7 +315,7 @@ BEGIN
 END;
 $$;
 
-REVOKE EXECUTE ON FUNCTION _release_order_stock(uuid) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION _release_order_stock(uuid) FROM PUBLIC, anon, authenticated;
 -- No GRANT at all: granted to nobody, per the contract.
 
 -- ------------------------------------------------------------
