@@ -126,3 +126,17 @@ After writing, notify ORCH and stop.
     material / C10), C08 (duplicate brand spelling), P03/P04 (similar products ranking), D01/D02 (catalogue
     data filing). None of these were in the task's "Defects" list.
 - Dependencies or requests for other agents / ORCH: see the C9/`CAP` request above. No other dependencies.
+
+## HANDOFF T-P03-A1-02  (2026-11-18, completed by ORCH after the worker was stopped by the owner)
+- Status: READY_FOR_REVIEW
+- Branch: agent1/T-P03-A1-02-catalog-defects (base 407ed5b)
+- Changes:
+  - `src/lib/catalogFilters.ts`: frame material from specifications (with synonyms), and case-insensitive brand grouping;
+  - new `src/lib/similarProducts.ts`: same sub-category, then brand, then keywords, then type fallback;
+  - Shop.tsx, CategoryListingPage.tsx and DBProductPage.tsx wired to the new helpers;
+  - CategoryListingPage.tsx: the price ceiling is now derived from the catalogue, which fixes the same C9 bug Shop.tsx had (500000 remains only as the pre-load fallback);
+  - KNOWN tags removed only for the fixed tests.
+- Results:
+  - the worker's final foreground run of search-and-filters: 107 passed, 2 KNOWN (D01/D02, catalogue data), 0 failed;
+  - ORCH re-ran npm test 366/366, tsc 0, lint 39 (base 39) and build OK;
+  - asset-loading screenshots that the e2e run regenerated were reverted.

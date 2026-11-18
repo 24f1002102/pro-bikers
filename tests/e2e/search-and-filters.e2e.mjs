@@ -339,7 +339,7 @@ test("F31", "Shop filters", "Every brand that has bikes in the catalogue can be 
   const offered = await page.evaluate(() => { const a = document.querySelector("aside"); const hdr = [...a.querySelectorAll("span")].find((s) => s.textContent.trim() === "Brand"); const box = hdr.closest("div.border-b"); return [...box.querySelectorAll("span")].map((s) => s.textContent.trim()).filter((t) => t && t !== "Brand"); });
   const missing = BRANDS_IN_CATALOGUE.filter((b) => !offered.some((o) => o.toLowerCase() === b.toLowerCase()));
   check(missing.length === 0, `no filter option for: ${missing.join(", ")} (the site sells these but they cannot be selected)`);
-}), { known: "new" });
+}));
 
 /* colour */
 n = 32;
@@ -361,7 +361,7 @@ for (const [mat, re] of [["Carbon", /carbon/i], ["Aluminum", /alumin/i]]) {
     check(exp.length > 0, `fixture has no ${mat} bike`);
     const shown = titles(await readAllResults(page));
     sameSet(shown, names(exp), `frame material ${mat}`);
-  }), { known: "C10 (frame-material filter reads a field database products do not have)" });
+  }));
 }
 
 /* price slider */
@@ -506,7 +506,7 @@ test("C08", "Category pages", "The brand list has no duplicate spellings (e.g. '
   const seen = {}; brands.forEach((b) => (seen[b.toLowerCase()] = (seen[b.toLowerCase()] || []).concat(b)));
   const dups = Object.values(seen).filter((v) => v.length > 1);
   check(dups.length === 0, `duplicate brand options: ${dups.map((d) => d.join(" / ")).join("; ")}`);
-}), { known: "new (data quality)" });
+}));
 test("C09", "Category pages", "/apparels lists every apparel item", () => withPage(async (page) => {
   await go(page, "/apparels");
   sameSet(titles(await readAllResults(page)), names(FIXTURE.filter((p) => p.type === "apparel")), "apparel");
@@ -563,14 +563,14 @@ test("P03", "Similar products", "Similar products relate to the product being vi
     if (same < need) problems.push(`${T(p)} [${p.category}]: ${same} of ${s.length} shown are the same sub-category (could show ${need}); shown: ${show(s.map((t) => `${t} [${byTitle(t)?.category}]`), 4)}`);
   }
   check(problems.length === 0, problems.join(" || "));
-}), { known: "new (similar products only filter by type)" });
+}));
 test("P04", "Similar products", "A product's own brand and keywords influence similar products (same brand preferred when the sub-category has several brands)", () => withPage(async (page) => {
   const p = idOf("Trek Domane AL 2 Gen 4"); // 5+ Trek road bikes exist; other brands' road bikes also exist
   const s = (await similarFor(page, p)) || [];
   const trekRoad = FIXTURE.filter((x) => x.id !== p.id && x.category === p.category && /^trek/i.test(x.name)).length;
   const shownTrek = s.filter((t) => /^trek/i.test(t) && byTitle(t)?.category === p.category).length;
   check(shownTrek >= Math.min(4, trekRoad), `${T(p)}: ${shownTrek} of ${s.length} similar items are Trek road bikes (${trekRoad} exist). Shown: ${show(s, 4)}`);
-}), { known: "new (similar products only filter by type)" });
+}));
 test("P05", "Similar products", '"View All" on a bike page opens the bike listing, on an accessory page the accessory listing', () => withPage(async (page) => {
   for (const [p, expectPath] of [[idOf("Trek Domane AL 2 Gen 4"), /\/shop/], [accessories[0], /\/accessories/]]) {
     await similarFor(page, p);

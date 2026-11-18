@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import PageShell from "@/components/PageShell";
 import { supabase, DbProduct } from "@/lib/supabase";
 import { bikes } from "@/data/bikes";
+import { rankSimilarProducts } from "@/lib/similarProducts";
 import { useCart } from "@/contexts/CartContext";
 import { resolveVariantKey } from "@/lib/cart";
 import ReviewSection from "@/components/ReviewSection";
@@ -101,14 +102,17 @@ const DBProductPage = () => {
           setProduct(data);
           if (data.size) setSelectedSize(String(data.size).split(" / ")[0]);
           if (data.color) setSelectedColor(String(data.color).split(" / ")[0]);
+          // P03/P04 fix (docs/testing/e2e-repair-p03.md): fetch every other active product of the same
+          // type (not just the first four Supabase happens to return) and rank them with the pure
+          // `rankSimilarProducts` helper, which prefers the same sub-category, then the same brand, then
+          // keyword overlap, falling back to any same-type product only once closer matches run out.
           const { data: sim } = await supabase
             .from("db_products")
             .select("*")
             .eq("type", data.type)
             .eq("is_active", true)
-            .neq("id", data.id)
-            .limit(4);
-          setSimilarProducts(sim || []);
+            .neq("id", data.id);
+          setSimilarProducts(rankSimilarProducts(data, sim || [], 4));
         }
       } catch (e) {
         console.error(e);

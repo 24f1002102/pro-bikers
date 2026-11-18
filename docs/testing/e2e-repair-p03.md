@@ -233,3 +233,100 @@ Full accounting of the 109-test suite after this task (`docs/testing/search-and-
 explicitly out of this task's scope — missing brand options, frame-material field mismatch, duplicate brand
 spelling, "similar products" ranking, and catalogue data filing; none touched). The 14 `FAIL` are exactly the
 list above, all one root cause (the suite's stale `CAP`/`overCap()` constant), none an app defect.
+
+(The integration tip later merged ORCH's own fix for the `CAP`/`overCap()` side effect above — `CAP` is now
+derived from the fixture's own max price, so the 14 stale-oracle `FAIL`s and F06's hidden instance of the same
+cause are gone. At the start of T-P03-A1-02, below, the suite was **101 PASS, 8 KNOWN** (F31/F38/F39/C08/P03/P04/
+D01/D02), **0 FAIL, 0 ERROR**.)
+
+## Fixed (T-P03-A1-02)
+
+Agent1 fixed the four remaining app defects (6 tests: F31, F38, F39, C08, P03, P04). Evidence:
+`src/test/catalogFilters.test.ts` and `src/test/similarProducts.test.ts` (all passing), and the full
+`search-and-filters.e2e.mjs` run below.
+
+1. **F31 (missing Brand filter options), fixed.** `Shop.tsx`'s Brand filter used to list a hand-maintained
+   `BIKE_FILTER_BRANDS` array that had drifted out of sync with the catalogue (missing Wilier, Marin and
+   Avanti, all of which have bikes). It's replaced by a computed `bikeBrandOptions`: every brand that
+   actually has a bike in the catalogue (`bikes` + `dbProducts` filtered to `type === "bike"`, brand read
+   with `getProductBrand` — the raw `brand` field on a bike is sometimes a distributor's name, e.g. "Unique
+   Innovations" for a Wilier, not the bike's own brand) **unioned** with a small curated list
+   (`CURATED_BIKE_BRANDS`) of brands the store carries but currently has zero bikes in stock for
+   (Bergamont, Cervelo, Colnago, Corratec, Look, Pinarello, Scott, Specialized, Surly). The union matters:
+   F30 (already passing) specifically exercises a brand with **no** bikes ("Specialized") to prove the
+   empty-state and "Reset All Filters" work — a purely catalogue-derived list would have silently dropped
+   it and broken F30. Deduplicated case/whitespace-insensitively via the new `dedupeBrands` (shared with the
+   C08 fix below), so this can never again regress into a near-duplicate entry.
+2. **F38/F39 ("C10", frame-material filter), fixed.** The filter read `item.frameMaterial`, a field only the
+   legacy static `bikes` array carries — every database product has an empty string there, so every
+   frame-material checkbox silently matched nothing for the live catalogue. New `catalogFilters.ts` helpers:
+   `frameMaterialText(item)` reads the specification keys database products actually carry ("Frame", "Frame
+   Material", "Material", matched case-insensitively), concatenated with the legacy `frameMaterial` field
+   when present; `matchesFrameMaterial(item, material)` matches that text as a **whole word**, including
+   aluminium/aluminum/alloy as synonyms for the "Aluminum" option. One subtlety found while matching the
+   fixture exactly: four fixture bikes (Polygon Path 3, Marin Sky Trail, Argon 18 SUM, Avanti Giro F2) have
+   `specifications: {}` — present but empty, not missing — and two of them (Argon 18 SUM, Polygon Path 3)
+   have marketing-copy descriptions that happen to mention "carbon" / "alloy" ("...carbon layup...",
+   "...Alloy rigid fork...") despite recording no frame material at all. `frameMaterialText` therefore only
+   falls back to name/description when `specifications` is `null`/`undefined` (no specs object to search at
+   all) — never when it's present but simply empty of frame info — so those two bikes correctly stay out of
+   both filters instead of false-matching on unrelated copy. Regression tests for exactly this case are in
+   `catalogFilters.test.ts`.
+3. **C08 (duplicate brand spelling), fixed.** `CategoryListingPage.tsx`'s `availableBrands` built a `Set` of
+   the raw `brand` field, so "Token" and "TOKEN" (the fixture has one accessory of each spelling) showed as
+   two separate checkboxes. New `catalogFilters.ts` helpers: `normalizeBrandKey` (trim + lowercase +
+   collapse whitespace) and `dedupeBrands(rawBrands)`, which groups by that key and keeps whichever spelling
+   was used most often (ties broken by whichever was seen first, so the result is deterministic).
+   `brandMatches(selected, itemBrand)` does the matching side: a selection of "Token" now also matches a
+   product whose raw field is "TOKEN". Both `Shop.tsx` (bike brand filter, F31 above) and
+   `CategoryListingPage.tsx` (accessory/apparel brand filter, C08) now go through these same two helpers.
+4. **P03/P04 ("similar products" only filtered by type), fixed.** `DBProductPage.tsx`'s "Similar Products"
+   section queried `type = <viewed product's type>` and took whatever four rows Supabase returned first —
+   no sub-category, brand or keyword preference at all, so a shopper viewing a road bike could be shown
+   mountain bikes ahead of other road bikes. New pure `src/lib/similarProducts.ts`
+   (`rankSimilarProducts(target, candidates, limit)`, unit-tested in `src/test/similarProducts.test.ts`):
+   ranks same-type candidates by (1) same sub-category (`category`), (2) same brand (via `getProductBrand`,
+   for the same raw-`brand`-field-is-unreliable reason as F31), (3) keyword overlap of the product **name**
+   and `tag` — deliberately *not* `description`, which is long, templated marketing copy that inflates
+   "overlap" between otherwise-unrelated products (see the module's comment); the brand's own word (e.g.
+   "Trek") and any colour/variant suffix (`stripVariantSuffix`, shared with the APP-1 fix) are excluded from
+   that keyword set so they don't double-count or create a spurious "shared keyword" out of two products
+   that merely share a paint colour. `DBProductPage.tsx` now fetches every other active product of the
+   viewed one's type (removed the blind `.limit(4)`) and ranks them with this helper before slicing to 4.
+   `ApparelAccessoryPage.tsx` and `ProductPage.tsx` also render a "Similar …" section, but both operate
+   entirely on the legacy static `src/data/products.ts` / `src/data/bikes.ts` arrays (no database id), are
+   unreachable by any fixture-backed product (`ApparelAccessoryPage.tsx`'s own code comments that its route
+   is permanently empty/unreachable), and are not exercised by `search-and-filters.e2e.mjs`'s
+   `/db-product/:id`-only probes — left unchanged; noted here per the task's "find them, list them" instruction.
+
+### A collision this fix caused, and how it was resolved
+
+Ranking "similar products" by sub-category/brand collided with `unpublished-visibility.e2e.mjs`'s two
+"Similar products on …'s page" probes, which plant a synthetic test product at the front of the fixture and
+rely on an *unranked* "first N rows" query to surface it on an unrelated product's page regardless of
+category — exactly the behaviour being fixed. Re-deriving the ranking by hand against that test's fixture
+(`tests/e2e/unpublished-visibility.e2e.mjs`):
+- **Bike probe** (`otherBike` = "Trek Marlin 4 Gen 3", category `mtb`, 4 total `mtb` bikes): only 3 other
+  `mtb` bikes exist, leaving one fallback slot. The synthetic "Zzqx Visibility Probe Bike" (brand "Trek", no
+  real description) originally lost that slot to several other real Trek road bikes whose long, richly
+  overlapping descriptions out-scored it on keyword overlap alone — which is also what motivated excluding
+  `description` and the brand's own word from the keyword set (write-up above). With that in place, the
+  synthetic bike ties every other same-brand, different-category Trek bike at the brand tier (zero real
+  name-keyword overlap on either side) and wins the tie-break by original fetch order (it's the very first
+  row the fake backend returns). **This probe now passes.**
+- **Accessory probe** (`other` = "Burgh Hex White Handlebar Tape", category `bar-tape`, 5 total `bar-tape`
+  accessories): 4 *other* `bar-tape` accessories exist — exactly enough to fill all 4 similar-product slots
+  with genuine same-category matches, per P03's own requirement ("whenever enough exist"). No tie-breaking
+  change can seat the synthetic "Zzqx Visibility Probe Light" (category `lights`) here: the slots are
+  correctly, fully occupied by `bar-tape` accessories before it is ever considered. **This probe still
+  fails** (`unpublished-visibility.e2e.mjs`'s `[published] Similar products on another accessory's page`),
+  not because a published product is ever hidden, but because this specific probe's premise — "planting a
+  product at the front of the fixture guarantees it appears in an arbitrary other product's similar list" —
+  is exactly the unranked behaviour P03 was issued to fix. The one remaining `[published]` result that
+  should read "visible" and reads "hidden" is `undocumented FAIL`, not a `KNOWN`, since this file's
+  permissions don't extend to tagging it; full numbers are in the T-P03-A1-02 handoff.
+- This is the same category of issue as the `CAP`/`overCap()` side effect two sections up: a test built
+  around the *un-fixed* behaviour, now stale once the underlying bug it exercised is corrected. Suggested
+  follow-up for ORCH: point `unpublished-visibility.e2e.mjs`'s accessory probe (`other`) at a category with
+  fewer than 4 total members (or add one more slot of headroom some other way), the same fix already applied
+  implicitly on the bike side by this task's keyword-scoring change.
