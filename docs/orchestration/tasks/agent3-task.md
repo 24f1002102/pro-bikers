@@ -113,3 +113,12 @@ Default ownership: cart, checkout, orders, stock rules, service booking, admin w
 - Permitted files: the "Ownership" line of that section, plus your handoff file (append only).
 - Forbidden: everything not listed; `.env`; any Supabase connection; `package.json` and lockfiles; another phase's SQL directory or functions; `harness.mjs`; merges, pushes, deploys.
 - Required evidence: full `npm test` (including your PGlite test) · tsc · `npx eslint .` (at most 41 errors) · `npm run build` · your new e2e file plus every existing e2e file you touch or that covers screens you changed.
+
+## T-P08-A3-01: Community, profile and admin defects (Phase 8 Slice B)
+- Status: ISSUED
+- Phase: P08
+- Branch / worktree: agent3/T-P08-A3-01-community (base: integration tip at issue time)
+- Objective and acceptance criteria: the "Shared rules" section plus "Slice B" in `docs/orchestration/phase-08-contract.md` (authoritative).
+- Permitted files: that section's Ownership line, plus your handoff (append only).
+- Forbidden: everything else; `.env`; any Supabase connection; package, lock and tsconfig files; merges and pushes.
+- Required evidence: full npm test · tsc · eslint (at most 39 errors) · build · your e2e plus the existing e2e files that cover the screens you changed.

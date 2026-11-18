@@ -229,3 +229,10 @@ Append-only. Newest entries go at the bottom. Every review cites the actual comm
   - **permanent guard** `src/test/sql/functionGrants.test.ts`: the set of functions anon and authenticated can execute must equal an explicit allowlist, so new functions are closed by default; it also re-runs the exploit, which is now `permission denied`.
 - The pushed branch `origin/feature/phase-02-sql` (010f8aa, not created by this session) has the same bug in `supabase/sql/PHASE_3_ALL_IN_ONE.sql:318`, and its `docs/orchestration/PHASE_2_3_COMPLETED_STATUS_AND_SQL_HANDOFF.md` contains the owner's email, a user UID and the live project URL. These are reported to the owner; ORCH did not modify `origin`.
 - Checks: 378/378 tests.
+
+### DEC-P08  (2026-11-18)
+- Owner decisions:
+  - Zoho: CSV export now; the API push waits for the accountant's answers.
+  - WhatsApp number: undecided, so one central placeholder is used and the owner gets a reminder.
+  - Pickup address: taken from the Contact page, centralised in `src/lib/storeInfo.ts`.
+- Phase 8 contract `docs/orchestration/phase-08-contract.md`, three parallel slices: T-P08-A1-01, T-P08-A3-01 and T-P08-A2-01. These include every audit finding not assigned to an earlier phase.

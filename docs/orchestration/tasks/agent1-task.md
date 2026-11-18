@@ -74,3 +74,12 @@ _None issued. Waiting for owner approval of phase P01._
   - every other e2e file still passes;
   - npm test, tsc, lint (at most 39 errors) and build are all green.
 - e2e: port 8152, using the Phase 3 contract's e2e rules.
+
+## T-P08-A1-01: Storefront hygiene (Phase 8 Slice A)
+- Status: ISSUED
+- Phase: P08
+- Branch / worktree: agent1/T-P08-A1-01-storefront (base: integration tip at issue time)
+- Objective and acceptance criteria: the "Shared rules" section plus "Slice A" in `docs/orchestration/phase-08-contract.md` (authoritative).
+- Permitted files: that section's Ownership line, plus your handoff (append only).
+- Forbidden: everything else; `.env`; any Supabase connection; package, lock and tsconfig files; merges and pushes.
+- Required evidence: full npm test · tsc · eslint (at most 39 errors) · build · your e2e plus the existing e2e files that cover the screens you changed.

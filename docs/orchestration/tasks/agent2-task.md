@@ -116,3 +116,12 @@ Default ownership: migration SQL, RLS, auth, storage, server-side functions (ful
 - Permitted files: the contract's "Ownership" section, plus your handoff (append only).
 - Forbidden: everything not listed; `.env`; any Supabase or Resend connection; `package.json`, lockfiles and tsconfig; other phases' SQL; `harness.mjs`; merges, pushes, deploys.
 - Required evidence: full `npm test` · tsc · `npx eslint .` (at most 39 errors) · `npm run build` · the notifications-admin e2e (port 8162).
+
+## T-P08-A2-01: Accounting CSV export and event-registration SQL (Phase 8 Slice C)
+- Status: ISSUED
+- Phase: P08
+- Branch / worktree: agent2/T-P08-A2-01-accounting (base: integration tip at issue time)
+- Objective and acceptance criteria: the "Shared rules" section plus "Slice C" in `docs/orchestration/phase-08-contract.md` (authoritative).
+- Permitted files: that section's Ownership line, plus your handoff (append only).
+- Forbidden: everything else; `.env`; any Supabase connection; package, lock and tsconfig files; merges and pushes.
+- Required evidence: full npm test · tsc · eslint (at most 39 errors) · build · your e2e plus the existing e2e files that cover the screens you changed.
