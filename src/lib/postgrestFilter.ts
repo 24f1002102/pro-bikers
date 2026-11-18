@@ -10,7 +10,7 @@
  */
 
 /** Characters with special meaning inside a PostgREST `.or()` filter string or an `ilike` pattern. */
-const UNSAFE_CHARS = /[,()%_]/g;
+const UNSAFE_CHARS = /[,()%_*"\\]/g; // also PostgREST's * wildcard and quoting characters (ORCH)
 
 /**
  * Strips `,`, `(`, `)` (PostgREST `.or()` clause separators/grouping) and `%`, `_` (`ilike` wildcards) from

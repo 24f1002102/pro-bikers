@@ -61,3 +61,10 @@ describe("buildOrIlikeFilter", () => {
     expect(buildOrIlikeFilter(["name"], "Marlin")).toBe("name.ilike.%Marlin%");
   });
 });
+
+describe("ORCH integration: PostgREST wildcard and quoting characters", () => {
+  it("strips *, double quotes and backslashes", () => {
+    expect(sanitizeOrLikeTerm('tr*ek"\\')).toBe("trek");
+    expect(buildOrIlikeFilter(["title"], "a*b")).toBe("title.ilike.%ab%");
+  });
+});
