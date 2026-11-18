@@ -1,0 +1,13 @@
+Sidebar "Gravel Bikes" selected and applied on /shop.
+The catalogue fixture has 0 gravel bikes, but the site shows 11: Wilier GTR Team Ultegra Disc (Red/Grey); Merida Reacto 4000 (Mineral Gold); Merida Scultura 4000 (Heritage Red/Grey); Cannondale SuperSix EVO 3 (Black); Cannondale Synapse Carbon 5 (Phoenix Yellow); Cannondale CAAD Optimo 4 (Electric Blue) …
+Cause: src/pages/Shop.tsx:254 — (appliedCategory === "gravel" && (pCat === "gravel" || pCat === "road")) — every
+category:"road" bike is accepted as "gravel". Related false positives in the same function
+(src/pages/Shop.tsx:196-258), also reproduced by the e2e suite:
+  - Triathlon/TT (line 202): name.includes("tt") matches "Matte" in "Trek Madone SL 6 Gen 8 (... Matte Deep Smoke)".
+  - E-Bikes/Electric (line 217): name/description.includes("electric") matches the colour name "Electric Blue"
+    (Cannondale CAAD Optimo 4) and boilerplate copy "... range of both electric and standard bikes" (Trek Marlin 4/5).
+  - Frame Sets (line 224): description.includes("frameset") matches marketing copy ("... carbon frameset ...") on
+    complete bikes (Cannondale SuperSix EVO 3, Synapse Carbon 5), not actual frame-only listings.
+  - Pre-Owned (line 257): name/description.includes("used") matches "race-focused" (Trek Madone SL 6 Gen 8).
+This is a genuine app/data-matching bug (defect APP-1), not a test issue. src/ was not modified; the affected
+tests (F03, F06, F08, F09, F10, F21, F22) are marked known in tests/e2e/search-and-filters.e2e.mjs referencing APP-1.

@@ -1,0 +1,17 @@
+/shop?q=giro loaded fresh (new page, cold dev server — the worst case for this race, also reproduced on an
+already-warm server/browser under load during this investigation).
+Right after the loading skeleton disappeared (what the ORIGINAL tests/e2e/lib/harness.mjs settle() waited for):
+  "NO MATCHES FOUND" — 0 card(s) shown.
+~3.5s later, once the db_products fetch actually resolved:
+  "Search results for "giro"(12 products found)" — 12 card(s) shown (the 12 Giro-related products the fixture actually has).
+Cause: the loading skeleton (src/pages/Shop.tsx:187-191, "isLoading", a fixed setTimeout(800)) hides on its own
+timer, independent of the async catalogue fetch (Shop.tsx:130-137 useEffect -> supabase.from("db_products")...).
+When the fetch takes longer than the timer, the grid is briefly empty/"No Matches Found" before the real data
+arrives. The old settle() (tests/e2e/lib/harness.mjs) only waited for the skeleton to disappear, so a test that
+reads results right after settle() returns can read this transient wrong state. This explains the flaky
+S01-S04 failures reported by the orchestrator (we reproduced S02 failing deterministically; which exact test
+index loses the race depends on machine timing) and 3 of unpublished-visibility.e2e.mjs's "[published]"
+failures (Shop search / Shop bike listing / Accessories listing — the only 3 surfaces that read results via
+go()->settle() right after a fresh navigation; the other surfaces use generous fixed sleeps and did not race).
+Fixed in tests/e2e/lib/harness.mjs settle(): it now also waits for any in-flight request to the fake
+db_products endpoint to finish before reading the page.
