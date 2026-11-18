@@ -72,8 +72,15 @@ function queryProducts(urlStr, accept) {
  * body})` used to answer `POST /rest/v1/rpc/<name>`. When a name has no handler, or the option is omitted
  * entirely, the request falls through to the pre-existing "writes are disabled" 403 — default behaviour for
  * every other test is byte-for-byte unchanged.
+ *
+ * `restHandlers` is a second **opt-in** addition (default `{}`, Phase 3 / T-P03-A3-01): a map of REST/Auth
+ * resource name -> `(url, req) => ({status, body})` used to answer `GET /rest/v1/<name>` or `GET /auth/v1/<name>`
+ * (e.g. `{ orders: () => ({ body: [...] }), order_status_history: () => ({ body: [...] }), user: () => ({ body:
+ * {...} }) }`). It is checked before the existing `db_products` branch. When a name has no handler, or the
+ * option is omitted entirely, the request falls through to the existing behaviour (the `db_products` emulation,
+ * or the generic `[]` body) — default behaviour for every other test is unchanged.
  */
-export async function openPage(browser, { width = 1440, height = 900, rpcHandlers = {} } = {}) {
+export async function openPage(browser, { width = 1440, height = 900, rpcHandlers = {}, restHandlers = {} } = {}) {
   const page = await browser.newPage();
   await page.setViewport({ width, height });
   const stats = { writes: 0, dbReads: 0, pageErrors: [], consoleErrors: [] };
@@ -95,6 +102,11 @@ export async function openPage(browser, { width = 1440, height = 900, rpcHandler
         return req.respond({ status: r.status ?? 200, headers: CORS, contentType: "application/json", body: JSON.stringify(r.body) });
       }
       if (req.method() !== "GET") { stats.writes++; return req.respond({ status: 403, headers: CORS, contentType: "application/json", body: JSON.stringify({ message: "writes are disabled in tests" }) }); }
+      const restMatch = url.match(/\/(?:rest|auth)\/v1\/([^/?]+)/);
+      if (restMatch && restHandlers[restMatch[1]]) {
+        const r = restHandlers[restMatch[1]](url, req);
+        return req.respond({ status: r.status ?? 200, headers: CORS, contentType: "application/json", body: JSON.stringify(r.body) });
+      }
       if (/\/rest\/v1\/db_products/.test(url)) {
         stats.dbReads++;
         const r = queryProducts(url, req.headers()["accept"]);

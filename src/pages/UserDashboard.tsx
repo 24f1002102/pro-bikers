@@ -1,52 +1,128 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, Fragment } from "react";
 import { useNavigate } from "react-router-dom";
 import PageShell from "@/components/PageShell";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { supabase, Enquiry, Order, ServiceRequest } from "@/lib/supabase";
+import { parseRpcError } from "@/lib/cart";
+import {
+    ORDER_STATUS_LABELS,
+    normalizeOrderStatus,
+    canCustomerCancel,
+    statusProgress,
+    type OrderStatus,
+} from "@/lib/orderStatus";
 import { toast } from "sonner";
-import { ShoppingBag, Calendar, Mail, Package, ChevronDown, ChevronUp, Truck, CheckCircle2, Wrench, Clock, XCircle } from "lucide-react";
+import { ShoppingBag, Calendar, Mail, Package, ChevronDown, ChevronUp, Truck, CheckCircle2, Wrench, Clock, XCircle, Loader2 } from "lucide-react";
 import { ServiceStatusTracker } from "@/components/services";
 import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogDescription,
+    DialogFooter,
+} from "@/components/ui/dialog";
 
-const getOrderStatusInfo = (status?: string) => {
-    switch (status) {
+/** The 6 non-terminal statuses, in timeline order (mirrors statusProgress in src/lib/orderStatus.ts). */
+const PROGRESS_TIMELINE: OrderStatus[] = ["placed", "confirmed", "packed", "shipped", "out_for_delivery", "delivered"];
+
+const getOrderStatusInfo = (status?: string | null) => {
+    const normalized = normalizeOrderStatus(status);
+    switch (normalized) {
         case "delivered":
             return {
-                label: "Delivered",
+                label: ORDER_STATUS_LABELS.delivered,
                 className: "bg-green-100 text-green-700",
                 icon: <CheckCircle2 className="w-3.5 h-3.5" />,
             };
-        case "out for delivery":
+        case "cancelled":
             return {
-                label: "Out For Delivery",
+                label: ORDER_STATUS_LABELS.cancelled,
+                className: "bg-red-100 text-red-700",
+                icon: <XCircle className="w-3.5 h-3.5" />,
+            };
+        case "out_for_delivery":
+            return {
+                label: ORDER_STATUS_LABELS.out_for_delivery,
                 className: "bg-amber-100 text-amber-700",
                 icon: <Truck className="w-3.5 h-3.5" />,
             };
-        case "ready for dispatch":
+        case "shipped":
             return {
-                label: "Ready for Dispatch",
+                label: ORDER_STATUS_LABELS.shipped,
+                className: "bg-cyan-100 text-cyan-700",
+                icon: <Truck className="w-3.5 h-3.5" />,
+            };
+        case "packed":
+            return {
+                label: ORDER_STATUS_LABELS.packed,
                 className: "bg-purple-100 text-purple-700",
                 icon: <Package className="w-3.5 h-3.5" />,
             };
-        case "order placed":
-        case "to_be_delivered":
+        case "confirmed":
+            return {
+                label: ORDER_STATUS_LABELS.confirmed,
+                className: "bg-indigo-100 text-indigo-700",
+                icon: <CheckCircle2 className="w-3.5 h-3.5" />,
+            };
+        case "placed":
         default:
             return {
-                label: "Order Placed",
+                label: ORDER_STATUS_LABELS.placed,
                 className: "bg-blue-100 text-blue-700",
                 icon: <ShoppingBag className="w-3.5 h-3.5" />,
             };
     }
+};
+
+/** A compact step timeline for an order's delivery progress. Cancelled orders show a reason panel instead. */
+const OrderProgressTimeline = ({ order }: { order: Order }) => {
+    const normalized = normalizeOrderStatus(order.order_status);
+    if (normalized === "cancelled") {
+        return (
+            <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-start gap-2 text-red-700">
+                <XCircle className="w-4 h-4 mt-0.5 shrink-0" />
+                <div>
+                    <p className="text-sm font-semibold font-heading">Order Cancelled</p>
+                    {order.cancel_reason && (
+                        <p className="text-xs text-red-600 mt-0.5 font-body">Reason: {order.cancel_reason}</p>
+                    )}
+                </div>
+            </div>
+        );
+    }
+    const step = statusProgress(order.order_status) ?? 0;
+    return (
+        <div className="overflow-x-auto no-scrollbar -mx-1 px-1">
+            <div className="flex items-center min-w-[480px] sm:min-w-0">
+                {PROGRESS_TIMELINE.map((s, i) => (
+                    <Fragment key={s}>
+                        <div className="flex flex-col items-center shrink-0">
+                            <div
+                                className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold font-heading transition-colors ${
+                                    i <= step ? "bg-primary text-primary-foreground" : "bg-gray-200 text-gray-400"
+                                }`}
+                            >
+                                {i + 1}
+                            </div>
+                            <span
+                                className={`mt-1 text-[10px] text-center w-16 font-body leading-tight ${
+                                    i <= step ? "text-primary font-semibold" : "text-muted-foreground"
+                                }`}
+                            >
+                                {ORDER_STATUS_LABELS[s]}
+                            </span>
+                        </div>
+                        {i < PROGRESS_TIMELINE.length - 1 && (
+                            <div className={`flex-1 h-0.5 min-w-[16px] ${i < step ? "bg-primary" : "bg-gray-200"}`} />
+                        )}
+                    </Fragment>
+                ))}
+            </div>
+        </div>
+    );
 };
 
 const UserDashboard = () => {
@@ -59,6 +135,9 @@ const UserDashboard = () => {
     const [expandedOrder, setExpandedOrder] = useState<string | null>(null);
     const [ordersHidden, setOrdersHidden] = useState(false);
     const [servicesHidden, setServicesHidden] = useState(false);
+    const [cancelTarget, setCancelTarget] = useState<Order | null>(null);
+    const [cancelReason, setCancelReason] = useState("");
+    const [cancelSubmitting, setCancelSubmitting] = useState(false);
 
     useEffect(() => {
         if (!authLoading && !user) {
@@ -108,6 +187,37 @@ const UserDashboard = () => {
         await signOut();
         navigate("/");
         toast.success("Logged out successfully");
+    };
+
+    const openCancelDialog = (order: Order, e?: React.MouseEvent) => {
+        e?.stopPropagation();
+        setCancelReason("");
+        setCancelTarget(order);
+    };
+
+    /** Customer self-cancel, only while `placed` (see canCustomerCancel). Never a direct `.update()` on orders. */
+    const confirmCancelOrder = async () => {
+        if (!cancelTarget?.id) return;
+        setCancelSubmitting(true);
+        const { data, error } = await supabase.rpc("customer_cancel_order", {
+            p_order_id: cancelTarget.id,
+            p_reason: cancelReason.trim() || null,
+        });
+        setCancelSubmitting(false);
+        if (error) {
+            toast.error(parseRpcError(error.message));
+            return;
+        }
+        const resultStatus = (data as { order_status?: string } | null)?.order_status ?? "cancelled";
+        setOrders((prev) =>
+            prev.map((o) =>
+                o.id === cancelTarget.id
+                    ? { ...o, order_status: resultStatus as Order["order_status"], cancel_reason: cancelReason.trim() || null }
+                    : o
+            )
+        );
+        toast.success("Your order has been cancelled.");
+        setCancelTarget(null);
     };
 
     if (authLoading || loading) {
@@ -204,6 +314,16 @@ const UserDashboard = () => {
                                                             </span>
                                                         );
                                                     })()}
+                                                    {canCustomerCancel(order.order_status) && (
+                                                        <Button
+                                                            variant="outline"
+                                                            size="sm"
+                                                            onClick={(e) => openCancelDialog(order, e)}
+                                                            className="text-xs font-semibold text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700"
+                                                        >
+                                                            Cancel Order
+                                                        </Button>
+                                                    )}
                                                     {isExpanded ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
                                                 </div>
                                             </div>
@@ -211,6 +331,10 @@ const UserDashboard = () => {
                                             {/* Expanded details */}
                                             {isExpanded && (
                                                 <div className="border-t border-gray-200 px-5 py-4 bg-gray-50 space-y-4">
+                                                    <div>
+                                                        <span className="text-xs text-muted-foreground uppercase tracking-wider font-heading block mb-2">Order Progress</span>
+                                                        <OrderProgressTimeline order={order} />
+                                                    </div>
                                                     <div className="grid sm:grid-cols-2 gap-3 text-sm">
                                                         <div>
                                                             <span className="text-xs text-muted-foreground uppercase tracking-wider font-heading block mb-0.5">Delivery Address</span>
@@ -375,6 +499,35 @@ const UserDashboard = () => {
                     )}
                 </div>
             </div>
+
+            {/* Cancel order dialog */}
+            <Dialog open={!!cancelTarget} onOpenChange={(open) => !open && setCancelTarget(null)}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Cancel this order?</DialogTitle>
+                        <DialogDescription>
+                            {cancelTarget
+                                ? `Cancelling ${cancelTarget.order_number || `#${cancelTarget.id?.slice(-8).toUpperCase()}`} cannot be undone. You can only cancel an order while it's still "Order Placed".`
+                                : ""}
+                        </DialogDescription>
+                    </DialogHeader>
+                    <Textarea
+                        value={cancelReason}
+                        onChange={(e) => setCancelReason(e.target.value)}
+                        placeholder="Reason for cancelling (optional)"
+                        rows={3}
+                    />
+                    <DialogFooter>
+                        <Button variant="outline" onClick={() => setCancelTarget(null)} disabled={cancelSubmitting}>
+                            Keep Order
+                        </Button>
+                        <Button variant="destructive" onClick={confirmCancelOrder} disabled={cancelSubmitting}>
+                            {cancelSubmitting && <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />}
+                            Confirm Cancellation
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </PageShell>
     );
 };

@@ -200,3 +200,138 @@ After writing, notify ORCH and stop.
   - ORCH: please re-run the e2e suite per the request above before integration, and replace
     `src/lib/serviceUploads.ts` with a re-export from `./upload` at merge time once Agent2's
     `uploadServiceFile`/`getServiceFileUrl` land there.
+
+## HANDOFF T-P03-A3-01  (2026-11-18)
+- Status: READY_FOR_REVIEW
+- Branch: agent3/T-P03-A3-01-order-lifecycle-ui
+- Base SHA → head commit SHA: 46ec4b2 → (see the commit that carries this handoff)
+- Completed changes (file → what changed and why):
+  - `src/lib/orderStatus.ts` (new) — pure Phase 3 status logic, no Supabase/React: `ORDER_STATUSES`
+    (the 7 canonical values) and `ORDER_STATUS_LABELS`; `normalizeOrderStatus` (maps every legacy
+    string from the contract's "Legacy value mapping" and null/undefined onto the 7 values, same
+    fallback the migration itself uses); `allowedAdminTransitions` (exactly the "Status model" table,
+    including `cancelled`); `canCustomerCancel` (true only while `placed`); `PAYMENT_TRANSITIONS` /
+    `allowedPaymentTransitions`; `statusProgress` (0-based timeline step, `null` for `cancelled`) and
+    `PROGRESS_STEP_COUNT`.
+  - `src/test/orderStatus.test.ts` (new) — 17 tests: every status round-trips through
+    `normalizeOrderStatus`, every legacy value from the contract, null/undefined/unknown fallback,
+    the admin transition table matches the contract exactly (including the disallowed jumps), the
+    customer-cancel rule (true only for `placed`, including its legacy equivalents), the payment
+    transition table, and `statusProgress`/`PROGRESS_STEP_COUNT`.
+  - `src/lib/cart.ts` `parseRpcError` — added the 8 new Phase 3 error codes (`not_authorized`,
+    `order_not_found`, `invalid_status`, `invalid_transition`, `cannot_cancel`,
+    `invalid_payment_transition`, `too_many_open_orders` — exact contract wording — ,
+    `status_change_via_rpc_only`). Splitting on the first `:` still works for `invalid_transition:
+    placed->packed`-style details even though the detail itself contains `->`, since there's only one
+    `:` in the message.
+  - `src/test/cart.test.ts` — added the 8 new codes to the "every code maps to a message" table, plus
+    two targeted tests (the exact `too_many_open_orders` string; the `->`-containing detail codes
+    still parse past the first `:`).
+  - `src/lib/supabase.ts` (types only) — `OrderStatusValue` (7 canonical + the legacy strings, with a
+    comment steering callers to `normalizeOrderStatus` instead of comparing the union directly); new
+    `OrderStatusHistory` interface; `Order` gained `cancelled_at`, `cancel_reason`, `cancelled_by`,
+    `stock_released_at` and now types `order_status` as `OrderStatusValue`.
+  - `src/components/admin/OrdersManagement.tsx` — rewritten. The free `<select>` and its direct
+    `.update()` on `orders` are gone; status changes are buttons for `allowedAdminTransitions(order
+    .order_status)` only, calling `rpc('admin_set_order_status', {p_order_id, p_new_status, p_note})`.
+    Cancelling opens a `Dialog` asking for a reason (optional, since the RPC's `p_note` is optional)
+    before calling the RPC with `p_new_status: 'cancelled'`. Payment buttons use
+    `allowedPaymentTransitions(order.payment_status)` and `rpc('admin_set_payment_status', ...)`. Each
+    order's expanded panel lazily fetches and shows an `order_status_history` timeline (admin SELECT
+    only — no writes). Filter tabs are the 7 statuses plus "All" and "Active" (not delivered/
+    cancelled), each tab showing a live count. Errors from either RPC go through `parseRpcError`. No
+    `.update()` call on `orders` anywhere in the file.
+  - `src/pages/UserDashboard.tsx` — `getOrderStatusInfo` now runs every status through
+    `normalizeOrderStatus` (so legacy rows display correctly) and covers all 7 values including
+    `cancelled`. New `OrderProgressTimeline` component (inline in this file, since it isn't on the
+    permitted-files list as a separate component): a 6-step bar driven by `statusProgress`, or a red
+    "Order Cancelled" panel with the reason when cancelled; horizontally scrollable so it never causes
+    page-level overflow at 390px. A "Cancel Order" button appears only when `canCustomerCancel(order
+    .order_status)`, opening a `Dialog` with an optional reason textarea; confirming calls
+    `rpc('customer_cancel_order', {p_order_id, p_reason})` and updates the order locally from the
+    RPC's response. No direct `.update()` on `orders`.
+  - `src/pages/AdminDashboard.tsx` — the pending-orders stat query changed from
+    `.neq("order_status", "delivered")` to `.in("order_status", ORDER_STATUSES.filter(s => s !==
+    "delivered" && s !== "cancelled"))`, per the contract ("placed, confirmed, packed, shipped or
+    out_for_delivery... also fixes the NULL bug"). Derived from `ORDER_STATUSES` rather than a second
+    hard-coded literal list, so the two can't drift.
+  - `tests/e2e/lib/harness.mjs` — added **only** the opt-in `restHandlers` option inside `openPage`'s
+    request handler, exactly as scoped: a map of REST/Auth resource name -> `(url, req) => ({status,
+    body})`, checked (for GET only) right before the existing `db_products` branch and after the
+    existing write-refusal check. Default (`{}`, or the option omitted) falls through to the
+    pre-existing behaviour byte-for-byte unchanged. `rpcHandlers` and everything else in the file is
+    untouched.
+  - `tests/e2e/order-lifecycle.e2e.mjs` (new) — see "e2e" below.
+- Files touched outside the permitted list: none.
+- Test results (command → result):
+  - `npm test` → **108 passed** (whole suite; 17 new in `orderStatus.test.ts`, cart.test.ts grew by
+    2 tests to 42).
+  - `npx tsc -p tsconfig.app.json --noEmit` → clean, no errors.
+  - `npx eslint .` → **41 errors** (6 warnings), all pre-existing and in files I didn't touch. Verified
+    the baseline by stashing my changes and re-running: base is **42 errors**. My branch is actually
+    **1 lower**, because the rewritten `OrdersManagement.tsx` removed a pre-existing `o.order_status as
+    any` cast that tripped `@typescript-eslint/no-explicit-any`. No new lint errors anywhere in the
+    diff. (Stash was applied back and dropped immediately after the comparison; `git status` confirmed
+    all files were restored before continuing.)
+  - `npm run build` → succeeds (`vite build`, same pre-existing "chunk larger than 500kB" advisory as
+    before, unrelated to this change).
+  - `node tests/e2e/checkout.e2e.mjs` (port 8131, foreground, `VITE_SUPABASE_URL=https://
+    e2e-fake.supabase.co VITE_SUPABASE_ANON_KEY=e2e-dummy-key`) → **9/9 passed**, unchanged — proves the
+    `restHandlers` addition to the harness didn't alter any existing behaviour.
+  - `node tests/e2e/order-lifecycle.e2e.mjs` (same env, port 8131) → **9/9 passed**:
+    - a mocked signed-in session loads the dashboard (shows the account email, doesn't redirect to
+      `/auth`);
+    - both mocked `orders` rows render;
+    - "Cancel Order" appears for exactly one order — the one that's `placed` — and for none other;
+    - clicking it, entering a reason and confirming calls `customer_cancel_order` exactly once, with
+      `p_order_id` the placed order's id and `p_reason` the entered text;
+    - the order's badge becomes "Cancelled" and the button disappears afterwards;
+    - no horizontal overflow at 390px or 1440px.
+  - Not in the task's required-evidence list, but I also spot-checked that the harness change doesn't
+    regress the other suites: `node tests/e2e/search-and-filters.e2e.mjs` starts its own dev server
+    correctly and runs (it doesn't use `restHandlers`/`rpcHandlers` at all, so my harness addition is
+    inert for it either way), but under `timeout 300` it hit the timeout (`EXIT=124`) partway through
+    the F-series category/brand/colour-filter checks, having already logged a large number of
+    pre-existing `FAIL`s unrelated to orders (e.g. F02-F16, F21-F32: sidebar/brand/colour filters
+    consistently showing all 21 products regardless of the filter applied — `src/lib/search.ts` /
+    `CategoryListingPage.tsx` filter logic, nothing in this diff). The P03 task-issue commit
+    (`46ec4b2`, "A2 SQL, A3 UI, **A4 e2e repair**") and the file-ownership table both assign that
+    file's repair to Agent4, so I did not attempt to fix it or chase the timeout — flagging only so
+    ORCH/Agent4 know it both times out and pre-fails broadly, independent of this branch.
+- Acceptance criteria:
+  1. ✅ `src/lib/orderStatus.ts` pure and fully unit-tested (every status, every legacy value, allowed/
+     disallowed transitions, customer cancel rule).
+  2. ✅ `OrdersManagement` has no direct `.update()` on `orders`; status buttons only for allowed next
+     statuses; cancel reason dialog; payment actions present; history timeline shown; errors through
+     `parseRpcError`.
+  3. ✅ `UserDashboard` progress timeline; cancel only for `placed` with a confirm dialog; cancelled
+     orders show their reason; legacy values display correctly via `normalizeOrderStatus`.
+  4. ✅ `AdminDashboard` pending count follows the contract (`.in()` over the 5 active statuses).
+  5. ✅ `parseRpcError` covers all new codes, with tests.
+  6. ✅ `order-lifecycle.e2e.mjs` passes per the contract — session mocking via
+     `sb-e2e-fake-auth-token` + `restHandlers` worked on the first reasonable attempt, so the
+     component-test fallback wasn't needed.
+  7. ✅ Layouts work at 390px/1440px, proven by e2e assertions (both `checkout.e2e.mjs` and
+     `order-lifecycle.e2e.mjs` check `document.documentElement.scrollWidth` at both widths); no
+     screenshots added since `docs/testing/**` is Agent4's file, not mine, and the contract accepts
+     "an e2e assertion **or** screenshots".
+- Unresolved issues / risks:
+  - I have not seen Agent2's actual SQL for `admin_set_order_status`, `customer_cancel_order` or
+    `admin_set_payment_status` — only the contract text. The RPC call sites use exactly the parameter
+    names/shapes the contract specifies (`p_order_id`, `p_new_status`, `p_note` / `p_reason`) and read
+    `order_status`/`payment_status` off the RPC's returned jsonb, falling back to the status I asked
+    for if the field is absent. If Agent2's actual return shape differs, only these call sites need
+    adjusting.
+  - `OrdersManagement`'s per-order history fetch is lazy (on first expand) and not auto-refreshed on
+    an interval; after a status/payment change on an already-expanded order I explicitly re-fetch its
+    history, so this only matters if two admins are editing the same order concurrently in different
+    tabs — a corner case the contract doesn't call out.
+  - The admin cancel dialog's reason is optional (the RPC's `p_note` has a default of `NULL`); if ORCH
+    wants cancellation reasons to be mandatory for admins, that's a one-line change
+    (`disabled={cancelSubmitting || !cancelReason.trim()}` on the Confirm button).
+- Dependencies or requests for other agents / ORCH:
+  - Needs Agent2's three Phase 3 RPCs to exist (staging) to be exercised against a real backend; until
+    then this is verified against the fake-Supabase harness, unit tests and the PGlite-tested SQL
+    contract only.
+  - Agent4: `tests/e2e/search-and-filters.e2e.mjs` has pre-existing failures (search relevance / price
+    slider) unrelated to this branch — see "Test results" above.
