@@ -48,3 +48,48 @@ Append-only. Newest entries go at the bottom. Every review cites the actual comm
   - Stock is decremented at order placement.
   - Guests can check out, and past orders are auto-claimed once the account email is confirmed.
 - Phase 2 contract: `docs/orchestration/phase-02-contract.md`. Tasks issued: T-P02-A2-01 (Agent2) and T-P02-A3-01 (Agent3), in parallel.
+
+### R-T-P02-A2-01-1  (2026-11-18)
+- Task / agent / branch: T-P02-A2-01 / Agent2 / agent2/T-P02-A2-01-db-security
+- Commits inspected: 2f3cace..bb47ca1
+- Diff scope check: all 19 files are within the permitted list. OK
+- Checks re-run by ORCH: 43/43 tests, tsc 0, lint 44 (no new errors), build OK, `VITE_ADMIN` absent from src and dist
+- Findings: the SQL was reviewed line by line against the contract.
+  - create_order locks rows in id order, handles variants, prices on the server, is idempotent, and keeps the existing status vocabulary.
+  - The RLS matrix matches the contract. There is no client INSERT path on orders or service_requests.
+  - Storage is correct.
+  - Gap fixed at integration: the README now requires "Confirm email" to be ON, and covers staging bootstrap (create the base tables first).
+  - Carried risk: guest COD orders can reserve stock (inventory DoS). Mitigation goes to Phase 3 (cancel/restock) and Phase 4 (per-phone limits).
+  - The SQL is UNEXECUTED until the owner runs it on staging.
+- Decision: APPROVED
+- Integration: merged into integration/P02 at b5fe67e
+
+### R-T-P02-A3-01-1  (2026-11-18)
+- Task / agent / branch: T-P02-A3-01 / Agent3 / agent3/T-P02-A3-01-cart-checkout
+- Commits inspected: 2f3cace..c473450
+- Diff scope check: within the permitted list plus the agreed shim.
+  - Deviation accepted: CartDrawer's login gate was removed, because the owner decided guests can check out.
+  - Deviation accepted: static bikes now route to WhatsApp, since they have no DB UUID.
+- Checks re-run by ORCH: 83/83 tests, tsc 0, lint 42, build OK.
+- Findings:
+  - resolveVariantKey matches DBProductPage's original stock-lookup rule exactly.
+  - The checkout and booking RPC calls match the contract, with no client prices.
+  - The document.write injection is removed, and reviews are read from the public view.
+- e2e root cause of the agent's "hang": no `.env` exists in any checkout, so `VITE_SUPABASE_URL` was empty and the harness (which intercepts `*.supabase.co` only) served nothing. The crashed runs also left orphan vite processes on 8080, and `ensureServer` reuses whatever server is on 8080, possibly another worktree's. **Rule from now on:** run e2e with `VITE_SUPABASE_URL=https://e2e-fake.supabase.co VITE_SUPABASE_ANON_KEY=e2e-dummy-key TEST_BASE_URL=http://localhost:<unique port>`.
+- checkout.e2e: 9/9 after an ORCH test fix. The viewport checks seed a cart, because the earlier success empties it.
+- Pre-existing failures, identical on the A2 branch (which does not touch these pages), so they are **not P02 regressions**:
+  - unpublished-visibility: 3 failures (Shop search, bike listing, accessories listing);
+  - search-and-filters: 12 failures (S01-S04, SP02-SP07, SP09, S30).
+  - Likely the tests are stale after c18a646 (filter draft/applied UI). Logged as follow-up F-01.
+- Decision: APPROVED
+- Integration: merged into integration/P02 at 55ef811
+
+### INT-P02-1  (2026-11-18)
+- ORCH integration fixups:
+  - removed the `src/lib/serviceUploads.ts` shim (imports now come from `@/lib/upload`);
+  - checkout.e2e viewport seeding;
+  - phase-02 README (Confirm email, staging bootstrap);
+  - ESLint ignores `.claude` (agent worktrees).
+- Integration checks: 83/83 tests, tsc 0, lint 42 errors (baseline 44), build OK, checkout.e2e 9/9.
+- Open follow-up F-01: repair search-and-filters and unpublished-visibility e2e against the current Shop UI (pre-existing).
+- Phase gate: **NOT YET.** GATE-P02 needs the owner to run 000 on live (send the output), apply 001-005 plus the checks on staging, and smoke-test the app against staging.

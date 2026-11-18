@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { supabase, ServiceRequest } from "@/lib/supabase";
 import { logAdminActivity } from "@/lib/activityLogger";
-import { getServiceFileUrl } from "@/lib/serviceUploads";
+import { getServiceFileUrl } from "@/lib/upload";
 import { toast } from "sonner";
 import {
   Loader2,

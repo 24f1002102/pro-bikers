@@ -28,7 +28,7 @@ Default ownership: cart, checkout, orders, stock rules, service booking, admin w
 ## Tasks
 
 ## T-P02-A3-01: Variant-safe persistent cart, server-validated checkout and booking client
-- Status: ISSUED
+- Status: DONE (merged to integration/P02, see R-T-P02-A3-01-1)
 - Phase: P02
 - Assigned agent: Agent3
 - Branch / worktree: agent3/T-P02-A3-01-cart-checkout (base: integration/P02)

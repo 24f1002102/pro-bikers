@@ -21,6 +21,15 @@ are files to read and apply by hand.
    tell ORCH - the later files assume they exist (they only `ADD COLUMN IF
    NOT EXISTS` around them, they don't create `orders`/`db_products`/
    `service_requests` from scratch).
+   **(ORCH, at integration)** A new staging project is empty. Before step 2,
+   create the base tables there by running `supabase_schema.sql` once **on
+   staging only**. Its open policies are dropped by `005_rls_lockdown.sql`.
+   If the preflight output shows live columns that `supabase_schema.sql`
+   lacks, send it to ORCH first so staging can be made to match live.
+   **Required Auth setting (staging and live):** Authentication → Providers →
+   Email → **"Confirm email" must be ON.** `claim_guest_orders()` checks
+   confirmation itself, but the `enquiries` SELECT policy matches on the JWT
+   email, and that is only trustworthy when unconfirmed accounts cannot sign in.
 2. On **staging** (a free Supabase project, not live), in this exact order:
    `001_roles.sql` -> `002_orders_rpc.sql` -> `003_service_requests_rpc.sql`
    -> `004_storage.sql` -> `005_rls_lockdown.sql`.

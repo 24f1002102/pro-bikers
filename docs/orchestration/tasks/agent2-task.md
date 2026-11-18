@@ -28,7 +28,7 @@ Default ownership: migration SQL, RLS, auth, storage, server-side functions (ful
 ## Tasks
 
 ## T-P02-A2-01: Admin identity, least-privilege RLS, order and service RPCs, private uploads
-- Status: ISSUED
+- Status: DONE (merged to integration/P02, see R-T-P02-A2-01-1)
 - Phase: P02
 - Assigned agent: Agent2
 - Branch / worktree: agent2/T-P02-A2-01-db-security (base: integration/P02)

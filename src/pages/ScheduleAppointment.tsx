@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { servicePackages } from "@/data/services";
 import { supabase } from "@/lib/supabase";
-import { uploadServiceFile } from "@/lib/serviceUploads";
+import { uploadServiceFile } from "@/lib/upload";
 import { parseRpcError } from "@/lib/cart";
 import {
   ArrowLeft,

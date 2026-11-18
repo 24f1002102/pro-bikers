@@ -179,8 +179,18 @@ try {
   }
 
   // ---- Viewport checks: no horizontal overflow at 390px and 1440px ----
+  // The successful order above cleared the cart, so seed one line before the app boots.
+  const [seedSize, seedColor] = Object.keys(PRODUCT.variant_stock)[0].split(" / ");
+  const seededCart = JSON.stringify({
+    v: 2,
+    items: [{
+      lineId: `${PRODUCT.id}::${seedSize} / ${seedColor}`, productId: PRODUCT.id, variantKey: `${seedSize} / ${seedColor}`,
+      name: PRODUCT.name, brand: PRODUCT.brand, image: "", size: seedSize, color: seedColor ?? "", price: PRODUCT.price, quantity: 1,
+    }],
+  });
   for (const width of [390, 1440]) {
     const { page } = await openPage(browser, { width, height: 900, rpcHandlers });
+    await page.evaluateOnNewDocument((raw) => localStorage.setItem("pb_cart_v2", raw), seededCart);
     await page.goto(`${BASE}/db-product/${PRODUCT.id}`, { waitUntil: "domcontentloaded" });
     await waitForProductPage(page);
     await openCartDrawer(page);
