@@ -323,6 +323,19 @@ export function parseRpcError(message: string | null | undefined): string {
       return "You already have 2 orders awaiting confirmation for this phone number. Please wait for us to confirm them, or contact the store.";
     case "status_change_via_rpc_only":
       return "Order status can only be changed through the proper workflow. Please refresh and try again.";
+    // Phase 4 (inventory) error codes, see docs/orchestration/phase-04-06-07-contract.md "Phase 4".
+    // "not_authorized", "variant_required" and "invalid_variant" are already handled above and are shared
+    // with admin_adjust_stock() (same codes, same meaning).
+    case "invalid_reason":
+      return "Please choose a valid reason for this stock adjustment.";
+    case "invalid_delta":
+      return "Please enter a non-zero quantity (at most 10,000) - damage must be a negative amount.";
+    case "negative_stock":
+      return "That adjustment would take stock below zero. Please check the quantity.";
+    case "product_not_found":
+      return "We couldn't find that product. Please refresh and try again.";
+    case "stock_change_via_rpc_only":
+      return "Stock can only be changed through Adjust Stock or a sale. Please refresh and try again.";
     default:
       return "Something went wrong. Please try again.";
   }
