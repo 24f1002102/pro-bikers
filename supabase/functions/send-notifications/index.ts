@@ -17,8 +17,11 @@
 // imported here unchanged, and are what src/test/notifications/*.test.ts actually tests.
 //
 // deno-lint-ignore-file
-// Pinned to the same supabase-js version as the web app (package-lock.json).
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.97.0";
+// Pinned to the same supabase-js version as the web app (package-lock.json). Phase 9 (P9-13): imported via the
+// npm: specifier instead of esm.sh, so the dependency graph is resolved and integrity-checked by Deno's own npm
+// compatibility layer (and lockable via deno.lock) instead of esm.sh resolving transitive dependencies itself at
+// deploy time. See README.md in this directory for the deploy-time lockfile note.
+import { createClient } from "npm:@supabase/supabase-js@2.97.0";
 import { processBatch, type SendResult } from "./process.ts";
 import type { NotificationRow } from "./templates.ts";
 import { buildResendRequest, classifyResendFailure } from "./resend.ts";

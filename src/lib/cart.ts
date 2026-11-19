@@ -422,6 +422,11 @@ export function parseRpcError(message: string | null | undefined): string {
     // Phase 8 (event registrations + accounting export), see docs/orchestration/phase-08-contract.md "Slice C".
     case "invalid_range":
       return "Please choose a valid date range of at most 366 days.";
+    // Phase 9 (Slice S security fixes), see docs/orchestration/phase-09-fix-contract.md.
+    case "too_many_open_bookings":
+      return "You already have 2 service bookings awaiting completion for this phone number. Please wait for us to get to them, or contact the store.";
+    case "idempotency_conflict":
+      return "This request can't be repeated from here. Please refresh and try again.";
     default:
       return "Something went wrong. Please try again.";
   }
