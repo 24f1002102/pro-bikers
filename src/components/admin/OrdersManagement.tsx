@@ -351,48 +351,63 @@ const OrdersManagement = () => {
                 }`}
               >
                 {/* Order Header */}
-                <div className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="flex items-center gap-3 min-w-0">
                     <div
-                      className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${STATUS_BADGE_CLASS[status].split(" ")[0]}`}
+                      className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${STATUS_BADGE_CLASS[status].split(" ")[0]}`}
                     >
                       {STATUS_ICON[status]}
                     </div>
                     <div className="min-w-0">
-                      <p className="font-semibold text-gray-900 truncate">{order.customer_name}</p>
-                      <p className="text-xs text-gray-500">
-                        {order.order_number ? (
-                          <span className="font-mono font-semibold text-gray-600">{order.order_number}</span>
-                        ) : (
-                          `#${order.id?.slice(-8).toUpperCase()}`
-                        )}
-                        {" · "}{order.customer_phone}
-                        {order.customer_email ? ` · ${order.customer_email}` : ""}
+                      <p className="font-semibold text-gray-900 text-sm sm:text-base truncate">
+                        {order.customer_name || "Guest Customer"}
+                      </p>
+                      <p className="text-xs text-gray-500 flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5">
+                        <span className="font-mono font-semibold text-gray-700">
+                          {order.order_number || `#${order.id?.slice(-8).toUpperCase()}`}
+                        </span>
+                        {order.customer_phone && <span>· {order.customer_phone}</span>}
+                        {order.customer_email && <span className="truncate max-w-[200px] sm:max-w-xs">· {order.customer_email}</span>}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2 shrink-0">
-                    <div className="text-right mr-2">
-                      <p className="font-bold text-gray-900">₹{order.total_amount.toLocaleString()}</p>
+                  <div className="flex items-center gap-3 shrink-0 justify-between md:justify-end">
+                    <div className="text-right">
+                      <p className="font-bold text-gray-900 text-base">₹{order.total_amount.toLocaleString()}</p>
                       <p className="text-xs text-gray-500 uppercase">{order.payment_method}</p>
                     </div>
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${STATUS_BADGE_CLASS[status]}`}>
-                      {ORDER_STATUS_LABELS[status]}
-                    </span>
-                    {order.payment_status && (
-                      <span
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wide ${
-                          PAYMENT_BADGE_CLASS[order.payment_status] || "bg-yellow-100 text-yellow-700"
-                        }`}
-                      >
-                        {order.payment_status}
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${STATUS_BADGE_CLASS[status]}`}>
+                        {ORDER_STATUS_LABELS[status]}
                       </span>
-                    )}
+                      {order.payment_status && (
+                        <span
+                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wide ${
+                            PAYMENT_BADGE_CLASS[order.payment_status] || "bg-yellow-100 text-yellow-700"
+                          }`}
+                        >
+                          {order.payment_status}
+                        </span>
+                      )}
+                    </div>
+                    <button
+                      onClick={() => toggleExpand(order.id!)}
+                      className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors ml-1"
+                      title={isExpanded ? "Collapse details" : "Expand details"}
+                    >
+                      {isExpanded ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+                    </button>
+                  </div>
+                </div>
 
-                    {/* Status action buttons: only the allowed next statuses, calling the RPC. A transition
-                        whose dispatch condition isn't met yet is still shown, disabled, with the reason as its
-                        title (contract: "a disabled button explains why"). */}
+                {/* Quick Action Bar: status transitions, dispatch, cancel, and payment status */}
+                {(nextStatuses.length > 0 || canDispatch || canCancel || nextPayments.length > 0) && (
+                  <div className="px-4 py-2.5 bg-gray-50/70 border-t border-gray-100 flex flex-wrap items-center gap-2">
+                    <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider mr-1">
+                      Actions:
+                    </span>
+                    {/* Status action buttons */}
                     {nextStatuses.map((s) => {
                       const blockReason = dispatchBlockReason(order.order_status, s, order);
                       return (
@@ -403,7 +418,7 @@ const OrdersManagement = () => {
                           disabled={isActing || !!blockReason}
                           title={blockReason || undefined}
                           onClick={() => runOrderStatusChange(order, s)}
-                          className="text-xs font-semibold"
+                          className="text-xs font-semibold h-8 bg-white"
                         >
                           {isActing && <Loader2 className="w-3 h-3 mr-1 animate-spin" />}
                           Mark {ORDER_STATUS_LABELS[s]}
@@ -415,7 +430,7 @@ const OrdersManagement = () => {
                         size="sm"
                         variant="outline"
                         onClick={() => openDispatchDialog(order)}
-                        className="text-xs font-semibold text-blue-600 border-blue-200 hover:bg-blue-50 hover:text-blue-700"
+                        className="text-xs font-semibold text-blue-600 border-blue-200 hover:bg-blue-50 hover:text-blue-700 h-8 bg-white"
                       >
                         <Truck className="w-3 h-3 mr-1" /> Dispatch
                       </Button>
@@ -426,7 +441,7 @@ const OrdersManagement = () => {
                         variant="outline"
                         disabled={isActing}
                         onClick={() => openCancelDialog(order)}
-                        className="text-xs font-semibold text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700"
+                        className="text-xs font-semibold text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700 h-8 bg-white"
                       >
                         Cancel
                       </Button>
@@ -440,21 +455,14 @@ const OrdersManagement = () => {
                         variant="outline"
                         disabled={isPayActing}
                         onClick={() => runPaymentStatusChange(order, p)}
-                        className="text-xs font-semibold text-gray-600"
+                        className="text-xs font-semibold text-gray-700 h-8 bg-white"
                       >
                         {isPayActing && <Loader2 className="w-3 h-3 mr-1 animate-spin" />}
                         Mark Payment {p.charAt(0).toUpperCase() + p.slice(1)}
                       </Button>
                     ))}
-
-                    <button
-                      onClick={() => toggleExpand(order.id!)}
-                      className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100"
-                    >
-                      {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                    </button>
                   </div>
-                </div>
+                )}
 
                 {/* Expanded Details */}
                 {isExpanded && (

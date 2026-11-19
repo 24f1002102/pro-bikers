@@ -10,9 +10,10 @@
  */
 export const STORE = {
   name: "Pro-Bikers",
-  addressLine: "Perungudi",
+  addressLine: "No. 4/360, Old Mahabalipuram Road (OMR), Nehru Nagar, Perungudi",
   city: "Chennai",
   region: "Tamil Nadu",
+  postalCode: "600041",
   country: "India",
   phoneDisplay: "+91 98840 57575",
   whatsappNumber: "919884057575",
