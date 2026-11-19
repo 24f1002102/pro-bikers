@@ -24,6 +24,7 @@ const PER_PHASE = [
     "phase-09/005_service_requests.sql",
     "phase-09/006_reviews_and_rls.sql",
     "phase-09/007_trigger_grants.sql",
+    "phase-09/008_notification_claim.sql",
   ],
 ];
 

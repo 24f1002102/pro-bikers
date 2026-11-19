@@ -24,6 +24,7 @@ const STACK = [
     "phase-09/005_service_requests.sql",
     "phase-09/006_reviews_and_rls.sql",
     "phase-09/007_trigger_grants.sql",
+    "phase-09/008_notification_claim.sql",
   ],
 ];
 // Phase 5 v2 (004) adds purge_notification_outbox (service_role only) and several internal _notify*/

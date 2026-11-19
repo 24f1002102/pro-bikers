@@ -22,7 +22,11 @@
 --   (d) _notify_enqueue: STORE emails (previously never throttled at all) now count against a global
 --       hourly cap too (app_settings.store_email_hourly_limit, default 60), same mechanism.
 --
--- Affects: CREATE OR REPLACEs two trigger functions. Touches no existing data; adds one index used by
+-- Also (ORCH code-review follow-up item 3): admin_retry_notification is extended so an admin can
+-- requeue a row this file's new global caps skipped (status 'skipped', last_error 'rate_limited'),
+-- the same way an existing 'throttled' (skip_reason) row was already retriable.
+--
+-- Affects: CREATE OR REPLACEs three functions. Touches no existing data; adds one index used by
 -- the new store-side cap.
 --
 -- Idempotent: CREATE INDEX IF NOT EXISTS, CREATE OR REPLACE FUNCTION, REVOKE EXECUTE.
@@ -167,10 +171,57 @@ $$;
 
 REVOKE EXECUTE ON FUNCTION notify_enquiry_fn() FROM PUBLIC, anon, authenticated;
 
+-- ------------------------------------------------------------
+-- admin_retry_notification(p_id uuid) - CREATE OR REPLACE from phase-05/004 (ORCH follow-up item 3)
+-- ------------------------------------------------------------
+-- Identical to the Phase 5 v2 body, plus one retriable case: a row this phase's new global caps
+-- skipped (status = 'skipped', last_error = 'rate_limited') is now retriable too, the same way an
+-- existing 'throttled' (skip_reason) row already was - an admin can requeue a legitimate email that
+-- got caught by the hourly cap, once they've confirmed it was not actually abuse.
+CREATE OR REPLACE FUNCTION admin_retry_notification(p_id uuid)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_row notification_outbox;
+BEGIN
+  IF NOT is_admin() THEN
+    RAISE EXCEPTION 'not_authorized' USING ERRCODE = 'P0001';
+  END IF;
+
+  SELECT * INTO v_row FROM notification_outbox WHERE id = p_id FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'notification_not_found' USING ERRCODE = 'P0001';
+  END IF;
+
+  -- Retriable: a failed send, a customer email held back by the per-recipient rate limit
+  -- (skip_reason 'throttled'), or a customer/store email held back by one of Phase 9's global caps
+  -- (last_error 'rate_limited'). A row skipped for having no (or an invalid) address can never be
+  -- sent, so it is not retriable.
+  IF NOT (v_row.status = 'failed'
+          OR (v_row.status = 'skipped' AND v_row.recipient IS NOT NULL
+              AND (v_row.skip_reason = 'throttled' OR v_row.last_error = 'rate_limited'))) THEN
+    RAISE EXCEPTION 'invalid_transition:%->pending', v_row.status USING ERRCODE = 'P0001';
+  END IF;
+
+  UPDATE notification_outbox
+  SET status = 'pending', attempts = 0, next_attempt_at = now(), last_error = NULL, skip_reason = NULL
+  WHERE id = p_id;
+
+  RETURN jsonb_build_object('id', p_id, 'status', 'pending');
+END;
+$$;
+
+REVOKE EXECUTE ON FUNCTION admin_retry_notification(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION admin_retry_notification(uuid) TO anon, authenticated;
+-- Granted broadly, like every other admin_* RPC; is_admin() is the real gate.
+
 -- ============================================================
 -- ROLLBACK (run manually; restores the Phase 5 v2 bodies - only meaningful together with 001's
 -- rollback, since this file's logic reads the settings 001 adds)
 -- ============================================================
--- -- Re-run supabase/sql/phase-05/004_notification_events_v2.sql's _notify_enqueue and
--- -- notify_enquiry_fn definitions to restore the pre-Phase-9 behaviour.
+-- -- Re-run supabase/sql/phase-05/004_notification_events_v2.sql's _notify_enqueue,
+-- -- notify_enquiry_fn and admin_retry_notification definitions to restore the pre-Phase-9 behaviour.
 -- DROP INDEX IF EXISTS notification_outbox_store_created_idx;

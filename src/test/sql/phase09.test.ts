@@ -36,6 +36,7 @@ const PHASE_09_FILES = [
   "supabase/sql/phase-09/005_service_requests.sql",
   "supabase/sql/phase-09/006_reviews_and_rls.sql",
   "supabase/sql/phase-09/007_trigger_grants.sql",
+  "supabase/sql/phase-09/008_notification_claim.sql",
 ];
 
 async function applyUpToPhase08(sb: SupabaseDb) {
@@ -732,6 +733,145 @@ describe("Phase 9 SQL (Slice S) on a real Postgres (PGlite)", () => {
       expect(
         await rpcErrorOf(callCreateServiceRequest(sb, ANON, { phone: "9100066605", date, slotId: "slot-2", bikeModel: "x".repeat(101) }))
       ).toMatch(/invalid_request:bike_model/);
+    });
+  });
+
+  // ----------------------------------------------------------------
+  // R-04 (code review): explicit confirmation that the enquiry acknowledgement never leaks to a
+  // non-confirmed sender, and that the global caps (tested above, P9-01(c)/(d)) are active.
+  // ----------------------------------------------------------------
+  describe("R-04 confirmation: no enquiry acknowledgement ever reaches a non-confirmed address", () => {
+    it("no customer-audience enquiry_received row exists for a recipient that isn't a confirmed account email", async () => {
+      // Every P9-01 "it" above already proves this per-scenario (anon, confirmed-but-mismatched,
+      // unconfirmed - each ends up with only a store row). This re-checks it database-wide, across
+      // every enquiry_received row ever written to the shared `sb` by this point in the suite: name,
+      // subject and message can never repeat back to a non-confirmed sender, because no customer row
+      // is ever created for one in the first place.
+      const { rows } = await sb.db.query<{ recipient: string }>(
+        `SELECT o.recipient FROM notification_outbox o
+          WHERE o.event = 'enquiry_received' AND o.audience = 'customer'
+            AND NOT EXISTS (
+              SELECT 1 FROM auth.users u WHERE lower(u.email) = lower(o.recipient) AND u.email_confirmed_at IS NOT NULL
+            )`
+      );
+      expect(rows).toEqual([]);
+    });
+  });
+
+  // ----------------------------------------------------------------
+  // R-05 (code review): claim_notifications() never reclaims a row past its attempt cap, including a
+  // stale 'sending' row whose completion was never reached; the old 4-argument complete_notification
+  // overload is gone.
+  // ----------------------------------------------------------------
+  describe("R-05: claim_notifications() safety net against an endless reclaim loop", () => {
+    it("a stale 'sending' row at attempts=5 is not returned, and is marked 'failed' with last_error='max_attempts_exceeded'", async () => {
+      const id = randomUUID();
+      await sb.db.query(
+        `INSERT INTO notification_outbox (id, event, recipient, audience, payload, dedupe_key, status, attempts, next_attempt_at)
+         VALUES ($1, 'order_placed', 'r05-stale-sending@example.com', 'customer', '{}'::jsonb, $2, 'sending', 5, now() - interval '1 minute')`,
+        [id, `r05-stale-sending-${id}`]
+      );
+
+      const { rows: claimed } = await sb.db.query<{ id: string }>(`SELECT * FROM claim_notifications(50)`);
+      expect(claimed.some((r) => r.id === id)).toBe(false);
+
+      const { rows } = await sb.db.query<{ status: string; last_error: string | null }>(
+        `SELECT status, last_error FROM notification_outbox WHERE id = $1`,
+        [id]
+      );
+      expect(rows[0]).toEqual({ status: "failed", last_error: "max_attempts_exceeded" });
+    });
+
+    it("a stale 'pending' row at attempts>=5 is failed too, and keeps its EXISTING last_error instead of being overwritten", async () => {
+      const id = randomUUID();
+      await sb.db.query(
+        `INSERT INTO notification_outbox (id, event, recipient, audience, payload, dedupe_key, status, attempts, next_attempt_at, last_error)
+         VALUES ($1, 'order_placed', 'r05-stale-pending@example.com', 'customer', '{}'::jsonb, $2, 'pending', 6, now() - interval '1 minute', 'resend_error_422')`,
+        [id, `r05-stale-pending-${id}`]
+      );
+
+      await sb.db.query(`SELECT * FROM claim_notifications(50)`);
+
+      const { rows } = await sb.db.query<{ status: string; last_error: string | null }>(
+        `SELECT status, last_error FROM notification_outbox WHERE id = $1`,
+        [id]
+      );
+      expect(rows[0]).toEqual({ status: "failed", last_error: "resend_error_422" });
+    });
+
+    it("a stale row with attempts < 5 is still reclaimed normally", async () => {
+      const id = randomUUID();
+      await sb.db.query(
+        `INSERT INTO notification_outbox (id, event, recipient, audience, payload, dedupe_key, status, attempts, next_attempt_at)
+         VALUES ($1, 'order_placed', 'r05-reclaim@example.com', 'customer', '{}'::jsonb, $2, 'sending', 3, now() - interval '1 minute')`,
+        [id, `r05-reclaim-${id}`]
+      );
+
+      const { rows: claimed } = await sb.db.query<{ id: string; attempts: number; status: string }>(
+        `SELECT * FROM claim_notifications(50)`
+      );
+      const row = claimed.find((r) => r.id === id);
+      expect(row).toBeTruthy();
+      expect(row!.attempts).toBe(4);
+      expect(row!.status).toBe("sending");
+    });
+
+    it("the old 4-argument complete_notification overload is gone; only the 5-argument one remains", async () => {
+      const { rows } = await sb.db.query<{ sig: string }>(
+        `SELECT p.oid::regprocedure::text AS sig FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+          WHERE n.nspname = 'public' AND p.proname = 'complete_notification'`
+      );
+      expect(rows.map((r) => r.sig)).toEqual(["complete_notification(uuid,boolean,text,text,boolean)"]);
+    });
+
+    it("claim_notifications stays service_role only (anon and authenticated are refused)", async () => {
+      await expect(sb.as(ANON, `SELECT * FROM claim_notifications(5)`)).rejects.toThrow(/permission denied/);
+      await expect(sb.as(CUSTOMER_A, `SELECT * FROM claim_notifications(5)`)).rejects.toThrow(/permission denied/);
+    });
+  });
+
+  // ----------------------------------------------------------------
+  // ORCH follow-up item 3: admin_retry_notification also requeues a global-cap-skipped row
+  // ('rate_limited'), not just a per-recipient-throttled one.
+  // ----------------------------------------------------------------
+  describe("admin_retry_notification requeues a 'rate_limited' skipped row", () => {
+    it("resets status/attempts/last_error/skip_reason so the row is sent on the next claim", async () => {
+      const id = randomUUID();
+      await sb.db.query(
+        `INSERT INTO notification_outbox (id, event, recipient, audience, payload, dedupe_key, status, attempts, last_error)
+         VALUES ($1, 'order_placed', 'rate-limited-retry@example.com', 'customer', '{}'::jsonb, $2, 'skipped', 2, 'rate_limited')`,
+        [id, `retry-rate-limited-${id}`]
+      );
+
+      const [row] = await sb.as<{ r: unknown }>(ADMIN, `SELECT admin_retry_notification($1::uuid) AS r`, [id]);
+      expect(asJson(row.r)).toEqual({ id, status: "pending" });
+
+      const { rows } = await sb.db.query<{ status: string; last_error: string | null; skip_reason: string | null; attempts: number }>(
+        `SELECT status, last_error, skip_reason, attempts FROM notification_outbox WHERE id = $1`,
+        [id]
+      );
+      expect(rows[0]).toEqual({ status: "pending", last_error: null, skip_reason: null, attempts: 0 });
+    });
+
+    it("still refuses a row that was skipped for having no usable recipient", async () => {
+      const id = randomUUID();
+      await sb.db.query(
+        `INSERT INTO notification_outbox (id, event, recipient, audience, payload, dedupe_key, status, skip_reason)
+         VALUES ($1, 'order_placed', NULL, 'customer', '{}'::jsonb, $2, 'skipped', 'no_recipient')`,
+        [id, `retry-no-recipient-${id}`]
+      );
+      expect(await rpcErrorOf(sb.as(ADMIN, `SELECT admin_retry_notification($1::uuid)`, [id]))).toMatch(/invalid_transition/);
+    });
+
+    it("is not opened up to anon or a non-admin authenticated caller", async () => {
+      const id = randomUUID();
+      await sb.db.query(
+        `INSERT INTO notification_outbox (id, event, recipient, audience, payload, dedupe_key, status, last_error)
+         VALUES ($1, 'order_placed', 'rate-limited-retry-2@example.com', 'customer', '{}'::jsonb, $2, 'skipped', 'rate_limited')`,
+        [id, `retry-rate-limited-authz-${id}`]
+      );
+      expect(await rpcErrorOf(sb.as(ANON, `SELECT admin_retry_notification($1::uuid)`, [id]))).toMatch(/not_authorized/);
+      expect(await rpcErrorOf(sb.as(CUSTOMER_A, `SELECT admin_retry_notification($1::uuid)`, [id]))).toMatch(/not_authorized/);
     });
   });
 
