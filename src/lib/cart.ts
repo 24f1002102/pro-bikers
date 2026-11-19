@@ -262,6 +262,12 @@ export interface OrderPayloadLine {
   quantity: number;
 }
 
+/** Only unavailable or insufficient-stock lines block checkout; a price change is informational (the shown price is
+ * already the live one) and must never dead-end the customer. Shared by the cart drawer and the checkout modal. */
+export function hasBlockingIssues(items: CartItem[]): boolean {
+  return items.some((item) => !!(item.issues?.unavailable || item.issues?.insufficientStock));
+}
+
 /** Builds `p_items` for `create_order`. Never includes a price: the server is the only source of truth for price. */
 export function buildOrderPayload(items: CartItem[]): OrderPayloadLine[] {
   return items.map((item) => ({

@@ -35,6 +35,12 @@ vi.mock("@/lib/supabase", () => ({
     },
 }));
 
+// Auth reopens the cart after a "?redirect=checkout" login, so it reads the cart context.
+const setCartOpen = vi.fn();
+vi.mock("@/contexts/CartContext", () => ({
+    useCart: () => ({ setIsOpen: setCartOpen }),
+}));
+
 vi.mock("sonner", () => ({
     toast: {
         error: vi.fn(),
@@ -200,6 +206,32 @@ describe("Auth Page - Revised Use Cases", () => {
         await waitFor(() => {
             expect(screen.getByTestId("location-probe").textContent).toBe("/orders");
         });
+    });
+
+    it("checkout login: ?redirect=checkout returns to the remembered page and reopens the cart", async () => {
+        const signInMock = vi.mocked(supabase.auth.signInWithPassword);
+        signInMock.mockResolvedValueOnce({
+            data: { user: { id: "u1" } as unknown as User, session: {} as Session },
+            error: null,
+        });
+        sessionStorage.setItem("pb_checkout_return", "/db-product/abc");
+        setCartOpen.mockClear();
+
+        render(
+            <MemoryRouter initialEntries={["/auth?redirect=checkout"]}>
+                <Auth />
+                <LocationProbe />
+            </MemoryRouter>
+        );
+
+        fireEvent.change(screen.getByPlaceholderText("you@example.com"), { target: { value: "rider@example.com" } });
+        fireEvent.change(screen.getByPlaceholderText("••••••••"), { target: { value: "secret123" } });
+        fireEvent.click(screen.getByRole("button", { name: "Sign In" }));
+
+        await waitFor(() => {
+            expect(screen.getByTestId("location-probe").textContent).toBe("/db-product/abc");
+        });
+        expect(setCartOpen).toHaveBeenCalledWith(true);
     });
 
     it("Use Case 2: allows requesting password reset email", async () => {

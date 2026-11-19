@@ -6,6 +6,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
 import { safeRedirect } from "@/lib/safeRedirect";
+import { CHECKOUT_REDIRECT, takeCheckoutReturn } from "@/lib/checkoutReturn";
+import { useCart } from "@/contexts/CartContext";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // Same neutral message whether the email is new or already registered, so sign-up can never be used to probe
@@ -17,6 +19,9 @@ const Auth = () => {
     const [searchParams] = useSearchParams();
     // P9-04: never hand an attacker-controlled `?redirect=` straight to navigate() (open redirect).
     const redirect = safeRedirect(searchParams.get("redirect"));
+    // "?redirect=checkout" (from the cart): go back to the page the shopper was on and reopen their cart.
+    const returnToCheckout = searchParams.get("redirect") === CHECKOUT_REDIRECT;
+    const { setIsOpen: setCartOpen } = useCart();
     // R-09(a): whitelist ?tab= to "login"/"signup" -- anything else (e.g. /auth?tab=foo) must fall back to
     // the login tab instead of rendering the tab bar with no form selected.
     const initialTab: "login" | "signup" = searchParams.get("tab") === "signup" ? "signup" : "login";
@@ -121,7 +126,12 @@ const Auth = () => {
                 error = signInError;
                 if (!error) {
                     toast.success("Welcome back!");
-                    navigate(redirect);
+                    if (returnToCheckout) {
+                        navigate(takeCheckoutReturn());
+                        setCartOpen(true);
+                    } else {
+                        navigate(redirect);
+                    }
                 }
             }
         } catch (err: unknown) {

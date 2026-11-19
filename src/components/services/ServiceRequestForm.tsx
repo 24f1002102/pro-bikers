@@ -54,8 +54,9 @@ const ServiceRequestForm = ({ onSubmit, loading }: ServiceRequestFormProps) => {
             .select("full_name")
             .eq("id", user.id)
             .maybeSingle();
-          if (data && data.full_name && !customerName) {
-            setCustomerName(data.full_name);
+          if (data && data.full_name) {
+            // Only prefill if the customer hasn't typed a name while the profile was loading.
+            setCustomerName((current) => current || data.full_name);
           }
         } catch (e) {
           console.error("Error fetching profile:", e);

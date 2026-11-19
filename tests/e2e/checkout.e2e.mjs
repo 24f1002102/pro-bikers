@@ -15,6 +15,15 @@
  */
 import { FIXTURE, launch, openPage, ensureServer, clickText, sleep, BASE } from "./lib/harness.mjs";
 
+// Checkout requires login, so every checkout page runs as a signed-in customer (fake session, no network).
+const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
+const SESSION = JSON.stringify({
+  access_token: `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: "00000000-0000-4000-8000-0000000000c5", email: "jamie@example.com", aud: "authenticated", role: "authenticated", exp: 9999999999 })}.sig`,
+  token_type: "bearer", expires_in: 3600, expires_at: 9999999999, refresh_token: "e2e-fake-refresh-token",
+  user: { id: "00000000-0000-4000-8000-0000000000c5", aud: "authenticated", role: "authenticated", email: "jamie@example.com", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" },
+});
+const signIn = (page) => page.evaluateOnNewDocument((raw) => { try { localStorage.setItem("sb-e2e-fake-auth-token", raw); } catch { /* ignore */ } }, SESSION);
+
 /** Waits for a product detail page to finish loading (settle() targets listing pages, not /db-product/:id). */
 const waitForProductPage = async (page) => {
   await page.waitForSelector(".add-to-cart-button", { timeout: 20000 }).catch(() => {});
@@ -49,7 +58,11 @@ const openCartDrawer = async (page) => {
     const btn = [...document.querySelectorAll("button")].find((b) => b.querySelector("svg.lucide-shopping-cart"));
     btn?.click();
   });
-  await sleep(400);
+  // Wait for the drawer's checkout button rather than a fixed delay (signed-in pages render a little later).
+  await page
+    .waitForFunction(() => [...document.querySelectorAll("button")].some((b) => /Place Order|Resolve Issues/.test(b.textContent) && b.offsetParent !== null), { timeout: 10000 })
+    .catch(() => {});
+  await sleep(200);
 };
 
 /** Waits until the submit button exists and is enabled (not mid-revalidation), then clicks it. */
@@ -105,9 +118,40 @@ const rpcHandlers = {
 };
 
 try {
+  // ---- Guest: Place Order requires login; the cart is kept and the checkout form never opens ----
+  {
+    const [gSize, gColor] = Object.keys(PRODUCT.variant_stock)[0].split(" / ");
+    const guestCart = JSON.stringify({
+      v: 2,
+      items: [{
+        lineId: `${PRODUCT.id}::${gSize} / ${gColor}`, productId: PRODUCT.id, variantKey: `${gSize} / ${gColor}`,
+        name: PRODUCT.name, brand: PRODUCT.brand, image: "", size: gSize, color: gColor ?? "", price: PRODUCT.price, quantity: 1,
+      }],
+    });
+    const { page, stats } = await openPage(browser, { rpcHandlers });
+    await page.evaluateOnNewDocument((raw) => localStorage.setItem("pb_cart_v2", raw), guestCart);
+    await page.goto(`${BASE}/db-product/${PRODUCT.id}`, { waitUntil: "domcontentloaded" });
+    await waitForProductPage(page);
+    await sleep(1000); // let the persisted cart hydrate before opening the drawer
+    await openCartDrawer(page);
+    await sleep(800);
+    check("Opening the cart drawer logs no console errors (e.g. a dialog without an accessible title)", stats.consoleErrors.length === 0, stats.consoleErrors.join(" | ").slice(0, 200));
+    await clickText(page, "Place Order");
+    await sleep(800);
+    const url = new URL(page.url());
+    check("A guest clicking Place Order is sent to log in (/auth?redirect=checkout)", url.pathname === "/auth" && url.searchParams.get("redirect") === "checkout", page.url());
+    check("The guest never sees the checkout form", !(await page.$('input[placeholder="Your full name"]')));
+    check("The guest's cart is kept for after login", (await readCart(page)).length === 1);
+    check("The page to return to is remembered", (await page.evaluate(() => sessionStorage.getItem("pb_checkout_return"))) === `/db-product/${PRODUCT.id}`);
+    // The kept cart lives in this browser's localStorage, which the next scenarios share: clear it.
+    await page.evaluate(() => localStorage.removeItem("pb_cart_v2"));
+    await page.close();
+  }
+
   // ---- Two variants -> two cart lines, and persistence across reload ----
   {
     const { page } = await openPage(browser, { rpcHandlers });
+    await signIn(page);
     await page.goto(`${BASE}/db-product/${PRODUCT.id}`, { waitUntil: "domcontentloaded" });
     await waitForProductPage(page);
 
@@ -201,6 +245,7 @@ try {
     };
 
     const { page } = await openPage(browser, { rpcHandlers: r02RpcHandlers });
+    await signIn(page);
     await page.evaluateOnNewDocument((raw) => localStorage.setItem("pb_cart_v2", raw), seededCart);
     await page.goto(`${BASE}/db-product/${PRODUCT.id}`, { waitUntil: "domcontentloaded" });
     await waitForProductPage(page);
@@ -265,6 +310,7 @@ try {
   });
   for (const width of [390, 1440]) {
     const { page } = await openPage(browser, { width, height: 900, rpcHandlers });
+    await signIn(page);
     await page.evaluateOnNewDocument((raw) => localStorage.setItem("pb_cart_v2", raw), seededCart);
     await page.goto(`${BASE}/db-product/${PRODUCT.id}`, { waitUntil: "domcontentloaded" });
     await waitForProductPage(page);

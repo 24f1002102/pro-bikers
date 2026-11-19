@@ -6,19 +6,21 @@ import { supabase } from "@/lib/supabase";
 import { AnimatePresence, motion } from "framer-motion";
 import { Minus, Plus, ShoppingBag, Trash2, ShoppingCart, AlertTriangle } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import CheckoutModal from "@/components/CheckoutModal";
+import { hasBlockingIssues as cartHasBlockingIssues } from "@/lib/cart";
+import { CHECKOUT_REDIRECT, rememberCheckoutReturn } from "@/lib/checkoutReturn";
 
 const CartDrawer = () => {
   const { items, removeItem, updateQuantity, clearCart, totalItems, isOpen, setIsOpen, revalidate } = useCart();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
-  // R-02: only unavailable/insufficientStock actually block checkout. `priceChanged` is informational (the
-  // price shown is already the live one from the last revalidate()) and must never dead-end "Place Order".
-  const hasBlockingIssues = items.some((item) => item.issues?.unavailable || item.issues?.insufficientStock);
+  // R-02: only unavailable/insufficientStock block checkout; `priceChanged` is informational.
+  const hasBlockingIssues = cartHasBlockingIssues(items);
 
   // R-02: re-check the cart every time the drawer opens, not only when the checkout modal opens, so a stale
   // issue (or one newly cleared by updateLineQuantity) is picked up before the customer even reaches checkout.
@@ -72,9 +74,10 @@ const CartDrawer = () => {
     <>
     <CheckoutModal open={checkoutOpen} onClose={() => { setCheckoutOpen(false); setIsOpen(false); }} />
     <Sheet open={isOpen} onOpenChange={setIsOpen}>
-      <SheetContent className="w-full sm:max-w-md bg-background border-border flex flex-col" aria-describedby="cart-description">
+      {/* No custom id on SheetTitle: Radix links the dialog's accessible name to the title's own id. */}
+      <SheetContent className="w-full sm:max-w-md bg-background border-border flex flex-col" aria-describedby={undefined}>
         <SheetHeader className="border-b border-border pb-4">
-          <SheetTitle id="cart-description" className="font-heading text-foreground flex items-center gap-2">
+          <SheetTitle className="font-heading text-foreground flex items-center gap-2">
             <ShoppingBag className="w-5 h-5" />
             Cart ({totalItems})
           </SheetTitle>
@@ -148,6 +151,14 @@ const CartDrawer = () => {
                 disabled={hasBlockingIssues}
                 onClick={() => {
                   setIsOpen(false);
+                  // Checkout requires an account. The cart is kept (CartContext + localStorage); after logging in
+                  // the shopper returns to this page with the cart reopened (see Auth.tsx).
+                  if (!user) {
+                    toast.info("Please log in or sign up to place your order.");
+                    rememberCheckoutReturn(location.pathname + location.search);
+                    navigate(`/auth?redirect=${CHECKOUT_REDIRECT}`);
+                    return;
+                  }
                   setCheckoutOpen(true);
                 }}
               >

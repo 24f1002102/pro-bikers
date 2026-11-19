@@ -351,45 +351,61 @@ const OrdersManagement = () => {
                 }`}
               >
                 {/* Order Header */}
-                <div className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div
-                      className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${STATUS_BADGE_CLASS[status].split(" ")[0]}`}
-                    >
-                      {STATUS_ICON[status]}
+                <div className="p-4">
+                  {/* Row 1: customer details (never squeezed) + order summary */}
+                  <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+                    <div className="flex items-start gap-3 min-w-[220px] flex-1">
+                      <div
+                        className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${STATUS_BADGE_CLASS[status].split(" ")[0]}`}
+                      >
+                        {STATUS_ICON[status]}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-semibold text-gray-900 break-words">{order.customer_name || "Guest Customer"}</p>
+                        <p className="text-xs text-gray-500">
+                          {order.order_number ? (
+                            <span className="font-mono font-semibold text-gray-600">{order.order_number}</span>
+                          ) : (
+                            `#${order.id?.slice(-8).toUpperCase()}`
+                          )}
+                          {" · "}{order.customer_phone}
+                        </p>
+                        {order.customer_email && <p className="text-xs text-gray-500 break-all">{order.customer_email}</p>}
+                      </div>
                     </div>
-                    <div className="min-w-0">
-                      <p className="font-semibold text-gray-900 truncate">{order.customer_name}</p>
-                      <p className="text-xs text-gray-500">
-                        {order.order_number ? (
-                          <span className="font-mono font-semibold text-gray-600">{order.order_number}</span>
-                        ) : (
-                          `#${order.id?.slice(-8).toUpperCase()}`
-                        )}
-                        {" · "}{order.customer_phone}
-                        {order.customer_email ? ` · ${order.customer_email}` : ""}
-                      </p>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-bold text-gray-900">₹{order.total_amount.toLocaleString()}</p>
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold uppercase bg-gray-100 text-gray-700">
+                        {order.payment_method}
+                      </span>
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${STATUS_BADGE_CLASS[status]}`}>
+                        {ORDER_STATUS_LABELS[status]}
+                      </span>
+                      {order.payment_status && (
+                        <span
+                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wide ${
+                            PAYMENT_BADGE_CLASS[order.payment_status] || "bg-yellow-100 text-yellow-700"
+                          }`}
+                        >
+                          {order.payment_status}
+                        </span>
+                      )}
+                      <button
+                        onClick={() => toggleExpand(order.id!)}
+                        aria-label={isExpanded ? "Hide order details" : "Show order details"}
+                        aria-expanded={isExpanded}
+                        className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100"
+                      >
+                        {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                      </button>
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2 shrink-0">
-                    <div className="text-right mr-2">
-                      <p className="font-bold text-gray-900">₹{order.total_amount.toLocaleString()}</p>
-                      <p className="text-xs text-gray-500 uppercase">{order.payment_method}</p>
-                    </div>
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${STATUS_BADGE_CLASS[status]}`}>
-                      {ORDER_STATUS_LABELS[status]}
-                    </span>
-                    {order.payment_status && (
-                      <span
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wide ${
-                          PAYMENT_BADGE_CLASS[order.payment_status] || "bg-yellow-100 text-yellow-700"
-                        }`}
-                      >
-                        {order.payment_status}
-                      </span>
-                    )}
-
+                  {/* Row 2: actions, wrapping freely below the details so they can never overlap them */}
+                  {(nextStatuses.length > 0 || canDispatch || canCancel || nextPayments.length > 0) && (
+                  <div className="mt-3 pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     {/* Status action buttons: only the allowed next statuses, calling the RPC. A transition
                         whose dispatch condition isn't met yet is still shown, disabled, with the reason as its
                         title (contract: "a disabled button explains why"). */}
@@ -431,8 +447,10 @@ const OrdersManagement = () => {
                         Cancel
                       </Button>
                     )}
+                  </div>
 
-                    {/* Payment action buttons */}
+                  {/* Payment action buttons */}
+                  <div className="flex flex-wrap items-center gap-2">
                     {nextPayments.map((p) => (
                       <Button
                         key={p}
@@ -446,14 +464,9 @@ const OrdersManagement = () => {
                         Mark Payment {p.charAt(0).toUpperCase() + p.slice(1)}
                       </Button>
                     ))}
-
-                    <button
-                      onClick={() => toggleExpand(order.id!)}
-                      className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100"
-                    >
-                      {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                    </button>
                   </div>
+                  </div>
+                  )}
                 </div>
 
                 {/* Expanded Details */}

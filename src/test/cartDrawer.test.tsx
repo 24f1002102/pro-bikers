@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { render, screen, fireEvent } from "@testing-library/react";
+import { MemoryRouter, useLocation } from "react-router-dom";
+import { toast } from "sonner";
 import CartDrawer from "@/components/CartDrawer";
 import { useCart } from "@/contexts/CartContext";
 
@@ -10,12 +11,18 @@ vi.mock("@/lib/supabase", () => ({
 }));
 
 vi.mock("sonner", () => ({
-  toast: { success: vi.fn(), error: vi.fn() },
+  toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
 }));
 
+let mockUser: { email: string } | null = { email: "rider@example.com" };
 vi.mock("@/contexts/AuthContext", () => ({
-  useAuth: () => ({ user: { email: "rider@example.com" } }),
+  useAuth: () => ({ user: mockUser }),
 }));
+
+const LocationProbe = () => {
+  const location = useLocation();
+  return <span data-testid="location-probe">{location.pathname}{location.search}</span>;
+};
 
 const revalidateMock = vi.fn().mockResolvedValue(undefined);
 
@@ -90,5 +97,39 @@ describe("CartDrawer (R-02)", () => {
     mockCart([{ ...baseItem }]);
     render(<MemoryRouter><CartDrawer /></MemoryRouter>);
     expect(revalidateMock).toHaveBeenCalled();
+  });
+});
+
+/** Checkout requires login: a guest is sent to sign in with the cart kept, never into the checkout form. */
+describe("CartDrawer: login required to place an order", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    sessionStorage.clear();
+  });
+
+  it("a guest clicking Place Order is asked to log in and sent to /auth?redirect=checkout", () => {
+    mockUser = null;
+    mockCart([baseItem]);
+    render(
+      <MemoryRouter initialEntries={["/db-product/abc"]}>
+        <CartDrawer />
+        <LocationProbe />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Place Order/i }));
+    expect(toast.info).toHaveBeenCalledWith("Please log in or sign up to place your order.");
+    expect(screen.getByTestId("location-probe").textContent).toBe("/auth?redirect=checkout");
+    expect(sessionStorage.getItem("pb_checkout_return")).toBe("/db-product/abc");
+    expect(screen.queryByPlaceholderText("Your full name")).toBeNull();
+    mockUser = { email: "rider@example.com" };
+  });
+
+  it("a signed-in shopper opens the checkout form", () => {
+    mockUser = { email: "rider@example.com" };
+    mockCart([baseItem]);
+    render(<MemoryRouter><CartDrawer /></MemoryRouter>);
+    fireEvent.click(screen.getByRole("button", { name: /Place Order/i }));
+    expect(toast.info).not.toHaveBeenCalled();
+    expect(screen.getByPlaceholderText("Your full name")).toBeTruthy();
   });
 });

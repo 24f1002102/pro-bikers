@@ -3,7 +3,9 @@ import { supabase } from "@/lib/supabase";
 import { useCart } from "@/contexts/CartContext";
 import { useAuth } from "@/contexts/AuthContext";
 import type { CartItem } from "@/contexts/CartContext";
-import { buildOrderPayload, parseRpcError } from "@/lib/cart";
+import { buildOrderPayload, hasBlockingIssues as cartHasBlockingIssues, parseRpcError } from "@/lib/cart";
+import { CHECKOUT_REDIRECT, rememberCheckoutReturn } from "@/lib/checkoutReturn";
+import { useLocation, useNavigate } from "react-router-dom";
 import { STORE } from "@/lib/storeInfo";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -34,6 +36,8 @@ const REVALIDATE_ON_CODES = new Set([
 const CheckoutModal = ({ open, onClose }: Props) => {
   const { items, clearCart, revalidate, revalidating } = useCart();
   const { user } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -60,7 +64,8 @@ const CheckoutModal = ({ open, onClose }: Props) => {
   }, [open]);
 
   const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const hasBlockingIssues = items.some((item) => !!item.issues);
+  // Same rule as the cart drawer: a price change is informational and must not block the order.
+  const hasBlockingIssues = cartHasBlockingIssues(items);
 
   const reset = () => {
     setName("");
@@ -79,8 +84,15 @@ const CheckoutModal = ({ open, onClose }: Props) => {
     onClose();
   };
 
+  const goToLogin = () => {
+    rememberCheckoutReturn(location.pathname + location.search);
+    handleClose();
+    navigate(`/auth?redirect=${CHECKOUT_REDIRECT}`);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!user) return; // checkout requires login; the form isn't even rendered for guests
     if (items.length === 0) return;
     // Pickup orders may leave the address blank (contract: "for pickup, address is optional").
     if (!name.trim() || !phone.trim() || (deliveryPreference === "delivery" && !address.trim())) {
@@ -153,7 +165,7 @@ const CheckoutModal = ({ open, onClose }: Props) => {
               <h2 className="text-lg font-bold text-gray-900">
                 {success ? "Order Placed!" : "Checkout"}
               </h2>
-              <button onClick={handleClose} className="text-gray-400 hover:text-gray-600 transition-colors">
+              <button onClick={handleClose} aria-label="Close checkout" className="text-gray-400 hover:text-gray-600 transition-colors">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -175,6 +187,11 @@ const CheckoutModal = ({ open, onClose }: Props) => {
                   Payment method: <span className="font-semibold uppercase text-gray-600">{payment}</span>
                 </p>
                 <Button onClick={handleClose} className="w-full">Back to Shopping</Button>
+              </div>
+            ) : !user ? (
+              <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
+                <p className="text-gray-700 text-sm mb-6">Please log in or sign up to place your order.</p>
+                <Button onClick={goToLogin} className="w-full">Log in or sign up</Button>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="px-6 py-5 space-y-5">

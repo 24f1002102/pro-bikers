@@ -132,6 +132,7 @@ async function runCheckoutScenario(browser) {
   };
 
   const { page } = await openPage(browser, { rpcHandlers });
+  await seedSession(page, CUSTOMER_SESSION); // checkout requires login
   await page.goto(`${BASE}/db-product/${PRODUCT.id}`, { waitUntil: "domcontentloaded" });
   await waitForProductPage(page);
 
