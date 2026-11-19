@@ -41,6 +41,7 @@ const readStoreInfoField = (key) => {
 const STORE_WHATSAPP_NUMBER = readStoreInfoField("whatsappNumber");
 /** tel: links (STORE.telUrl()) -- a different number from WhatsApp's. */
 const STORE_PHONE_NUMBER = readStoreInfoField("phoneNumber");
+const STORE_ADDRESS = ["addressLine", "city", "region", "country"].map(readStoreInfoField).join(", ");
 
 const results = [];
 const check = (name, pass, detail = "") => {
@@ -223,7 +224,7 @@ try {
         telLinks.join(", ")
       );
       const addressText = await page.evaluate(() => document.body.innerText);
-      check("contact page shows the centralised store address", addressText.includes("Pro-Bikers Store, Chennai, Tamil Nadu, India"));
+      check("contact page shows the centralised store address", addressText.includes(STORE_ADDRESS));
     } finally {
       await page.close();
     }

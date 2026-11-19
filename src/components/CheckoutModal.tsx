@@ -9,7 +9,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { STORE } from "@/lib/storeInfo";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { X, Loader2, Truck, Smartphone, MapPin, Phone, User, CheckCircle2, ShoppingBag, AlertTriangle, RefreshCw, Store } from "lucide-react";
+import { X, Loader2, Truck, Smartphone, MapPin, Phone, User, CheckCircle2, ShoppingBag, AlertTriangle, RefreshCw, Store, Mail, ShieldCheck } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface Props {
@@ -22,6 +22,8 @@ type DeliveryPreference = "delivery" | "pickup";
 
 /** Pickup location text, centralised in STORE (src/lib/storeInfo.ts) so the owner edits one file. */
 const STORE_PICKUP_ADDRESS = `${STORE.addressLine}, ${STORE.city}`;
+
+const EMAIL_REGEX = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
 
 // RPC error codes that mean "the cart changed since it was shown" — re-run revalidation so the customer sees
 // the current state instead of retrying blindly against stale data.
@@ -42,6 +44,7 @@ const CheckoutModal = ({ open, onClose }: Props) => {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
+  const [honeypot, setHoneypot] = useState("");
   const [deliveryPreference, setDeliveryPreference] = useState<DeliveryPreference>("delivery");
   const [payment, setPayment] = useState<PaymentMethod>("cod");
   const [submitting, setSubmitting] = useState(false);
@@ -69,9 +72,10 @@ const CheckoutModal = ({ open, onClose }: Props) => {
 
   const reset = () => {
     setName("");
-    setEmail("");
+    setEmail(user?.email || "");
     setPhone("");
     setAddress("");
+    setHoneypot("");
     setDeliveryPreference("delivery");
     setPayment("cod");
     setSuccess(false);
@@ -94,13 +98,33 @@ const CheckoutModal = ({ open, onClose }: Props) => {
     e.preventDefault();
     if (!user) return; // checkout requires login; the form isn't even rendered for guests
     if (items.length === 0) return;
-    // Pickup orders may leave the address blank (contract: "for pickup, address is optional").
-    if (!name.trim() || !phone.trim() || (deliveryPreference === "delivery" && !address.trim())) {
+
+    // Honeypot anti-bot check: silent rejection for automated bot submissions
+    if (honeypot) {
+      setSubmitting(true);
+      setTimeout(() => {
+        setSubmitting(false);
+        toast.error("Submission rejected.");
+      }, 400);
+      return;
+    }
+
+    const trimmedName = name.trim();
+    const trimmedPhone = phone.trim().replace(/\D/g, "");
+    const trimmedEmail = email.trim();
+    const trimmedAddress = address.trim();
+
+    // Required fields: name, phone, email, and address (for delivery)
+    if (!trimmedName || !trimmedPhone || !trimmedEmail || (deliveryPreference === "delivery" && !trimmedAddress)) {
       toast.error("Please fill all required fields.");
       return;
     }
-    if (phone.trim().replace(/\D/g, "").length < 10) {
-      toast.error("Please enter a valid phone number.");
+    if (trimmedPhone.length < 10) {
+      toast.error("Please enter a valid 10-digit phone number.");
+      return;
+    }
+    if (!EMAIL_REGEX.test(trimmedEmail)) {
+      toast.error("Please enter a valid email address.");
       return;
     }
     if (hasBlockingIssues) {
@@ -115,10 +139,10 @@ const CheckoutModal = ({ open, onClose }: Props) => {
     try {
       const p_items = buildOrderPayload(items);
       const p_customer = {
-        name: name.trim(),
-        email: email.trim() || null,
-        phone: phone.trim(),
-        address: address.trim(),
+        name: trimmedName,
+        email: trimmedEmail,
+        phone: trimmedPhone,
+        address: trimmedAddress,
         delivery_preference: deliveryPreference,
       };
 
@@ -278,6 +302,18 @@ const CheckoutModal = ({ open, onClose }: Props) => {
                   )}
                 </div>
 
+                {/* Honeypot anti-bot trap: invisible to legitimate users */}
+                <input
+                  type="text"
+                  name="preferred_contact_extra"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                  className="absolute opacity-0 pointer-events-none -z-10 h-0 w-0 overflow-hidden"
+                  aria-hidden="true"
+                />
+
                 {/* Contact Info */}
                 <div className="space-y-3">
                   <div>
@@ -310,14 +346,21 @@ const CheckoutModal = ({ open, onClose }: Props) => {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-gray-600 mb-1.5">Email (optional)</label>
+                    <label className="block text-xs font-semibold text-gray-600 mb-1.5 flex items-center gap-1.5">
+                      <Mail className="w-3.5 h-3.5" /> Email Address *
+                    </label>
                     <input
                       type="email"
+                      required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-gray-500"
                       placeholder="your@email.com"
                     />
+                    <p className="text-[11px] text-gray-500 mt-1 flex items-center gap-1">
+                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                      Order receipt & live delivery tracking will be sent to this email.
+                    </p>
                   </div>
 
                   <div>

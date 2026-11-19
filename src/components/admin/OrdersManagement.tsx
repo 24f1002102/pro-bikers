@@ -419,7 +419,7 @@ const OrdersManagement = () => {
                           disabled={isActing || !!blockReason}
                           title={blockReason || undefined}
                           onClick={() => runOrderStatusChange(order, s)}
-                          className="text-xs font-semibold"
+                          className="text-xs font-semibold h-8 bg-white"
                         >
                           {isActing && <Loader2 className="w-3 h-3 mr-1 animate-spin" />}
                           Mark {ORDER_STATUS_LABELS[s]}
@@ -431,7 +431,7 @@ const OrdersManagement = () => {
                         size="sm"
                         variant="outline"
                         onClick={() => openDispatchDialog(order)}
-                        className="text-xs font-semibold text-blue-600 border-blue-200 hover:bg-blue-50 hover:text-blue-700"
+                        className="text-xs font-semibold text-blue-600 border-blue-200 hover:bg-blue-50 hover:text-blue-700 h-8 bg-white"
                       >
                         <Truck className="w-3 h-3 mr-1" /> Dispatch
                       </Button>
@@ -442,7 +442,7 @@ const OrdersManagement = () => {
                         variant="outline"
                         disabled={isActing}
                         onClick={() => openCancelDialog(order)}
-                        className="text-xs font-semibold text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700"
+                        className="text-xs font-semibold text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700 h-8 bg-white"
                       >
                         Cancel
                       </Button>
@@ -458,7 +458,7 @@ const OrdersManagement = () => {
                         variant="outline"
                         disabled={isPayActing}
                         onClick={() => runPaymentStatusChange(order, p)}
-                        className="text-xs font-semibold text-gray-600"
+                        className="text-xs font-semibold text-gray-700 h-8 bg-white"
                       >
                         {isPayActing && <Loader2 className="w-3 h-3 mr-1 animate-spin" />}
                         Mark Payment {p.charAt(0).toUpperCase() + p.slice(1)}

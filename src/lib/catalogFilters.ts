@@ -23,6 +23,11 @@ export interface CatalogMatchable {
   bikeType?: string | null;
   size?: string | null;
   gears?: string | null;
+  price?: number | null;
+  originalPrice?: number | null;
+  original_price?: number | null;
+  wheelSize?: string | null;
+  color?: string | null;
   specifications?: Record<string, string> | string | null;
   [key: string]: unknown;
 }
