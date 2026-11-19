@@ -100,24 +100,19 @@ export const checkStorageBucketHealth = async (): Promise<{
   message: string;
 }> => {
   try {
-    const { data: buckets, error } = await supabase.storage.listBuckets();
-    if (error) {
-      return { available: false, message: error.message };
-    }
-    const hasBucket = buckets?.some(
-      (b) => b.name === "product-images" || b.id === "product-images"
-    );
-    if (!hasBucket) {
+    // Probe the product-images bucket directly (listBuckets is restricted to service-role)
+    const { error } = await supabase.storage.from("product-images").list("", { limit: 1 });
+    if (error && error.message?.toLowerCase().includes("not found")) {
       return {
         available: false,
         message: "Bucket 'product-images' not found in Supabase Storage.",
       };
     }
     return { available: true, message: "Storage bucket active and ready." };
-  } catch (err: any) {
+  } catch (err: unknown) {
     return {
       available: false,
-      message: err?.message || "Storage check exception.",
+      message: err instanceof Error ? err.message : "Storage check exception.",
     };
   }
 };

@@ -128,26 +128,23 @@ VALUES (
   'product-images',
   true,
   10485760,
-  ARRAY['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/jpg', 'image/avif', 'image/svg+xml']
+  ARRAY['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/jpg', 'image/avif']
 )
 ON CONFLICT (id) DO UPDATE SET 
   public = true,
   file_size_limit = 10485760,
-  allowed_mime_types = ARRAY['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/jpg', 'image/avif', 'image/svg+xml'];
+  allowed_mime_types = ARRAY['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/jpg', 'image/avif'];
 
--- 2. Drop existing policies on storage.objects for product-images
-DO $$ BEGIN
-  DROP POLICY IF EXISTS "Allow public read product-images" ON storage.objects;
-  DROP POLICY IF EXISTS "Allow public insert product-images" ON storage.objects;
-  DROP POLICY IF EXISTS "Allow public update product-images" ON storage.objects;
-  DROP POLICY IF EXISTS "Allow public delete product-images" ON storage.objects;
-END $$;
+-- 2. Secure RLS policies: public read, admin-only write
+DROP POLICY IF EXISTS "product_images_select" ON storage.objects;
+CREATE POLICY "product_images_select" ON storage.objects FOR SELECT USING (bucket_id = 'product-images');
 
--- 3. Create Public Access Policies for 'product-images'
-CREATE POLICY "Allow public read product-images" ON storage.objects FOR SELECT USING (bucket_id = 'product-images');
-CREATE POLICY "Allow public insert product-images" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'product-images');
-CREATE POLICY "Allow public update product-images" ON storage.objects FOR UPDATE USING (bucket_id = 'product-images');
-CREATE POLICY "Allow public delete product-images" ON storage.objects FOR DELETE USING (bucket_id = 'product-images');`;
+DROP POLICY IF EXISTS "product_images_insert" ON storage.objects;
+CREATE POLICY "product_images_insert" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'product-images' AND is_admin());
+
+DROP POLICY IF EXISTS "product_images_update" ON storage.objects FOR UPDATE USING (bucket_id = 'product-images' AND is_admin());
+
+DROP POLICY IF EXISTS "product_images_delete" ON storage.objects FOR DELETE USING (bucket_id = 'product-images' AND is_admin());`;
 
 const emptyForm = (): Omit<DbProduct, "id" | "created_at"> => ({
   name: "",
@@ -387,7 +384,7 @@ const ProductsManagement = () => {
           `${fallbackCount} image(s) optimized & ready (using compressed fallback)`
         );
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
       toast.error("Image upload failed.");
     } finally {
@@ -542,9 +539,9 @@ const ProductsManagement = () => {
           fetchProducts();
         }
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Failed to save product:", err);
-      toast.error(err?.message || "Failed to save product");
+      toast.error(err instanceof Error ? err.message : "Failed to save product");
     } finally {
       setSubmitting(false);
     }
