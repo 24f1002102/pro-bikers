@@ -99,8 +99,10 @@ const fillCheckoutForm = async (page) => {
     };
     const name = document.querySelector('input[placeholder="Your full name"]');
     const phone = document.querySelector('input[placeholder="10-digit mobile number"]');
+    const email = document.querySelector('input[placeholder="your@email.com"]');
     if (name) setVal(name, "Jamie Rider");
     if (phone) setVal(phone, "9876543210");
+    if (email) setVal(email, "jamie.delivery@example.com");
   });
 };
 
