@@ -4,7 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useCart } from "@/contexts/CartContext";
 import { supabase } from "@/lib/supabase";
 import { AnimatePresence, motion } from "framer-motion";
-import { Minus, Plus, ShoppingBag, Trash2, ShoppingCart } from "lucide-react";
+import { Minus, Plus, ShoppingBag, Trash2, ShoppingCart, AlertTriangle } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -16,6 +16,7 @@ const CartDrawer = () => {
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const hasBlockingIssues = items.some((item) => !!item.issues);
 
   const handleCartEnquiry = async () => {
     if (!user) {
@@ -95,6 +96,11 @@ const CartDrawer = () => {
                       <p className="text-[10px] uppercase tracking-widest text-white font-heading">{item.brand}</p>
                       <h4 className="font-heading font-bold text-black text-sm truncate">{item.name}</h4>
                       <p className="text-xs text-white mt-0.5">{item.color} · {item.size}</p>
+                      {item.issues && (
+                        <p className="text-xs text-red-500 font-semibold flex items-center gap-1 mt-1 bg-red-950/20 px-2 py-0.5 rounded">
+                          <AlertTriangle className="w-3.5 h-3.5 text-red-500 shrink-0" /> {item.issues.message}
+                        </p>
+                      )}
                       <div className="flex items-center gap-2 mt-2">
                         <button
                           onClick={() => updateQuantity(item.lineId, item.quantity - 1)}
@@ -129,14 +135,13 @@ const CartDrawer = () => {
               <Button
                 className="w-full gap-2"
                 size="lg"
+                disabled={hasBlockingIssues}
                 onClick={() => {
-                  // Guests can check out (phase-02-contract.md): create_order takes user_id from auth.uid(),
-                  // which is simply null for a guest. Login is not required to place an order.
                   setIsOpen(false);
                   setCheckoutOpen(true);
                 }}
               >
-                <ShoppingCart className="w-4 h-4" /> Place Order
+                <ShoppingCart className="w-4 h-4" /> {hasBlockingIssues ? "Resolve Issues to Continue" : "Place Order"}
               </Button>
               <Button
                 variant="outline"

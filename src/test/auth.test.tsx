@@ -5,6 +5,7 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import Auth from "@/pages/Auth";
 import { supabase } from "@/lib/supabase";
+import { AuthError, type User } from "@supabase/supabase-js";
 import { toast } from "sonner";
 
 vi.mock("@/lib/supabase", () => ({
@@ -41,7 +42,7 @@ describe("Auth Page - Revised Use Cases", () => {
         const signUpMock = vi.mocked(supabase.auth.signUp);
         signUpMock.mockResolvedValueOnce({
             data: { user: null, session: null },
-            error: { name: "AuthApiError", message: "User already registered", status: 400 },
+            error: new AuthError("User already registered", 400),
         });
 
         render(
@@ -112,7 +113,10 @@ describe("Auth Page - Revised Use Cases", () => {
 
     it("Use Case 2: renders Set New Password view on recovery callback and updates password", async () => {
         const updateMock = vi.mocked(supabase.auth.updateUser);
-        updateMock.mockResolvedValueOnce({ data: { user: {} as any }, error: null });
+        updateMock.mockResolvedValueOnce({
+            data: { user: { id: "test-user-id" } as unknown as User },
+            error: null,
+        });
 
         render(
             <MemoryRouter initialEntries={["/auth?type=recovery"]}>

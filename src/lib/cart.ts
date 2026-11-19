@@ -221,11 +221,27 @@ export function applyRevalidation(items: CartItem[], rows: RevalidationRow[]): C
       if (!item.variantKey || !(item.variantKey in variantStock)) {
         return { ...nextItem, issues: { unavailable: true, message: "This size/colour is no longer available." } };
       }
-      if ((variantStock[item.variantKey] ?? 0) < item.quantity) {
-        return { ...nextItem, issues: { insufficientStock: true, message: "Not enough stock for the quantity selected." } };
+      const available = variantStock[item.variantKey] ?? 0;
+      if (available < item.quantity) {
+        return {
+          ...nextItem,
+          issues: {
+            insufficientStock: true,
+            message: available > 0 ? `Only ${available} unit${available === 1 ? "" : "s"} available.` : "Out of stock.",
+          },
+        };
       }
-    } else if ((row.stock_quantity ?? 0) < item.quantity) {
-      return { ...nextItem, issues: { insufficientStock: true, message: "Not enough stock for the quantity selected." } };
+    } else {
+      const available = row.stock_quantity ?? 0;
+      if (available < item.quantity) {
+        return {
+          ...nextItem,
+          issues: {
+            insufficientStock: true,
+            message: available > 0 ? `Only ${available} unit${available === 1 ? "" : "s"} available.` : "Out of stock.",
+          },
+        };
+      }
     }
 
     if (priceChanged) nextItem.issues = { priceChanged: true, message: "The price has changed." };
