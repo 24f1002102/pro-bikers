@@ -70,9 +70,9 @@ try {
       const { page, stats } = await openPage(browser);
       try {
         const visible = await probe(page);
-        // published: visible everywhere; unpublished: nowhere. Exception (existing behaviour, unrelated to publishing):
-        // /product/:id redirects every database bike to /shop on first render; customers reach them via /db-product/:id.
-        const expectVisible = published && !name.startsWith("Direct URL /product/");
+        // published: visible everywhere; unpublished: nowhere. (/product/:id used to bounce every database bike to
+        // /shop on first render; fixed in ProductPage, so it is no longer an exception.)
+        const expectVisible = published;
         const pass = visible === expectVisible && stats.writes === 0;
         results.push({ published, name, visible, pass });
         console.log(`${pass ? "PASS" : "FAIL"}  [${published ? "published  " : "UNPUBLISHED"}] ${name}: ${visible ? "visible" : "hidden"}${stats.writes ? ` (${stats.writes} write attempts!)` : ""}`);

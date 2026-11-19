@@ -42,7 +42,9 @@ const ProductPage = () => {
   }, [id]);
 
   const [dbBike, setDbBike] = useState<Bike | null>(null);
-  const [loadingDb, setLoadingDb] = useState(false);
+  // Start in the loading state when a DB fetch is coming, so the first render shows the spinner
+  // instead of `<Navigate to="/shop">` (which used to fire before the fetch effect ran).
+  const [loadingDb, setLoadingDb] = useState(!staticBike && !!id);
   // The real db_products UUID backing `dbBike`, kept separately because the Bike type's numeric `id` field
   // (used only for this file's internal bookkeeping below) is not a product identity.
   const [dbProductId, setDbProductId] = useState<string | null>(null);

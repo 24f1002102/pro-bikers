@@ -16,7 +16,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { rentalOptions, type RentalOption } from "@/data/rentalBikes";
 import { STORE } from "@/lib/storeInfo";
 
-export const RentalBikes = () => {
+export const RentalBikes = ({ headingLevel = "h1" }: { headingLevel?: "h1" | "h2" }) => {
+  const Heading = headingLevel;
   const [selectedOption, setSelectedOption] = useState<RentalOption | null>(null);
   const [days, setDays] = useState(1);
   const [name, setName] = useState("");
@@ -63,9 +64,9 @@ export const RentalBikes = () => {
           <p className="text-[12px] md:text-[13px] font-heading font-extrabold uppercase tracking-[0.25em] text-primary mb-2">
             5. SERVICE & RENTAL
           </p>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-heading font-black text-[#111111] tracking-tight mb-4">
+          <Heading className="text-3xl sm:text-4xl md:text-5xl font-heading font-black text-[#111111] tracking-tight mb-4">
             Rental
-          </h1>
+          </Heading>
           <p className="text-sm sm:text-base text-[#666666] font-body leading-relaxed">
             Premium, certified cycles available for daily, weekend, and travel rentals. Experience the joy of riding with top-condition gear.
           </p>

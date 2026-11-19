@@ -216,7 +216,7 @@ const Auth = () => {
                     {view === "forgot" ? (
                         <div>
                             <div className="text-center mb-6">
-                                <h2 className="text-2xl font-heading font-bold text-[#111827]">Reset Password</h2>
+                                <h1 className="text-2xl font-heading font-bold text-[#111827]">Reset Password</h1>
                                 <p className="text-sm text-[#6B7280] font-body mt-2">Enter your registered email address to receive a recovery link.</p>
                             </div>
                             <form onSubmit={handleForgotPassword} className="space-y-4">
@@ -247,7 +247,7 @@ const Auth = () => {
                         </div>
                     ) : view === "reset-invalid" ? (
                         <div className="text-center">
-                            <h2 className="text-2xl font-heading font-bold text-[#111827] mb-2">Link Expired</h2>
+                            <h1 className="text-2xl font-heading font-bold text-[#111827] mb-2">Link Expired</h1>
                             <p className="text-sm text-[#6B7280] font-body mb-6">
                                 This reset link is invalid or expired.
                             </p>
@@ -262,7 +262,7 @@ const Auth = () => {
                     ) : view === "reset" ? (
                         <div>
                             <div className="text-center mb-6">
-                                <h2 className="text-2xl font-heading font-bold text-[#111827]">Set New Password</h2>
+                                <h1 className="text-2xl font-heading font-bold text-[#111827]">Set New Password</h1>
                                 <p className="text-sm text-[#6B7280] font-body mt-2">Enter your new password below.</p>
                             </div>
                             <form onSubmit={handleResetPassword} className="space-y-4">
@@ -304,7 +304,7 @@ const Auth = () => {
 
                             <TabsContent value="login">
                                 <div className="text-center mb-6">
-                                    <h2 className="text-2xl font-heading font-bold text-[#111827]">Welcome Back</h2>
+                                    <h1 className="text-2xl font-heading font-bold text-[#111827]">Welcome Back</h1>
                                     <p className="text-sm text-[#6B7280] font-body mt-2">Enter your email to sign in</p>
                                 </div>
                                 <form onSubmit={(e) => handleAuth("login", e)} className="space-y-4">
@@ -347,7 +347,7 @@ const Auth = () => {
 
                             <TabsContent value="signup">
                                 <div className="text-center mb-6">
-                                    <h2 className="text-2xl font-heading font-bold text-[#111827]">Create an Account</h2>
+                                    <h1 className="text-2xl font-heading font-bold text-[#111827]">Create an Account</h1>
                                     <p className="text-sm text-[#6B7280] font-body mt-2">Join us to manage your orders & bookings</p>
                                 </div>
                                 <form onSubmit={(e) => handleAuth("signup", e)} className="space-y-4">

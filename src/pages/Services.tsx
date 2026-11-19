@@ -81,7 +81,7 @@ const Services = () => (
 
     {/* Rental Bikes Section */}
     <section className="container mx-auto px-5 md:px-8 py-16">
-      <RentalBikes />
+      <RentalBikes headingLevel="h2" />
     </section>
 
     {/* Supporting Events Section */}

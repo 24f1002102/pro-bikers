@@ -702,9 +702,15 @@ const Shop = () => {
     );
   };
 
+  const pageTitle =
+    (category && (sidebarCategories.find((c) => c.key === category)?.label ?? topCategories.find((c) => c.key === category)?.label)) ||
+    "Shop Bikes";
+
   return (
     <div className="min-h-screen bg-[#FBFDFF]">
       <Header />
+      {/* The page has no visible title; this gives screen readers and search engines one. */}
+      <h1 className="sr-only">{pageTitle}</h1>
       
       {/* 2. Category Quick Links */}
       <div className="bg-white pt-28 pb-4">

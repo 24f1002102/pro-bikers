@@ -61,7 +61,7 @@ const AdminLogin = () => {
             <div className="flex min-h-[60vh] items-center justify-center p-4">
                 <div className="w-full max-w-md space-y-6 rounded-xl bg-white p-8 border border-black" style={{ boxShadow: "0 10px 25px rgba(0,0,0,0.08)" }}>
                     <div className="text-center">
-                        <h2 className="text-2xl font-bold font-heading text-[#111827]">Admin Login</h2>
+                        <h1 className="text-2xl font-bold font-heading text-[#111827]">Admin Login</h1>
                         <p className="mt-2 text-sm text-[#6B7280] font-body">Sign in to manage your store</p>
                     </div>
                     <form className="space-y-4" onSubmit={handleLogin}>
