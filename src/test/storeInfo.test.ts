@@ -46,6 +46,15 @@ describe("storeInfo: no stray hard-coded WhatsApp numbers", () => {
 
   it("storeInfo.ts itself still defines the canonical whatsappNumber", () => {
     const content = fs.readFileSync(ALLOWED_FILE, "utf8");
-    expect(content).toContain("919884057575");
+    expect(content).toContain("919142666663");
+  });
+});
+
+describe("store contact links (owner confirmed the WhatsApp Business number on 2026-11-19)", () => {
+  it("calls go to the phone number, chats go to the WhatsApp Business number", async () => {
+    const { STORE } = await import("../lib/storeInfo");
+    expect(STORE.telUrl()).toBe("tel:+919884057575");
+    expect(STORE.whatsappUrl()).toBe("https://wa.me/919142666663");
+    expect(STORE.whatsappUrl("Hi there")).toBe("https://wa.me/919142666663?text=Hi%20there");
   });
 });

@@ -91,7 +91,7 @@ const Footer = () => {
               </li>
               <li className="flex items-center gap-2 text-small text-[#000000] font-body">
                 <Phone className="w-4 h-4 flex-shrink-0" />
-                <a href={`tel:+${STORE.whatsappNumber}`} className="hover:text-primary transition-colors duration-200">{STORE.phoneDisplay}</a>
+                <a href={STORE.telUrl()} className="hover:text-primary transition-colors duration-200">{STORE.phoneDisplay}</a>
               </li>
               <li className="flex items-center gap-2 text-small text-[#000000] font-body">
                 <Mail className="w-4 h-4 flex-shrink-0" />

@@ -1014,7 +1014,7 @@ const Header = () => {
               })}
               
               <div className="mt-auto pt-10 grid grid-cols-2 gap-4">
-                <a href={`tel:+${STORE.whatsappNumber}`} className="flex flex-col items-center justify-center p-4 bg-[#F5F5F5] rounded-xl text-center">
+                <a href={STORE.telUrl()} className="flex flex-col items-center justify-center p-4 bg-[#F5F5F5] rounded-xl text-center">
                   <Phone className="w-5 h-5 mb-2 text-primary" />
                   <span className="text-[10px] font-heading font-bold uppercase tracking-wider text-[#111111]">Call Us</span>
                 </a>

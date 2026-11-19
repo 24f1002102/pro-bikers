@@ -14,8 +14,15 @@ export const STORE = {
   city: "Chennai",
   region: "Tamil Nadu",
   country: "India",
+  /** Number for phone calls (tel: links). */
+  phoneNumber: "919884057575",
   phoneDisplay: "+91 98840 57575",
-  whatsappNumber: "919884057575",
+  /** WhatsApp Business number, confirmed by the owner on 2026-11-19 (+91 91426 66663). */
+  whatsappNumber: "919142666663",
+  whatsappDisplay: "+91 91426 66663",
+  telUrl(): string {
+    return `tel:+${STORE.phoneNumber}`;
+  },
   whatsappUrl(text?: string): string {
     const base = `https://wa.me/${STORE.whatsappNumber}`;
     return text ? `${base}?text=${encodeURIComponent(text)}` : base;

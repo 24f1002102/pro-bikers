@@ -24,7 +24,7 @@ export const ContactCardsSection = () => {
       description: "Speak to our team",
       subInfo: STORE.phoneDisplay,
       cta: "CALL NOW",
-      href: `tel:+${STORE.whatsappNumber}`,
+      href: STORE.telUrl(),
       color: "text-[#F5B400]",
       bgHover: "hover:border-[#F5B400]/40 hover:shadow-[0_12px_28px_rgba(245,180,0,0.12)]",
       btnColor: "text-[#F5B400] group-hover:text-[#d49b00]",

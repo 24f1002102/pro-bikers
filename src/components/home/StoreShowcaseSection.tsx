@@ -120,7 +120,7 @@ export const StoreShowcaseSection = () => {
             {/* Call Us */}
             <a
               data-story-pill
-              href={`tel:+${STORE.whatsappNumber}`}
+              href={STORE.telUrl()}
               className="flex items-center gap-3 pt-2 md:pt-0 md:pl-6 group hover:opacity-90"
             >
               <Phone className="w-5 h-5 text-primary shrink-0 group-hover:scale-110 transition-transform" />

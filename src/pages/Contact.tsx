@@ -67,7 +67,7 @@ const Contact = () => {
           <div className="space-y-8">
             {[
               { icon: MapPin, title: "Visit Us", text: `${STORE.addressLine}, ${STORE.city}, ${STORE.region}, ${STORE.country}` },
-              { icon: Phone, title: "Call Us", text: STORE.phoneDisplay, href: `tel:+${STORE.whatsappNumber}` },
+              { icon: Phone, title: "Call Us", text: STORE.phoneDisplay, href: STORE.telUrl() },
               { icon: Mail, title: "Email", text: "info@probikers.in", href: "mailto:info@probikers.in" },
               { icon: Clock, title: "Store Hours", text: "Mon - Sat: 9:00 AM – 8:00 PM\nSun: 10:00 AM – 6:00 PM" },
             ].map((item) => {
