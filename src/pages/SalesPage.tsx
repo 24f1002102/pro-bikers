@@ -84,17 +84,27 @@ const SalesPage = () => {
     }
   };
 
+type SaleItem = DbProduct | Product | Bike;
+
+const getSaleItemProps = (item: SaleItem) => {
+  const obj = item as unknown as Record<string, unknown>;
+  const name = typeof obj.name === "string" ? obj.name.toLowerCase() : "";
+  const brand = typeof obj.brand === "string" ? obj.brand.toLowerCase() : "";
+  const tag = typeof obj.tag === "string" ? obj.tag.toLowerCase() : "";
+  const desc = typeof obj.description === "string" ? obj.description.toLowerCase() : "";
+  const condition = typeof obj.condition === "string" ? obj.condition.toLowerCase() : "";
+  const pCategory = typeof obj.category === "string" ? obj.category.toLowerCase() : "";
+  const price = typeof obj.price === "number" ? obj.price : 0;
+  const originalPrice = typeof obj.original_price === "number" ? obj.original_price : typeof obj.originalPrice === "number" ? obj.originalPrice : 0;
+  const hasDiscount = originalPrice > price;
+  const onSaleFlag = obj.on_sale === true || tag.includes("sale");
+  const rating = typeof obj.rating === "number" ? obj.rating : 5;
+  return { name, brand, tag, desc, condition, pCategory, price, originalPrice, hasDiscount, onSaleFlag, rating };
+};
+
   // Helper to categorize items
-  const matchesSaleCategory = (item: any, catKey: string): boolean => {
-    const name = (item.name || "").toLowerCase();
-    const tag = (item.tag || "").toLowerCase();
-    const desc = (item.description || "").toLowerCase();
-    const condition = (item.condition || "").toLowerCase();
-    const pCategory = (item.category || "").toLowerCase();
-    const originalPrice = item.original_price || item.originalPrice || 0;
-    const price = item.price || 0;
-    const hasDiscount = originalPrice > price;
-    const onSaleFlag = item.on_sale === true || tag.includes("sale");
+  const matchesSaleCategory = (item: SaleItem, catKey: string): boolean => {
+    const { name, tag, desc, condition, pCategory, price, originalPrice, hasDiscount, onSaleFlag } = getSaleItemProps(item);
 
     if (catKey === "all") {
       return onSaleFlag || hasDiscount || condition === "used" || condition === "restored" || tag.includes("pre-owned") || tag.includes("restoration") || tag.includes("clearance") || tag.includes("demo");
@@ -146,16 +156,19 @@ const SalesPage = () => {
     // Fallback: If a specific subcategory currently has few entries in DB, ensure curated matching items from bikes are present
     if (matched.length === 0 && selectedCategory !== "all") {
       if (selectedCategory === "demo-display") {
-        matched = allCandidates.filter(({ item }) => item.price > 150000).slice(0, 3);
+        matched = allCandidates.filter(({ item }) => {
+          const { price } = getSaleItemProps(item);
+          return price > 150000;
+        }).slice(0, 3);
       } else if (selectedCategory === "special-offers" || selectedCategory === "clearance") {
         matched = allCandidates.filter(({ item }) => {
-          const itemAny = item as any;
-          return (itemAny.originalPrice && itemAny.originalPrice > itemAny.price) || (itemAny.original_price && itemAny.original_price > itemAny.price);
+          const { hasDiscount } = getSaleItemProps(item);
+          return hasDiscount;
         });
       } else if (selectedCategory === "open-box" || selectedCategory === "new-take-offs") {
         matched = allCandidates.filter(({ item }) => {
-          const itemAny = item as any;
-          return itemAny.tag === "Sale" || (itemAny.originalPrice && itemAny.originalPrice > itemAny.price);
+          const { tag, hasDiscount } = getSaleItemProps(item);
+          return tag === "sale" || hasDiscount;
         }).slice(0, 4);
       }
     }
@@ -164,23 +177,19 @@ const SalesPage = () => {
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase().trim();
       matched = matched.filter(({ item }) => {
-        const itemAny = item as any;
-        const name = (itemAny.name || "").toLowerCase();
-        const brand = (itemAny.brand || "").toLowerCase();
-        const tag = (itemAny.tag || "").toLowerCase();
-        const category = (itemAny.category || "").toLowerCase();
-        return name.includes(q) || brand.includes(q) || tag.includes(q) || category.includes(q);
+        const { name, brand, tag, pCategory } = getSaleItemProps(item);
+        return name.includes(q) || brand.includes(q) || tag.includes(q) || pCategory.includes(q);
       });
     }
 
     // 4. Sort Items
     matched.sort((a, b) => {
-      const itemA = a.item as any;
-      const itemB = b.item as any;
-      const pA = itemA.price || 0;
-      const pB = itemB.price || 0;
-      const origA = itemA.original_price || itemA.originalPrice || pA;
-      const origB = itemB.original_price || itemB.originalPrice || pB;
+      const itemA = getSaleItemProps(a.item);
+      const itemB = getSaleItemProps(b.item);
+      const pA = itemA.price;
+      const pB = itemB.price;
+      const origA = itemA.originalPrice || pA;
+      const origB = itemB.originalPrice || pB;
       const discA = origA > pA ? (origA - pA) / origA : 0;
       const discB = origB > pB ? (origB - pB) / origB : 0;
 
@@ -192,7 +201,7 @@ const SalesPage = () => {
         case "price-high":
           return pB - pA;
         case "rating":
-          return (itemB.rating || 5) - (itemA.rating || 5);
+          return itemB.rating - itemA.rating;
         default:
           return 0;
       }

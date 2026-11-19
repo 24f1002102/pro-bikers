@@ -64,7 +64,7 @@ export const ArrowCta = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, 
           to={to}
           className={baseClasses}
           aria-label={ariaLabel}
-          onClick={onClick as any}
+          onClick={onClick as unknown as React.MouseEventHandler<HTMLAnchorElement>}
           ref={ref as React.Ref<HTMLAnchorElement>}
         >
           {content}
@@ -80,7 +80,7 @@ export const ArrowCta = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, 
           aria-label={ariaLabel}
           target={external ? "_blank" : undefined}
           rel={external ? "noopener noreferrer" : undefined}
-          onClick={onClick as any}
+          onClick={onClick as unknown as React.MouseEventHandler<HTMLAnchorElement>}
           ref={ref as React.Ref<HTMLAnchorElement>}
         >
           {content}

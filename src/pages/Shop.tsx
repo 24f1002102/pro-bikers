@@ -18,6 +18,7 @@ import {
   dedupeBrands,
   brandMatches,
   catalogPriceCeiling,
+  type CatalogMatchable,
 } from "@/lib/catalogFilters";
 import { getProductBrand } from "@/lib/utils";
 import { useCart } from "@/contexts/CartContext";
@@ -232,14 +233,15 @@ const Shop = () => {
     setCurrentPage(1);
   }, [category, searchParams, brandParam, isSale]);
 
-  const matchesSidebarCategory = (item: any) => matchesCatalogCategory(item, appliedCategory);
+  type ShopItem = Bike | Product | DbProduct;
+  const matchesSidebarCategory = (item: ShopItem) => matchesCatalogCategory(item as unknown as CatalogMatchable, appliedCategory);
 
   const combinedItems = useMemo(() => {
     // If we have a search query, calculate relevance scores for all items
     const scoredItems = [...bikes, ...products, ...dbProducts].map(item => {
       // Default: if no search query, relevance is 1 and all match
       if (!searchQuery.trim()) {
-        const isBike = (item as any).type === "bike" || !(item as any).type; // fallback for hardcoded bikes
+        const isBike = !("type" in item) || item.type === "bike"; // fallback for hardcoded bikes
         return {
           item,
           relevance: 1,
@@ -254,7 +256,7 @@ const Shop = () => {
       };
     });
 
-    const filterItem = (scored: any) => {
+    const filterItem = (scored: { item: ShopItem; relevance: number; isSearchMatch: boolean }) => {
       const { item, isSearchMatch } = scored;
       
       // 1. Search Match
@@ -266,20 +268,22 @@ const Shop = () => {
       // 3. Brand
       const matchesBrand = appliedBrand.length === 0 || brandMatches(appliedBrand, getProductBrand(item));
 
+      const obj = item as unknown as Record<string, unknown>;
       // 4. Price Slider
-      const matchesPrice = item.price >= appliedPriceRange[0] && item.price <= appliedPriceRange[1];
+      const price = Number(obj.price) || 0;
+      const matchesPrice = price >= appliedPriceRange[0] && price <= appliedPriceRange[1];
 
       // 5. Wheel Size
       const matchesWheelSize = appliedWheelSizes.length === 0 || (() => {
         const cleanSize = (s: string) => s.replace(/"/g, "").trim();
-        const cleanedItemSize = cleanSize(item.wheelSize || "");
+        const cleanedItemSize = cleanSize(typeof obj.wheelSize === "string" ? obj.wheelSize : "");
         return appliedWheelSizes.some(selected => cleanSize(selected) === cleanedItemSize);
       })();
 
       // 6. Color
       const matchesColor = appliedColors.length === 0 || (() => {
-        const itemColor = (item.color || "").toLowerCase();
-        const itemName = (item.name || "").toLowerCase();
+        const itemColor = (typeof obj.color === "string" ? obj.color : "").toLowerCase();
+        const itemName = (typeof obj.name === "string" ? obj.name : "").toLowerCase();
         return appliedColors.some(color => {
           const c = color.toLowerCase();
           if (c === "grey" || c === "gray") {
@@ -293,12 +297,14 @@ const Shop = () => {
       // `frameMaterial` field; `matchesCatalogFrameMaterial` reads the specification keys they actually
       // carry instead. See docs/testing/e2e-repair-p03.md.)
       const matchesFrameMaterial = appliedFrameMaterials.length === 0 ||
-        appliedFrameMaterials.some(mat => matchesCatalogFrameMaterial(item, mat));
+        appliedFrameMaterials.some(mat => matchesCatalogFrameMaterial(item as unknown as CatalogMatchable, mat));
 
       // 8. Sale tag
-      const isOnSale = item.originalPrice && item.originalPrice > item.price;
-      const isDbOnSale = item.original_price && item.original_price > item.price;
-      const matchesSale = !isSale || item.tag === "Sale" || item.tag === "Stock Clearance/Sale" || isOnSale || isDbOnSale;
+      const origPrice = Number(obj.originalPrice) || 0;
+      const origPriceDb = Number(obj.original_price) || 0;
+      const isOnSale = origPrice > price;
+      const isDbOnSale = origPriceDb > price;
+      const matchesSale = !isSale || obj.tag === "Sale" || obj.tag === "Stock Clearance/Sale" || isOnSale || isDbOnSale;
 
       return matchesCategory && matchesBrand && matchesPrice && matchesWheelSize && matchesColor && matchesFrameMaterial && matchesSale;
     };

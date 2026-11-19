@@ -72,7 +72,7 @@ export function revealOnScroll(
     stagger: options?.stagger ?? 0.1,
     ease: "power2.out",
     scrollTrigger: {
-      trigger: trigger as any,
+      trigger: trigger as string | Element,
       start: "top 85%",
       once: true,
     },

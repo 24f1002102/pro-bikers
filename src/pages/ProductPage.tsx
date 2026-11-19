@@ -69,7 +69,9 @@ const ProductPage = () => {
                 try {
                   const parsed = JSON.parse(str);
                   if (Array.isArray(parsed)) bikeImages = parsed.filter(Boolean);
-                } catch {}
+                } catch {
+                  // ignore JSON parse error
+                }
               } else if (str.startsWith("{") && str.endsWith("}")) {
                 const parts = str
                   .slice(1, -1)
@@ -91,7 +93,7 @@ const ProductPage = () => {
               brand: data.brand,
               price: data.price,
               originalPrice: data.original_price,
-              category: data.category as any,
+              category: data.category as Bike["category"],
               bikeType: data.category,
               wheelSize: data.specifications?.["Wheel Size"] || data.specifications?.["wheels"] || "700c",
               brakeType: data.specifications?.["Brakes"] || data.specifications?.["braking"] || "Disc Brakes",
@@ -102,7 +104,7 @@ const ProductPage = () => {
               size: data.size || "M",
               image: bikeImages[0] || "",
               images: bikeImages,
-              stockStatus: (data.stock_status || "In Stock") as any,
+              stockStatus: (data.stock_status || "In Stock") as Bike["stockStatus"],
               tag: data.tag,
               description: data.description,
               specifications: data.specifications,
@@ -127,7 +129,7 @@ const ProductPage = () => {
   
   const images: string[] = useMemo(() => {
     if (!bike) return [];
-    const raw = bike.images as any;
+    const raw = bike.images as unknown;
     if (Array.isArray(raw)) {
       return raw.filter((img) => typeof img === "string" && img.trim().length > 0);
     }
@@ -137,7 +139,9 @@ const ProductPage = () => {
         try {
           const parsed = JSON.parse(str);
           if (Array.isArray(parsed)) return parsed.filter(Boolean);
-        } catch {}
+        } catch {
+          // ignore parse error
+        }
       }
       if (str.startsWith("{") && str.endsWith("}")) {
         const parts = str
@@ -292,7 +296,7 @@ const ProductPage = () => {
   const specifications = useMemo(() => {
     if (!bike) return [];
     const list: { label: string; value: string }[] = [];
-    const addIfExist = (label: string, val: any) => {
+    const addIfExist = (label: string, val: unknown) => {
       if (val !== null && val !== undefined) {
         if (typeof val === "object") {
           list.push({ label, value: JSON.stringify(val) });
@@ -307,7 +311,9 @@ const ProductPage = () => {
       if (typeof specsObj === "string") {
         try {
           specsObj = JSON.parse(specsObj);
-        } catch {}
+        } catch {
+          // ignore parse error
+        }
       }
       if (typeof specsObj === "object" && specsObj !== null) {
         Object.entries(specsObj).forEach(([k, v]) => {
@@ -330,7 +336,7 @@ const ProductPage = () => {
   const components = useMemo(() => {
     if (!bike) return [];
     const list: { label: string; value: string }[] = [];
-    const addIfExist = (label: string, val: any) => {
+    const addIfExist = (label: string, val: unknown) => {
       if (val !== null && val !== undefined) {
         if (typeof val === "object") {
           list.push({ label, value: JSON.stringify(val) });
@@ -345,7 +351,9 @@ const ProductPage = () => {
       if (typeof compsObj === "string") {
         try {
           compsObj = JSON.parse(compsObj);
-        } catch {}
+        } catch {
+          // ignore parse error
+        }
       }
       if (typeof compsObj === "object" && compsObj !== null) {
         Object.entries(compsObj).forEach(([k, v]) => {

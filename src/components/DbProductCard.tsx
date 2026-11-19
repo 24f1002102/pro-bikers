@@ -44,7 +44,7 @@ const readableCategory = (cat: string) =>
  */
 export const getPrimaryProductImage = (product: DbProduct): string => {
   if (!product) return "";
-  const rawImages: any = product.images;
+  const rawImages: unknown = product.images;
 
   if (Array.isArray(rawImages) && rawImages.length > 0) {
     const valid = rawImages.find((img) => typeof img === "string" && img.trim().length > 0);

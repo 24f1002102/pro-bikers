@@ -97,7 +97,22 @@ function isSingleEditTypo(fieldWord: string, queryToken: string): boolean {
  * so results actually mention the query while typo tolerance (helmt -> helmet, marlinn ->
  * marlin, cannondal -> cannondale) still works.
  */
-export function computeSearchRelevance(item: any, query: string): SearchRelevanceResult {
+export interface SearchableItem {
+  name?: string;
+  brand?: string;
+  category?: string;
+  subcategory?: string;
+  bikeType?: string;
+  type?: string;
+  color?: string;
+  size?: string;
+  description?: string;
+  frameMaterial?: string;
+  tag?: string;
+  specifications?: unknown;
+}
+
+export function computeSearchRelevance(item: SearchableItem, query: string): SearchRelevanceResult {
   if (!query || query.trim() === "") {
     return { score: 1.0, isMatch: true };
   }

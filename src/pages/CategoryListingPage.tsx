@@ -606,7 +606,7 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
              selCat.includes(pCat);
     };
 
-    const filter = (p: any) => {
+    const filter = (p: Product | DbProduct) => {
       const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
                             p.brand.toLowerCase().includes(searchQuery.toLowerCase());
       if (!matchesSearch) return false;

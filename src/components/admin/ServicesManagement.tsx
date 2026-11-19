@@ -161,7 +161,7 @@ const ServicesManagement = () => {
         throw error;
       }
       setRequests(data || []);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
       toast.error("Failed to load service requests from database.");
     } finally {

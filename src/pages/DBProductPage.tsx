@@ -170,7 +170,7 @@ const DBProductPage = () => {
   // Safely normalize images array
   const images: string[] = useMemo(() => {
     if (!product) return [];
-    const raw = product.images as any;
+    const raw = product.images as unknown;
     if (Array.isArray(raw)) {
       return raw.filter((img) => typeof img === "string" && img.trim().length > 0);
     }
@@ -210,7 +210,9 @@ const DBProductPage = () => {
         if (typeof parsed === "object" && !Array.isArray(parsed)) {
           return parsed;
         }
-      } catch {}
+      } catch {
+        // Fallback to empty if specifications JSON is invalid
+      }
     }
     return {};
   }, [product]);
@@ -265,7 +267,7 @@ const DBProductPage = () => {
 
   const sizes = product.size ? String(product.size).split(" / ") : [];
 
-  const renderSpecValue = (val: any) => {
+  const renderSpecValue = (val: unknown) => {
     if (val === null || val === undefined) return "";
     if (typeof val === "object") {
       return JSON.stringify(val);

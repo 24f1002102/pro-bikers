@@ -5,7 +5,7 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function getProductBrand(product: any): string {
+export function getProductBrand(product: { name?: string; brand?: string } | null | undefined): string {
   if (!product) return "";
   const name = product.name || "";
   const nameLower = name.toLowerCase();
