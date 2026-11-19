@@ -453,6 +453,22 @@ describe("parseRpcError", () => {
     }
   });
 
+  // Phase 9 (Slice S security fixes), see docs/orchestration/phase-09-fix-contract.md.
+  it("gives distinct, non-fallback messages for the Phase 9 error codes", () => {
+    const fallback = "Something went wrong. Please try again.";
+    const messages = [parseRpcError("too_many_open_bookings"), parseRpcError("idempotency_conflict")];
+    for (const message of messages) {
+      expect(message).not.toBe(fallback);
+    }
+    expect(new Set(messages).size).toBe(messages.length);
+  });
+
+  it("gives the exact too_many_open_bookings message from the contract", () => {
+    expect(parseRpcError("too_many_open_bookings")).toBe(
+      "You already have 2 service bookings awaiting completion for this phone number. Please wait for us to get to them, or contact the store."
+    );
+  });
+
   it("falls back to a generic message for unknown codes or empty input", () => {
     expect(parseRpcError("totally_unknown_code")).toBe("Something went wrong. Please try again.");
     expect(parseRpcError(null)).toBe("Something went wrong. Please try again.");

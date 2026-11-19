@@ -2,6 +2,11 @@
 -- PRO-BIKERS PHASE 5 CONSOLIDATED ALL-IN-ONE SQL SCRIPT
 -- Phase 5: Notification Outbox & Trigger Functions
 -- Safe, idempotent, run directly in Supabase SQL Editor.
+-- Apply only after Phases 6 and 7. Rollout order: 02 -> 03 -> 04 -> 06 -> 07 -> 05 -> 08 -> 09.
+-- (docs/testing/phase-09-code-review.md R-11: this bundle's own functions reference columns and
+-- tables Phase 6/7 add - applying it out of order fails safely, inside one transaction, but confuses
+-- the owner. See PHASE_4_THROUGH_8_MASTER.sql / PHASE_REMAINING_6_7_5_8.sql, which already apply the
+-- phases in this order.)
 -- ============================================================
 
 -- ------------------------------------------------------------

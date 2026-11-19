@@ -21,6 +21,18 @@ const P5 = ["phase-05/001_outbox.sql", "phase-05/002_notification_rpcs.sql", "ph
 const P6 = ["phase-06/001_service_status.sql", "phase-06/002_service_rpcs.sql"];
 const P7 = ["phase-07/001_delivery_columns.sql", "phase-07/002_dispatch_and_status.sql", "phase-07/003_create_order_v3.sql"];
 const P8 = ["phase-08/001_event_registrations.sql", "phase-08/002_accounting_export.sql"];
+// phase-09/003_schedule.sql is owner-applied only (like phase-05/003_schedule.sql) and is NOT part
+// of PHASE_9_ALL_IN_ONE.sql - see docs/orchestration/phase-09-fix-contract.md and
+// supabase/sql/phase-09/README.md "Apply order".
+const P9 = [
+  "phase-09/001_helpers_and_settings.sql",
+  "phase-09/002_notification_relay.sql",
+  "phase-09/004_orders.sql",
+  "phase-09/005_service_requests.sql",
+  "phase-09/006_reviews_and_rls.sql",
+  "phase-09/007_trigger_grants.sql",
+  "phase-09/008_notification_claim.sql",
+];
 
 const BUNDLES: Record<string, string[]> = {
   "PHASE_2_ALL_IN_ONE.sql": P2,
@@ -30,6 +42,7 @@ const BUNDLES: Record<string, string[]> = {
   "PHASE_6_ALL_IN_ONE.sql": P6,
   "PHASE_7_ALL_IN_ONE.sql": P7,
   "PHASE_8_ALL_IN_ONE.sql": P8,
+  "PHASE_9_ALL_IN_ONE.sql": P9,
   "PHASE_4_THROUGH_8_MASTER.sql": [...P4, ...P6, ...P7, ...P5, ...P8],
   "PHASE_REMAINING_6_7_5_8.sql": [...P6, ...P7, ...P5, ...P8],
 };

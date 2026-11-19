@@ -15,12 +15,23 @@ const PER_PHASE = [
   ["phase-07/001_delivery_columns.sql", "phase-07/002_dispatch_and_status.sql", "phase-07/003_create_order_v3.sql"],
   ["phase-05/001_outbox.sql", "phase-05/002_notification_rpcs.sql", "phase-05/004_notification_events_v2.sql"],
   ["phase-08/001_event_registrations.sql", "phase-08/002_accounting_export.sql"],
+  // Phase 9 (Slice S security fixes). phase-09/003_schedule.sql is owner-applied only, like
+  // phase-05/003_schedule.sql, and is excluded here for the same reason (no pg_cron in PGlite).
+  [
+    "phase-09/001_helpers_and_settings.sql",
+    "phase-09/002_notification_relay.sql",
+    "phase-09/004_orders.sql",
+    "phase-09/005_service_requests.sql",
+    "phase-09/006_reviews_and_rls.sql",
+    "phase-09/007_trigger_grants.sql",
+    "phase-09/008_notification_claim.sql",
+  ],
 ];
 
-/** The live rollout paths the bundles are written for. */
+/** The live rollout paths the bundles are written for, with PHASE_9_ALL_IN_ONE.sql as the final step. */
 const BUNDLE_PATHS: Record<string, string[]> = {
-  "2 → 3 → 4-through-8 master": ["PHASE_2_ALL_IN_ONE.sql", "PHASE_3_ALL_IN_ONE.sql", "PHASE_4_THROUGH_8_MASTER.sql"],
-  "2 → 3 → 4 → remaining 6/7/5/8": ["PHASE_2_ALL_IN_ONE.sql", "PHASE_3_ALL_IN_ONE.sql", "PHASE_4_ALL_IN_ONE.sql", "PHASE_REMAINING_6_7_5_8.sql"],
+  "2 → 3 → 4-through-8 master → 9": ["PHASE_2_ALL_IN_ONE.sql", "PHASE_3_ALL_IN_ONE.sql", "PHASE_4_THROUGH_8_MASTER.sql", "PHASE_9_ALL_IN_ONE.sql"],
+  "2 → 3 → 4 → remaining 6/7/5/8 → 9": ["PHASE_2_ALL_IN_ONE.sql", "PHASE_3_ALL_IN_ONE.sql", "PHASE_4_ALL_IN_ONE.sql", "PHASE_REMAINING_6_7_5_8.sql", "PHASE_9_ALL_IN_ONE.sql"],
 };
 
 const HOTFIX = "hotfix/2026-11-18_revoke_internal_functions.sql";

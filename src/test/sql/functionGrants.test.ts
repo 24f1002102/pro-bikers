@@ -15,9 +15,24 @@ const STACK = [
   ["phase-07/001_delivery_columns.sql", "phase-07/002_dispatch_and_status.sql", "phase-07/003_create_order_v3.sql"],
   ["phase-05/001_outbox.sql", "phase-05/002_notification_rpcs.sql", "phase-05/004_notification_events_v2.sql"],
   ["phase-08/001_event_registrations.sql", "phase-08/002_accounting_export.sql"],
+  // Phase 9 (Slice S). phase-09/003_schedule.sql is owner-applied only (no pg_cron in PGlite) and is
+  // excluded here, same as phase-05/003_schedule.sql.
+  [
+    "phase-09/001_helpers_and_settings.sql",
+    "phase-09/002_notification_relay.sql",
+    "phase-09/004_orders.sql",
+    "phase-09/005_service_requests.sql",
+    "phase-09/006_reviews_and_rls.sql",
+    "phase-09/007_trigger_grants.sql",
+    "phase-09/008_notification_claim.sql",
+  ],
 ];
 // Phase 5 v2 (004) adds purge_notification_outbox (service_role only) and several internal _notify*/
 // _notification_* helpers; none of them is client-callable, so CLIENT_CALLABLE below is unchanged.
+// Phase 9 adds no new client-callable function to CLIENT_CALLABLE either: its only new function
+// granted to a client role is auth_confirmed_email(), and it is granted to `authenticated` ONLY (not
+// `anon`), per the contract - so it cannot be folded into one allowlist both roles are checked
+// against. See the two tests below ("...plus auth_confirmed_email" and the explicit grant check).
 
 /** Client entry points. Each one authorises its caller in its own body (is_admin() / auth.uid()). */
 const CLIENT_CALLABLE = [
@@ -37,7 +52,10 @@ describe("function EXECUTE grants for client roles", () => {
   }, 180_000);
 
   for (const role of ["anon", "authenticated"]) {
-    it(`${role} can execute exactly the allowlisted functions`, async () => {
+    // Phase 9: auth_confirmed_email() is granted to authenticated only, so authenticated's allowlist
+    // is CLIENT_CALLABLE plus that one name; anon's is unchanged.
+    const expected = role === "authenticated" ? [...CLIENT_CALLABLE, "auth_confirmed_email"].sort() : CLIENT_CALLABLE;
+    it(`${role} can execute exactly the allowlisted functions${role === "authenticated" ? " (plus auth_confirmed_email)" : ""}`, async () => {
       const { rows } = await sb.db.query<{ proname: string }>(
         `SELECT DISTINCT p.proname FROM pg_proc p
            JOIN pg_namespace n ON n.oid = p.pronamespace
@@ -45,9 +63,20 @@ describe("function EXECUTE grants for client roles", () => {
           WHERE n.nspname = 'public' AND t.typname <> 'trigger'
             AND has_function_privilege($1, p.oid, 'EXECUTE')
           ORDER BY 1`, [role]);
-      expect(rows.map((r) => r.proname).sort()).toEqual(CLIENT_CALLABLE);
+      expect(rows.map((r) => r.proname).sort()).toEqual(expected);
     });
   }
+
+  it("auth_confirmed_email is authenticated-only: anon has no EXECUTE, authenticated does", async () => {
+    const { rows: anonRows } = await sb.db.query<{ ok: boolean }>(
+      `SELECT has_function_privilege('anon', 'auth_confirmed_email()', 'EXECUTE') AS ok`
+    );
+    expect(anonRows[0].ok).toBe(false);
+    const { rows: authRows } = await sb.db.query<{ ok: boolean }>(
+      `SELECT has_function_privilege('authenticated', 'auth_confirmed_email()', 'EXECUTE') AS ok`
+    );
+    expect(authRows[0].ok).toBe(true);
+  });
 
   it("the live hotfix applies cleanly (and repeatedly) on top of the phase files", async () => {
     await sb.admin(readSql("supabase/sql/hotfix/2026-11-18_revoke_internal_functions.sql"));
