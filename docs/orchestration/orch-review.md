@@ -302,3 +302,18 @@ Append-only. Newest entries go at the bottom. Every review cites the actual comm
   - Delete the `VITE_EMAILJS_*` variables from Vercel and disable EmailJS.
   - `bun.lock`/`bun.lockb` were not regenerated (bun is not installed); npm is canonical.
 - **Decision:** ready for owner review. **Not merged** into `integration/P03` or `main`. Nothing deployed or applied live.
+
+### PHASE 9 (2026-11-19): review, fixes, integration on `orch/p09-production`
+- Independent security review (`docs/security/phase-09-security-review.md`): 3 High, 3 Medium, 7 Low and 4 Info, all DB findings proven on PGlite. Correctness review (`docs/testing/phase-09-code-review.md`) of 5f955b2..4441755: 0 Blockers, 4 Majors, 8 Minors.
+- Fixes:
+  - T-P09-A2-01 (SQL, `supabase/sql/phase-09/` plus `PHASE_9_ALL_IN_ONE.sql`): P9-01/02/03/06/07/08/09/10/11/13/14 plus R-05/R-11, and rate-limited rows can be retried.
+  - T-P09-A1-01 (frontend): P9-04/05/09-UI/12/16 plus R-02/03/06/07/08/09/10/12.
+  - Each proven exploit is a regression test that now fails to exploit.
+- ORCH:
+  - WhatsApp Business is 919142666663 (owner, 2026-11-19); `tel:` links now dial the call number (they were dialling the WhatsApp number);
+  - `bundlesSchema.test.ts`: both live bundle paths produce schemas identical to the reviewed files;
+  - the visibility e2e oracle now uses a genuinely similar product;
+  - `docs/PRODUCTION_GO_LIVE.md`.
+- Accepted: the email retry cap is 5 attempts (P5 v2 documented 6); the harness `authHandlers` opt-in.
+- Open (owner): CAPTCHA, monitoring, S1 rotation, S2 history, the pickup street address, catalogue data D01/D02, the P9-15 CSP host pinning (needs the project ref).
+- Checks: 645/645 tests, tsc 0, lint 0 errors, build OK, no secrets in dist. Full e2e: see the next entry.

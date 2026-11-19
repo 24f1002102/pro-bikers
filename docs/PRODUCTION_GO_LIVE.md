@@ -34,7 +34,8 @@ SELECT to_regclass('public.user_roles')            AS p2,
        to_regclass('public.service_estimates')     AS p6,
        (SELECT count(*) FROM information_schema.columns
          WHERE table_name = 'orders' AND column_name = 'delivery_method') AS p7,
-       to_regclass('public.event_registrations')   AS p8;
+       to_regclass('public.event_registrations')   AS p8,
+       to_regprocedure('public.normalize_phone(text)') AS p9;
 ```
 Each non-null value or `1` means that phase is already applied. Keep the output.
 
@@ -63,7 +64,9 @@ Its last query lists orders whose stock was released while they were still activ
 | 6a | Only if Phase 2 is **not** live: `phase-02/001_roles.sql`, `002_orders_rpc.sql`, `003_service_requests_rpc.sql` (the individual files, not the bundle) | Before the deploy. Additive, so the old site keeps working |
 | 6b | Deploy the new frontend (step 7) | |
 | 6c | If Phase 2 was not live: `phase-02/004_storage.sql`, then `005_rls_lockdown.sql`. Then `PHASE_3_ALL_IN_ONE.sql` (if Phase 3 is not live), then **either** `PHASE_4_THROUGH_8_MASTER.sql` **or** (`PHASE_4_ALL_IN_ONE.sql` if Phase 4 is not live, then `PHASE_REMAINING_6_7_5_8.sql`) | **Immediately** after the deploy |
-| 6d | `hotfix/2026-11-18_revoke_internal_functions.sql` again | Last. It's harmless to repeat |
+| 6d | `PHASE_9_ALL_IN_ONE.sql` (security fixes from the Phase 9 review) | Right after 6c, same sitting |
+| 6e | `hotfix/2026-11-18_revoke_internal_functions.sql` again | Last. It's harmless to repeat |
+| 6f | `phase-09/003_schedule.sql` (hourly expiry of unconfirmed orders), applied like `phase-05/003_schedule.sql` with Vault | After email is set up (step 8) |
 
 Both bundle paths are proven to produce exactly the reviewed schema (`src/test/sql/bundlesSchema.test.ts`).
 
@@ -125,6 +128,9 @@ Delete the test orders and bookings afterwards, or cancel them, which restocks.
 | Full store street address (`src/lib/storeInfo.ts`) | Shown for store pickup and on Contact. Currently only "Chennai" |
 | Catalogue data D01/D02: Mountain category for Marlin, Rift Zone, Sky Trail and Dual Sport; a colour for "Trek Dual Sport 3 Gen 5 (Pennyflake)" | Filters miss these products |
 | Slot capacity (currently 2 per slot) | `update service_slots set capacity = …` |
+| Phase 9 settings (Admin → Notifications, or `admin_set_setting`) | `unconfirmed_order_ttl_hours` (24), `service_booking_horizon_days` (60), `guest_email_hourly_limit` (30), `store_email_hourly_limit` (60) |
+| New reviews need approval | Admin → Reviews → Pending. Existing reviews stay visible |
+| CAPTCHA (e.g. Cloudflare Turnstile) | Strongest bot protection for guest checkout, bookings and the contact form. Needs an account and a dependency |
 | Returned orders in the accounting export | Keep (sale and return booked separately) or exclude |
 | Zoho Books API push | Needs the accountant's answers (`docs/research/zoho-books-inventory-evaluation.md` §1). The CSV export works now |
 | Error monitoring (e.g. Sentry) | None today. Needs your approval of a new dependency and account |
