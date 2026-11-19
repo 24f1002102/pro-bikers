@@ -106,12 +106,17 @@ export function addLine(items: CartItem[], input: NewCartLine, quantity: number 
   return [...items, newItem];
 }
 
-/** quantity <= 0 removes the line, matching the previous behaviour. */
+/**
+ * quantity <= 0 removes the line, matching the previous behaviour. Changing the quantity clears any stale
+ * `issues` (R-02): the flag was computed against the old quantity (e.g. "Only 2 units available." at qty 5),
+ * so it must not keep blocking checkout once the customer has adjusted it. The next `revalidate()` (on drawer
+ * open, or opening the checkout modal) re-checks the new quantity and re-flags it if it's still a problem.
+ */
 export function updateLineQuantity(items: CartItem[], lineId: string, quantity: number): CartItem[] {
   if (quantity <= 0) {
     return items.filter((i) => i.lineId !== lineId);
   }
-  return items.map((i) => (i.lineId === lineId ? { ...i, quantity } : i));
+  return items.map((i) => (i.lineId === lineId ? { ...i, quantity, issues: undefined } : i));
 }
 
 export function removeLine(items: CartItem[], lineId: string): CartItem[] {

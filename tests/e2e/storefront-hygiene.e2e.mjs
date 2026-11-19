@@ -6,7 +6,8 @@
  *     now shows real db_products when a category has matches, and hides cleanly (no empty box) when it
  *     doesn't;
  *   - every WhatsApp (`wa.me`) / `tel:` link and every "Enquire Now" button (window.open) on the pages
- *     exercised here uses the single STORE.whatsappNumber placeholder, not a stray hard-coded number;
+ *     exercised here uses the single STORE.whatsappNumber/STORE.phoneNumber source of truth
+ *     (src/lib/storeInfo.ts), not a stray hard-coded number;
  *   - the home page and a DB product page have no horizontal overflow at 390px and 1440px.
  *
  *   VITE_SUPABASE_URL=https://e2e-fake.supabase.co VITE_SUPABASE_ANON_KEY=e2e-dummy-key \
@@ -20,9 +21,26 @@
  * no page for an e2e test to exercise them against. The Header mega-menu is the one instance of this
  * defect that is actually live on every page, so it is the one this test drives end-to-end.
  */
+import fs from "fs";
 import { FIXTURE, launch, openPage, ensureServer, sleep, BASE } from "./lib/harness.mjs";
 
-const STORE_WHATSAPP_NUMBER = "919876543210";
+/**
+ * R-07: this test used to hard-code "919876543210", which went stale the moment the owner's real number
+ * (`src/lib/storeInfo.ts`) changed and silently stopped protecting against a future stray number. Node can't
+ * `import` a .ts file directly without a loader, so the two numbers are read out of the actual source file
+ * instead of being duplicated here -- if the owner changes either number again, this test tracks it
+ * automatically rather than needing a matching edit.
+ */
+const storeInfoSrc = fs.readFileSync(new URL("../../src/lib/storeInfo.ts", import.meta.url), "utf8");
+const readStoreInfoField = (key) => {
+  const m = storeInfoSrc.match(new RegExp(`${key}:\\s*"([^"]+)"`));
+  if (!m) throw new Error(`Could not find "${key}" in src/lib/storeInfo.ts`);
+  return m[1];
+};
+/** wa.me links (STORE.whatsappUrl()). */
+const STORE_WHATSAPP_NUMBER = readStoreInfoField("whatsappNumber");
+/** tel: links (STORE.telUrl()) -- a different number from WhatsApp's. */
+const STORE_PHONE_NUMBER = readStoreInfoField("phoneNumber");
 
 const results = [];
 const check = (name, pass, detail = "") => {
@@ -147,7 +165,7 @@ try {
       const telLinks = await page.$$eval('a[href^="tel:+"]', (as) => as.map((a) => a.getAttribute("href")));
       check(
         `[${vp.label}] home: every tel link uses the STORE whatsapp number`,
-        telLinks.length > 0 && telLinks.every((h) => h === `tel:+${STORE_WHATSAPP_NUMBER}`),
+        telLinks.length > 0 && telLinks.every((h) => h === `tel:+${STORE_PHONE_NUMBER}`),
         telLinks.join(", ")
       );
 
@@ -201,7 +219,7 @@ try {
       const telLinks = await page.$$eval('a[href^="tel:+"]', (as) => as.map((a) => a.getAttribute("href")));
       check(
         "contact page tel link uses the STORE whatsapp number",
-        telLinks.length > 0 && telLinks.every((h) => h === `tel:+${STORE_WHATSAPP_NUMBER}`),
+        telLinks.length > 0 && telLinks.every((h) => h === `tel:+${STORE_PHONE_NUMBER}`),
         telLinks.join(", ")
       );
       const addressText = await page.evaluate(() => document.body.innerText);

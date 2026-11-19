@@ -16,7 +16,22 @@
  * Every Supabase request is answered locally through the harness's opt-in `rpcHandlers`/`restHandlers` (see
  * tests/e2e/lib/harness.mjs). No request ever reaches a real or staging Supabase project.
  */
+import fs from "fs";
 import { FIXTURE, launch, openPage, ensureServer, clickText, sleep, BASE } from "./lib/harness.mjs";
+
+/**
+ * R-10: this test used to assert the literal "Pro Bikers store, Chennai", which never matched
+ * `STORE_PICKUP_ADDRESS` in CheckoutModal.tsx ("Pro-Bikers Store, Chennai" -- built from
+ * `${STORE.addressLine}, ${STORE.city}`). Reading the real values out of src/lib/storeInfo.ts (rather than
+ * duplicating them here) means this test tracks the owner's source of truth instead of going stale again.
+ */
+const storeInfoSrc = fs.readFileSync(new URL("../../src/lib/storeInfo.ts", import.meta.url), "utf8");
+const readStoreInfoField = (key) => {
+  const m = storeInfoSrc.match(new RegExp(`${key}:\\s*"([^"]+)"`));
+  if (!m) throw new Error(`Could not find "${key}" in src/lib/storeInfo.ts`);
+  return m[1];
+};
+const STORE_PICKUP_ADDRESS = `${readStoreInfoField("addressLine")}, ${readStoreInfoField("city")}`;
 
 const results = [];
 const check = (name, pass, detail = "") => {
@@ -137,10 +152,10 @@ async function runCheckoutScenario(browser) {
   await clickText(page, "Store Pickup");
   await sleep(200);
 
-  const pickupState = await page.evaluate(() => {
+  const pickupState = await page.evaluate((expectedAddress) => {
     const ta = document.querySelector('textarea[placeholder="Optional for store pickup..."]');
-    return { exists: !!ta, required: ta?.required, bodyHasStoreText: document.body.innerText.includes("Pro Bikers store, Chennai") };
-  });
+    return { exists: !!ta, required: ta?.required, bodyHasStoreText: document.body.innerText.includes(expectedAddress) };
+  }, STORE_PICKUP_ADDRESS);
   check("Delivery address becomes optional for Store Pickup", pickupState.exists && pickupState.required === false);
   check("The store pickup address placeholder text is shown", pickupState.bodyHasStoreText);
 

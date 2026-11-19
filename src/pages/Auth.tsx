@@ -5,14 +5,21 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
+import { safeRedirect } from "@/lib/safeRedirect";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Same neutral message whether the email is new or already registered, so sign-up can never be used to probe
+// which emails exist (P9-12).
+const NEUTRAL_SIGNUP_MESSAGE = "If this email can be used, you'll receive a confirmation email shortly.";
 
 const Auth = () => {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
-    const redirect = searchParams.get("redirect") || "/dashboard";
-    const initialTab = (searchParams.get("tab") as "login" | "signup") || "login";
+    // P9-04: never hand an attacker-controlled `?redirect=` straight to navigate() (open redirect).
+    const redirect = safeRedirect(searchParams.get("redirect"));
+    // R-09(a): whitelist ?tab= to "login"/"signup" -- anything else (e.g. /auth?tab=foo) must fall back to
+    // the login tab instead of rendering the tab bar with no form selected.
+    const initialTab: "login" | "signup" = searchParams.get("tab") === "signup" ? "signup" : "login";
 
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
@@ -20,14 +27,24 @@ const Auth = () => {
     const [newPassword, setNewPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
     const [loading, setLoading] = useState(false);
-    const [view, setView] = useState<"auth" | "forgot" | "reset">("auth");
+    const [view, setView] = useState<"auth" | "forgot" | "reset" | "reset-invalid">("auth");
     const [activeTab, setActiveTab] = useState<"login" | "signup">(initialTab);
 
-    // Detect password recovery callback
+    // Detect password recovery callback. R-09(d): a recovery view must only ever be shown when a session
+    // actually exists -- otherwise anyone can open /auth?type=recovery with no token at all and reach a
+    // reset form that then fails with Supabase's raw "Auth session missing" error.
     useEffect(() => {
         const type = searchParams.get("type");
-        if (type === "recovery" || window.location.hash.includes("type=recovery")) {
+        const expectingRecovery = type === "recovery" || window.location.hash.includes("type=recovery");
+
+        if (expectingRecovery) {
+            // Optimistic: Supabase is still exchanging the recovery token in the URL for a session. Show the
+            // reset form immediately (matches the PASSWORD_RECOVERY event below, which fires for a real
+            // link), then correct to the "invalid/expired" view if no session actually materialises.
             setView("reset");
+            supabase.auth.getSession().then(({ data: { session } }) => {
+                if (!session) setView("reset-invalid");
+            });
         }
 
         const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
@@ -75,10 +92,26 @@ const Auth = () => {
                         },
                     },
                 });
-                error = signUpError;
-                if (!error) {
-                    toast.success("Account created! Check your email to confirm, then log in.");
+
+                const signupMsg = (signUpError?.message || "").toLowerCase();
+                const isEnumerationRisk = !!signUpError && (
+                    signupMsg.includes("user already registered") ||
+                    signupMsg.includes("already registered") ||
+                    signupMsg.includes("already exists")
+                );
+
+                if (!signUpError || isEnumerationRisk) {
+                    // P9-12 / R-03: identical outcome (message + tab switch) every time signUp doesn't return a
+                    // genuine, non-enumeration error -- whether the email was free, already registered with an
+                    // explicit error (confirmations off), or already registered with no error at all and an
+                    // empty `data.user.identities` (confirmations on, Supabase's own anti-enumeration shape).
+                    // We never need to inspect `identities`: the response is the same regardless, so it can
+                    // never be used to probe which emails exist, and we never claim "Account created" when the
+                    // address may already belong to someone who will receive no email at all.
+                    toast.success(NEUTRAL_SIGNUP_MESSAGE);
                     setActiveTab("login");
+                } else {
+                    error = signUpError;
                 }
             } else {
                 const { error: signInError } = await supabase.auth.signInWithPassword({
@@ -102,9 +135,6 @@ const Auth = () => {
 
             if (lowerMsg.includes("email not confirmed")) {
                 toast.error("Please confirm your email first — check your inbox for the confirmation link.");
-            } else if (lowerMsg.includes("user already registered") || lowerMsg.includes("already exists") || lowerMsg.includes("already registered")) {
-                toast.error("An account with this email address already exists. Please log in.");
-                setActiveTab("login");
             } else if (lowerMsg.includes("invalid login credentials")) {
                 toast.error("Invalid email or password. Please try again.");
             } else {
@@ -163,11 +193,13 @@ const Auth = () => {
             if (error) {
                 toast.error(error.message || "Failed to update password");
             } else {
-                toast.success("Your password has been reset successfully! Please log in.");
-                setView("auth");
-                setActiveTab("login");
+                // R-09(c): the recovery session from the email link is still active after updateUser() --
+                // the customer is already signed in as themselves, so send them straight to the dashboard
+                // instead of a login tab that wrongly implies they need to sign in again.
+                toast.success("Your password has been reset. You're signed in.");
                 setNewPassword("");
                 setConfirmPassword("");
+                navigate("/dashboard");
             }
         } catch (err: unknown) {
             const msg = (err as { message?: string }).message || "Failed to update password";
@@ -212,6 +244,20 @@ const Auth = () => {
                                     </button>
                                 </div>
                             </form>
+                        </div>
+                    ) : view === "reset-invalid" ? (
+                        <div className="text-center">
+                            <h2 className="text-2xl font-heading font-bold text-[#111827] mb-2">Link Expired</h2>
+                            <p className="text-sm text-[#6B7280] font-body mb-6">
+                                This reset link is invalid or expired.
+                            </p>
+                            <Button
+                                className="w-full"
+                                size="lg"
+                                onClick={() => setView("forgot")}
+                            >
+                                Request a new reset link
+                            </Button>
                         </div>
                     ) : view === "reset" ? (
                         <div>

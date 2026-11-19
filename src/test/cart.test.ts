@@ -128,6 +128,25 @@ describe("addLine / updateLineQuantity / removeLine", () => {
     expect(updated).toHaveLength(0);
   });
 
+  it("R-02: updateLineQuantity clears a stale issue on the line whose quantity changed", () => {
+    let items = addLine([], line());
+    items = items.map((i) => ({ ...i, issues: { insufficientStock: true, message: "Only 2 units available." } }));
+    const updated = updateLineQuantity(items, items[0].lineId, 2);
+    expect(updated[0].issues).toBeUndefined();
+  });
+
+  it("R-02: updateLineQuantity does not touch another line's issue", () => {
+    let items = addLine([], line({ variantKey: "43 / Black" }));
+    items = addLine(items, line({ variantKey: "43 / White" }));
+    items = items.map((i) =>
+      i.lineId === items[0].lineId ? { ...i, issues: { unavailable: true, message: "No longer available." } } : i
+    );
+    const target = items[1].lineId;
+    const updated = updateLineQuantity(items, target, 5);
+    expect(updated.find((i) => i.lineId === items[0].lineId)?.issues?.unavailable).toBe(true);
+    expect(updated.find((i) => i.lineId === target)?.issues).toBeUndefined();
+  });
+
   it("removeLine removes only the targeted line", () => {
     let items = addLine([], line({ variantKey: "43 / Black" }));
     items = addLine(items, line({ variantKey: "43 / White" }));
@@ -259,6 +278,66 @@ describe("applyRevalidation", () => {
     const items = addLine([], line(), 100);
     const result = applyRevalidation(items, [{ ...baseRow, stock_quantity: 0, stock_status: "Available on Order" }]);
     expect(result[0].issues).toBeUndefined();
+  });
+
+  // R-12: the "Only N available." / "Out of stock." message text has no coverage.
+  describe("insufficientStock message text (non-variant)", () => {
+    it("says 'Out of stock.' when available is 0", () => {
+      const items = addLine([], line(), 1);
+      const result = applyRevalidation(items, [{ ...baseRow, stock_quantity: 0 }]);
+      expect(result[0].issues?.message).toBe("Out of stock.");
+    });
+
+    it("says 'Only 1 unit available.' (singular) when available is 1", () => {
+      const items = addLine([], line(), 5);
+      const result = applyRevalidation(items, [{ ...baseRow, stock_quantity: 1 }]);
+      expect(result[0].issues?.message).toBe("Only 1 unit available.");
+    });
+
+    it("says 'Only N units available.' (plural) when available is N > 1", () => {
+      const items = addLine([], line(), 5);
+      const result = applyRevalidation(items, [{ ...baseRow, stock_quantity: 3 }]);
+      expect(result[0].issues?.message).toBe("Only 3 units available.");
+    });
+  });
+
+  describe("insufficientStock message text (variant)", () => {
+    it("says 'Out of stock.' when the variant's available is 0", () => {
+      const items = addLine([], line({ variantKey: "43 / Black" }), 1);
+      const result = applyRevalidation(items, [{ ...baseRow, variant_stock: { "43 / Black": 0 } }]);
+      expect(result[0].issues?.message).toBe("Out of stock.");
+    });
+
+    it("says 'Only 1 unit available.' when the variant's available is 1", () => {
+      const items = addLine([], line({ variantKey: "43 / Black" }), 4);
+      const result = applyRevalidation(items, [{ ...baseRow, variant_stock: { "43 / Black": 1 } }]);
+      expect(result[0].issues?.message).toBe("Only 1 unit available.");
+    });
+
+    it("says 'Only N units available.' when the variant's available is N > 1", () => {
+      const items = addLine([], line({ variantKey: "43 / Black" }), 4);
+      const result = applyRevalidation(items, [{ ...baseRow, variant_stock: { "43 / Black": 2 } }]);
+      expect(result[0].issues?.message).toBe("Only 2 units available.");
+    });
+  });
+
+  // R-02: priceChanged must be distinguishable from the blocking flags, since only unavailable/
+  // insufficientStock should disable "Place Order" in CartDrawer.
+  describe("R-02: priceChanged is never a blocking flag", () => {
+    it("priceChanged alone sets no unavailable/insufficientStock flag", () => {
+      const items = addLine([], line({ price: 1000 }));
+      const result = applyRevalidation(items, [{ ...baseRow, price: 1500 }]);
+      expect(result[0].issues?.priceChanged).toBe(true);
+      expect(result[0].issues?.unavailable).toBeUndefined();
+      expect(result[0].issues?.insufficientStock).toBeUndefined();
+    });
+
+    it("insufficientStock and a simultaneous price change both surface, but only insufficientStock blocks", () => {
+      const items = addLine([], line({ price: 1000 }), 5);
+      const result = applyRevalidation(items, [{ ...baseRow, price: 1500, stock_quantity: 1 }]);
+      expect(result[0].issues?.insufficientStock).toBe(true);
+      expect(result[0].price).toBe(1500);
+    });
   });
 });
 
