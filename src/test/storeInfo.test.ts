@@ -46,6 +46,6 @@ describe("storeInfo: no stray hard-coded WhatsApp numbers", () => {
 
   it("storeInfo.ts itself still defines the canonical whatsappNumber", () => {
     const content = fs.readFileSync(ALLOWED_FILE, "utf8");
-    expect(content).toContain("919876543210");
+    expect(content).toContain("919884057575");
   });
 });

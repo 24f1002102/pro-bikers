@@ -14,9 +14,8 @@ export const STORE = {
   city: "Chennai",
   region: "Tamil Nadu",
   country: "India",
-  phoneDisplay: "+91 98765 43210",
-  // TODO(owner): confirm the real WhatsApp number
-  whatsappNumber: "919876543210",
+  phoneDisplay: "+91 98840 57575",
+  whatsappNumber: "919884057575",
   whatsappUrl(text?: string): string {
     const base = `https://wa.me/${STORE.whatsappNumber}`;
     return text ? `${base}?text=${encodeURIComponent(text)}` : base;

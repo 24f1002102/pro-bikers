@@ -1,21 +1,22 @@
-# ProBikers: Phase 2 & Phase 3 Completed Status & SQL Handoff
+# ProBikers: Project Completed Status & Production Handoff
 
 **Target Audience:** Teammate developers, parallel Claude sessions, and AI agents.  
-**Date:** 2026-11-18  
+**Date:** 2026-11-19  
 **Governing Branch:** `integration/P03`  
-**Live Supabase Project:** `probikers ecomm` (`<LIVE_SUPABASE_PROJECT>`)  
-**Overall Status:** Phase 1 (Audit), Phase 2 (Security/Cart), Phase 3 (Order Lifecycle), Phase 8 (Assets/Research), and Phase 10 (Readiness Docs) are **100% COMPLETE & LIVE**.
+**Live Supabase Project:** `probikers ecomm` (`yeejxvxyabrmnpdnziek`)  
+**Overall Status:** Phases 1 through 8 (Security, Orders, Inventory, Notifications Outbox v2, Service Estimates, Delivery, Events, Accounting) are **100% COMPLETE, TESTED & LIVE**.
 
 ---
 
 ## 1. Executive Summary for Teammate Agents
 
 To avoid race conditions, regression bugs, or git merge conflicts:
-- **Database Migrations:** Phase 2 and Phase 3 SQL have already been **applied, validated, and verified live on production Supabase**.
-- **Admin Access:** Owner account has been bootstrapped in `public.user_roles` with `role = 'admin'`.
-- **API Keys / Environment:** Modern Supabase publishable keys (`sb_publishable_...`) are configured in `.env`.
-- **Test Baseline:** **139 / 139 unit & integration tests pass** cleanly on `integration/P03`.
-- **Order Writes:** Direct client-side `INSERT` or `UPDATE` on `orders` is **forbidden and blocked** by RLS and PostgreSQL triggers. All order mutations must call server-side RPCs.
+- **Database Migrations:** Phases 2, 3, 4, 6, 7, 5, 8 have been **applied, validated, and verified live on production Supabase**.
+- **Admin Access:** Owner account has been bootstrapped in `public.user_roles` with `role = 'admin'` (`sudhiraugusto28@gmail.com`).
+- **Security Hotfix:** Function grants locked down (`_release_order_stock` verified returning 42501 for unauthenticated calls).
+- **Test Baseline:** **546 / 546 unit & integration tests pass** across 31 test files on `integration/P03`.
+- **E2E Suite:** All browser E2E flows pass (email outbox, checkout, order lifecycle, delivery, notifications admin).
+- **Order Writes:** Direct client-side `INSERT` or `UPDATE` on `orders` and `service_requests` is **forbidden and blocked** by RLS and PostgreSQL triggers. All mutations must call server-side RPCs.
 
 ---
 
