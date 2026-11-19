@@ -87,13 +87,16 @@ describe("vercel.json security headers", () => {
     expect(scriptSrcMatch![1]).not.toContain("unsafe-inline");
   });
 
-  it("CSP allows the Supabase project, EmailJS and Google Fonts", () => {
+  it("CSP allows the Supabase project and Google Fonts", () => {
     const csp = headers["Content-Security-Policy"];
     expect(csp).toContain("https://*.supabase.co");
     expect(csp).toContain("wss://*.supabase.co");
-    expect(csp).toContain("https://api.emailjs.com");
     expect(csp).toContain("https://fonts.googleapis.com");
     expect(csp).toContain("https://fonts.gstatic.com");
+  });
+
+  it("CSP no longer allows EmailJS (email is sent server-side via the notification outbox)", () => {
+    expect(headers["Content-Security-Policy"]).not.toContain("emailjs");
   });
 
   it("CSP default-src is self (no wildcard origin)", () => {

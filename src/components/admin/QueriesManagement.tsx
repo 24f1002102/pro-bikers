@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase, ProductQuery } from "@/lib/supabase";
 import { logAdminActivity } from "@/lib/activityLogger";
-import { sendReplyEmail } from "@/lib/emailjs";
 import { toast } from "sonner";
 import { Loader2, MessageSquare, Send, CheckCircle2, Clock, ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -38,35 +37,25 @@ const QueriesManagement = () => {
       return;
     }
     setSendingId(query.id!);
-    const { error } = await supabase
+    // Saving the reply is all the client does: the notify_query_reply trigger queues the customer email in the
+    // notification outbox (sent server-side; its status is visible in Admin -> Notifications). `.select("id")`
+    // makes an update that RLS silently filtered out (0 rows) show up as a failure instead of a false success.
+    const { data, error } = await supabase
       .from("product_queries")
       .update({
         admin_reply: reply,
         replied_at: new Date().toISOString(),
         status: "replied",
       })
-      .eq("id", query.id!);
-    if (error) {
-      toast.error("Failed to send reply");
+      .eq("id", query.id!)
+      .select("id");
+    if (error || !data || data.length === 0) {
+      toast.error("Failed to save the reply. Please check you are signed in as an admin and try again.");
       setSendingId(null);
       return;
     }
 
-    // Send email to customer
-    try {
-      await sendReplyEmail({
-        to_email: query.customer_email,
-        to_name: query.customer_name,
-        product_name: query.product_name,
-        reply_message: reply,
-        subject: `Your query about ${query.product_name} — ProBikers Reply`,
-      });
-    } catch (err) {
-      console.error("EmailJS error:", err);
-      toast.error(`Reply saved, but email failed: ${String(err)}`);
-    }
-
-    toast.success("Reply sent!");
+    toast.success("Reply saved. The customer will be emailed shortly.");
     await logAdminActivity("REPLY_QUERY", `Replied to query from "${query.customer_name}" about "${query.product_name}"`);
     setQueries((prev) =>
       prev.map((q) =>

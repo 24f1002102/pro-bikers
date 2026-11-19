@@ -13,9 +13,11 @@ const STACK = [
   ["phase-04/001_stock_movements.sql", "phase-04/002_stock_triggers.sql", "phase-04/003_admin_adjust_stock.sql"],
   ["phase-06/001_service_status.sql", "phase-06/002_service_rpcs.sql"],
   ["phase-07/001_delivery_columns.sql", "phase-07/002_dispatch_and_status.sql", "phase-07/003_create_order_v3.sql"],
-  ["phase-05/001_outbox.sql", "phase-05/002_notification_rpcs.sql"],
+  ["phase-05/001_outbox.sql", "phase-05/002_notification_rpcs.sql", "phase-05/004_notification_events_v2.sql"],
   ["phase-08/001_event_registrations.sql", "phase-08/002_accounting_export.sql"],
 ];
+// Phase 5 v2 (004) adds purge_notification_outbox (service_role only) and several internal _notify*/
+// _notification_* helpers; none of them is client-callable, so CLIENT_CALLABLE below is unchanged.
 
 /** Client entry points. Each one authorises its caller in its own body (is_admin() / auth.uid()). */
 const CLIENT_CALLABLE = [

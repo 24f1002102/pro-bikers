@@ -26,6 +26,8 @@ const PENDING_ID = "77777777-7777-4777-8777-777777777711";
 const SENT_ID = "77777777-7777-4777-8777-777777777712";
 const FAILED_ID = "77777777-7777-4777-8777-777777777713";
 const SKIPPED_ID = "77777777-7777-4777-8777-777777777714";
+const THROTTLED_ID = "77777777-7777-4777-8777-777777777715";
+const DECIDED_ID = "77777777-7777-4777-8777-777777777716";
 
 const base64url = (obj) =>
   Buffer.from(JSON.stringify(obj)).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -126,6 +128,41 @@ const OUTBOX_FIXTURE = [
     created_at: "2026-11-18T07:00:00Z",
     sent_at: null,
   },
+  // v2 (004_notification_events_v2.sql): a customer email held back by the hourly limit, and a store-only event.
+  {
+    id: THROTTLED_ID,
+    event: "enquiry_received",
+    recipient: "flooded@example.com",
+    audience: "customer",
+    subject_ref: "88888888-8888-4888-8888-888888888804",
+    payload: { customer_name: "Flood" },
+    dedupe_key: `enquiry_received:${THROTTLED_ID}:customer`,
+    status: "skipped",
+    skip_reason: "throttled",
+    attempts: 0,
+    next_attempt_at: "2026-11-18T06:00:00Z",
+    last_error: null,
+    provider_id: null,
+    created_at: "2026-11-18T06:00:00Z",
+    sent_at: null,
+  },
+  {
+    id: DECIDED_ID,
+    event: "estimate_decided",
+    recipient: "store@example.com",
+    audience: "store",
+    subject_ref: "88888888-8888-4888-8888-888888888805",
+    payload: { reference: "SR-0009", decision: "approved" },
+    dedupe_key: `estimate_decided:${DECIDED_ID}:store`,
+    status: "sent",
+    skip_reason: null,
+    attempts: 1,
+    next_attempt_at: "2026-11-18T05:00:00Z",
+    last_error: null,
+    provider_id: "resend-def456",
+    created_at: "2026-11-18T05:00:00Z",
+    sent_at: "2026-11-18T05:01:00Z",
+  },
 ];
 
 const SETTINGS_FIXTURE = [
@@ -205,11 +242,20 @@ try {
 
     const bodyText = await page.evaluate(() => document.body.innerText);
     check(
-      "All 4 fixture rows are listed (by event/recipient)",
+      "All 6 fixture rows are listed (by event/recipient)",
       bodyText.includes("jamie.rider@example.com") &&
         bodyText.includes("store@example.com") &&
+        bodyText.includes("flooded@example.com") &&
         bodyText.includes("resend_error_500") &&
         bodyText.includes("Order placed")
+    );
+    check(
+      "v2 event types are labelled (Enquiry, Estimate decision)",
+      bodyText.includes("Enquiry") && bodyText.includes("Estimate decision")
+    );
+    check(
+      "Skipped rows explain why (no address on file / held back by the hourly limit)",
+      bodyText.includes("No email address on file") && bodyText.includes("Held back by the hourly limit")
     );
 
     // ---- filter tab counts ----
@@ -219,11 +265,38 @@ try {
         return btn ? btn.querySelectorAll("span")[1]?.textContent.trim() : null;
       }, label);
 
-    check("The 'All' tab counts all 4 rows", (await countFor("All")) === "4");
+    check("The 'All' tab counts all 6 rows", (await countFor("All")) === "6");
     check("The 'Pending' tab counts 1 (the pending row)", (await countFor("Pending")) === "1");
     check("The 'Failed' tab counts 1", (await countFor("Failed")) === "1");
-    check("The 'Sent' tab counts 1", (await countFor("Sent")) === "1");
-    check("The 'Skipped' tab counts 1", (await countFor("Skipped")) === "1");
+    check("The 'Sent' tab counts 2", (await countFor("Sent")) === "2");
+    check("The 'Skipped' tab counts 2", (await countFor("Skipped")) === "2");
+
+    // ---- event type filter ----
+    await page.select('select[aria-label="Filter by event type"]', "order_placed");
+    await sleep(300);
+    check("Filtering by event 'Order placed' recounts All to 2", (await countFor("All")) === "2");
+    const eventFilteredText = await page.evaluate(() => document.querySelector("table")?.innerText ?? "");
+    check(
+      "...and only order_placed rows remain",
+      eventFilteredText.includes("jamie.rider@example.com") && !eventFilteredText.includes("flooded@example.com")
+    );
+    await page.select('select[aria-label="Filter by event type"]', "all");
+    await sleep(300);
+
+    // ---- Release a throttled row (only throttled skipped rows offer it; the no-address row does not) ----
+    const releaseButtons = await page.evaluate(() => {
+      const rowFor = (t) => [...document.querySelectorAll("tr")].find((r) => r.textContent.includes(t));
+      const has = (r) => !!r && [...r.querySelectorAll("button")].some((b) => b.textContent.includes("Release"));
+      return { throttled: has(rowFor("flooded@example.com")), noAddress: has(rowFor("No email address on file")) };
+    });
+    check("A throttled row offers 'Release'; a no-address row offers nothing", releaseButtons.throttled && !releaseButtons.noAddress);
+    await page.evaluate(() => {
+      const row = [...document.querySelectorAll("tr")].find((r) => r.textContent.includes("flooded@example.com"));
+      [...row.querySelectorAll("button")].find((b) => b.textContent.includes("Release"))?.click();
+    });
+    await sleep(500);
+    check("Release calls admin_retry_notification with the throttled row's id", retryCalls.some((c) => c.p_id === THROTTLED_ID));
+    retryCalls.length = 0; // the Retry assertions below count only their own call
 
     // ---- filtering ----
     await clickText(page, "Failed");
@@ -274,6 +347,20 @@ try {
     check(
       "admin_set_setting was called with the right key and the new value",
       settingCalls.length === 1 && settingCalls[0].p_key === "store_notify_email" && settingCalls[0].p_value === "newstore@example.com"
+    );
+
+    // v2 setting: only the changed field is saved.
+    await page.evaluate(() => {
+      const input = document.querySelector("#setting-customer_email_hourly_limit");
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
+      setter.call(input, "5");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await clickText(page, "Save");
+    await sleep(400);
+    check(
+      "Changing only the hourly limit saves exactly that one setting",
+      settingCalls.length === 2 && settingCalls[1].p_key === "customer_email_hourly_limit" && settingCalls[1].p_value === "5"
     );
 
     check(

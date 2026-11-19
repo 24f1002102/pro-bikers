@@ -422,6 +422,20 @@ describe("parseRpcError", () => {
     expect(parseRpcError("invalid_setting")).not.toBe(parseRpcError("invalid_setting:store_notify_email"));
   });
 
+  // Phase 5 v2 (004_notification_events_v2.sql): the new admin_set_setting keys.
+  it("gives distinct field-specific messages for the v2 notification settings", () => {
+    const generic = parseRpcError("invalid_setting");
+    const messages = [
+      parseRpcError("invalid_setting:store_name"),
+      parseRpcError("invalid_setting:customer_email_hourly_limit"),
+      parseRpcError("invalid_setting:notification_retention_days"),
+    ];
+    for (const m of messages) expect(m).not.toBe(generic);
+    expect(new Set(messages).size).toBe(3);
+    expect(messages[1]).toContain("1 to 1000");
+    expect(messages[2]).toContain("7 to 3650");
+  });
+
   // Phase 8 Slice B/C (event registrations), see docs/orchestration/phase-08-contract.md "Slice C".
   it("gives distinct, non-fallback messages for the Phase 8 event-registration codes", () => {
     const fallback = "Something went wrong. Please try again.";

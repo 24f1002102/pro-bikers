@@ -2,7 +2,6 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCart } from "@/contexts/CartContext";
-import { sendCustomerAutoReply } from "@/lib/emailjs";
 import { supabase } from "@/lib/supabase";
 import { AnimatePresence, motion } from "framer-motion";
 import { Minus, Plus, ShoppingBag, Trash2, ShoppingCart } from "lucide-react";
@@ -34,7 +33,8 @@ const CartDrawer = () => {
     const message = items.map(item => `- ${item.name} (${item.brand}) | Color: ${item.color} | Size: ${item.size} | Qty: ${item.quantity}`).join('\n');
 
     try {
-      // 1. Save to Supabase
+      // Saving the enquiry is the whole client-side job: the customer confirmation and the store copy are
+      // queued by the database (notify_enquiry trigger -> notification outbox) and sent server-side.
       const { error: supabaseError } = await supabase
         .from('enquiries')
         .insert([{
@@ -45,19 +45,6 @@ const CartDrawer = () => {
         }]);
 
       if (supabaseError) throw supabaseError;
-
-      // 2. Send Email
-      try {
-        await sendCustomerAutoReply({
-          to_name: user.email?.split('@')[0] || 'Customer',
-          to_email: user.email!,
-          subject: subject,
-          message: message
-        });
-      } catch (emailError) {
-        console.error("EmailJS Error:", emailError);
-        toast.warning("Enquiry saved, but email notification failed.");
-      }
 
       toast.success("Cart enquiry sent! We'll reply shortly.");
       clearCart();

@@ -86,3 +86,46 @@ If something here is wrong or impossible, record it in the handoff; do not inven
 4. Store `CRON_SECRET` in Vault and apply `003_schedule.sql`.
 5. Set the store notification email in Admin → Notifications.
 6. Smoke test: place a test order and confirm the email arrives and the row shows `sent`.
+
+---
+
+## v2 (feature/email-notifications, 2026-11-19)
+
+Completes the email feature on the same outbox. Base: `integration/P03` @ `17f6123`. SQL: `supabase/sql/phase-05/004_notification_events_v2.sql` (additive; on a database with `001`+`002` live, apply `004` only, before deploying the v2 function). Full detail: `supabase/sql/phase-05/README.md`.
+
+- **New events.**
+  - Store copies when the customer cancels an order, cancels a service, or reschedules.
+  - `estimate_decided` (store).
+  - `enquiry_received` (customer acknowledgement + store), fed by `enquiries` from the Contact page and the cart enquiry.
+  - `product_query_received` (store).
+  - `query_reply` and `review_reply` (customer). These fire on a new admin reply text; the dedupe key includes `md5(reply)`.
+- **Payloads.**
+  - Store copies carry phone, email, address, payment and fulfilment details (orders) and bike, problem, pickup and priority details (services). Customer copies do not.
+  - All payloads carry `placed_at`/`received_at`, the slot label, and `has_account`, which decides whether to show a dashboard link.
+- **Single enqueue path:** `_notify_enqueue()` / `_notify_store()`.
+  - New column `skip_reason`: `no_recipient`, `invalid_recipient` or `throttled`.
+  - Customer emails are rate-limited per address per hour (`app_settings.customer_email_hourly_limit`, default 10). Store copies are never limited.
+- **Delivery.**
+  - One initial attempt plus 5 retries (1/5/15/60/240 min), then `failed`. This resolves the v1 README's flagged reading.
+  - `complete_notification(..., p_permanent)` fails a row at once. Resend 400/422, an unknown event and no recipient are permanent.
+  - Completions for rows not in `sending` are ignored.
+  - `admin_retry_notification` also releases `throttled` rows.
+- **Retention:** `purge_notification_outbox()` (service_role only), run daily from `003_schedule.sql`. It keeps `notification_retention_days` (default 90, minimum 7).
+- **Settings:** `admin_set_setting` whitelists `customer_email_hourly_limit` (1–1000) and `notification_retention_days` (7–3650). `store_name` must be 1–100 characters.
+- **Edge Function.**
+  - supabase-js pinned to `2.97.0`, the same as the app.
+  - Optional secrets `NOTIFY_REPLY_TO` and `NOTIFY_SITE_URL`.
+  - Constant-time secret comparison.
+  - `resend.ts` builds the request and classifies failures.
+  - Templates:
+    - the customer subject for a new order is "We've received your order …" (not "confirmed");
+    - INR digit grouping and IST dates/times;
+    - slot labels instead of slot ids;
+    - an estimate approval link, plus instructions for guests;
+    - no customer-support footer on store emails;
+    - CR/LF stripped from subjects.
+- **Frontend.**
+  - `Contact.tsx`, `CartDrawer.tsx`, `QueriesManagement.tsx` and `ReviewsManagement.tsx` no longer send email from the browser. They only write the row, and the database queues the email.
+  - The admin reply screens report a failed (including 0-row) update instead of a false "sent".
+  - EmailJS (`@emailjs/browser`, `src/lib/emailjs.ts`, its env vars and its CSP origin) is removed. This closes the open-relay risk of a public EmailJS key.
+- **Admin → Notifications:** an event-type filter, labels for all 11 events, a reason column for skipped and failed rows, Retry (failed) and Release (throttled), and settings for the store name, hourly limit and retention.

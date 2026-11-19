@@ -5,7 +5,6 @@ import { MapPin, Phone, Mail, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { supabase, Enquiry } from "@/lib/supabase";
-import { sendCustomerAutoReply } from "@/lib/emailjs";
 import { STORE } from "@/lib/storeInfo";
 
 const Contact = () => {
@@ -32,7 +31,9 @@ const Contact = () => {
     setIsSubmitting(true);
 
     try {
-      // 1. Save to Supabase
+      // Saving the enquiry is the whole client-side job. The confirmation email to the customer and the
+      // copy to the store are queued by the database itself (notify_enquiry trigger -> notification
+      // outbox, supabase/sql/phase-05/004_notification_events_v2.sql) and sent server-side.
       const { error: supabaseError } = await supabase
         .from('enquiries')
         .insert([{
@@ -43,18 +44,6 @@ const Contact = () => {
         }]);
 
       if (supabaseError) throw supabaseError;
-
-      // 2. Send Auto Reply to Customer via EmailJS
-      try {
-        await sendCustomerAutoReply({
-          to_name: formData.name,
-          to_email: formData.email,
-        });
-      } catch (emailError) {
-        console.error("EmailJS Error:", emailError);
-        // Continue even if email fails, data is saved. Provide warning.
-        toast.warning("Enquiry saved, but email notification might have failed.");
-      }
 
       toast.success("Message sent successfully! We'll be in touch soon.");
       setFormData({ name: "", email: "", subject: "", message: "" });

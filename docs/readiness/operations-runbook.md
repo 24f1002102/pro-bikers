@@ -7,7 +7,7 @@ Where today's behaviour differs it is noted. Production URL, Vercel and Supabase
 
 | Who | Access | How granted |
 |---|---|---|
-| Owner | Supabase dashboard (SQL editor), Vercel project, EmailJS, domain | Account owners **[Pending Verification]** |
+| Owner | Supabase dashboard (SQL editor, Edge Functions, Vault), Vercel project, Resend, domain | Account owners **[Pending Verification]** |
 | Store admin | `/admin` dashboard: Overview, Products, Sales, Orders, Services, Queries, Reviews, Community Events, Activity Logs | Row in `user_roles` |
 | Customer | `/auth` sign-up, `/dashboard` (own orders and service requests) | Self sign-up |
 
@@ -66,7 +66,7 @@ from service_requests where scheduled_date = '2026-11-20' order by service_time_
 | Slot shows full but shop has room | Capacity default 2 is an ORCH assumption | `update service_slots set capacity = N where id = 'slot-X';` (owner decision on N) |
 | Admin cannot open uploaded photo/invoice | Signed URL expired (60 min) or user not admin | Reload the request; check `user_roles` |
 | Admin login fails | Not in `user_roles`, email unconfirmed, or password | Check §1; reset password from Supabase → Authentication |
-| Emails not arriving (contact/reply) | EmailJS quota, wrong template ID, origin restriction | EmailJS dashboard; Vercel `VITE_EMAILJS_*` |
+| Emails not arriving | Rows stuck `pending` (cron or function not running, or deployed without `--no-verify-jwt`), `failed` rows (see the reason), `skipped` rows (no/invalid address or hourly limit) | Admin → Notifications; Edge Function logs; `select * from cron.job`; Resend dashboard; `supabase/sql/phase-05/README.md` |
 | Suspected data leak / key exposure | Key committed or abuse seen in API logs | Rotate keys (`environment-checklist.md` §4), review Supabase API logs, inform owner |
 
 ## 4. Changes and releases
@@ -76,4 +76,4 @@ from service_requests where scheduled_date = '2026-11-20' order by service_time_
 - Never run `scripts/seed-*`, `admin-*`, `add-kb*`, `migrate-*` against live (CLAUDE.md §6).
 
 ## 5. Contacts / escalation
-Owner, developer on call, Supabase account holder, Vercel account holder, EmailJS account holder: **[Owner decision]** — fill in before go-live.
+Owner, developer on call, Supabase account holder, Vercel account holder, Resend account holder: **[Owner decision]** — fill in before go-live.

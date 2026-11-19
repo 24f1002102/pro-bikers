@@ -1,132 +1,128 @@
-# Phase 5 SQL - notifications outbox, Edge Function RPCs, admin settings
+# Phase 5 SQL - notification outbox, events, Edge Function RPCs, admin settings
 
-These files implement `docs/orchestration/phase-05-contract.md`: a transactional outbox
-(`notification_outbox`) fed by AFTER INSERT triggers on `order_status_history`,
-`service_requests`, `service_status_history` and `service_estimates`; two service-role-only
-RPCs the Edge Function uses to claim and complete rows; and two admin-only RPCs
-(`admin_retry_notification`, `admin_set_setting`).
+These files implement `docs/orchestration/phase-05-contract.md` (v1 and the "v2" addendum): a
+transactional outbox (`notification_outbox`) fed by database triggers, two service-role-only RPCs the
+`send-notifications` Edge Function uses to claim and complete rows, and admin-only RPCs for retries and
+settings.
 
-**Only the project owner applies any of this**, and only after ORCH review (CLAUDE.md §5).
-Nothing here was run against any real Supabase project by the agent that wrote it - every
-statement in `001` and `002` was proved against PGlite (`src/test/sql/phase05.test.ts`), a
-local, in-process Postgres, never a live or staging Supabase database. `003_schedule.sql`
-cannot be proved against PGlite at all (see its own header) and is reviewed as plain SQL.
+| File | What it does |
+|---|---|
+| `001_outbox.sql` | `app_settings`, `notification_outbox`, v1 triggers on `order_status_history`, `service_requests`, `service_status_history`, `service_estimates` |
+| `002_notification_rpcs.sql` | `claim_notifications`, `complete_notification`, `admin_retry_notification`, `admin_set_setting` (v1) |
+| `003_schedule.sql` | pg_cron jobs: the sender every minute, and (v2) the daily retention purge. Owner-applied, not testable in PGlite |
+| `004_notification_events_v2.sql` | v2: store copies, enquiry/product-question/reply events, per-recipient rate limit, `skip_reason`, permanent failures, corrected backoff, retention. Replaces the v1 trigger bodies and three v1 RPCs |
+
+**Only the project owner applies any of this**, and only after ORCH review (CLAUDE.md §5). Nothing here
+was run against any real Supabase project by the agents that wrote it. `001`, `002` and `004` are proved
+against PGlite (a local, in-process Postgres); `003_schedule.sql` is reviewed as plain SQL.
+
+## Events (after 004)
+
+| Event | Trigger source | Customer | Store (`store_notify_email`) |
+|---|---|---|---|
+| `order_placed` | order created | ✔ | ✔ with phone, email, address, payment, fulfilment |
+| `order_status` | confirmed, shipped, out_for_delivery, ready_for_pickup, delivered, delivery_failed, cancelled, returned | ✔ | ✔ only when the **customer** cancelled |
+| `service_booked` | service request created | ✔ | ✔ with phone, bike, problem, pickup/priority |
+| `service_status` | in-service, ready, delivered, denied, cancelled | ✔ | ✔ only when the **customer** cancelled |
+| `service_rescheduled` | schedule change | ✔ | ✔ when the **customer** rescheduled |
+| `estimate_ready` | pending estimate created | ✔ | - |
+| `estimate_decided` | customer approved or rejected an estimate | - | ✔ |
+| `enquiry_received` | row in `enquiries` (Contact page, cart enquiry) | ✔ acknowledgement | ✔ |
+| `product_query_received` | row in `product_queries` | - | ✔ |
+| `query_reply` | admin sets a new `product_queries.admin_reply` | ✔ | - |
+| `review_reply` | admin sets a new `product_reviews.admin_reply` | ✔ | - |
+
+Admin-made order/service changes do not send the store a copy (the store made them). A reply email is
+sent once per distinct reply text: re-saving the same text sends nothing; a corrected reply sends again.
+
+**Rate limit.** A customer address receives at most `customer_email_hourly_limit` (default 10) emails per
+hour; extra ones are stored as `skipped` / `skip_reason = 'throttled'` and an admin can **Release** them in
+Admin → Notifications. Store copies are never throttled. This limits how far the public forms (which
+accept any typed address) can be used to email a third party.
+
+**Skip reasons.** `no_recipient` (no email on file), `invalid_recipient` (not a valid address; stored for
+visibility, never sent), `throttled`. Only `throttled` rows are retriable.
+
+**Delivery.** One initial attempt plus up to 5 retries, after 1, 5, 15, 60 and 240 minutes; `failed` after
+the 6th failed attempt. A **permanent** failure (Resend 400/422, an unknown event, no recipient) is marked
+`failed` immediately. Temporary failures (network, 5xx, 429, 401/403, 409) are retried. Every send uses
+Resend's `Idempotency-Key = dedupe_key`, so a retry or a reclaimed row never sends twice. An admin can
+retry any `failed` row.
+
+**Retention.** `purge_notification_outbox()` (service_role only, scheduled daily by `003_schedule.sql`)
+deletes `sent`, `skipped` and `failed` rows older than `notification_retention_days` (default 90, minimum
+7). `pending`/`sending` rows are never purged.
 
 ## Apply order
 
-**001 -> 002, applied together**, same sitting. Unlike Phase 3/6, there is no guard trigger
-here that rejects anything in the gap between them - `001`'s triggers only ever `INSERT`
-into `notification_outbox`, so applying `001` alone is harmless by itself (it would just
-mean outbox rows accumulate with nothing yet able to claim them, since `002`'s
-`claim_notifications` wouldn't exist yet). Applying them together avoids that gap entirely
-and is the rollout plan below.
+- **New database:** `001` → `002` → `004` as **one script** (the `PHASE_5_ALL_IN_ONE.sql` bundle does
+  exactly this), then `003_schedule.sql` separately (see Rollout).
+- **Database that already has `001` + `002` live:** apply **`004_notification_events_v2.sql` only**, then
+  re-apply `003_schedule.sql` to add the purge job.
+- **Order matters relative to the Edge Function:** apply `004` **before** deploying the v2 function. The v2
+  function calls `complete_notification(..., p_permanent)`, which only exists after `004`. (Between
+  applying `004` and redeploying, the v1 function keeps working: its 4-argument call resolves to the
+  5-argument function through the `DEFAULT` on `p_permanent`.)
+- If `002` is ever re-run after `004`, re-run `004` afterwards (002 would restore the v1 RPC bodies and the
+  v1 `complete_notification` overload).
 
-`003_schedule.sql` is applied **separately**, after the function is deployed and its
-secrets are set (see "Rollout" below) - applying it before the function exists would just
-mean the first several cron ticks hit a 404, which is harmless but pointless.
-
-## Assumptions and deviations from the contract (flagged for the owner/ORCH)
-
-- **Backoff schedule vs. the 5-attempt cap.** The contract lists five backoff delays (1, 5,
-  15, 60, 240 minutes) for "up to 5 attempts." Read literally, 5 total attempts only ever
-  produces 4 waits *between* them (wait after attempt 1 fails, after 2, after 3, after 4;
-  attempt 5 failing goes straight to `failed`, per "After that the status becomes
-  failed" - there is no attempt 6 to wait 240 minutes for). `complete_notification` applies
-  exactly that: on a failed send with `attempts` (already incremented by
-  `claim_notifications`) equal to 1/2/3/4, the next wait is 1/5/15/60 minutes; at 5, the row
-  goes to `failed` immediately. The `240 minutes` branch exists in the `CASE` (for
-  `attempts >= 6`, which the 5-attempt cap means can never actually happen) purely so the
-  five contract values are all literally present in the code; it is unreachable in normal
-  operation. Flagged for ORCH/the owner in case the intended reading was six total attempts
-  (five waits, then `failed`) instead - that would be a one-line change (drop the `< 5`
-  guard to `< 6`, or equivalently, use the `attempts` count before increment).
-- **`app_settings` RLS vs. `notification_outbox` RLS.** The contract literally gives
-  `app_settings` both a SELECT *and* an UPDATE policy for admin (`001_outbox.sql`
-  implements both), unlike `notification_outbox` and every other Phase-5 table pattern in
-  this codebase, which gives admin SELECT only and routes every write through a SECURITY
-  DEFINER RPC. This means an admin's direct `.from('app_settings').update(...)` would
-  succeed via RLS alone, bypassing `admin_set_setting()`'s key whitelist and email
-  validation. The admin UI (`NotificationsManagement.tsx`) only ever calls
-  `admin_set_setting()`, never a direct `.update()`, so this gap is not exercised from the
-  shipped frontend - flagged here because it is a real, if narrow, deviation from this
-  codebase's "RPC is the only writer" convention elsewhere.
-- **`notification_not_found`** is not a code the contract names explicitly for
-  `complete_notification`/`admin_retry_notification` calling a missing/already-decided
-  row; it is used here for the same reason Phase 3/6/7 each invent one unnamed code for an
-  analogous gap (e.g. Phase 7's `dispatch_not_allowed:<status>`), named consistently with
-  this codebase's `<noun>_not_found` convention (`order_not_found`, `request_not_found`,
-  `product_not_found`).
-- **`invalid_setting` vs `invalid_setting:store_notify_email`.** The contract says "the
-  keys are whitelisted... anything else raises `invalid_setting`" and separately
-  "`store_notify_email` must be empty or a valid email (`invalid_setting:store_notify_email`)" -
-  implemented exactly as two distinct codes: a bare `invalid_setting` for an unknown key,
-  and the `:store_notify_email` detail only for that key's own validation failure.
+`supabase/sql/PHASE_5_ALL_IN_ONE.sql`, `PHASE_4_THROUGH_8_MASTER.sql` and `PHASE_REMAINING_6_7_5_8.sql` include
+`004` immediately after `002`. `src/test/sql/bundles.test.ts` fails if any bundle stops matching its source
+files verbatim.
 
 ## Verifying
 
-`src/test/sql/phase05.test.ts` (run with `npx vitest run src/test/sql`) applies
-`supabase_schema.sql`, Phase 2 (`001`-`005`), Phase 3/4/6/7 (as `src/test/sql/combined.test.ts`
-does), then Phase 5 `001` -> `002` as one combined script against PGlite, a real Postgres
-engine, and then re-applies the whole Phase 5 set a second time to prove every statement is
-idempotent. It covers: `order_placed` creating 1 or 2 rows depending on
-`store_notify_email`; one `order_status` row per notifying transition and none for
-non-notifying ones (including `admin_set_dispatch`'s own no-op history row); deduplication
-of a repeated trigger fire; a `NULL` customer email producing `skipped`; backfill rows
-creating nothing; `service_booked`/`estimate_ready`/`service_status`/`service_rescheduled`
-all firing correctly; `claim_notifications`/`complete_notification` success, the backoff
-schedule up to `failed`, and stale `sending` rows being reclaimed; `admin_retry_notification`
-working for admins and rejecting everyone else; the `admin_set_setting` whitelist and email
-validation; and that `anon`/`authenticated` cannot read `notification_outbox` or
-`app_settings`, or call either service-role-only RPC (see the comment above
-`claim_notifications` in `002_notification_rpcs.sql` for exactly how the service-role check
-is proved without a PGlite JWT path for that role).
+- `src/test/sql/phase05.test.ts` - the v1 behaviour of `001` + `002`.
+- `src/test/sql/phase05v2.test.ts` - `004`: every event row and payload (store copies carry contact details;
+  customer copies do not), customer vs admin cancellations, reschedules, estimate decisions, anonymous
+  enquiries and product questions, reply de-duplication, RLS on replies, `invalid_recipient`, the
+  case-insensitive hourly limit and admin release, the 6-attempt backoff with 1/5/15/60/240-minute waits,
+  permanent failures, ignored late completions, settings validation, a malformed setting never breaking
+  the business transaction, the purge, and that `002`-after-`004` leaves exactly the v2 RPCs.
+- `src/test/sql/functionGrants.test.ts` - after the full stack (including `004`), anon/authenticated can
+  execute exactly the client allowlist; every v2 helper and `purge_notification_outbox` stay closed.
+- `src/test/notifications/*.test.ts` - templates (every event and audience, INR and IST formatting, links,
+  escaping, subject header-injection), batch processing (permanent vs temporary), the Resend request shape
+  and status classification, and the admin screen's retry/reason helpers.
 
-`src/test/notifications/*.test.ts` (run with `npx vitest run src/test/notifications`) tests
-`supabase/functions/send-notifications/templates.ts` (rendering for every event, including
-HTML-escaping a `<script>` tag in a customer name) and `process.ts` (`processBatch`'s
-success/provider-error/thrown-exception/mixed-batch behaviour), by importing both files
-directly - no Deno runtime, no network, no Supabase client involved.
+## Rollout (owner actions)
 
-## Rollout
+1. **Resend:** create the account and verify the sending domain (DNS SPF/DKIM).
+2. **SQL:** apply as described in "Apply order" (staging first if one exists; otherwise take a backup).
+3. **Function:** `supabase functions deploy send-notifications --no-verify-jwt` — the flag is required;
+   without it the gateway rejects the cron call (it carries `CRON_SECRET`, not a Supabase JWT) and email
+   silently stops. Set the secrets listed in `supabase/functions/send-notifications/.env.example`:
+   `RESEND_API_KEY`, `NOTIFY_FROM` (on the verified domain), `CRON_SECRET`, and optionally
+   `NOTIFY_REPLY_TO` (a monitored inbox for customer replies - recommended, since every customer email
+   invites a reply) and `NOTIFY_SITE_URL` (public https URL; enables "View your order" / "Review your
+   estimate" links).
+4. **Schedule:** store the same `CRON_SECRET` value in Supabase Vault as `cron_secret`, fill in
+   `<project-ref>` in `003_schedule.sql`, and apply it.
+5. **Admin → Notifications:** set the store notification email, store name, hourly limit and retention.
+6. **Smoke test** (below), then watch Admin → Notifications for `failed` rows during the first day.
 
-1. **Create a Resend account and verify the sending domain** (DNS records) - an owner
-   action; no agent can do this.
-2. **Apply `001` and `002` as one script.** Safe at any time: the triggers only insert
-   outbox rows, and nothing sends until the function is deployed and scheduled.
-3. **Deploy the function**: `supabase functions deploy send-notifications --no-verify-jwt`,
-   then set its secrets: `RESEND_API_KEY`, `NOTIFY_FROM` (e.g. `"Pro Bikers <orders@yourdomain.com>"`,
-   using the domain verified in step 1) and `CRON_SECRET` (a long random value).
-4. **Store `CRON_SECRET` in Supabase Vault** under the same name `003_schedule.sql`'s SQL
-   reads (`cron_secret`), then apply `003_schedule.sql` (with `<project-ref>` filled in).
-5. **Set the store notification email** in Admin -> Notifications (`NotificationsManagement.tsx`,
-   which calls `admin_set_setting('store_notify_email', ...)`). Until this is set, every
-   `order_placed`/`service_booked` event still creates the customer's own row as usual; only
-   the store's copy is skipped (the trigger logic never inserts a `store` row when
-   `store_notify_email` is empty).
-6. **Smoke test**: place a test order (or book a test service) and confirm the email
-   arrives, and that the row shows `sent` in Admin -> Notifications with a `provider_id` set.
+## Smoke tests (after applying, on staging or with test addresses you own)
 
-## Smoke tests (after applying `001`+`002` to any project)
-
-- `select count(*) from notification_outbox;` right after placing one test order with
-  `store_notify_email` unset: expect exactly 1 row, `event = 'order_placed'`,
-  `audience = 'customer'`, `status = 'pending'` (or `'skipped'` if that order has no email).
-- As a signed-in non-admin: `select * from notification_outbox limit 1;` should return zero
-  rows (RLS - not an error, PostgREST/`select` simply sees nothing).
-- As a signed-in non-admin: `select claim_notifications();` should raise a permission error
-  (`permission denied for function claim_notifications`), never return rows.
-- As an admin, on a row that is not `failed`: `select admin_retry_notification('<id>');`
-  should raise `invalid_transition:<status>->pending`.
-- `select admin_set_setting('not_a_real_key', 'x');` should raise `invalid_setting`.
-- `select admin_set_setting('store_notify_email', 'not-an-email');` should raise
-  `invalid_setting:store_notify_email`.
+- Place a test order with your own email → a customer `order_placed` row (and a `store` row if the store
+  email is set) appear as `pending`, then `sent` within about a minute with a `provider_id`.
+- Submit the Contact form → `enquiry_received` customer + store rows; the acknowledgement arrives.
+- Reply to a test product question in Admin → Queries → a `query_reply` row is sent.
+- As a signed-in non-admin: `select * from notification_outbox limit 1;` returns zero rows, and
+  `select claim_notifications();` / `select purge_notification_outbox();` raise permission errors.
+- `select admin_set_setting('customer_email_hourly_limit', '0');` raises
+  `invalid_setting:customer_email_hourly_limit`.
+- Verify the grants on live:
+  ```sql
+  SELECT p.oid::regprocedure, has_function_privilege('anon', p.oid, 'EXECUTE') AS anon,
+         has_function_privilege('authenticated', p.oid, 'EXECUTE') AS authenticated
+  FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+  WHERE n.nspname = 'public' AND (p.proname LIKE '\_%' OR p.proname IN ('claim_notifications', 'complete_notification', 'purge_notification_outbox'));
+  ```
+  Every row must show `false / false`.
 
 ## Rollback order
 
-Each file's bottom `-- ROLLBACK` section is commented SQL, not executed automatically. To
-fully revert Phase 5, run the rollback sections in the **reverse** of the apply order: `002`
--> `001` (and, separately, `003`'s `cron.unschedule(...)` first, before touching `001`/`002`,
-if the schedule was ever applied - a scheduled cron job calling a now-missing function would
-otherwise just fail loudly in the function's logs, which is harmless but noisy). No rollback
-section deletes any `notification_outbox` row; only `001`'s rollback drops the table itself,
-which cascades.
+Each file's `-- ROLLBACK` section is commented SQL, never executed automatically. Unschedule the cron jobs
+first (`003`), then follow `004`'s rollback (which ends by re-running `001` and `002` and redeploying the v1
+function), then, to remove Phase 5 entirely, `002` → `001`. No rollback section deletes outbox rows except
+`001`'s, which drops the table.

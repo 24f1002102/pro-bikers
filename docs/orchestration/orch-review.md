@@ -264,3 +264,41 @@ Append-only. Newest entries go at the bottom. Every review cites the actual comm
   - the old product routes redirect.
 - App.tsx conflict with route splitting: kept the AppRoutes/lazyWithRetry version, re-applied the 3 `RedirectToDbProduct` routes, removed the now-unused lazy ApparelAccessoryPage import, and added the `Navigate`/`useParams` imports. agent1-handoff.md was union-merged.
 - Final checks: 475/475 unit tests, tsc 0, lint 33 errors (baseline 44), build OK with no chunk warning.
+
+### IMPL-EMAIL-V2  (2026-11-19)
+- **Task:** complete the email feature on the existing outbox (owner request), branch `feature/email-notifications` from `integration/P03` @ `17f6123`. Implemented by ORCH directly; no subagents.
+- **Scope:**
+  - SQL: `supabase/sql/phase-05/004_notification_events_v2.sql` (new, additive) and `003_schedule.sql` (adds a purge job). Bundles regenerated; the Phase 3 bundle received a comment-only sync.
+  - Edge Function: `templates.ts`, `process.ts`, `index.ts`, plus the new `resend.ts` and `.env.example` (secret names only).
+  - Frontend: `Contact.tsx`, `CartDrawer.tsx`, `QueriesManagement.tsx`, `ReviewsManagement.tsx`, `NotificationsManagement.tsx`, plus the new `src/lib/notifications.ts`, `supabase.ts` types and the `cart.ts` error messages.
+  - EmailJS removed: the package, `src/lib/emailjs.ts`, `emailjs_template.html`, its env vars and its CSP origin.
+  - Docs: the Phase 5 README and contract v2, `csp.md`, the readiness docs, `ARCHITECTURE.md`, and two factual lines in `CLAUDE.md`.
+  - Tests: unit, SQL and e2e as listed below. The e2e harness gains an opt-in `writeHandlers` option; default behaviour is unchanged.
+- **Checks** (local; PGlite and the fake-Supabase harness only, nothing live):
+  - `npx vitest run`: **546/546** (31 files; baseline 475).
+  - `npx tsc -p tsconfig.app.json --noEmit`: 0 errors.
+  - `npx eslint .`: 33 errors and 9 warnings, identical to baseline, with no new error in any file.
+  - `npm run build`: OK, and no EmailJS code in the bundle.
+  - SQL bundle drift test: 9/9 bundles verbatim.
+  - e2e, run with placeholder Supabase env:
+
+    | Suite | Result |
+    |---|---|
+    | email-outbox-flows | 22/22 |
+    | notifications-admin | 25/25 |
+    | checkout | 9/9 |
+    | order-lifecycle | 9/9 |
+    | service-lifecycle | 14/14 |
+    | storefront-hygiene | 19/19 |
+    | route-splitting | 22/22 |
+
+    The UI suites check 390px and 1440px.
+- **Not verified here:** the Deno runtime, real Resend delivery, pg_cron/pg_net/Vault, and the live schema. No staging project or credentials exist, so the owner's smoke tests in the Phase 5 README are required.
+- **Owner actions and decisions:**
+  - Verify the Resend domain.
+  - Set `NOTIFY_FROM`, `NOTIFY_REPLY_TO`, `NOTIFY_SITE_URL` and `CRON_SECRET`.
+  - Apply `004` before deploying the function (`--no-verify-jwt`).
+  - Confirm the hourly limit (default 10) and retention period (default 90 days).
+  - Delete the `VITE_EMAILJS_*` variables from Vercel and disable EmailJS.
+  - `bun.lock`/`bun.lockb` were not regenerated (bun is not installed); npm is canonical.
+- **Decision:** ready for owner review. **Not merged** into `integration/P03` or `main`. Nothing deployed or applied live.

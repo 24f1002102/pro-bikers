@@ -1,18 +1,27 @@
-// Deno Edge Function: send-notifications. See docs/orchestration/phase-05-contract.md "Edge Function".
+// Deno Edge Function: send-notifications. See docs/orchestration/phase-05-contract.md "Edge Function" and "v2".
 //
 // Deploy with: supabase functions deploy send-notifications --no-verify-jwt
-// Secrets: RESEND_API_KEY, NOTIFY_FROM, CRON_SECRET (see supabase/sql/phase-05/README.md "Rollout").
+//   (--no-verify-jwt is REQUIRED: the cron job authenticates with CRON_SECRET, not a Supabase JWT. Deploying
+//   without it makes the gateway reject every scheduled call with 401 and email silently stops.)
+// Secrets (names in ./.env.example; values are set by the owner with `supabase secrets set`, never committed):
+//   RESEND_API_KEY, NOTIFY_FROM, CRON_SECRET          required
+//   NOTIFY_REPLY_TO, NOTIFY_SITE_URL                  optional (reply-to inbox; public https site URL for links)
 // Scheduled every minute by supabase/sql/phase-05/003_schedule.sql (pg_cron + pg_net), authenticated with
 // CRON_SECRET via a Supabase Vault secret - never committed to this repository.
 //
+// Requires supabase/sql/phase-05/004_notification_events_v2.sql to be applied FIRST: this version calls
+// complete_notification(..., p_permanent).
+//
 // Deno-only file: lives outside `src/`, so it is never type-checked by tsconfig.app.json and never imported
-// by the Vitest suite. `templates.ts` and `process.ts` are pure, Deno-free TypeScript - they are imported
-// here unchanged, and are what src/test/notifications/*.test.ts actually tests.
+// by the Vitest suite. `templates.ts`, `process.ts` and `resend.ts` are pure, Deno-free TypeScript - they are
+// imported here unchanged, and are what src/test/notifications/*.test.ts actually tests.
 //
 // deno-lint-ignore-file
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+// Pinned to the same supabase-js version as the web app (package-lock.json).
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.97.0";
 import { processBatch, type SendResult } from "./process.ts";
 import type { NotificationRow } from "./templates.ts";
+import { buildResendRequest, classifyResendFailure } from "./resend.ts";
 
 declare const Deno: {
   serve: (handler: (req: Request) => Promise<Response> | Response) => void;
@@ -20,15 +29,24 @@ declare const Deno: {
 };
 
 const RESEND_API_URL = "https://api.resend.com/emails";
+const BATCH_SIZE = 20;
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 }
 
+/** Constant-time string comparison for the bearer secret. */
+function safeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
 Deno.serve(async (req: Request) => {
   const cronSecret = Deno.env.get("CRON_SECRET");
   const authHeader = req.headers.get("Authorization") ?? "";
-  if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
+  if (!cronSecret || !safeEqual(authHeader, `Bearer ${cronSecret}`)) {
     return json({ error: "unauthorized" }, 401);
   }
 
@@ -38,49 +56,38 @@ Deno.serve(async (req: Request) => {
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const resendApiKey = Deno.env.get("RESEND_API_KEY");
   const notifyFrom = Deno.env.get("NOTIFY_FROM");
+  const replyTo = Deno.env.get("NOTIFY_REPLY_TO") || undefined;
+  const siteUrl = Deno.env.get("NOTIFY_SITE_URL") || undefined;
   if (!supabaseUrl || !serviceRoleKey || !resendApiKey || !notifyFrom) {
     return json({ error: "missing_configuration" }, 500);
   }
 
-  const supabase = createClient(supabaseUrl, serviceRoleKey);
+  const supabase = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } });
 
-  const { data: rows, error: claimError } = await supabase.rpc("claim_notifications", { p_limit: 20 });
+  const { data: rows, error: claimError } = await supabase.rpc("claim_notifications", { p_limit: BATCH_SIZE });
   if (claimError) {
     return json({ error: claimError.message }, 500);
   }
 
   const summary = await processBatch((rows ?? []) as NotificationRow[], {
+    renderOptions: { siteUrl },
     send: async (row, email): Promise<SendResult> => {
-      if (!row.recipient) return { ok: false, error: "no_recipient" };
-      try {
-        const resp = await fetch(RESEND_API_URL, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${resendApiKey}`,
-            // Resend's own idempotency key: a retried call for the same outbox row (e.g. a network
-            // timeout after Resend already accepted it) never sends a second, duplicate email.
-            "Idempotency-Key": row.dedupe_key,
-          },
-          body: JSON.stringify({ from: notifyFrom, to: email.to, subject: email.subject, html: email.html, text: email.text }),
-        });
-        const body = await resp.json().catch(() => ({}) as Record<string, unknown>);
-        if (!resp.ok) {
-          const message = typeof (body as Record<string, unknown>).message === "string" ? (body as Record<string, unknown>).message : `resend_error_${resp.status}`;
-          return { ok: false, error: String(message) };
-        }
-        const providerId = (body as Record<string, unknown>).id;
-        return { ok: true, providerId: typeof providerId === "string" ? providerId : undefined };
-      } catch (e) {
-        return { ok: false, error: e instanceof Error ? e.message : String(e) };
+      const request = buildResendRequest({ from: notifyFrom, replyTo, email, idempotencyKey: row.dedupe_key, apiKey: resendApiKey });
+      const resp = await fetch(RESEND_API_URL, request);
+      const body = (await resp.json().catch(() => ({}))) as Record<string, unknown>;
+      if (!resp.ok) {
+        return classifyResendFailure(resp.status, body);
       }
+      const providerId = body.id;
+      return { ok: true, providerId: typeof providerId === "string" ? providerId : undefined };
     },
-    complete: async (id, ok, error, providerId) => {
+    complete: async (id, ok, error, providerId, permanent) => {
       const { error: rpcError } = await supabase.rpc("complete_notification", {
         p_id: id,
         p_ok: ok,
         p_error: error ?? null,
         p_provider_id: providerId ?? null,
+        p_permanent: permanent === true,
       });
       if (rpcError) throw new Error(rpcError.message);
     },

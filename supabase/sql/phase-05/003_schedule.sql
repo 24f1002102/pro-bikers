@@ -37,9 +37,20 @@ SELECT cron.schedule(
   $$
 );
 
+-- Retention (requires 004_notification_events_v2.sql): once a day at 21:00 UTC (02:30 IST),
+-- delete sent/skipped/failed outbox rows older than app_settings.notification_retention_days
+-- (default 90). Runs inside the database as the cron owner; no HTTP call, no secret needed.
+-- cron.schedule() with an existing job name replaces that job, so re-running is safe.
+SELECT cron.schedule(
+  'purge-notification-outbox',
+  '0 21 * * *',
+  $$ SELECT public.purge_notification_outbox(); $$
+);
+
 -- ============================================================
 -- ROLLBACK (run manually, in the Supabase SQL editor, if the schedule must be removed)
 -- ============================================================
+-- SELECT cron.unschedule('purge-notification-outbox');
 -- SELECT cron.unschedule('send-notifications');
 -- -- Does not disable pg_cron/pg_net (other schedules may depend on them) and does not
 -- -- remove the CRON_SECRET from Vault or from the function's own secrets - do that

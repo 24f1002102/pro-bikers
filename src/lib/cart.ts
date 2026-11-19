@@ -388,6 +388,12 @@ export function parseRpcError(message: string | null | undefined): string {
       switch (detail) {
         case "store_notify_email":
           return "Please enter a valid email address, or leave it blank to turn off store notifications.";
+        case "store_name":
+          return "Please enter a store name of 1 to 100 characters.";
+        case "customer_email_hourly_limit":
+          return "Please enter a whole number from 1 to 1000 for the hourly email limit.";
+        case "notification_retention_days":
+          return "Please enter a whole number of days from 7 to 3650 for how long to keep the email log.";
         default:
           return "That setting isn't recognised. Please refresh and try again.";
       }

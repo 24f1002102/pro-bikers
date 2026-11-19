@@ -16,7 +16,7 @@ the project owner. **[Pending Verification]** means unknown; do not assume it, a
   (Radix), Framer Motion and GSAP, React Hook Form + Zod.
 - Backend: **Supabase** (Postgres, Auth, Storage) is called directly from the browser through `src/lib/supabase.ts` (anon key).
   There is no custom API server.
-- Email: EmailJS (`src/lib/emailjs.ts`). Deployment: Vercel SPA rewrite (`vercel.json`); the live URL and its environment are **[Pending Verification]**.
+- Email: server-side notification outbox + `send-notifications` Edge Function via Resend (`supabase/sql/phase-05/`, `supabase/functions/send-notifications/`); EmailJS was removed. Deployment: Vercel SPA rewrite (`vercel.json`); the live URL and its environment are **[Pending Verification]**.
 - Package manager: `package-lock.json` and `bun.lock*` both exist. Use **npm** unless the orchestrator says otherwise.
 
 ### Layout [Verified]
@@ -25,7 +25,7 @@ the project owner. **[Pending Verification]** means unknown; do not assume it, a
 | `src/pages/` | Route-level pages (routes are declared in `src/App.tsx`) |
 | `src/components/` | Shared components; `home/`, `intro/`, `community/`, `motion/`, `services/`, `admin/`; `ui/` holds the shadcn primitives |
 | `src/contexts/` | `AuthContext` (Supabase session), `CartContext` (in-memory cart) |
-| `src/lib/` | `supabase.ts` (client + DB types), `emailjs.ts`, `search.ts`, `upload.ts`, `activityLogger.ts`, `motion.ts` |
+| `src/lib/` | `supabase.ts` (client + DB types), `notifications.ts`, `search.ts`, `upload.ts`, `activityLogger.ts`, `motion.ts` |
 | `src/data/` | Static/legacy product data, plus `services.ts` |
 | `src/test/` | Vitest unit tests (jsdom; config in `vitest.config.ts`) |
 | `tests/e2e/`, `tests/fixtures/` | Puppeteer browser tests against a **fake Supabase** built from a frozen fixture (writes are refused) |

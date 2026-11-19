@@ -320,18 +320,37 @@ export interface AdminAdjustStockResult {
 // supabase/sql/phase-05/README.md "Assumptions" for why `admin_set_setting()` is still the
 // only path this codebase's own admin UI actually uses).
 
+/** Every event the outbox triggers write (001_outbox.sql + 004_notification_events_v2.sql). */
+export type NotificationEvent =
+  | 'order_placed'
+  | 'order_status'
+  | 'service_booked'
+  | 'service_status'
+  | 'estimate_ready'
+  | 'estimate_decided'
+  | 'service_rescheduled'
+  | 'enquiry_received'
+  | 'product_query_received'
+  | 'query_reply'
+  | 'review_reply';
+
+/** Why a row was skipped (004). NULL on rows written before 004, which were only ever skipped for a missing email. */
+export type NotificationSkipReason = 'no_recipient' | 'invalid_recipient' | 'throttled';
+
 /** A row of `notification_outbox`. SELECT is admin-only. */
 export interface NotificationOutboxRow {
   id: string;
-  event: 'order_placed' | 'order_status' | 'service_booked' | 'service_status' | 'estimate_ready' | 'service_rescheduled';
-  /** NULL means skipped (no email on file for this audience). */
+  event: NotificationEvent;
+  /** NULL means there was no email on file for this audience (the row is skipped). */
   recipient: string | null;
   audience: 'customer' | 'store' | null;
-  /** The order or service request id this notification is about. */
+  /** The order, service request, enquiry, product query or review this notification is about. */
   subject_ref: string | null;
   payload: Record<string, unknown>;
   dedupe_key: string;
   status: 'pending' | 'sending' | 'sent' | 'failed' | 'skipped';
+  /** Set by 004 for skipped rows. Optional because rows read from a database without 004 lack the column. */
+  skip_reason?: NotificationSkipReason | null;
   attempts: number;
   next_attempt_at: string;
   last_error: string | null;
@@ -340,10 +359,12 @@ export interface NotificationOutboxRow {
   sent_at: string | null;
 }
 
-/** A row of `app_settings`. The only two keys `admin_set_setting()` accepts are
- * `store_notify_email` and `store_name`. */
+/** The keys `admin_set_setting()` accepts (004 adds the last two). */
+export type AppSettingKey = 'store_notify_email' | 'store_name' | 'customer_email_hourly_limit' | 'notification_retention_days';
+
+/** A row of `app_settings`. Admin SELECT only; written only through `admin_set_setting()`. */
 export interface AppSetting {
-  key: 'store_notify_email' | 'store_name' | string;
+  key: AppSettingKey | string;
   value: string;
   updated_at: string;
 }

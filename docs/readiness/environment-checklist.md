@@ -12,11 +12,9 @@ and `grep import.meta.env. / process.env.` over `src/`, `scripts/`, `tests/`, `s
 |---|---|---|---|---|---|---|---|---|
 | `VITE_SUPABASE_URL` | `src/lib/supabase.ts:3` | yes | yes | no (public) | req | req (staging project) | req (live project) | Must point to the **matching** project per environment |
 | `VITE_SUPABASE_ANON_KEY` | `src/lib/supabase.ts:4` | yes | yes | no, *by design public*; safe **only** once RLS is locked down (Phase 2 `005_rls_lockdown.sql`) | req | req | req | Today's open RLS (A2) makes it effectively a write key. Rotate (see §4) |
-| `VITE_EMAILJS_PUBLIC_KEY` | `src/lib/emailjs.ts:4,13,21,69` | yes | yes | no (EmailJS public key) | opt | req if email tested | req | Restrict allowed origins in the EmailJS dashboard **[Pending Verification]** |
-| `VITE_EMAILJS_SERVICE_ID` | `src/lib/emailjs.ts:11,19,67` | yes | yes | no | opt | req | req | |
-| `VITE_EMAILJS_TEMPLATE_ID_CUSTOMER` | `src/lib/emailjs.ts:20,74` | yes | yes | no | opt | req | req | |
-| `VITE_EMAILJS_TEMPLATE_ID_REPLY` | `src/lib/emailjs.ts:68` | yes | yes | no | opt | req | req | |
-| `VITE_EMAILJS_TEMPLATE_ID_ADMIN` | `src/lib/emailjs.ts:12` | **no** (missing from `.env.example`) | yes | no | opt | opt | opt | `sendAdminNotification` is never called (audit §4), so currently unused at runtime |
+| `VITE_EMAILJS_*` (5 variables) | — | removed | — | — | — | — | — | **Removed** in feature/email-notifications: EmailJS is no longer used. Delete these from Vercel once that branch is deployed |
+| `RESEND_API_KEY`, `NOTIFY_FROM`, `CRON_SECRET` | `supabase/functions/send-notifications/index.ts` | `supabase/functions/send-notifications/.env.example` | **no** (Edge Function secrets) | **YES** (`RESEND_API_KEY`, `CRON_SECRET`) | — | req | req | Set with `supabase secrets set`; `CRON_SECRET` also stored in Vault as `cron_secret`. Never a `VITE_` variable |
+| `NOTIFY_REPLY_TO`, `NOTIFY_SITE_URL` | `supabase/functions/send-notifications/index.ts` | same | no | no | — | opt | recommended | Reply inbox for customer replies; public https URL for email links |
 | `VITE_ADMIN_EMAIL` | `src/pages/AdminLogin.tsx:7`, `src/lib/activityLogger.ts:12` | yes | **yes** | **YES – problem** | — | **must not be set** after Phase 2 | **must not be set** after Phase 2 | P0 A1. Phase 2 replaces with Supabase Auth + `user_roles`. Remove from Vercel once Phase 2 is live |
 | `VITE_ADMIN_PASSWORD` | `src/pages/AdminLogin.tsx:8` | yes | **yes** | **YES – problem** | — | **must not be set** | **must not be set** | P0 A1. A password in a `VITE_` var is public to anyone who opens DevTools |
 
@@ -54,8 +52,8 @@ key into the file: never do this.
 - [ ] `VITE_ADMIN_EMAIL` / `VITE_ADMIN_PASSWORD` deleted from every Vercel scope after Phase 2 ships
 - [ ] Supabase Auth → URL configuration: Site URL and Redirect URLs include the prod domain and the Vercel preview pattern **[Pending Verification]**
 - [ ] Supabase Auth email confirmation enabled (required by `claim_guest_orders()`) **[Pending Verification]**
-- [ ] EmailJS allowed origins limited to the prod and staging domains **[Pending Verification]**
-- [ ] `.env.example` gains `VITE_EMAILJS_TEMPLATE_ID_ADMIN` (or the variable is removed) — Agent2 owns `.env.example` in Phase 2
+- [ ] Resend sending domain verified (SPF/DKIM) and `send-notifications` deployed with `--no-verify-jwt` and its secrets **[Pending Verification]**
+- [ ] After feature/email-notifications is deployed: delete the `VITE_EMAILJS_*` variables from Vercel and close or disable the EmailJS account
 
 ## 4. Credential rotation (P0, finding A5) [Approved plan, not done]
 
@@ -68,7 +66,7 @@ Order of operations:
    key and signs out sessions; plan a quiet window. Exact UI flow depends on the project's key model (legacy JWT vs
    publishable/secret keys) **[Pending Verification]**.
 3. Update `VITE_SUPABASE_ANON_KEY` in Vercel (all scopes) → redeploy → smoke test.
-4. EmailJS: regenerate the public key (and private key if one was ever created) → update Vercel → redeploy.
+4. EmailJS: no longer used after feature/email-notifications; disable the EmailJS service (its public key was in the browser bundle) rather than rotating it.
 5. Change the admin password that was in `.env`, in every place it was reused.
 6. Confirm repository visibility (private?) **[Pending Verification]**; history rewrite is optional once keys are dead.
 7. Record date, who, what was rotated (not the values) in a rotation log.

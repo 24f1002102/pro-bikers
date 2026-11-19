@@ -14,7 +14,7 @@
 | Database / API logs | Supabase dashboard *Logs* (API, Postgres, Auth, Storage) exist by default; retention is plan-dependent **[Pending Verification]** | B1 |
 | Hosting logs | Vercel deployment and build logs; a static SPA has no runtime function logs | B2 |
 | Uptime | **None** | |
-| Email delivery | EmailJS dashboard history and quota only **[Pending Verification]** | |
+| Email delivery | Admin → Notifications (outbox: pending/sent/failed/skipped with reasons), Edge Function logs for `send-notifications`, Resend dashboard **[Pending Verification]** | |
 
 Phase 2 changes the audit trail: `admin_activity_logs` becomes admin-insert-only with `admin_email = auth.jwt()->>'email'` and
 append-only (contract RLS matrix), and Agent2 owns `activityLogger.ts`. After that the trail is trustworthy but still only
@@ -54,4 +54,4 @@ who receives alerts.
 - Supabase → Logs → API: filter status ≥ 400 on `/rest/v1/rpc/create_order` and `create_service_request`.
 - Supabase → Database → Reports: connections, slow queries.
 - Admin dashboard → Orders/Services: anything stuck in the first status for > 24 h.
-- EmailJS dashboard: monthly quota and failed sends.
+- Admin → Notifications: any `failed` rows, or `pending` rows older than ~10 minutes (sender not running); Resend dashboard for bounces and quota.

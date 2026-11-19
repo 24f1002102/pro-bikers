@@ -79,8 +79,14 @@ function queryProducts(urlStr, accept) {
  * {...} }) }`). It is checked before the existing `db_products` branch. When a name has no handler, or the
  * option is omitted entirely, the request falls through to the existing behaviour (the `db_products` emulation,
  * or the generic `[]` body) — default behaviour for every other test is unchanged.
+ *
+ * `writeHandlers` is a third **opt-in** addition (default `{}`, feature/email-notifications): a map of table name
+ * -> `(body, req) => ({status, body})` used to answer a POST/PATCH/PUT/DELETE to `/rest/v1/<table>` (never
+ * `/rest/v1/rpc/...`, which `rpcHandlers` owns). Nothing is stored: the handler only shapes the fake response so a
+ * test can exercise the app's success path and inspect what the app tried to write. A write to a table with no
+ * handler is still refused and counted in `stats.writes`, exactly as before.
  */
-export async function openPage(browser, { width = 1440, height = 900, rpcHandlers = {}, restHandlers = {} } = {}) {
+export async function openPage(browser, { width = 1440, height = 900, rpcHandlers = {}, restHandlers = {}, writeHandlers = {} } = {}) {
   const page = await browser.newPage();
   await page.setViewport({ width, height });
   const stats = { writes: 0, dbReads: 0, pageErrors: [], consoleErrors: [] };
@@ -100,6 +106,13 @@ export async function openPage(browser, { width = 1440, height = 900, rpcHandler
         try { body = JSON.parse(req.postData() || "{}"); } catch { /* ignore malformed body */ }
         const r = rpcHandlers[rpcMatch[1]](body, req);
         return req.respond({ status: r.status ?? 200, headers: CORS, contentType: "application/json", body: JSON.stringify(r.body) });
+      }
+      const writeMatch = ["POST", "PATCH", "PUT", "DELETE"].includes(req.method()) && url.match(/\/rest\/v1\/([^/?]+)/);
+      if (writeMatch && writeMatch[1] !== "rpc" && writeHandlers[writeMatch[1]]) {
+        let body = null;
+        try { body = JSON.parse(req.postData() || "null"); } catch { /* ignore malformed body */ }
+        const r = writeHandlers[writeMatch[1]](body, req);
+        return req.respond({ status: r.status ?? 201, headers: CORS, contentType: "application/json", body: r.body === undefined ? "" : JSON.stringify(r.body) });
       }
       if (req.method() !== "GET") { stats.writes++; return req.respond({ status: 403, headers: CORS, contentType: "application/json", body: JSON.stringify({ message: "writes are disabled in tests" }) }); }
       const restMatch = url.match(/\/(?:rest|auth)\/v1\/([^/?]+)/);
