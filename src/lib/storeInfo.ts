@@ -10,7 +10,7 @@
  */
 export const STORE = {
   name: "Pro-Bikers",
-  addressLine: "Pro-Bikers Store",
+  addressLine: "Perungudi",
   city: "Chennai",
   region: "Tamil Nadu",
   country: "India",
