@@ -99,7 +99,9 @@ const ReviewSection = ({ productId, productName, showForm: propShowForm, onShowF
     if (error) {
       toast.error("Failed to submit review.");
     } else {
-      toast.success("Review submitted! Thank you.");
+      // P9-09: reviews are no longer published unmoderated, so make that explicit rather than implying it's
+      // already visible.
+      toast.success("Thanks! Your review will appear after moderation.");
       setName(""); setEmail(""); setRating(0); setText("");
       setShowForm(false);
       fetchReviews();

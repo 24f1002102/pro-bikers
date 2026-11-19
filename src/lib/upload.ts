@@ -102,10 +102,19 @@ export const checkStorageBucketHealth = async (): Promise<{
   try {
     // Probe the product-images bucket directly (listBuckets is restricted to service-role)
     const { error } = await supabase.storage.from("product-images").list("", { limit: 1 });
-    if (error && error.message?.toLowerCase().includes("not found")) {
+    if (error) {
+      // R-06: every error means uploads will fail (network failure, 401/403, CORS, a 5xx, ...), not only
+      // "not found". Treating anything else as healthy told admins "Storage bucket active and ready." right
+      // before their upload failed.
+      if (error.message?.toLowerCase().includes("not found")) {
+        return {
+          available: false,
+          message: "Bucket 'product-images' not found in Supabase Storage.",
+        };
+      }
       return {
         available: false,
-        message: "Bucket 'product-images' not found in Supabase Storage.",
+        message: error.message || "Storage bucket is unreachable.",
       };
     }
     return { available: true, message: "Storage bucket active and ready." };

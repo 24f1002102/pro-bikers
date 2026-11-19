@@ -121,30 +121,57 @@ const CATEGORIES_BY_TYPE: Record<string, { key: string; label: string }[]> = {
 /** MRP is kept in the specifications (shown as information), separate from Price / Original Price. */
 const MRP_SPEC_KEY = "MRP (₹)";
 
-const STORAGE_SETUP_SQL =`-- 1. Create the 'product-images' bucket if it doesn't already exist
+// P9-05: this used to be a hand-written, syntactically invalid copy of the storage setup (a `DROP POLICY`
+// with a trailing `FOR UPDATE USING (...)` clause, which is not valid SQL) that also never dropped the old
+// public-write policies. It is now the exact, verified text of the product-images section of
+// `supabase/sql/phase-02/004_storage.sql` -- the file this admin should actually run -- so the two can never
+// drift out of sync and the pasted script can never fail with a syntax error.
+export const STORAGE_SETUP_SQL = `-- From supabase/sql/phase-02/004_storage.sql (product-images section).
+-- Run the full file instead if you haven't applied Phase 2 storage yet; this is safe to re-run on its own.
+
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 VALUES (
   'product-images',
   'product-images',
   true,
   10485760,
-  ARRAY['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/jpg', 'image/avif']
+  ARRAY['image/jpeg', 'image/png', 'image/webp', 'image/gif']
 )
-ON CONFLICT (id) DO UPDATE SET 
+ON CONFLICT (id) DO UPDATE SET
   public = true,
   file_size_limit = 10485760,
-  allowed_mime_types = ARRAY['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/jpg', 'image/avif'];
+  allowed_mime_types = ARRAY['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
--- 2. Secure RLS policies: public read, admin-only write
+-- Drop every legacy policy on storage.objects, both naming schemes:
+-- From supabase_schema.sql:
+DROP POLICY IF EXISTS "Allow public read product-images" ON storage.objects;
+DROP POLICY IF EXISTS "Allow public insert product-images" ON storage.objects;
+DROP POLICY IF EXISTS "Allow public update product-images" ON storage.objects;
+DROP POLICY IF EXISTS "Allow public delete product-images" ON storage.objects;
+-- From scripts/setup-storage.sql (same 4 names, plus these 2):
+DROP POLICY IF EXISTS "Public Access" ON storage.objects;
+DROP POLICY IF EXISTS "Allow all storage access" ON storage.objects;
+
+-- New least-privilege policies: public read, admin-only write.
 DROP POLICY IF EXISTS "product_images_select" ON storage.objects;
-CREATE POLICY "product_images_select" ON storage.objects FOR SELECT USING (bucket_id = 'product-images');
+CREATE POLICY "product_images_select" ON storage.objects
+  FOR SELECT
+  USING (bucket_id = 'product-images');
 
 DROP POLICY IF EXISTS "product_images_insert" ON storage.objects;
-CREATE POLICY "product_images_insert" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'product-images' AND is_admin());
+CREATE POLICY "product_images_insert" ON storage.objects
+  FOR INSERT
+  WITH CHECK (bucket_id = 'product-images' AND is_admin());
 
-DROP POLICY IF EXISTS "product_images_update" ON storage.objects FOR UPDATE USING (bucket_id = 'product-images' AND is_admin());
+DROP POLICY IF EXISTS "product_images_update" ON storage.objects;
+CREATE POLICY "product_images_update" ON storage.objects
+  FOR UPDATE
+  USING (bucket_id = 'product-images' AND is_admin());
 
-DROP POLICY IF EXISTS "product_images_delete" ON storage.objects FOR DELETE USING (bucket_id = 'product-images' AND is_admin());`;
+DROP POLICY IF EXISTS "product_images_delete" ON storage.objects;
+CREATE POLICY "product_images_delete" ON storage.objects
+  FOR DELETE
+  USING (bucket_id = 'product-images' AND is_admin());`;
 
 const emptyForm = (): Omit<DbProduct, "id" | "created_at"> => ({
   name: "",
@@ -786,7 +813,9 @@ const ProductsManagement = () => {
             </div>
             <div className="p-5 overflow-y-auto space-y-4 text-sm text-gray-600">
               <p>
-                To enable direct high-speed image uploads to Supabase Storage, run the SQL script below in your Supabase SQL editor:
+                To enable direct high-speed image uploads to Supabase Storage, run the SQL script below (the exact
+                product-images section of <code className="text-xs">supabase/sql/phase-02/004_storage.sql</code> in
+                the repo) in your Supabase SQL editor:
               </p>
               <ol className="list-decimal pl-5 space-y-1.5 text-xs text-gray-700 font-medium">
                 <li>

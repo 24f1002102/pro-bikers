@@ -12,6 +12,7 @@ import {
 } from "@/lib/serviceStatus";
 import { logAdminActivity } from "@/lib/activityLogger";
 import { getServiceFileUrl } from "@/lib/upload";
+import { isAllowedLegacyMediaType, parseDataUrl } from "@/lib/legacyMedia";
 import { toast } from "sonner";
 import {
   Loader2,
@@ -310,14 +311,20 @@ const ServicesManagement = () => {
     try {
       const resolved = await getServiceFileUrl(pathOrUrl);
       if (resolved.startsWith("data:")) {
-        const parts = resolved.split(";base64,");
-        const contentType = parts[0].split(":")[1] || "image/png";
-        const raw = window.atob(parts[1]);
+        // P9-16: a legacy data: URL's declared MIME type is attacker-chosen (rows written before Phase 2
+        // locked the table down). Only ever build a blob for the types we actually expect to show here;
+        // anything else is refused rather than opened under the admin origin.
+        const parsed = parseDataUrl(resolved);
+        if (!parsed || !isAllowedLegacyMediaType(parsed.contentType)) {
+          toast.error("Unsupported legacy file");
+          return;
+        }
+        const raw = window.atob(parsed.base64);
         const uInt8Array = new Uint8Array(raw.length);
         for (let i = 0; i < raw.length; ++i) {
           uInt8Array[i] = raw.charCodeAt(i);
         }
-        const blob = new Blob([uInt8Array], { type: contentType });
+        const blob = new Blob([uInt8Array], { type: parsed.contentType });
         const blobUrl = URL.createObjectURL(blob);
         window.open(blobUrl, "_blank");
       } else {

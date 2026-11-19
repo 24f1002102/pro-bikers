@@ -90,16 +90,22 @@ const getSaleItemProps = (item: SaleItem) => {
   const obj = item as unknown as Record<string, unknown>;
   const name = typeof obj.name === "string" ? obj.name.toLowerCase() : "";
   const brand = typeof obj.brand === "string" ? obj.brand.toLowerCase() : "";
-  const tag = typeof obj.tag === "string" ? obj.tag.toLowerCase() : "";
+  const rawTag = typeof obj.tag === "string" ? obj.tag : "";
+  const tag = rawTag.toLowerCase();
   const desc = typeof obj.description === "string" ? obj.description.toLowerCase() : "";
   const condition = typeof obj.condition === "string" ? obj.condition.toLowerCase() : "";
   const pCategory = typeof obj.category === "string" ? obj.category.toLowerCase() : "";
   const price = typeof obj.price === "number" ? obj.price : 0;
   const originalPrice = typeof obj.original_price === "number" ? obj.original_price : typeof obj.originalPrice === "number" ? obj.originalPrice : 0;
+  // R-08: only the camelCase `originalPrice` field, matching the pre-8b72717 open-box/new-take-offs fallback
+  // below (which must not widen to also match the DB's snake_case `original_price`).
+  const originalPriceCamelOnly = typeof obj.originalPrice === "number" ? obj.originalPrice : 0;
   const hasDiscount = originalPrice > price;
   const onSaleFlag = obj.on_sale === true || tag.includes("sale");
-  const rating = typeof obj.rating === "number" ? obj.rating : 5;
-  return { name, brand, tag, desc, condition, pCategory, price, originalPrice, hasDiscount, onSaleFlag, rating };
+  // R-08: restores `rating || 5` semantics -- an item with no rating, or explicitly rated 0, sorts as if
+  // rated 5 (the lint-only refactor made a literal 0 sink to the bottom instead).
+  const rating = (typeof obj.rating === "number" ? obj.rating : 0) || 5;
+  return { name, brand, rawTag, tag, desc, condition, pCategory, price, originalPrice, originalPriceCamelOnly, hasDiscount, onSaleFlag, rating };
 };
 
   // Helper to categorize items
@@ -166,9 +172,12 @@ const getSaleItemProps = (item: SaleItem) => {
           return hasDiscount;
         });
       } else if (selectedCategory === "open-box" || selectedCategory === "new-take-offs") {
+        // R-08: pre-8b72717 behaviour -- the exact original case ("Sale", not any case) and only the
+        // camelCase `originalPrice` field, not the DB's `original_price` too (that widening let far more
+        // items fall into this curated fallback than before).
         matched = allCandidates.filter(({ item }) => {
-          const { tag, hasDiscount } = getSaleItemProps(item);
-          return tag === "sale" || hasDiscount;
+          const { rawTag, price, originalPriceCamelOnly } = getSaleItemProps(item);
+          return rawTag === "Sale" || (originalPriceCamelOnly > 0 && originalPriceCamelOnly > price);
         }).slice(0, 4);
       }
     }

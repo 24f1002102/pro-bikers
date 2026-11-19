@@ -5,18 +5,28 @@ import { useCart } from "@/contexts/CartContext";
 import { supabase } from "@/lib/supabase";
 import { AnimatePresence, motion } from "framer-motion";
 import { Minus, Plus, ShoppingBag, Trash2, ShoppingCart, AlertTriangle } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import CheckoutModal from "@/components/CheckoutModal";
 
 const CartDrawer = () => {
-  const { items, removeItem, updateQuantity, clearCart, totalItems, isOpen, setIsOpen } = useCart();
+  const { items, removeItem, updateQuantity, clearCart, totalItems, isOpen, setIsOpen, revalidate } = useCart();
   const { user } = useAuth();
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const hasBlockingIssues = items.some((item) => !!item.issues);
+  // R-02: only unavailable/insufficientStock actually block checkout. `priceChanged` is informational (the
+  // price shown is already the live one from the last revalidate()) and must never dead-end "Place Order".
+  const hasBlockingIssues = items.some((item) => item.issues?.unavailable || item.issues?.insufficientStock);
+
+  // R-02: re-check the cart every time the drawer opens, not only when the checkout modal opens, so a stale
+  // issue (or one newly cleared by updateLineQuantity) is picked up before the customer even reaches checkout.
+  useEffect(() => {
+    if (isOpen) {
+      void revalidate();
+    }
+  }, [isOpen, revalidate]);
 
   const handleCartEnquiry = async () => {
     if (!user) {

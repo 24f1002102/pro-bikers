@@ -178,6 +178,81 @@ try {
     await page.close();
   }
 
+  // ---- R-02: a priceChanged issue never dead-ends the cart drawer, and it clears once the price updates ----
+  {
+    // Seed the cart with a stale price (different from the fixture's current price) so CartDrawer's
+    // revalidate()-on-open (R-02) genuinely detects a client-side price mismatch via applyRevalidation --
+    // exactly the "priceChanged" issue the drawer used to incorrectly treat as blocking.
+    const stalePrice = PRODUCT.price + 500;
+    const [r02Size, r02Color] = Object.keys(PRODUCT.variant_stock)[0].split(" / ");
+    const seededCart = JSON.stringify({
+      v: 2,
+      items: [{
+        lineId: `${PRODUCT.id}::${r02Size} / ${r02Color}`, productId: PRODUCT.id, variantKey: `${r02Size} / ${r02Color}`,
+        name: PRODUCT.name, brand: PRODUCT.brand, image: "", size: r02Size, color: r02Color ?? "", price: stalePrice, quantity: 1,
+      }],
+    });
+
+    const r02RpcHandlers = {
+      create_order: () => ({
+        status: 200,
+        body: { order_id: "00000000-0000-4000-8000-0000000000bb", order_number: "PB-261119-00099", total_amount: PRODUCT.price, created: true },
+      }),
+    };
+
+    const { page } = await openPage(browser, { rpcHandlers: r02RpcHandlers });
+    await page.evaluateOnNewDocument((raw) => localStorage.setItem("pb_cart_v2", raw), seededCart);
+    await page.goto(`${BASE}/db-product/${PRODUCT.id}`, { waitUntil: "domcontentloaded" });
+    await waitForProductPage(page);
+
+    // Opening the drawer re-revalidates (R-02); give the async fetch time to resolve.
+    await openCartDrawer(page);
+    await sleep(600);
+
+    const afterOpen = await page.evaluate(() => ({
+      bodyText: document.body.innerText,
+      placeOrderDisabled: [...document.querySelectorAll("button")].find((b) => b.textContent.includes("Place Order") || b.textContent.includes("Resolve Issues"))?.disabled,
+    }));
+    check(
+      "R-02: a priceChanged issue is detected (price corrected on drawer open)",
+      afterOpen.bodyText.includes("The price has changed."),
+    );
+    check(
+      "R-02: 'Place Order' stays enabled for a priceChanged-only issue (not 'Resolve Issues to Continue')",
+      afterOpen.placeOrderDisabled === false,
+      `disabled=${afterOpen.placeOrderDisabled}`
+    );
+
+    // Open checkout, then close it again without submitting -- the drawer must still not be stuck afterwards.
+    await clickText(page, "Place Order");
+    await sleep(300);
+    await page.evaluate(() => {
+      const closeBtn = [...document.querySelectorAll("button")].find((b) => b.querySelector("svg.lucide-x"));
+      closeBtn?.click();
+    });
+    await sleep(300);
+
+    await openCartDrawer(page);
+    await sleep(200);
+    const afterReopen = await page.evaluate(() =>
+      [...document.querySelectorAll("button")].find((b) => b.textContent.includes("Place Order") || b.textContent.includes("Resolve Issues"))?.disabled
+    );
+    check("R-02: 'Place Order' is still enabled after closing and reopening the drawer", afterReopen === false, `disabled=${afterReopen}`);
+
+    // Re-open checkout and complete the purchase to prove the flow isn't actually dead.
+    await clickText(page, "Place Order");
+    await sleep(300);
+    await fillCheckoutForm(page);
+    await sleep(150);
+    await clickSubmit(page);
+    await sleep(900);
+
+    const finalBodyText = await page.evaluate(() => document.body.innerText);
+    check("R-02: checkout completes normally after a priceChanged-only issue", finalBodyText.includes("PB-261119-00099"));
+
+    await page.close();
+  }
+
   // ---- Viewport checks: no horizontal overflow at 390px and 1440px ----
   // The successful order above cleared the cart, so seed one line before the app boots.
   const [seedSize, seedColor] = Object.keys(PRODUCT.variant_stock)[0].split(" / ");

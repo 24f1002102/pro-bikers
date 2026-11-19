@@ -85,8 +85,15 @@ function queryProducts(urlStr, accept) {
  * `/rest/v1/rpc/...`, which `rpcHandlers` owns). Nothing is stored: the handler only shapes the fake response so a
  * test can exercise the app's success path and inspect what the app tried to write. A write to a table with no
  * handler is still refused and counted in `stats.writes`, exactly as before.
+ *
+ * `authHandlers` is a fourth **opt-in** addition (default `{}`, Phase 9 / T-P09-A1-01): a map of GoTrue
+ * endpoint name -> `(body, req) => ({status, body})` used to answer a POST to `/auth/v1/<name>` (e.g.
+ * `{ token: () => ({ body: { access_token, token_type, expires_in, refresh_token, user } }) }` for
+ * `signInWithPassword`/`signUp`). This lets a test simulate a successful login/sign-up without ever reaching
+ * real Supabase. When a name has no handler, or the option is omitted entirely, the request falls through to
+ * the existing "writes are disabled" 403 -- default behaviour for every other test is unchanged.
  */
-export async function openPage(browser, { width = 1440, height = 900, rpcHandlers = {}, restHandlers = {}, writeHandlers = {} } = {}) {
+export async function openPage(browser, { width = 1440, height = 900, rpcHandlers = {}, restHandlers = {}, writeHandlers = {}, authHandlers = {} } = {}) {
   const page = await browser.newPage();
   await page.setViewport({ width, height });
   const stats = { writes: 0, dbReads: 0, pageErrors: [], consoleErrors: [] };
@@ -113,6 +120,13 @@ export async function openPage(browser, { width = 1440, height = 900, rpcHandler
         try { body = JSON.parse(req.postData() || "null"); } catch { /* ignore malformed body */ }
         const r = writeHandlers[writeMatch[1]](body, req);
         return req.respond({ status: r.status ?? 201, headers: CORS, contentType: "application/json", body: r.body === undefined ? "" : JSON.stringify(r.body) });
+      }
+      const authMatch = req.method() === "POST" && url.match(/\/auth\/v1\/([^/?]+)/);
+      if (authMatch && authHandlers[authMatch[1]]) {
+        let body = {};
+        try { body = JSON.parse(req.postData() || "{}"); } catch { /* ignore malformed body */ }
+        const r = authHandlers[authMatch[1]](body, req);
+        return req.respond({ status: r.status ?? 200, headers: CORS, contentType: "application/json", body: JSON.stringify(r.body) });
       }
       if (req.method() !== "GET") { stats.writes++; return req.respond({ status: 403, headers: CORS, contentType: "application/json", body: JSON.stringify({ message: "writes are disabled in tests" }) }); }
       const restMatch = url.match(/\/(?:rest|auth)\/v1\/([^/?]+)/);
