@@ -32,7 +32,11 @@ const TEST = {
 };
 FIXTURE.unshift(TEST); // first row, so an unfiltered "limit 4" query (similar products) would include it
 
-const other = FIXTURE.find((p) => p.type === "accessory" && p.id !== TEST.id);
+// Similar products rank by sub-category, then brand (src/lib/similarProducts.ts), so probe from a product the
+// probe is genuinely similar to: same category and brand when the fixture has one, else same category.
+const other =
+  FIXTURE.find((p) => p.type === "accessory" && p.id !== TEST.id && p.category === TEST.category && p.brand === TEST.brand) ||
+  FIXTURE.find((p) => p.type === "accessory" && p.id !== TEST.id && p.category === TEST.category);
 const results = [];
 const go = async (page, path) => { await page.goto(BASE + path, { waitUntil: "domcontentloaded" }); await settle(page); };
 // textContent, not innerText: card titles are styled uppercase and innerText returns the transformed text
