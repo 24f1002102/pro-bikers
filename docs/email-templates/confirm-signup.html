@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Confirm Your Pro-Bikers Account</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      color: #1e293b;
+      -webkit-font-smoothing: antialiased;
+    }
+    table {
+      border-collapse: collapse;
+    }
+    a {
+      color: #0284c7;
+      text-decoration: none;
+    }
+    @media only screen and (max-width: 600px) {
+      .card-container {
+        width: 100% !important;
+        border-radius: 0 !important;
+      }
+      .content-padding {
+        padding: 24px 20px !important;
+      }
+    }
+  </style>
+</head>
+<body style="margin: 0; padding: 30px 10px; background-color: #f1f5f9;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" align="center">
+    <tr>
+      <td align="center">
+        <!-- Main Card -->
+        <table role="presentation" class="card-container" width="100%" style="max-width: 560px; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.06); border: 1px solid #e2e8f0;" cellspacing="0" cellpadding="0" border="0">
+          
+          <!-- Brand Header -->
+          <tr>
+            <td style="background-color: #0b0f19; padding: 28px 32px; text-align: center; border-bottom: 3px solid #00a3c4;">
+              <a href="{{ .SiteURL }}" target="_blank" style="display: inline-block;">
+                <img src="https://pro-bikers.vercel.app/probikers-logo.png" alt="Pro-Bikers" width="180" style="display: block; max-width: 180px; height: auto; margin: 0 auto; border: 0;" />
+              </a>
+              <p style="margin: 8px 0 0 0; color: #94a3b8; font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 600;">
+                Chennai's Premier Cycling Store Since 1975
+              </p>
+            </td>
+          </tr>
+
+          <!-- Body Content -->
+          <tr>
+            <td class="content-padding" style="padding: 40px 36px 32px 36px;">
+              <h1 style="margin: 0 0 16px 0; font-size: 22px; font-weight: 800; color: #0f172a; letter-spacing: -0.3px;">
+                Confirm your email address
+              </h1>
+              
+              <p style="margin: 0 0 20px 0; font-size: 15px; line-height: 24px; color: #475569;">
+                Welcome to the Pro-Bikers community! Please verify that <strong style="color: #0f172a;">{{ .Email }}</strong> belongs to you to complete your registration and unlock order tracking, bike fit appointments, and community rides.
+              </p>
+
+              <!-- Call to Action Button -->
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin: 28px 0;">
+                <tr>
+                  <td align="center">
+                    <a href="{{ .ConfirmationURL }}" target="_blank" style="display: inline-block; background: linear-gradient(135deg, #00a3c4 0%, #0284c7 100%); background-color: #00a3c4; color: #ffffff; font-size: 15px; font-weight: 700; text-decoration: none; padding: 14px 34px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0, 163, 196, 0.35); letter-spacing: 0.2px;">
+                      Verify & Activate Account &rarr;
+                    </a>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Fallback Token / OTP if enabled -->
+              {{ if .Token }}
+              <div style="background-color: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 10px; padding: 16px; margin: 24px 0 16px 0; text-align: center;">
+                <p style="margin: 0 0 6px 0; font-size: 12px; color: #64748b; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px;">
+                  Or enter this 6-digit verification code:
+                </p>
+                <span style="font-family: monospace, Courier, monospace; font-size: 24px; font-weight: 800; letter-spacing: 6px; color: #0f172a;">
+                  {{ .Token }}
+                </span>
+              </div>
+              {{ end }}
+
+              <!-- Fallback Direct URL -->
+              <p style="margin: 24px 0 0 0; font-size: 12px; line-height: 18px; color: #94a3b8; word-break: break-all;">
+                If the button above does not work, copy and paste this link into your browser:<br>
+                <a href="{{ .ConfirmationURL }}" style="color: #00a3c4; text-decoration: underline;">{{ .ConfirmationURL }}</a>
+              </p>
+
+              <div style="margin-top: 28px; padding-top: 20px; border-top: 1px solid #f1f5f9;">
+                <p style="margin: 0; font-size: 13px; line-height: 20px; color: #64748b;">
+                  If you didn't create an account with Pro-Bikers, you can safely ignore this email.
+                </p>
+              </div>
+            </td>
+          </tr>
+
+          <!-- Store Footer -->
+          <tr>
+            <td style="background-color: #f8fafc; border-top: 1px solid #e2e8f0; padding: 24px 32px; text-align: center;">
+              <p style="margin: 0 0 6px 0; font-size: 13px; font-weight: 700; color: #1e293b;">
+                Pro-Bikers Store Chennai
+              </p>
+              <p style="margin: 0 0 8px 0; font-size: 12px; line-height: 18px; color: #64748b;">
+                No. 4/360, Old Mahabalipuram Road (OMR), Nehru Nagar, Perungudi, Chennai - 600041<br>
+                Phone: <a href="tel:+919884057575" style="color: #00a3c4; text-decoration: none;">+91 98840 57575</a> &bull; WhatsApp: <a href="https://wa.me/919142666663" style="color: #00a3c4; text-decoration: none;">+91 91426 66663</a>
+              </p>
+              <p style="margin: 12px 0 0 0; font-size: 11px; color: #94a3b8;">
+                &copy; 2026 Pro-Bikers. All rights reserved.
+              </p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
