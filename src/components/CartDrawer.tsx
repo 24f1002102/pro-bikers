@@ -72,7 +72,17 @@ const CartDrawer = () => {
 
   return (
     <>
-    <CheckoutModal open={checkoutOpen} onClose={() => { setCheckoutOpen(false); setIsOpen(false); }} />
+    <CheckoutModal
+      open={checkoutOpen}
+      onClose={() => {
+        setCheckoutOpen(false);
+        setIsOpen(false);
+      }}
+      onBackToCart={() => {
+        setCheckoutOpen(false);
+        setIsOpen(true);
+      }}
+    />
     <Sheet open={isOpen} onOpenChange={setIsOpen}>
       {/* No custom id on SheetTitle: Radix links the dialog's accessible name to the title's own id. */}
       <SheetContent className="w-full sm:max-w-md bg-background border-border flex flex-col" aria-describedby={undefined}>

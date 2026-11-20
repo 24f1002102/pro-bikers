@@ -15,6 +15,7 @@ import { motion, AnimatePresence } from "framer-motion";
 interface Props {
   open: boolean;
   onClose: () => void;
+  onBackToCart?: () => void;
 }
 
 type PaymentMethod = "cod" | "upi";
@@ -35,7 +36,7 @@ const REVALIDATE_ON_CODES = new Set([
   "variant_required",
 ]);
 
-const CheckoutModal = ({ open, onClose }: Props) => {
+const CheckoutModal = ({ open, onClose, onBackToCart }: Props) => {
   const { items, clearCart, revalidate, revalidating } = useCart();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -63,6 +64,24 @@ const CheckoutModal = ({ open, onClose }: Props) => {
       setIdempotencyKey(crypto.randomUUID());
       void revalidate();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  // Lock body scroll and listen for Escape key to close modal
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        handleClose();
+      }
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
@@ -176,49 +195,73 @@ const CheckoutModal = ({ open, onClose }: Props) => {
   return (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-4">
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4 sm:p-6 overflow-y-auto"
+          onClick={handleClose}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="checkout-modal-title"
+        >
           <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 40 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-            className="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto"
+            initial={{ opacity: 0, scale: 0.96, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 20 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden my-auto"
           >
-            {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 sticky top-0 bg-white rounded-t-2xl z-10">
-              <h2 className="text-lg font-bold text-gray-900">
+            {/* Header: Always pinned at the top, never scrolls away */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-white shrink-0">
+              <h2 id="checkout-modal-title" className="text-lg font-bold text-gray-900">
                 {success ? "Order Placed!" : "Checkout"}
               </h2>
-              <button onClick={handleClose} aria-label="Close checkout" className="text-gray-400 hover:text-gray-600 transition-colors">
+              <button
+                type="button"
+                onClick={handleClose}
+                aria-label="Close checkout"
+                className="p-1 rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Success State */}
-            {success ? (
-              <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-                <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mb-4">
-                  <CheckCircle2 className="w-9 h-9 text-green-600" />
-                </div>
-                <h3 className="text-xl font-bold text-gray-900 mb-2">Thank you, {name}!</h3>
-                <p className="text-gray-500 text-sm mb-1">Your order has been placed successfully.</p>
-                {orderNumber && (
-                  <p className="text-gray-700 text-sm font-semibold mb-1">
-                    Order Number: <span className="font-mono">{orderNumber}</span>
+            {/* Scrollable Body */}
+            <div className="overflow-y-auto flex-1 overscroll-contain">
+              {/* Success State */}
+              {success ? (
+                <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
+                  <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mb-4">
+                    <CheckCircle2 className="w-9 h-9 text-green-600" />
+                  </div>
+                  <h3 className="text-xl font-bold text-gray-900 mb-2">Thank you, {name}!</h3>
+                  <p className="text-gray-500 text-sm mb-1">Your order has been placed successfully.</p>
+                  {orderNumber && (
+                    <p className="text-gray-700 text-sm font-semibold mb-1">
+                      Order Number: <span className="font-mono">{orderNumber}</span>
+                    </p>
+                  )}
+                  <p className="text-gray-400 text-xs mb-6">
+                    Payment method: <span className="font-semibold uppercase text-gray-600">{payment}</span>
                   </p>
-                )}
-                <p className="text-gray-400 text-xs mb-6">
-                  Payment method: <span className="font-semibold uppercase text-gray-600">{payment}</span>
-                </p>
-                <Button onClick={handleClose} className="w-full">Back to Shopping</Button>
-              </div>
-            ) : !user ? (
-              <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-                <p className="text-gray-700 text-sm mb-6">Please log in or sign up to place your order.</p>
-                <Button onClick={goToLogin} className="w-full">Log in or sign up</Button>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="px-6 py-5 space-y-5">
+                  <Button onClick={handleClose} className="w-full">Back to Shopping</Button>
+                </div>
+              ) : !user ? (
+                <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
+                  <p className="text-gray-700 text-sm mb-6">Please log in or sign up to place your order.</p>
+                  <div className="w-full space-y-2">
+                    <Button onClick={goToLogin} className="w-full">Log in or sign up</Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={handleClose}
+                      className="w-full text-gray-600 hover:text-gray-900"
+                    >
+                      Cancel & Return to Store
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit} className="px-6 py-5 space-y-5">
                 {/* Order Summary */}
                 <div className="bg-gray-50 rounded-xl p-4">
                   <div className="flex items-center justify-between mb-3">
@@ -418,21 +461,48 @@ const CheckoutModal = ({ open, onClose }: Props) => {
                   )}
                 </div>
 
-                <Button
-                  type="submit"
-                  disabled={submitting || items.length === 0 || hasBlockingIssues || revalidating}
-                  className="w-full gap-2 h-12 text-base"
-                >
-                  {submitting ? (
-                    <><Loader2 className="w-5 h-5 animate-spin" /> Placing Order...</>
-                  ) : hasBlockingIssues ? (
-                    "Resolve Cart Issues to Continue"
-                  ) : (
-                    <>Place Order · ₹{total.toLocaleString()}</>
-                  )}
-                </Button>
-              </form>
-            )}
+                  <div className="space-y-2 pt-2">
+                    <Button
+                      type="submit"
+                      disabled={submitting || items.length === 0 || hasBlockingIssues || revalidating}
+                      className="w-full gap-2 h-12 text-base font-semibold"
+                    >
+                      {submitting ? (
+                        <><Loader2 className="w-5 h-5 animate-spin" /> Placing Order...</>
+                      ) : hasBlockingIssues ? (
+                        "Resolve Cart Issues to Continue"
+                      ) : (
+                        <>Place Order · ₹{total.toLocaleString()}</>
+                      )}
+                    </Button>
+
+                    <div className="flex items-center gap-2">
+                      {onBackToCart && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => {
+                            reset();
+                            onBackToCart();
+                          }}
+                          className="flex-1 text-sm font-medium"
+                        >
+                          Back to Cart
+                        </Button>
+                      )}
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        onClick={handleClose}
+                        className="flex-1 text-sm font-medium text-gray-600 hover:text-gray-900"
+                      >
+                        Cancel & Keep Shopping
+                      </Button>
+                    </div>
+                  </div>
+                </form>
+              )}
+            </div>
           </motion.div>
         </div>
       )}
