@@ -100,24 +100,28 @@ export const checkStorageBucketHealth = async (): Promise<{
   message: string;
 }> => {
   try {
-    const { data: buckets, error } = await supabase.storage.listBuckets();
+    // Probe the product-images bucket directly (listBuckets is restricted to service-role)
+    const { error } = await supabase.storage.from("product-images").list("", { limit: 1 });
     if (error) {
-      return { available: false, message: error.message };
-    }
-    const hasBucket = buckets?.some(
-      (b) => b.name === "product-images" || b.id === "product-images"
-    );
-    if (!hasBucket) {
+      // R-06: every error means uploads will fail (network failure, 401/403, CORS, a 5xx, ...), not only
+      // "not found". Treating anything else as healthy told admins "Storage bucket active and ready." right
+      // before their upload failed.
+      if (error.message?.toLowerCase().includes("not found")) {
+        return {
+          available: false,
+          message: "Bucket 'product-images' not found in Supabase Storage.",
+        };
+      }
       return {
         available: false,
-        message: "Bucket 'product-images' not found in Supabase Storage.",
+        message: error.message || "Storage bucket is unreachable.",
       };
     }
     return { available: true, message: "Storage bucket active and ready." };
-  } catch (err: any) {
+  } catch (err: unknown) {
     return {
       available: false,
-      message: err?.message || "Storage check exception.",
+      message: err instanceof Error ? err.message : "Storage check exception.",
     };
   }
 };
@@ -132,6 +136,13 @@ export const uploadFileToSupabase = async (
   file: File,
   folder: string = "products"
 ): Promise<{ url: string; isFallback: boolean }> => {
+  // SVG is rejected on the client: product-images is a public bucket, and
+  // an inline SVG can carry a <script>, making it a stored-XSS vector for
+  // every visitor who opens the image URL directly.
+  if (file.type === "image/svg+xml" || file.name.toLowerCase().endsWith(".svg")) {
+    throw new Error("SVG images are not allowed. Please upload a JPEG, PNG, WebP or GIF image.");
+  }
+
   // 1. Compress image before upload or base64 conversion
   const processedFile = await compressImageFile(file);
 
@@ -155,7 +166,7 @@ export const uploadFileToSupabase = async (
     const uploadPromise = supabase.storage
       .from("product-images")
       .upload(fileName, processedFile, {
-        upsert: true,
+        upsert: false,
         contentType: processedFile.type || "image/jpeg",
       });
 
@@ -185,4 +196,79 @@ export const uploadFileToSupabase = async (
     const base64 = await fileToBase64(processedFile);
     return { url: base64, isFallback: true };
   }
+};
+
+/**
+ * Uploads a file to the private `service-uploads` bucket, for customer
+ * service bookings (bike photos and invoices). Unlike `uploadFileToSupabase`,
+ * there is no base64 fallback: service uploads must go through the bucket's
+ * RLS policy (anon/authenticated INSERT scoped to the `incoming/` prefix) so
+ * an admin has to open them through a signed URL. A silent base64 fallback
+ * would defeat that - the row would carry the data itself, readable to
+ * anyone who can read the enclosing `service_requests` row some other way.
+ * Throws on any failure (size limit, unsupported type, or a storage error).
+ */
+export const uploadServiceFile = async (file: File): Promise<string> => {
+  const MAX_SIZE_BYTES = 10 * 1024 * 1024; // 10MB, enforced client-side
+  if (file.size > MAX_SIZE_BYTES) {
+    throw new Error("File exceeds the 10MB size limit.");
+  }
+
+  const isPdf = file.type === "application/pdf";
+  const isImage = file.type.startsWith("image/") && file.type !== "image/svg+xml";
+
+  if (!isPdf && !isImage) {
+    throw new Error("Unsupported file type. Please upload a JPEG, PNG, WebP image or a PDF.");
+  }
+
+  let processedFile: File | Blob = file;
+  let extension = "pdf";
+  let contentType = "application/pdf";
+
+  if (isImage) {
+    processedFile = await compressImageFile(file);
+    extension = "jpg";
+    contentType = (processedFile as Blob).type || "image/jpeg";
+  }
+
+  const randomId =
+    typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  const path = `incoming/${randomId}.${extension}`;
+
+  const { error } = await supabase.storage
+    .from("service-uploads")
+    .upload(path, processedFile, {
+      upsert: false,
+      contentType,
+    });
+
+  if (error) {
+    throw new Error(error.message || "Upload failed.");
+  }
+
+  return path;
+};
+
+/**
+ * Admin-only: returns a 60-minute signed URL for a `service-uploads`
+ * storage path. Legacy rows may hold a full http(s)/data: URL from before
+ * this migration (service photos/invoices used to be stored directly as a
+ * public URL or a base64 data URL) - those are returned unchanged.
+ */
+export const getServiceFileUrl = async (pathOrUrl: string): Promise<string> => {
+  if (/^(https?:|data:)/i.test(pathOrUrl)) {
+    return pathOrUrl;
+  }
+
+  const { data, error } = await supabase.storage
+    .from("service-uploads")
+    .createSignedUrl(pathOrUrl, 60 * 60);
+
+  if (error || !data?.signedUrl) {
+    throw new Error(error?.message || "Could not create a signed URL for this file.");
+  }
+
+  return data.signedUrl;
 };

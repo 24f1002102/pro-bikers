@@ -2,7 +2,8 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { motion } from "framer-motion";
 import { Clock } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
 
 export interface TimeSlot {
   id: string;
@@ -14,6 +15,8 @@ export interface TimeSlot {
 interface TimeSlotSelectorProps {
   selectedSlot: string | null;
   onSlotSelect: (slot: string) => void;
+  /** Local "YYYY-MM-DD" of the selected appointment date, or null before a date is chosen. */
+  dateIso?: string | null;
 }
 
 const defaultTimeSlots: TimeSlot[] = [
@@ -24,8 +27,46 @@ const defaultTimeSlots: TimeSlot[] = [
   { id: "slot-5", time: "17:00", displayTime: "5:00 PM", available: true },
 ];
 
-const TimeSlotSelector = ({ selectedSlot, onSlotSelect }: TimeSlotSelectorProps) => {
-  const [slots] = useState<TimeSlot[]>(defaultTimeSlots);
+const TimeSlotSelector = ({ selectedSlot, onSlotSelect, dateIso }: TimeSlotSelectorProps) => {
+  const [slots, setSlots] = useState<TimeSlot[]>(defaultTimeSlots);
+  const [checking, setChecking] = useState(false);
+
+  // Disables slots using get_slot_availability(p_date). Any failure (RPC missing, network error, etc.)
+  // falls back to every slot enabled rather than blocking the booking flow.
+  useEffect(() => {
+    if (!dateIso) {
+      setSlots(defaultTimeSlots);
+      return;
+    }
+    let active = true;
+    setChecking(true);
+
+    (async () => {
+      try {
+        const { data, error } = await supabase.rpc("get_slot_availability", { p_date: dateIso });
+        if (!active) return;
+        if (error || !Array.isArray(data)) {
+          setSlots(defaultTimeSlots);
+          return;
+        }
+        const remainingBySlot = new Map((data as { slot_id: string; remaining: number }[]).map((r) => [r.slot_id, r.remaining]));
+        setSlots(
+          defaultTimeSlots.map((slot) => ({
+            ...slot,
+            available: remainingBySlot.has(slot.id) ? (remainingBySlot.get(slot.id) ?? 0) > 0 : true,
+          }))
+        );
+      } catch {
+        if (active) setSlots(defaultTimeSlots);
+      } finally {
+        if (active) setChecking(false);
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [dateIso]);
 
   return (
     <Card className="w-full" style={{ backgroundColor: "#FFFFFF", color: "#000000" }}>
@@ -34,7 +75,10 @@ const TimeSlotSelector = ({ selectedSlot, onSlotSelect }: TimeSlotSelectorProps)
           <Clock className="w-5 h-5" />
           Select Time Slot
         </CardTitle>
-        <CardDescription className="text-[#000000]">Choose a convenient time for your appointment</CardDescription>
+        <CardDescription className="text-[#000000]">
+          Choose a convenient time for your appointment
+          {checking && <span className="ml-2 text-[11px] text-muted-foreground">(checking availability...)</span>}
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">

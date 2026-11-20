@@ -1,8 +1,16 @@
 import { useState, useEffect, useRef, useMemo } from "react";
-import { supabase, DbProduct } from "@/lib/supabase";
+import { supabase, DbProduct, AdminAdjustStockResult, StockMovement } from "@/lib/supabase";
 import { uploadFileToSupabase, checkStorageBucketHealth } from "@/lib/upload";
 import { logAdminActivity } from "@/lib/activityLogger";
 import { getPrimaryProductImage } from "@/components/DbProductCard";
+import { parseRpcError } from "@/lib/cart";
+import {
+  ADJUST_STOCK_REASONS,
+  isLowStock,
+  stockMovementReasonLabel,
+  validateStockAdjustment,
+  type AdjustStockReason,
+} from "@/lib/inventory";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,6 +29,9 @@ import {
   Check,
   Star,
   ExternalLink,
+  ClipboardList,
+  PackagePlus,
+  History,
 } from "lucide-react";
 
 const STOCK_STATUSES = [
@@ -110,33 +121,57 @@ const CATEGORIES_BY_TYPE: Record<string, { key: string; label: string }[]> = {
 /** MRP is kept in the specifications (shown as information), separate from Price / Original Price. */
 const MRP_SPEC_KEY = "MRP (₹)";
 
-const STORAGE_SETUP_SQL =`-- 1. Create the 'product-images' bucket if it doesn't already exist
+// P9-05: this used to be a hand-written, syntactically invalid copy of the storage setup (a `DROP POLICY`
+// with a trailing `FOR UPDATE USING (...)` clause, which is not valid SQL) that also never dropped the old
+// public-write policies. It is now the exact, verified text of the product-images section of
+// `supabase/sql/phase-02/004_storage.sql` -- the file this admin should actually run -- so the two can never
+// drift out of sync and the pasted script can never fail with a syntax error.
+export const STORAGE_SETUP_SQL = `-- From supabase/sql/phase-02/004_storage.sql (product-images section).
+-- Run the full file instead if you haven't applied Phase 2 storage yet; this is safe to re-run on its own.
+
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 VALUES (
   'product-images',
   'product-images',
   true,
   10485760,
-  ARRAY['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/jpg', 'image/avif', 'image/svg+xml']
+  ARRAY['image/jpeg', 'image/png', 'image/webp', 'image/gif']
 )
-ON CONFLICT (id) DO UPDATE SET 
+ON CONFLICT (id) DO UPDATE SET
   public = true,
   file_size_limit = 10485760,
-  allowed_mime_types = ARRAY['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/jpg', 'image/avif', 'image/svg+xml'];
+  allowed_mime_types = ARRAY['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
--- 2. Drop existing policies on storage.objects for product-images
-DO $$ BEGIN
-  DROP POLICY IF EXISTS "Allow public read product-images" ON storage.objects;
-  DROP POLICY IF EXISTS "Allow public insert product-images" ON storage.objects;
-  DROP POLICY IF EXISTS "Allow public update product-images" ON storage.objects;
-  DROP POLICY IF EXISTS "Allow public delete product-images" ON storage.objects;
-END $$;
+-- Drop every legacy policy on storage.objects, both naming schemes:
+-- From supabase_schema.sql:
+DROP POLICY IF EXISTS "Allow public read product-images" ON storage.objects;
+DROP POLICY IF EXISTS "Allow public insert product-images" ON storage.objects;
+DROP POLICY IF EXISTS "Allow public update product-images" ON storage.objects;
+DROP POLICY IF EXISTS "Allow public delete product-images" ON storage.objects;
+-- From scripts/setup-storage.sql (same 4 names, plus these 2):
+DROP POLICY IF EXISTS "Public Access" ON storage.objects;
+DROP POLICY IF EXISTS "Allow all storage access" ON storage.objects;
 
--- 3. Create Public Access Policies for 'product-images'
-CREATE POLICY "Allow public read product-images" ON storage.objects FOR SELECT USING (bucket_id = 'product-images');
-CREATE POLICY "Allow public insert product-images" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'product-images');
-CREATE POLICY "Allow public update product-images" ON storage.objects FOR UPDATE USING (bucket_id = 'product-images');
-CREATE POLICY "Allow public delete product-images" ON storage.objects FOR DELETE USING (bucket_id = 'product-images');`;
+-- New least-privilege policies: public read, admin-only write.
+DROP POLICY IF EXISTS "product_images_select" ON storage.objects;
+CREATE POLICY "product_images_select" ON storage.objects
+  FOR SELECT
+  USING (bucket_id = 'product-images');
+
+DROP POLICY IF EXISTS "product_images_insert" ON storage.objects;
+CREATE POLICY "product_images_insert" ON storage.objects
+  FOR INSERT
+  WITH CHECK (bucket_id = 'product-images' AND is_admin());
+
+DROP POLICY IF EXISTS "product_images_update" ON storage.objects;
+CREATE POLICY "product_images_update" ON storage.objects
+  FOR UPDATE
+  USING (bucket_id = 'product-images' AND is_admin());
+
+DROP POLICY IF EXISTS "product_images_delete" ON storage.objects;
+CREATE POLICY "product_images_delete" ON storage.objects
+  FOR DELETE
+  USING (bucket_id = 'product-images' AND is_admin());`;
 
 const emptyForm = (): Omit<DbProduct, "id" | "created_at"> => ({
   name: "",
@@ -191,6 +226,20 @@ const ProductsManagement = () => {
   }>({ checked: false, available: true, message: "" });
   const [showStorageGuide, setShowStorageGuide] = useState(false);
   const [copiedSql, setCopiedSql] = useState(false);
+  const [lowStockOnly, setLowStockOnly] = useState(false);
+
+  // ---- Phase 4: Adjust stock dialog ----
+  const [adjustingProduct, setAdjustingProduct] = useState<DbProduct | null>(null);
+  const [adjustVariantKey, setAdjustVariantKey] = useState("");
+  const [adjustDelta, setAdjustDelta] = useState<string>("");
+  const [adjustReason, setAdjustReason] = useState<AdjustStockReason>("receipt");
+  const [adjustNote, setAdjustNote] = useState("");
+  const [adjustSubmitting, setAdjustSubmitting] = useState(false);
+
+  // ---- Phase 4: Stock history dialog ----
+  const [historyProduct, setHistoryProduct] = useState<DbProduct | null>(null);
+  const [historyRows, setHistoryRows] = useState<StockMovement[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
 
   const addSize = (val: string) => {
     const trimmed = val.trim();
@@ -250,6 +299,9 @@ const ProductsManagement = () => {
   }, [form.size, form.color]);
 
   const handleQuantityChange = (qty: number) => {
+    // Phase 4: stock_quantity is read-only once a product is being edited (use "Adjust stock" instead) -
+    // this handler is only ever wired to the quantity input while creating a new product.
+    if (editingId) return;
     setForm((f) => {
       let nextStatus = f.stock_status;
       if (qty === 0) {
@@ -278,6 +330,9 @@ const ProductsManagement = () => {
 
   const handleStockStatusChange = (status: string) => {
     setForm((f) => {
+      // Phase 4: while editing, stock_quantity is read-only (managed by "Adjust stock" + the ledger), so
+      // changing the status here only ever changes the label (e.g. to "Arriving Soon"), never the quantity.
+      if (editingId) return { ...f, stock_status: status };
       let nextQty = f.stock_quantity;
       if (status === "1 left" && nextQty !== 1) nextQty = 1;
       if (status === "2 left" && nextQty !== 2) nextQty = 2;
@@ -293,6 +348,7 @@ const ProductsManagement = () => {
     return products.filter((p) => {
       const matchesType = typeFilter === "all" || p.type === typeFilter;
       if (!matchesType) return false;
+      if (lowStockOnly && !isLowStock(p)) return false;
       if (!q) return true;
       const categoryLabel =
         CATEGORIES_BY_TYPE[p.type]?.find((c) => c.key === p.category)?.label ??
@@ -304,7 +360,9 @@ const ProductsManagement = () => {
         p.type.toLowerCase().includes(q)
       );
     });
-  }, [products, search, typeFilter]);
+  }, [products, search, typeFilter, lowStockOnly]);
+
+  const lowStockCount = useMemo(() => products.filter(isLowStock).length, [products]);
 
   useEffect(() => {
     fetchProducts();
@@ -353,7 +411,7 @@ const ProductsManagement = () => {
           `${fallbackCount} image(s) optimized & ready (using compressed fallback)`
         );
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
       toast.error("Image upload failed.");
     } finally {
@@ -462,7 +520,11 @@ const ProductsManagement = () => {
         .map((img) => (typeof img === "string" ? img.trim() : ""))
         .filter((img) => img.length > 0);
 
-      const payload = {
+      // Phase 4: stock_quantity and variant_stock are never part of the update payload - the
+      // db_products_guard_stock trigger rejects any direct UPDATE that changes either of them, and those
+      // fields are managed exclusively through "Adjust stock" (admin_adjust_stock) once a product exists.
+      // They are still sent on create: the guard only applies to UPDATE, never to INSERT.
+      const basePayload = {
         name: form.name.trim(),
         brand: form.brand.trim(),
         category: form.category.trim(),
@@ -472,24 +534,27 @@ const ProductsManagement = () => {
         description: form.description?.trim() || null,
         images: sanitizedImages,
         specifications: form.specifications || {},
-        stock_quantity: Number(form.stock_quantity) || 0,
         stock_status: form.stock_status || "In Stock",
         tag: form.tag || null,
         size: form.size || null,
         color: form.color || null,
         is_active: form.is_active ?? true,
         on_sale: Boolean(form.on_sale || (form.original_price && Number(form.original_price) > Number(form.price))),
-        variant_stock: form.variant_stock || {},
       };
 
       if (editingId) {
-        const { error } = await supabase.from("db_products").update(payload).eq("id", editingId);
+        const { error } = await supabase.from("db_products").update(basePayload).eq("id", editingId);
         if (error) throw error;
         toast.success("Product updated successfully");
-        await logAdminActivity("UPDATE_PRODUCT", `Updated product "${payload.brand} ${payload.name}" (Price: ₹${payload.price})`);
-        setProducts((prev) => prev.map((p) => p.id === editingId ? { ...p, ...payload } : p));
+        await logAdminActivity("UPDATE_PRODUCT", `Updated product "${basePayload.brand} ${basePayload.name}" (Price: ₹${basePayload.price})`);
+        setProducts((prev) => prev.map((p) => p.id === editingId ? { ...p, ...basePayload } : p));
         closeForm();
       } else {
+        const payload = {
+          ...basePayload,
+          stock_quantity: Number(form.stock_quantity) || 0,
+          variant_stock: form.variant_stock || {},
+        };
         const { data, error } = await supabase.from("db_products").insert([payload]).select();
         if (error) throw error;
         toast.success("Product created successfully");
@@ -501,9 +566,9 @@ const ProductsManagement = () => {
           fetchProducts();
         }
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Failed to save product:", err);
-      toast.error(err?.message || "Failed to save product");
+      toast.error(err instanceof Error ? err.message : "Failed to save product");
     } finally {
       setSubmitting(false);
     }
@@ -520,6 +585,95 @@ const ProductsManagement = () => {
       await logAdminActivity("DELETE_PRODUCT", `Deleted product ${nameLabel}`);
       setProducts((p) => p.filter((pr) => pr.id !== id));
     }
+  };
+
+  // ---- Phase 4: Adjust stock ----
+  const openAdjust = (p: DbProduct) => {
+    setAdjustingProduct(p);
+    setAdjustVariantKey(Object.keys(p.variant_stock || {})[0] || "");
+    setAdjustDelta("");
+    setAdjustReason("receipt");
+    setAdjustNote("");
+  };
+
+  const closeAdjust = () => {
+    setAdjustingProduct(null);
+    setAdjustVariantKey("");
+    setAdjustDelta("");
+    setAdjustNote("");
+  };
+
+  const handleAdjustStock = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!adjustingProduct) return;
+    const variantKeys = Object.keys(adjustingProduct.variant_stock || {});
+    const hasVariants = variantKeys.length > 0;
+    const delta = parseInt(adjustDelta, 10);
+    const currentQuantity = hasVariants
+      ? Number(adjustingProduct.variant_stock?.[adjustVariantKey] ?? 0)
+      : adjustingProduct.stock_quantity;
+
+    const validation = validateStockAdjustment({
+      delta,
+      reason: adjustReason,
+      hasVariants,
+      variantKey: adjustVariantKey || null,
+      currentQuantity,
+    });
+    if (!validation.valid) {
+      toast.error(parseRpcError(validation.error));
+      return;
+    }
+
+    setAdjustSubmitting(true);
+    try {
+      const { data, error } = await supabase.rpc("admin_adjust_stock", {
+        p_product_id: adjustingProduct.id,
+        p_variant_key: hasVariants ? adjustVariantKey : null,
+        p_delta: delta,
+        p_reason: adjustReason,
+        p_note: adjustNote.trim() || null,
+      });
+      if (error) throw error;
+      const result = data as AdminAdjustStockResult;
+      toast.success("Stock adjusted");
+      await logAdminActivity(
+        "ADJUST_STOCK",
+        `Adjusted stock for "${adjustingProduct.brand} ${adjustingProduct.name}"${adjustVariantKey ? ` (${adjustVariantKey})` : ""} by ${delta > 0 ? "+" : ""}${delta} (${adjustReason})`
+      );
+      setProducts((prev) =>
+        prev.map((p) =>
+          p.id === adjustingProduct.id
+            ? { ...p, stock_quantity: result.stock_quantity, variant_stock: result.variant_stock, stock_status: result.stock_status }
+            : p
+        )
+      );
+      closeAdjust();
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : undefined;
+      toast.error(parseRpcError(message));
+    } finally {
+      setAdjustSubmitting(false);
+    }
+  };
+
+  // ---- Phase 4: Stock history ----
+  const openHistory = async (p: DbProduct) => {
+    setHistoryProduct(p);
+    setHistoryLoading(true);
+    const { data, error } = await supabase
+      .from("stock_movements")
+      .select("*")
+      .eq("product_id", p.id)
+      .order("created_at", { ascending: false });
+    if (error) toast.error("Failed to load stock history");
+    setHistoryRows((data as StockMovement[]) || []);
+    setHistoryLoading(false);
+  };
+
+  const closeHistory = () => {
+    setHistoryProduct(null);
+    setHistoryRows([]);
   };
 
   return (
@@ -628,6 +782,19 @@ const ProductsManagement = () => {
               )}
             </button>
           ))}
+          <button
+            onClick={() => setLowStockOnly((v) => !v)}
+            className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors border flex items-center gap-1.5 ${
+              lowStockOnly
+                ? "bg-amber-600 text-white border-amber-600"
+                : "bg-white text-amber-700 border-amber-300 hover:border-amber-400"
+            }`}
+            title="Stock quantity at or below 5, excluding products available on order"
+          >
+            <AlertTriangle className="w-3.5 h-3.5" />
+            <span>Low Stock</span>
+            <span className="opacity-70">{lowStockCount}</span>
+          </button>
         </div>
       </div>
 
@@ -646,7 +813,9 @@ const ProductsManagement = () => {
             </div>
             <div className="p-5 overflow-y-auto space-y-4 text-sm text-gray-600">
               <p>
-                To enable direct high-speed image uploads to Supabase Storage, run the SQL script below in your Supabase SQL editor:
+                To enable direct high-speed image uploads to Supabase Storage, run the SQL script below (the exact
+                product-images section of <code className="text-xs">supabase/sql/phase-02/004_storage.sql</code> in
+                the repo) in your Supabase SQL editor:
               </p>
               <ol className="list-decimal pl-5 space-y-1.5 text-xs text-gray-700 font-medium">
                 <li>
@@ -1011,13 +1180,13 @@ const ProductsManagement = () => {
                   <div className="flex items-center justify-between mb-1.5">
                     <label className="block text-xs font-semibold text-gray-700">Stock Quantity *</label>
                     <span className="text-[10px] text-gray-500">
-                      {variants.length > 0 ? "Calculated from variants" : "Auto-updates availability"}
+                      {editingId ? "Use “Adjust Stock” to change" : variants.length > 0 ? "Calculated from variants" : "Auto-updates availability"}
                     </span>
                   </div>
                   <input
                     type="number"
                     min={0}
-                    disabled={variants.length > 0}
+                    disabled={variants.length > 0 || !!editingId}
                     value={form.stock_quantity}
                     onChange={(e) => handleQuantityChange(parseInt(e.target.value) || 0)}
                     className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm font-semibold focus:outline-none focus:border-gray-500 bg-white disabled:bg-gray-100 disabled:text-gray-500 disabled:cursor-not-allowed"
@@ -1059,7 +1228,12 @@ const ProductsManagement = () => {
               {/* Variant Stocks Editor */}
               {variants.length > 0 && (
                 <div className="bg-gray-50/50 p-4 rounded-xl border border-gray-200">
-                  <h4 className="text-xs font-bold text-gray-700 mb-3 uppercase tracking-wider">Stock by Size & Color</h4>
+                  <div className="flex items-center justify-between mb-3">
+                    <h4 className="text-xs font-bold text-gray-700 uppercase tracking-wider">Stock by Size & Color</h4>
+                    {editingId && (
+                      <span className="text-[10px] text-gray-500">Use &ldquo;Adjust Stock&rdquo; to change</span>
+                    )}
+                  </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-60 overflow-y-auto pr-1">
                     {variants.map((v) => {
                       const qty = form.variant_stock?.[v.key] ?? 0;
@@ -1069,23 +1243,24 @@ const ProductsManagement = () => {
                           <input
                             type="number"
                             min={0}
+                            disabled={!!editingId}
                             value={qty}
                             onChange={(e) => {
                               const val = parseInt(e.target.value) || 0;
                               setForm((f) => {
                                 const newStock = { ...(f.variant_stock || {}), [v.key]: val };
                                 const totalQty = Object.values(newStock).reduce((sum, q) => sum + q, 0);
-                                return { 
-                                  ...f, 
+                                return {
+                                  ...f,
                                   variant_stock: newStock,
                                   stock_quantity: totalQty,
-                                  stock_status: totalQty === 0 
-                                    ? (f.stock_status !== "Arriving Soon" && f.stock_status !== "Available on Order" ? "Out of Stock" : f.stock_status) 
+                                  stock_status: totalQty === 0
+                                    ? (f.stock_status !== "Arriving Soon" && f.stock_status !== "Available on Order" ? "Out of Stock" : f.stock_status)
                                     : (totalQty === 1 ? "1 left" : totalQty === 2 ? "2 left" : totalQty === 3 ? "3 left" : "In Stock")
                                 };
                               });
                             }}
-                            className="w-20 border border-gray-300 rounded px-2.5 py-1 text-xs text-right focus:outline-none focus:border-gray-500 font-semibold"
+                            className="w-20 border border-gray-300 rounded px-2.5 py-1 text-xs text-right focus:outline-none focus:border-gray-500 font-semibold disabled:bg-gray-100 disabled:text-gray-500 disabled:cursor-not-allowed"
                           />
                         </div>
                       );
@@ -1353,6 +1528,18 @@ const ProductsManagement = () => {
                       <td className="p-4 text-right">
                         <div className="flex items-center justify-end gap-2">
                           <button
+                            onClick={() => openAdjust(p)}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-emerald-600 hover:bg-emerald-50 border border-emerald-200 transition-colors"
+                          >
+                            <PackagePlus className="w-3.5 h-3.5" /> Adjust Stock
+                          </button>
+                          <button
+                            onClick={() => openHistory(p)}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-50 border border-gray-200 transition-colors"
+                          >
+                            <History className="w-3.5 h-3.5" /> History
+                          </button>
+                          <button
                             onClick={() => openEdit(p)}
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-blue-600 hover:bg-blue-50 border border-blue-200 transition-colors"
                           >
@@ -1371,6 +1558,152 @@ const ProductsManagement = () => {
                 })}
               </tbody>
             </table>
+          </div>
+        </div>
+      )}
+
+      {/* Adjust Stock Dialog */}
+      {adjustingProduct && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md">
+            <div className="flex items-center justify-between p-5 border-b border-gray-200">
+              <h3 className="font-bold text-gray-900 text-base flex items-center gap-2">
+                <PackagePlus className="w-5 h-5 text-emerald-600" />
+                Adjust Stock
+              </h3>
+              <button onClick={closeAdjust} className="text-gray-400 hover:text-gray-600">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <form onSubmit={handleAdjustStock} className="p-5 space-y-4">
+              <p className="text-sm text-gray-600">
+                {adjustingProduct.brand} {adjustingProduct.name}
+                <span className="block text-xs text-gray-400 mt-0.5">
+                  Current total: {adjustingProduct.stock_quantity}
+                </span>
+              </p>
+
+              {Object.keys(adjustingProduct.variant_stock || {}).length > 0 && (
+                <div>
+                  <label className="block text-xs font-semibold text-gray-600 mb-1.5">Variant *</label>
+                  <select
+                    required
+                    value={adjustVariantKey}
+                    onChange={(e) => setAdjustVariantKey(e.target.value)}
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-gray-500 bg-white"
+                  >
+                    {Object.entries(adjustingProduct.variant_stock || {}).map(([key, qty]) => (
+                      <option key={key} value={key}>
+                        {key} (currently {qty})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-gray-600 mb-1.5">Quantity change *</label>
+                  <input
+                    type="number"
+                    required
+                    value={adjustDelta}
+                    onChange={(e) => setAdjustDelta(e.target.value)}
+                    placeholder="e.g. 10 or -2"
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-gray-500"
+                  />
+                  <p className="text-[10px] text-gray-500 mt-1">Positive to add, negative to remove.</p>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-gray-600 mb-1.5">Reason *</label>
+                  <select
+                    required
+                    value={adjustReason}
+                    onChange={(e) => setAdjustReason(e.target.value as AdjustStockReason)}
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-gray-500 bg-white"
+                  >
+                    {ADJUST_STOCK_REASONS.map((r) => (
+                      <option key={r.value} value={r.value}>{r.label}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-600 mb-1.5">Note (optional)</label>
+                <input
+                  type="text"
+                  value={adjustNote}
+                  onChange={(e) => setAdjustNote(e.target.value)}
+                  placeholder="e.g. invoice #, supplier, reason detail"
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-gray-500"
+                />
+              </div>
+
+              <div className="flex gap-3 pt-2 border-t border-gray-100">
+                <Button type="submit" disabled={adjustSubmitting} className="flex-1 gap-2">
+                  {adjustSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
+                  Confirm Adjustment
+                </Button>
+                <Button type="button" variant="outline" onClick={closeAdjust}>Cancel</Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Stock History Dialog */}
+      {historyProduct && (
+        <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 overflow-y-auto py-8">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg mx-4 my-auto max-h-[85vh] flex flex-col">
+            <div className="flex items-center justify-between p-5 border-b border-gray-200 shrink-0">
+              <h3 className="font-bold text-gray-900 text-base flex items-center gap-2">
+                <ClipboardList className="w-5 h-5 text-gray-600" />
+                Stock History - {historyProduct.brand} {historyProduct.name}
+              </h3>
+              <button onClick={closeHistory} className="text-gray-400 hover:text-gray-600">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-5 overflow-y-auto flex-1">
+              {historyLoading ? (
+                <div className="flex items-center justify-center py-10 text-gray-400">
+                  <Loader2 className="w-5 h-5 animate-spin mr-2" /> Loading history...
+                </div>
+              ) : historyRows.length === 0 ? (
+                <p className="text-sm text-gray-500 py-6 text-center">No stock movements recorded yet.</p>
+              ) : (
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="text-left text-gray-500 border-b border-gray-200">
+                      <th className="py-2 pr-2 font-semibold">When</th>
+                      <th className="py-2 pr-2 font-semibold">Reason</th>
+                      <th className="py-2 pr-2 font-semibold">Variant</th>
+                      <th className="py-2 pr-2 font-semibold text-right">Change</th>
+                      <th className="py-2 font-semibold">Note</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {historyRows.map((m) => (
+                      <tr key={m.id} className="border-b border-gray-100">
+                        <td className="py-2 pr-2 text-gray-500 whitespace-nowrap">
+                          {new Date(m.created_at).toLocaleString()}
+                        </td>
+                        <td className="py-2 pr-2 text-gray-700">{stockMovementReasonLabel(m.reason)}</td>
+                        <td className="py-2 pr-2 text-gray-500">{m.variant_key || "-"}</td>
+                        <td className={`py-2 pr-2 text-right font-semibold ${m.delta > 0 ? "text-emerald-600" : "text-red-600"}`}>
+                          {m.delta > 0 ? "+" : ""}{m.delta}
+                        </td>
+                        <td className="py-2 text-gray-500">{m.note || "-"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+            <div className="p-4 bg-gray-50 border-t border-gray-200 flex justify-end shrink-0">
+              <Button onClick={closeHistory}>Close</Button>
+            </div>
           </div>
         </div>
       )}

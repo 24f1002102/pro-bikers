@@ -5,7 +5,7 @@ import { MapPin, Phone, Mail, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { supabase, Enquiry } from "@/lib/supabase";
-import { sendCustomerAutoReply } from "@/lib/emailjs";
+import { STORE } from "@/lib/storeInfo";
 
 const Contact = () => {
   const [formData, setFormData] = useState<Enquiry>({
@@ -31,7 +31,9 @@ const Contact = () => {
     setIsSubmitting(true);
 
     try {
-      // 1. Save to Supabase
+      // Saving the enquiry is the whole client-side job. The confirmation email to the customer and the
+      // copy to the store are queued by the database itself (notify_enquiry trigger -> notification
+      // outbox, supabase/sql/phase-05/004_notification_events_v2.sql) and sent server-side.
       const { error: supabaseError } = await supabase
         .from('enquiries')
         .insert([{
@@ -42,18 +44,6 @@ const Contact = () => {
         }]);
 
       if (supabaseError) throw supabaseError;
-
-      // 2. Send Auto Reply to Customer via EmailJS
-      try {
-        await sendCustomerAutoReply({
-          to_name: formData.name,
-          to_email: formData.email,
-        });
-      } catch (emailError) {
-        console.error("EmailJS Error:", emailError);
-        // Continue even if email fails, data is saved. Provide warning.
-        toast.warning("Enquiry saved, but email notification might have failed.");
-      }
 
       toast.success("Message sent successfully! We'll be in touch soon.");
       setFormData({ name: "", email: "", subject: "", message: "" });
@@ -76,8 +66,8 @@ const Contact = () => {
         <div className="grid lg:grid-cols-2 gap-lg-space">
           <div className="space-y-8">
             {[
-              { icon: MapPin, title: "Visit Us", text: "Pro-Bikers Store, Chennai, Tamil Nadu, India" },
-              { icon: Phone, title: "Call Us", text: "+91 98765 43210", href: "tel:+919876543210" },
+              { icon: MapPin, title: "Visit Us", text: `${STORE.addressLine}, ${STORE.city}, ${STORE.region}, ${STORE.country}` },
+              { icon: Phone, title: "Call Us", text: STORE.phoneDisplay, href: STORE.telUrl() },
               { icon: Mail, title: "Email", text: "info@probikers.in", href: "mailto:info@probikers.in" },
               { icon: Clock, title: "Store Hours", text: "Mon - Sat: 9:00 AM – 8:00 PM\nSun: 10:00 AM – 6:00 PM" },
             ].map((item) => {

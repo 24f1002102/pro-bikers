@@ -1,7 +1,11 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, ChevronLeft } from "lucide-react";
-import type { CommunityEvent } from "@/lib/supabase";
+import { ArrowRight, ChevronLeft, CheckCircle2, Loader2 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
+import { supabase, type CommunityEvent } from "@/lib/supabase";
+import { useAuth } from "@/contexts/AuthContext";
+import { parseRpcError } from "@/lib/cart";
 import { getEventTag } from "@/hooks/useCommunityEvents";
 import { useReducedMotion } from "@/lib/motion";
 import { getEventStats } from "./eventHelpers";
@@ -26,6 +30,77 @@ const EventDetail = ({ event, onBack }: EventDetailProps) => {
   const tabsRef = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const eventStats = getEventStats(event);
+  const { user } = useAuth();
+  const navigate = useNavigate();
+
+  // Ride sign-up persistence (Phase 8 Slice B): `event_registrations` and the RPCs below are owned by Agent2's
+  // parallel Slice C SQL (docs/orchestration/phase-08-contract.md). Called exactly as named; the row itself is
+  // read directly, since RLS already scopes `event_registrations` SELECT to the caller's own rows.
+  const [registered, setRegistered] = useState(false);
+  const [checkingStatus, setCheckingStatus] = useState(true);
+  const [registrationBusy, setRegistrationBusy] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const loadStatus = async () => {
+      if (!user || !event.id) {
+        if (active) {
+          setRegistered(false);
+          setCheckingStatus(false);
+        }
+        return;
+      }
+      setCheckingStatus(true);
+      try {
+        const { data, error } = await supabase
+          .from("event_registrations")
+          .select("status")
+          .eq("event_id", event.id)
+          .eq("user_id", user.id)
+          .maybeSingle();
+        if (!active) return;
+        setRegistered(!error && (data as { status?: string } | null)?.status === "registered");
+      } catch {
+        if (active) setRegistered(false);
+      } finally {
+        if (active) setCheckingStatus(false);
+      }
+    };
+    loadStatus();
+    return () => {
+      active = false;
+    };
+  }, [user, event.id]);
+
+  const handleRegister = async () => {
+    if (!user) {
+      navigate(`/auth?redirect=${encodeURIComponent("/community")}`);
+      return;
+    }
+    if (!event.id) return;
+    setRegistrationBusy(true);
+    const { error } = await supabase.rpc("register_for_event", { p_event_id: event.id });
+    setRegistrationBusy(false);
+    if (error) {
+      toast.error(parseRpcError(error.message));
+      return;
+    }
+    setRegistered(true);
+    toast.success("You're registered!");
+  };
+
+  const handleCancelRegistration = async () => {
+    if (!event.id) return;
+    setRegistrationBusy(true);
+    const { error } = await supabase.rpc("cancel_event_registration", { p_event_id: event.id });
+    setRegistrationBusy(false);
+    if (error) {
+      toast.error(parseRpcError(error.message));
+      return;
+    }
+    setRegistered(false);
+    toast.success("Your registration has been cancelled.");
+  };
 
   return (
     <div className="bg-[#f8fafc] min-h-screen">
@@ -121,6 +196,40 @@ const EventDetail = ({ event, onBack }: EventDetailProps) => {
             {activeTab === "register" && event.register_details}
             {activeTab === "rules" && event.rules}
           </div>
+
+          {activeTab === "register" && (
+            <div className="mt-8 pt-6 border-t border-slate-200 not-prose">
+              {checkingStatus ? (
+                <span className="inline-flex items-center gap-2 text-xs font-heading font-semibold text-slate-500">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" /> Checking your registration status...
+                </span>
+              ) : registered ? (
+                <div className="flex flex-wrap items-center gap-4">
+                  <span className="inline-flex items-center gap-1.5 text-sm font-heading font-bold text-green-700 bg-green-50 border border-green-200 rounded-full px-4 py-2">
+                    <CheckCircle2 className="w-4 h-4" /> You're registered
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleCancelRegistration}
+                    disabled={registrationBusy}
+                    className="px-5 py-2.5 bg-white text-red-600 border border-red-200 font-heading font-bold text-xs rounded-full hover:bg-red-50 transition-all uppercase tracking-wider cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                  >
+                    {registrationBusy ? "Cancelling..." : "Cancel Registration"}
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleRegister}
+                  disabled={registrationBusy}
+                  className="px-6 py-3 bg-slate-900 text-white font-heading font-bold text-xs rounded-full shadow-md hover:bg-slate-800 transition-all flex items-center gap-1.5 uppercase tracking-wider cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  {registrationBusy && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  Register for this Event <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Register CTA Banner */}

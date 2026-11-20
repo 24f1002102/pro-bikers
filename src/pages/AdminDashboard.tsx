@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
-import { ADMIN_SESSION_KEY } from "@/pages/AdminLogin";
 import { toast } from "sonner";
+import { ORDER_STATUSES } from "@/lib/orderStatus";
 import {
   LayoutDashboard,
   Package,
@@ -20,6 +20,8 @@ import {
   Wrench,
   Calendar,
   ClipboardList,
+  Bell,
+  Receipt,
 } from "lucide-react";
 import ProductsManagement from "@/components/admin/ProductsManagement";
 import SalesManagement from "@/components/admin/SalesManagement";
@@ -29,8 +31,10 @@ import ReviewsManagement from "@/components/admin/ReviewsManagement";
 import ServicesManagement from "@/components/admin/ServicesManagement";
 import EventsManagement from "@/components/admin/EventsManagement";
 import LogsManagement from "@/components/admin/LogsManagement";
+import NotificationsManagement from "@/components/admin/NotificationsManagement";
+import AccountingExport from "@/components/admin/AccountingExport";
 
-type Section = "overview" | "products" | "sales" | "orders" | "queries" | "reviews" | "services" | "events" | "logs";
+type Section = "overview" | "products" | "sales" | "orders" | "queries" | "reviews" | "services" | "events" | "logs" | "notifications" | "accounting";
 
 interface Stats {
   products: number;
@@ -49,6 +53,8 @@ const NAV = [
   { id: "queries" as Section, label: "Queries", icon: MessageSquare },
   { id: "reviews" as Section, label: "Reviews", icon: Star },
   { id: "events" as Section, label: "Community Events", icon: Calendar },
+  { id: "notifications" as Section, label: "Notifications", icon: Bell },
+  { id: "accounting" as Section, label: "Accounting Export", icon: Receipt },
   { id: "logs" as Section, label: "Activity Logs", icon: ClipboardList },
 ];
 
@@ -60,11 +66,20 @@ const AdminDashboard = () => {
   const [loadingStats, setLoadingStats] = useState(true);
 
   useEffect(() => {
-    if (sessionStorage.getItem(ADMIN_SESSION_KEY) !== "true") {
-      navigate("/admin");
-    } else {
+    const guard = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        navigate("/admin");
+        return;
+      }
+      const { data: isAdmin, error } = await supabase.rpc("is_admin");
+      if (error || !isAdmin) {
+        navigate("/admin");
+        return;
+      }
       fetchStats();
-    }
+    };
+    guard();
   }, [navigate]);
 
   const fetchStats = async () => {
@@ -73,7 +88,14 @@ const AdminDashboard = () => {
       const [productsRes, salesRes, ordersRes, queriesRes, servicesRes] = await Promise.allSettled([
         supabase.from("db_products").select("id", { count: "exact", head: true }),
         supabase.from("sales").select("id", { count: "exact", head: true }).eq("is_active", true),
-        supabase.from("orders").select("id", { count: "exact", head: true }).neq("order_status", "delivered"),
+        // Phase 3: "pending" orders are placed/confirmed/packed/shipped/out_for_delivery (not delivered or
+        // cancelled). Using .in() with the explicit active list — rather than .neq("order_status", "delivered")
+        // — also fixes the old NULL bug: `col != 'delivered'` is NULL (excluded) for a NULL order_status row,
+        // silently under-counting legacy rows. See docs/orchestration/phase-03-contract.md "AdminDashboard".
+        supabase.from("orders").select("id", { count: "exact", head: true }).in(
+          "order_status",
+          ORDER_STATUSES.filter((s) => s !== "delivered" && s !== "cancelled")
+        ),
         supabase.from("product_queries").select("id", { count: "exact", head: true }).eq("status", "pending"),
         supabase.from("service_requests").select("id", { count: "exact", head: true }).neq("status", "delivered"),
       ]);
@@ -91,8 +113,8 @@ const AdminDashboard = () => {
     }
   };
 
-  const handleLogout = () => {
-    sessionStorage.removeItem(ADMIN_SESSION_KEY);
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
     toast.success("Logged out");
     navigate("/admin");
   };
@@ -210,6 +232,8 @@ const AdminDashboard = () => {
           {section === "queries" && <QueriesManagement />}
           {section === "reviews" && <ReviewsManagement />}
           {section === "events" && <EventsManagement />}
+          {section === "notifications" && <NotificationsManagement />}
+          {section === "accounting" && <AccountingExport />}
           {section === "logs" && <LogsManagement />}
         </main>
       </div>

@@ -65,6 +65,7 @@ export const BikeCard = ({ bike, index, layout = "center" }: BikeCardProps) => {
           alt={bike.name}
           className="w-full h-full object-contain relative z-10"
           loading="lazy"
+          decoding="async"
           draggable={false}
         />
       </div>

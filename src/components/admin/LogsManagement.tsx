@@ -1,17 +1,15 @@
 import { useState, useEffect } from "react";
-import { 
-  fetchAdminActivities, 
-  clearAdminActivities, 
-  AdminActivityLog 
+import {
+  fetchAdminActivities,
+  AdminActivityLog
 } from "@/lib/activityLogger";
 import { Button } from "@/components/ui/button";
-import { 
-  Trash2, 
-  Search, 
-  X, 
-  Loader2, 
-  Database, 
-  ClipboardList, 
+import {
+  Search,
+  X,
+  Loader2,
+  Database,
+  ClipboardList,
   AlertCircle,
   Copy,
   Check,
@@ -34,23 +32,11 @@ const ACTION_COLORS: Record<string, string> = {
   DELETE_EVENT: "bg-red-50 text-red-700 border border-red-200",
 };
 
-const LOG_SQL = `-- 1. Create the admin_activity_logs table in Supabase SQL Editor
-CREATE TABLE IF NOT EXISTS admin_activity_logs (
-  id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
-  admin_email text NOT NULL,
-  action text NOT NULL,
-  details text NOT NULL,
-  created_at timestamp with time zone DEFAULT now()
-);
-
--- 2. Enable RLS and add public access policies
-ALTER TABLE admin_activity_logs ENABLE ROW LEVEL SECURITY;
-
-DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename='admin_activity_logs' AND policyname='Allow public all on admin_activity_logs') THEN
-    CREATE POLICY "Allow public all on admin_activity_logs" ON admin_activity_logs FOR ALL USING (true) WITH CHECK (true);
-  END IF;
-END $$;`;
+const LOG_SQL = `-- Activity logs are append-only and admin-only. See
+-- supabase/sql/phase-02/005_rls_lockdown.sql for the exact, applied
+-- policies: admins can SELECT and INSERT their own entries
+-- (admin_email must equal their own auth email); there is no UPDATE or
+-- DELETE policy, so logs cannot be edited or cleared once written.`;
 
 const LogsManagement = () => {
   const [logs, setLogs] = useState<AdminActivityLog[]>([]);
@@ -69,13 +55,6 @@ const LogsManagement = () => {
     const data = await fetchAdminActivities();
     setLogs(data);
     setLoading(false);
-  };
-
-  const handleClearLogs = async () => {
-    if (!confirm("Are you sure you want to clear all admin activity logs? This will clear both local storage and database logs.")) return;
-    await clearAdminActivities();
-    setLogs([]);
-    toast.success("Activity logs cleared successfully.");
   };
 
   const copySql = () => {
@@ -107,7 +86,7 @@ const LogsManagement = () => {
 
   return (
     <div className="space-y-6">
-      {/* DB Setup Warning/Banner */}
+      {/* DB Setup Info Banner */}
       <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 flex items-start justify-between gap-4">
         <div className="flex items-start gap-3">
           <Database className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
@@ -116,7 +95,7 @@ const LogsManagement = () => {
               Admin Logging System Active
             </h4>
             <p className="text-xs text-blue-700 mt-0.5">
-              Logs are automatically saved to browser Local Storage as a fallback. To synchronize logs globally across all admin devices, set up the Supabase database table.
+              Logs are stored in Supabase only, are visible to admins only, and are append-only (there is no way to edit or clear them from this screen or from the database's RLS policies).
             </p>
           </div>
         </div>
@@ -126,7 +105,7 @@ const LogsManagement = () => {
           onClick={() => setShowSqlGuide(true)}
           className="shrink-0 border-blue-300 bg-white text-blue-900 hover:bg-blue-100 text-xs font-semibold"
         >
-          Setup Database Log Table
+          View Access Policy
         </Button>
       </div>
 
@@ -138,14 +117,6 @@ const LogsManagement = () => {
             Track all product updates, order changes, queries, and administrative events
           </p>
         </div>
-        <Button 
-          variant="destructive" 
-          onClick={handleClearLogs} 
-          disabled={logs.length === 0}
-          className="gap-2 text-xs font-semibold rounded-xl"
-        >
-          <Trash2 className="w-4 h-4" /> Clear Logs
-        </Button>
       </div>
 
       {/* Search + Action Filter Row */}
@@ -264,18 +235,18 @@ const LogsManagement = () => {
             <div className="flex items-center justify-between p-5 border-b border-gray-200 bg-gray-50">
               <h3 className="font-bold text-gray-900 text-sm flex items-center gap-2">
                 <Database className="w-5 h-5 text-primary" />
-                Setup Supabase Logs Table
+                Activity Log Access Policy
               </h3>
               <button onClick={() => setShowSqlGuide(false)} className="text-gray-400 hover:text-gray-600">
                 <X className="w-5 h-5" />
               </button>
             </div>
-            
+
             <div className="p-5 overflow-y-auto space-y-4 text-xs text-gray-600">
               <p>
-                To enable persistent administrative logs across all devices, paste and execute the following SQL code in your Supabase SQL Editor:
+                Activity logs are protected by Row Level Security in Supabase. This is informational only - the policy is applied by the database migration, not from this screen:
               </p>
-              
+
               <div className="relative">
                 <pre className="bg-gray-950 text-gray-100 p-4 rounded-xl font-mono text-[10px] overflow-x-auto leading-relaxed max-h-[300px]">
                   {LOG_SQL}
@@ -292,7 +263,7 @@ const LogsManagement = () => {
               <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 flex items-start gap-2">
                 <AlertCircle className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
                 <p className="text-[10px] text-blue-800">
-                  This SQL script creates the <code className="bg-blue-100 font-mono px-1 rounded">admin_activity_logs</code> table and adds Row Level Security policies allowing public select and inserts, so logs can be logged from the client application.
+                  Each log entry's <code className="bg-blue-100 font-mono px-1 rounded">admin_email</code> is taken from the signed-in admin's own session - it cannot be set to a different value by the client.
                 </p>
               </div>
             </div>

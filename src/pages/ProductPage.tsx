@@ -7,6 +7,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { bikes, Bike, bikeCategories } from "@/data/bikes";
 import { BikeCard } from "@/components/BikeCard";
 import { supabase, DbProduct } from "@/lib/supabase";
+import { resolveVariantKey } from "@/lib/cart";
+import { toast } from "sonner";
 import {
   ShoppingBag,
   ArrowRight,
@@ -26,14 +28,12 @@ import {
 import { useState, useMemo, useEffect } from "react";
 import { Navigate, useNavigate, useParams, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-
-const hashId = (id: string) =>
-  Math.abs(id.split("").reduce((a, c) => a + c.charCodeAt(0), 0)) % 900000 + 100000;
+import { STORE } from "@/lib/storeInfo";
 
 const ProductPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { addItem, updateQuantity } = useCart();
+  const { addItem } = useCart();
   const { user } = useAuth();
 
   const staticBike = useMemo(() => {
@@ -42,7 +42,12 @@ const ProductPage = () => {
   }, [id]);
 
   const [dbBike, setDbBike] = useState<Bike | null>(null);
-  const [loadingDb, setLoadingDb] = useState(false);
+  // Start in the loading state when a DB fetch is coming, so the first render shows the spinner
+  // instead of `<Navigate to="/shop">` (which used to fire before the fetch effect ran).
+  const [loadingDb, setLoadingDb] = useState(!staticBike && !!id);
+  // The real db_products UUID backing `dbBike`, kept separately because the Bike type's numeric `id` field
+  // (used only for this file's internal bookkeeping below) is not a product identity.
+  const [dbProductId, setDbProductId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!staticBike && id) {
@@ -66,7 +71,9 @@ const ProductPage = () => {
                 try {
                   const parsed = JSON.parse(str);
                   if (Array.isArray(parsed)) bikeImages = parsed.filter(Boolean);
-                } catch {}
+                } catch {
+                  // ignore JSON parse error
+                }
               } else if (str.startsWith("{") && str.endsWith("}")) {
                 const parts = str
                   .slice(1, -1)
@@ -80,12 +87,15 @@ const ProductPage = () => {
             }
 
             const converted: Bike = {
-              id: hashId(data.id || "0"),
+              // Not a real identity: this bike is addressed via `dbProductId` (the real UUID) below. The
+              // numeric id only satisfies the Bike type for incidental bookkeeping (e.g. excluding this item
+              // from the static similar-bikes list), which static bikes' positive ids never collide with.
+              id: -1,
               name: data.name,
               brand: data.brand,
               price: data.price,
               originalPrice: data.original_price,
-              category: data.category as any,
+              category: data.category as Bike["category"],
               bikeType: data.category,
               wheelSize: data.specifications?.["Wheel Size"] || data.specifications?.["wheels"] || "700c",
               brakeType: data.specifications?.["Brakes"] || data.specifications?.["braking"] || "Disc Brakes",
@@ -96,7 +106,7 @@ const ProductPage = () => {
               size: data.size || "M",
               image: bikeImages[0] || "",
               images: bikeImages,
-              stockStatus: (data.stock_status || "In Stock") as any,
+              stockStatus: (data.stock_status || "In Stock") as Bike["stockStatus"],
               tag: data.tag,
               description: data.description,
               specifications: data.specifications,
@@ -105,6 +115,7 @@ const ProductPage = () => {
               reviews: 3,
             };
             setDbBike(converted);
+            setDbProductId(data.id || null);
           }
         } catch (e) {
           console.error(e);
@@ -120,7 +131,7 @@ const ProductPage = () => {
   
   const images: string[] = useMemo(() => {
     if (!bike) return [];
-    const raw = bike.images as any;
+    const raw = bike.images as unknown;
     if (Array.isArray(raw)) {
       return raw.filter((img) => typeof img === "string" && img.trim().length > 0);
     }
@@ -130,7 +141,9 @@ const ProductPage = () => {
         try {
           const parsed = JSON.parse(str);
           if (Array.isArray(parsed)) return parsed.filter(Boolean);
-        } catch {}
+        } catch {
+          // ignore parse error
+        }
       }
       if (str.startsWith("{") && str.endsWith("}")) {
         const parts = str
@@ -235,23 +248,26 @@ const ProductPage = () => {
 
   const handleAddToCart = () => {
     if (!bike) return;
-    addItem({
-      id: bike.id,
-      name: bike.name,
-      brand: bike.brand,
-      image: bike.image || (images[0] || ""),
-      color: selectedColor || (bike.color ? bike.color.split(" / ")[0] : "Standard"),
-      size: selectedSize || (bike.size ? bike.size.split(" / ")[0] : "Standard"),
-      price: bike.price,
-      dbProductId: !staticBike && id ? id : undefined,
-    });
-    
-    // Update quantity in the cart if more than 1 is selected
-    if (quantity > 1) {
-      setTimeout(() => {
-        updateQuantity(bike.id, quantity);
-      }, 50);
+    if (staticBike || !dbProductId) {
+      toast.error("This bike isn't available for online checkout yet. Please enquire via WhatsApp.");
+      return;
     }
+    const resolvedSize = selectedSize || (bike.size ? bike.size.split(" / ")[0] : "Standard");
+    const resolvedColor = selectedColor || (bike.color ? bike.color.split(" / ")[0] : "Standard");
+    const variantKey = resolveVariantKey(bike.variant_stock, resolvedSize, resolvedColor);
+    addItem(
+      {
+        productId: dbProductId,
+        variantKey,
+        name: bike.name,
+        brand: bike.brand,
+        image: bike.image || (images[0] || ""),
+        color: resolvedColor,
+        size: resolvedSize,
+        price: bike.price,
+      },
+      quantity
+    );
   };
 
   const handleBuyNow = () => {
@@ -282,7 +298,7 @@ const ProductPage = () => {
   const specifications = useMemo(() => {
     if (!bike) return [];
     const list: { label: string; value: string }[] = [];
-    const addIfExist = (label: string, val: any) => {
+    const addIfExist = (label: string, val: unknown) => {
       if (val !== null && val !== undefined) {
         if (typeof val === "object") {
           list.push({ label, value: JSON.stringify(val) });
@@ -297,7 +313,9 @@ const ProductPage = () => {
       if (typeof specsObj === "string") {
         try {
           specsObj = JSON.parse(specsObj);
-        } catch {}
+        } catch {
+          // ignore parse error
+        }
       }
       if (typeof specsObj === "object" && specsObj !== null) {
         Object.entries(specsObj).forEach(([k, v]) => {
@@ -320,7 +338,7 @@ const ProductPage = () => {
   const components = useMemo(() => {
     if (!bike) return [];
     const list: { label: string; value: string }[] = [];
-    const addIfExist = (label: string, val: any) => {
+    const addIfExist = (label: string, val: unknown) => {
       if (val !== null && val !== undefined) {
         if (typeof val === "object") {
           list.push({ label, value: JSON.stringify(val) });
@@ -335,7 +353,9 @@ const ProductPage = () => {
       if (typeof compsObj === "string") {
         try {
           compsObj = JSON.parse(compsObj);
-        } catch {}
+        } catch {
+          // ignore parse error
+        }
       }
       if (typeof compsObj === "object" && compsObj !== null) {
         Object.entries(compsObj).forEach(([k, v]) => {
@@ -556,7 +576,7 @@ const ProductPage = () => {
                   </div>
                   <button
                     className="enquire-now-button transition-all cursor-pointer flex items-center justify-center hover:bg-[#0b0f14] hover:text-white"
-                    onClick={() => window.open("https://wa.me/919876543210", "_blank")}
+                    onClick={() => window.open(STORE.whatsappUrl(), "_blank")}
                   >
                     <MessageCircle className="w-4.5 h-4.5 mr-2" />
                     Enquire Now
@@ -716,9 +736,9 @@ const ProductPage = () => {
 
       {/* ── Reviews ── */}
       <section id="reviews-section" className="container mx-auto px-4 md:px-6 py-12 border-t border-border">
-        <ReviewSection 
-          productId={String(bike.id)} 
-          productName={bike.name} 
+        <ReviewSection
+          productId={dbProductId ?? String(bike.id)}
+          productName={bike.name}
           showForm={showReviewForm}
           onShowFormChange={setShowReviewForm}
         />

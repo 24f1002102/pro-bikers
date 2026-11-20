@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Phone, Mail, MapPin, Instagram, Facebook, Youtube } from "lucide-react";
 import { motion } from "framer-motion";
 import logo from "@/assets/logo.png";
+import { STORE } from "@/lib/storeInfo";
 
 const socialIcons = [
   { Icon: Instagram, label: "Instagram" },
@@ -86,11 +87,11 @@ const Footer = () => {
             <ul className="space-y-3">
               <li className="flex items-start gap-2 text-small text-[#000000] font-body">
                 <MapPin className="w-4 h-4 mt-0.5 flex-shrink-0" />
-                <span>Chennai, Tamil Nadu, India</span>
+                <span>{STORE.city}, {STORE.region}, {STORE.country}</span>
               </li>
               <li className="flex items-center gap-2 text-small text-[#000000] font-body">
                 <Phone className="w-4 h-4 flex-shrink-0" />
-                <a href="tel:+919876543210" className="hover:text-primary transition-colors duration-200">+91 98765 43210</a>
+                <a href={STORE.telUrl()} className="hover:text-primary transition-colors duration-200">{STORE.phoneDisplay}</a>
               </li>
               <li className="flex items-center gap-2 text-small text-[#000000] font-body">
                 <Mail className="w-4 h-4 flex-shrink-0" />

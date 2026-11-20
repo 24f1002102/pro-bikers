@@ -27,24 +27,30 @@ Default ownership: src/test, tests/e2e, fixtures, vitest config, docs/testing; s
 
 ## Tasks
 
-## P01-A4-T01: QA baseline and security audit
-- Status: **DONE** (2026-11-18). Report integrated to `main`; review in orch-review.md
-- Phase: P01 (baseline audit, read-only)
+_None issued. Waiting for owner approval of phase P01._
+
+## T-P03-A4-01: Repair stale e2e suites (F-01)
+- Status: ISSUED
+- Phase: P03
 - Assigned agent: Agent4
-- Branch / worktree: `agent4/P01-A4-T01-qa-security-audit` @ `C:/Users/HP/Desktop/pro-bikers-wt/agent4` (base: `616f52d`)
-- Objective: establish the measured quality baseline at `616f52d`, and the security exposure that drives decisions S1, S2 and S7. **No code or config changes.**
-- Context / references: release-readiness report §7–8, `docs/testing/**`, `tests/e2e/lib/harness.mjs`
-- Permitted files (create): `docs/audits/P01-A4-qa-security-audit.md`
-- Read-only references: whole repository and git history
-- Forbidden: changing any file other than the report; live Supabase reads or writes; reading or printing `.env` values; running seed, onboarding or admin scripts; installing new dependencies (`npm ci` is allowed)
-- Dependencies: none (all four P01 audits run in parallel)
-- Port: Vite and e2e only on `8084` (`TEST_BASE_URL=http://localhost:8084`)
-- Required evidence: one commit containing only the report; the handoff lists the commands run and their summarised output
-  - Extra rule: when inspecting history for secrets, **report variable names, commit SHAs and file paths only, never values**. Do not write any value to disk, including in `scratch/`.
+- Branch / worktree: agent4/T-P03-A4-01-e2e-repair (base: integration/P03 @ 94da434)
+- Objective: `search-and-filters.e2e.mjs` (12 failures) and `unpublished-visibility.e2e.mjs` (3 failures: Shop search, bike listing, accessories listing) fail on code that predates Phase 2. The likely cause is that they are stale after commit c18a646 (filter draft/applied UI). Find the real cause of **each** failure and fix the tests. If a failure is a genuine **app bug**, do **not** change app code: record it as a defect with evidence (file:line and a reproduction) in your handoff and in `docs/testing/e2e-repair-p03.md`, and mark that test as a known failure with a reference to the defect.
+- Context / references: `docs/orchestration/phase-03-contract.md` ("e2e rules"); `docs/testing/search-and-filter-test-plan-and-results.md`; `git show c18a646 --stat`
+- Permitted files (create/modify): the Agent4 column of the contract's ownership table; `docs/orchestration/handoffs/agent4-handoff.md` (append only)
+- Forbidden: everything not listed above; `.env` values; any connection to any Supabase project; running `scripts/*`; changing `package.json` or lockfiles (`npm ci` is allowed); merges, pushes, deploys; any file under `src/`
+- Dependencies: none
 - Acceptance criteria:
-  1. Baseline results at `616f52d` in the clean worktree (after `npm ci`): `npm test`, `npx tsc -p tsconfig.app.json --noEmit`, `npx eslint .` (counts, plus errors grouped by rule and by owner area from README §3), `npm run build` (chunk sizes), and both e2e suites. Each result is reproducible without `.env`.
-  2. Secret-history report: each commit that ever contained `.env` or key-like strings, with the variable names exposed, and whether the build would inline each into the bundle (`VITE_` prefix). This is input to S1/S2.
-  3. `npm audit --omit=dev` and the full `npm audit` summary (counts and the packages behind each high/critical finding). No fixes.
-  4. A coverage map: features vs existing unit and e2e tests, and the top 10 missing tests ranked by risk.
-  5. A security findings register (ID, severity, evidence file:line, status Verified/Suspected, proposed owner agent) consolidating the release-readiness P0 items and anything new.
-  6. A recommended QA gate for every later phase (the commands and pass thresholds).
+  1. Each of the 15 failures is classified as stale test, harness gap or app bug, with evidence.
+  2. After your fixes, both suites pass except for documented app-bug failures. `checkout.e2e.mjs` and `asset-loading.e2e.mjs` still pass.
+  3. Any harness change is backwards-compatible, and `openPage`'s request handler is untouched.
+- Required evidence: npm test (whole suite) · npx tsc -p tsconfig.app.json --noEmit · npx eslint . (problem count must not exceed 42 errors) · npm run build · all four e2e files per the contract's e2e rules, run one at a time. Commit on your branch, append your handoff, and do not merge.
+
+## T-P07-A4-01: Delivery: methods, dispatch, failed delivery, returns, pickup checkout (Phase 7)
+- Status: ISSUED
+- Phase: P07
+- Assigned agent: Agent4
+- Branch / worktree: agent4/T-P07-A4-01-delivery (base: integration/P03 tip at issue time)
+- Objective and acceptance criteria: the "Phase 7" section plus the "Shared rules" section of `docs/orchestration/phase-04-06-07-contract.md`. All of it is authoritative.
+- Permitted files: the "Ownership" line of that section, plus your handoff file (append only).
+- Forbidden: everything not listed; `.env`; any Supabase connection; `package.json` and lockfiles; another phase's SQL directory or functions; `harness.mjs`; merges, pushes, deploys.
+- Required evidence: full `npm test` (including your PGlite test) · tsc · `npx eslint .` (at most 41 errors) · `npm run build` · your new e2e file plus every existing e2e file you touch or that covers screens you changed.

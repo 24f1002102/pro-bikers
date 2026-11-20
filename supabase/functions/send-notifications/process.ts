@@ -1,0 +1,105 @@
+/**
+ * Pure, Deno-free TypeScript: drives one batch of claimed `notification_outbox` rows through
+ * `renderEmail()` and an injected `send`/`complete` pair. No Supabase client, no network, no Deno API - the
+ * actual Resend call and the `complete_notification` RPC call live in `index.ts` (Deno) and are injected
+ * here as plain async functions, which is what lets this file be unit-tested with Vitest
+ * (src/test/notifications/process.test.ts) in plain Node.
+ *
+ * Failure classes (v2, see supabase/sql/phase-05/004_notification_events_v2.sql):
+ *   - permanent: retrying cannot help (unknown event, no recipient, the provider rejected the request as
+ *     invalid). The row is marked 'failed' at once; an admin can retry it after fixing the cause.
+ *   - temporary: anything else (network error, provider 5xx, rate limit, auth/config problems that an
+ *     operator can fix). The row is retried on the backoff schedule.
+ */
+import { renderEmail, PermanentRenderError, type NotificationRow, type RenderOptions } from "./templates.ts";
+
+export interface SendResult {
+  ok: boolean;
+  providerId?: string;
+  error?: string;
+  /** True when retrying the same request can never succeed. */
+  permanent?: boolean;
+}
+
+/** Sends one rendered email for `row` (via Resend, in `index.ts`). Returns `{ ok: false, error, permanent }`
+ * for a provider failure; a thrown exception (e.g. a network error) is treated as a temporary failure. */
+export type SendFn = (
+  row: NotificationRow,
+  email: { subject: string; html: string; text: string; to: string }
+) => Promise<SendResult>;
+
+/** Reports the outcome back (via `complete_notification`, in `index.ts`). */
+export type CompleteFn = (id: string, ok: boolean, error?: string, providerId?: string, permanent?: boolean) => Promise<void>;
+
+export interface ProcessDeps {
+  send: SendFn;
+  complete: CompleteFn;
+  renderOptions?: RenderOptions;
+}
+
+export interface ProcessSummary {
+  claimed: number;
+  sent: number;
+  failed: number;
+  errors: Array<{ id: string; error: string; permanent: boolean }>;
+}
+
+/**
+ * Processes one claimed batch: render -> send -> complete, for each row in order. One row's failure never
+ * stops the batch. If `complete()` itself throws, the row stays 'sending' until claim_notifications'
+ * 10-minute staleness window reclaims it (Resend's Idempotency-Key, equal to the row's dedupe_key, prevents
+ * a duplicate email in that case).
+ */
+export async function processBatch(rows: NotificationRow[], deps: ProcessDeps): Promise<ProcessSummary> {
+  const summary: ProcessSummary = { claimed: rows.length, sent: 0, failed: 0, errors: [] };
+
+  const fail = async (row: NotificationRow, error: string, permanent: boolean) => {
+    summary.failed++;
+    summary.errors.push({ id: row.id, error, permanent });
+    await deps.complete(row.id, false, error, undefined, permanent).catch(() => {});
+  };
+
+  for (const row of rows) {
+    let email;
+    try {
+      email = renderEmail(row, deps.renderOptions ?? {});
+    } catch (e) {
+      const message = e instanceof Error ? e.message : String(e);
+      // An unknown event is permanent; any other render error means a malformed payload, which a retry with
+      // the same payload cannot fix either.
+      await fail(row, message, true);
+      continue;
+    }
+
+    if (!row.recipient) {
+      await fail(row, "no_recipient", true);
+      continue;
+    }
+
+    let result: SendResult;
+    try {
+      result = await deps.send(row, { ...email, to: row.recipient });
+    } catch (e) {
+      await fail(row, e instanceof Error ? e.message : String(e), false);
+      continue;
+    }
+
+    if (result.ok) {
+      try {
+        await deps.complete(row.id, true, undefined, result.providerId, false);
+        summary.sent++;
+      } catch (e) {
+        // The email went out but could not be recorded. Count it as sent: a reclaim resends with the same
+        // Idempotency-Key, which Resend de-duplicates.
+        summary.sent++;
+        summary.errors.push({ id: row.id, error: `complete_failed:${e instanceof Error ? e.message : String(e)}`, permanent: false });
+      }
+    } else {
+      await fail(row, result.error ?? "send_failed", result.permanent === true);
+    }
+  }
+
+  return summary;
+}
+
+export { PermanentRenderError };

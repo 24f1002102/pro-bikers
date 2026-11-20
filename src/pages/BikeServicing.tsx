@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Wrench, ShieldCheck, FileCheck, Award, CheckCircle2, X } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import bikeServicingHero from "@/assets/bike-servicing-hero.png";
+import bikeServicingHero from "@/assets/bike-servicing-hero.jpg";
 import { servicePackages } from "@/data/services";
 
 const BikeServicing = () => {

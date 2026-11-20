@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { products, Product } from "@/data/products";
 import { supabase, DbProduct } from "@/lib/supabase";
+import { dedupeBrands, brandMatches, catalogPriceCeiling } from "@/lib/catalogFilters";
 import { useCart } from "@/contexts/CartContext";
 import { motion, AnimatePresence } from "framer-motion";
 import { Slider } from "@/components/ui/slider";
@@ -18,7 +19,7 @@ import {
   Minus,
   Check,
 } from "lucide-react";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 
 interface CategoryListingPageProps {
@@ -26,6 +27,12 @@ interface CategoryListingPageProps {
   title: string;
   description: string;
 }
+
+// Price slider's ceiling before the catalogue has loaded (or if it's ever empty). Once products are in,
+// the real ceiling is derived from the catalogue's own highest price — see `maxCatalogPrice` below. Same
+// fix as Shop.tsx's C9 (docs/testing/e2e-repair-p03.md): a hardcoded cap silently hides anything priced
+// above it from the default listing, every search and every filter on this page too.
+const DEFAULT_PRICE_CEILING = 500000;
 
 const CategoryListingPage = ({ type, title, description }: CategoryListingPageProps) => {
   const { addItem } = useCart();
@@ -37,7 +44,7 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
   const [selectedSubType, setSelectedSubType] = useState<string | null>(null);
   const [selectedBrand, setSelectedBrand] = useState<string[]>([]);
   const [selectedAvailability, setSelectedAvailability] = useState<string[]>([]);
-  const [priceRange, setPriceRange] = useState<[number, number]>([0, 500000]);
+  const [priceRange, setPriceRange] = useState<[number, number]>([0, DEFAULT_PRICE_CEILING]);
   const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
   const [selectedGenders, setSelectedGenders] = useState<string[]>([]);
 
@@ -45,7 +52,7 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
   const [appliedCategory, setAppliedCategory] = useState("all");
   const [appliedBrand, setAppliedBrand] = useState<string[]>([]);
   const [appliedAvailability, setAppliedAvailability] = useState<string[]>([]);
-  const [appliedPriceRange, setAppliedPriceRange] = useState<[number, number]>([0, 500000]);
+  const [appliedPriceRange, setAppliedPriceRange] = useState<[number, number]>([0, DEFAULT_PRICE_CEILING]);
   const [appliedSizes, setAppliedSizes] = useState<string[]>([]);
   const [appliedGenders, setAppliedGenders] = useState<string[]>([]);
 
@@ -309,12 +316,12 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
           </button>
           {expandedSections.price && (
             <div className="mt-4 px-1">
-              <Slider 
+              <Slider
                 min={0}
-                max={500000}
+                max={maxCatalogPrice}
                 step={1000}
                 value={priceRange}
-                onValueChange={(val) => setPriceRange(val as [number, number])}
+                onValueChange={(val) => { hasUserMovedPriceRef.current = true; setPriceRange(val as [number, number]); }}
                 className="my-5"
               />
               <div className="flex items-center justify-between text-[11px] text-[#555] font-semibold mt-2">
@@ -389,13 +396,22 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
   };
 
   useEffect(() => {
+    let isCurrent = true;
+    setIsLoading(true);
     supabase
       .from("db_products")
       .select("*")
       .eq("is_active", true)
       .eq("type", type)
       .order("created_at", { ascending: false })
-      .then(({ data }) => setDbProducts(data || []));
+      .then(({ data }) => {
+        if (!isCurrent) return;
+        setDbProducts(data || []);
+        setIsLoading(false);
+      });
+    return () => {
+      isCurrent = false;
+    };
   }, [type]);
 
   // Get all products of this type
@@ -403,6 +419,24 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
     () => products.filter((p) => p.type === type),
     [type]
   );
+
+  // Price slider ceiling, derived from the catalogue's own highest price (same C9 fix as Shop.tsx) instead
+  // of a hardcoded ₹5,00,000, so nothing on this category page is ever silently unreachable because it
+  // costs more than that. Falls back to DEFAULT_PRICE_CEILING before the catalogue has loaded, or if every
+  // price happens to be below it.
+  const maxCatalogPrice = useMemo(() => {
+    const prices = [...typeProducts, ...dbProducts].map((p) => p.price || 0);
+    return catalogPriceCeiling(prices, DEFAULT_PRICE_CEILING, 1000);
+  }, [typeProducts, dbProducts]);
+
+  // Only auto-track the computed ceiling until the shopper actually moves the slider themselves.
+  const hasUserMovedPriceRef = useRef(false);
+  useEffect(() => {
+    if (!hasUserMovedPriceRef.current) {
+      setPriceRange([0, maxCatalogPrice]);
+      setAppliedPriceRange([0, maxCatalogPrice]);
+    }
+  }, [maxCatalogPrice]);
 
   // Derive available categories from products
   const availableCategories = useMemo(() => {
@@ -474,12 +508,12 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
     return Array.from(catSet);
   }, [type, typeProducts, dbProducts]);
 
-  // Derive available brands from products
+  // Derive available brands from products. C08 fix (docs/testing/e2e-repair-p03.md): brand spellings that
+  // only differ by case or surrounding whitespace (e.g. "Token" and "TOKEN") used to appear as separate
+  // options; `dedupeBrands` groups them and keeps the spelling used most often.
   const availableBrands = useMemo(() => {
-    const brandSet = new Set<string>();
-    typeProducts.forEach((p) => brandSet.add(p.brand));
-    dbProducts.forEach((p) => brandSet.add(p.brand));
-    return Array.from(brandSet).sort();
+    const raw = [...typeProducts.map((p) => p.brand), ...dbProducts.map((p) => p.brand)];
+    return dedupeBrands(raw);
   }, [typeProducts, dbProducts]);
 
   // Sync from URL search params
@@ -493,8 +527,9 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
     if (isMainHeaderClick) {
       setSearchQuery("");
       setSortBy("featured");
-      setPriceRange([0, 500000]);
-      setAppliedPriceRange([0, 500000]);
+      hasUserMovedPriceRef.current = false;
+      setPriceRange([0, maxCatalogPrice]);
+      setAppliedPriceRange([0, maxCatalogPrice]);
     }
 
     if (catParam) {
@@ -519,12 +554,6 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
       setAppliedBrand([]);
     }
   }, [searchParams]);
-
-  useEffect(() => {
-    setIsLoading(true);
-    const timer = setTimeout(() => setIsLoading(false), 600);
-    return () => clearTimeout(timer);
-  }, [type]);
 
   const filteredItems = useMemo(() => {
     const matchesCategory = (pCategory: string) => {
@@ -577,14 +606,14 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
              selCat.includes(pCat);
     };
 
-    const filter = (p: any) => {
+    const filter = (p: Product | DbProduct) => {
       const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
                             p.brand.toLowerCase().includes(searchQuery.toLowerCase());
       if (!matchesSearch) return false;
 
       if (!matchesCategory(p.category)) return false;
 
-      const matchesBrand = appliedBrand.length === 0 || appliedBrand.includes(p.brand);
+      const matchesBrand = brandMatches(appliedBrand, p.brand);
       if (!matchesBrand) return false;
 
       // Size match
@@ -678,12 +707,13 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
   };
 
   const clearFilters = () => {
+    hasUserMovedPriceRef.current = false;
     setSelectedCategory("all");
     setSelectedBrand([]);
     setSelectedSizes([]);
     setSelectedGenders([]);
     setSelectedAvailability([]);
-    setPriceRange([0, 500000]);
+    setPriceRange([0, maxCatalogPrice]);
     setSearchQuery("");
 
     setAppliedCategory("all");
@@ -691,7 +721,7 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
     setAppliedSizes([]);
     setAppliedGenders([]);
     setAppliedAvailability([]);
-    setAppliedPriceRange([0, 500000]);
+    setAppliedPriceRange([0, maxCatalogPrice]);
     setShowFilters(false);
   };
 
@@ -824,7 +854,7 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
                   appliedSizes.length > 0 ||
                   appliedGenders.length > 0 ||
                   appliedPriceRange[0] > 0 ||
-                  appliedPriceRange[1] < 500000 ||
+                  appliedPriceRange[1] < maxCatalogPrice ||
                   searchQuery !== "") && (
                   <button
                     onClick={clearFilters}

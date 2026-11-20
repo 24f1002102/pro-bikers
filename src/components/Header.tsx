@@ -7,7 +7,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCart } from "@/contexts/CartContext";
-import { bikes } from "@/data/bikes";
 import { accessoryCategories, accessoryBrands, apparelCategories, apparelBrands } from "@/data/accessories";
 import { componentCategories, componentBrands } from "@/data/components";
 import { saleSubcategories } from "@/data/saleCategories";
@@ -17,7 +16,9 @@ import { ChevronRight, Menu, MessageCircle, Phone, Search, ShoppingCart, User as
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import AnnouncementBar from "./AnnouncementBar";
-import { supabase, Sale } from "@/lib/supabase";
+import { supabase, Sale, DbProduct } from "@/lib/supabase";
+import { STORE } from "@/lib/storeInfo";
+import { matchesSidebarCategory } from "@/lib/catalogFilters";
 
 const navLinks = [
   { label: "Sale", href: "/sales" },
@@ -55,44 +56,16 @@ const aboutDropdownItems = [
   { label: "Meet our team", href: "/about#team", description: "Our master mechanics & fitting specialists", icon: Users },
 ];
 
-const getBikesForCategory = (key: string) => {
-  if (key === "road") {
-    return bikes.filter(b => b.category === "race-road" || b.category === "endurance-road");
-  }
-  if (key === "gravel") {
-    return bikes.filter(b => b.category === "gravel");
-  }
-  if (key === "mtb") {
-    return bikes.filter(b => b.category === "mtb");
-  }
-  if (key === "hybrid") {
-    return bikes.filter(b => b.category === "city-fitness" || b.category === "hybrid");
-  }
-  if (key === "triathlon") {
-    return bikes.filter(b => b.category === "race-road" && (b.tag === "Triathlon" || b.name.toLowerCase().includes("plasma") || b.name.toLowerCase().includes("tt")));
-  }
-  if (key === "track") {
-    return bikes.filter(b => b.category === "track" || b.bikeType?.toLowerCase().includes("track") || b.name.toLowerCase().includes("track") || b.name.toLowerCase().includes("pista"));
-  }
-  if (key === "ebikes") {
-    return bikes.filter(b => b.bikeType?.toLowerCase().includes("electric") || b.bikeType?.toLowerCase().includes("e-bike") || b.category === "hybrid");
-  }
-  if (key === "framesets") {
-    return bikes.filter(b => b.frameMaterial === "Carbon" || b.tag === "Pro");
-  }
+// Phase 8 Slice A: the mega-menu bike previews used to be filtered out of `src/data/bikes.ts`, which is
+// now a permanently empty static array (the catalogue lives in Supabase's db_products table). Filter the
+// live, published bikes instead, reusing the same category-matching rules as the Shop sidebar.
+const getBikesForCategory = (key: string, dbBikes: DbProduct[]) => {
   if (key === "sale") {
-    return bikes.filter(b => b.tag === "Sale" || b.tag === "Stock Clearance/Sale" || (b.originalPrice && b.originalPrice > b.price));
+    return dbBikes.filter(
+      (p) => p.on_sale || p.tag === "Sale" || p.tag === "Stock Clearance/Sale" || (p.original_price && p.original_price > p.price)
+    );
   }
-  if (key === "kids") {
-    return bikes.filter(b => b.size === "20" || b.size === "24" || b.name.toLowerCase().includes("kids") || b.name.toLowerCase().includes("junior"));
-  }
-  if (key === "pre-owned") {
-    return bikes.filter(b => b.condition === "used" || b.tag === "Pre-Owned");
-  }
-  if (key === "restoration") {
-    return bikes.filter(b => b.tag === "Restoration" || b.condition === "restored");
-  }
-  return [];
+  return dbBikes.filter((p) => matchesSidebarCategory(p as unknown as Record<string, unknown>, key));
 };
 
 const Header = () => {
@@ -104,6 +77,7 @@ const Header = () => {
   const [hoveredBrand, setHoveredBrand] = useState<string | null>(null);
   const [mobileExpanded, setMobileExpanded] = useState<Record<string, boolean>>({});
   const [activeSales, setActiveSales] = useState<Sale[]>([]);
+  const [dbBikes, setDbBikes] = useState<DbProduct[]>([]);
 
   useEffect(() => {
     const fetchSales = async () => {
@@ -117,6 +91,19 @@ const Header = () => {
       if (data) setActiveSales(data);
     };
     fetchSales();
+  }, []);
+
+  useEffect(() => {
+    const fetchBikes = async () => {
+      const { data } = await supabase
+        .from("db_products")
+        .select("*")
+        .eq("is_active", true)
+        .eq("type", "bike")
+        .order("created_at", { ascending: false });
+      if (data) setDbBikes(data);
+    };
+    fetchBikes();
   }, []);
   
   const toggleMobileExpanded = (key: string) => {
@@ -209,7 +196,7 @@ const Header = () => {
           <div className="flex items-center justify-between w-full h-full">
             {/* Logo */}
             <Link to="/" className={`z-50 mr-2 min-w-0 shrink ${searchOpen ? "hidden sm:block" : ""}`}>
-              <img src={logo} alt="Pro-Bikers" className="block h-auto w-full max-w-[256px] xl:h-7 xl:w-auto xl:max-w-none min-[1600px]:h-10" />
+              <img src={logo} alt="Pro-Bikers" width={640} height={80} className="block h-auto w-full max-w-[256px] xl:h-7 xl:w-auto xl:max-w-none min-[1600px]:h-10" />
             </Link>
             {/* Center nav */}
             <nav className="hidden xl:flex items-center gap-0 min-[1600px]:gap-1">
@@ -300,13 +287,13 @@ const Header = () => {
                                       {bikeDropdownCategories.find((c) => c.key === hoveredCategory)?.label}
                                     </p>
                                     <div className="flex flex-col gap-1">
-                                      {getBikesForCategory(hoveredCategory).length > 0 ? (
-                                        getBikesForCategory(hoveredCategory)
+                                      {getBikesForCategory(hoveredCategory, dbBikes).length > 0 ? (
+                                        getBikesForCategory(hoveredCategory, dbBikes)
                                           .slice(0, 6)
                                           .map((bike) => (
                                             <Link
                                               key={bike.id}
-                                              to={`/product/${bike.id}`}
+                                              to={`/db-product/${bike.id}`}
                                               onClick={() => setActiveDropdown(null)}
                                               className="flex items-center gap-3 p-2 rounded-lg hover:bg-[#F5F5F5] transition-all duration-150 group/bike"
                                             >
@@ -673,6 +660,8 @@ const Header = () => {
                                           <img
                                             src={sale.banner_image}
                                             alt={sale.title}
+                                            loading="lazy"
+                                            decoding="async"
                                             className="w-14 h-10 object-cover rounded-md border border-sky-100 shrink-0"
                                           />
                                         ) : (
@@ -1025,11 +1014,11 @@ const Header = () => {
               })}
               
               <div className="mt-auto pt-10 grid grid-cols-2 gap-4">
-                <a href="tel:+919876543210" className="flex flex-col items-center justify-center p-4 bg-[#F5F5F5] rounded-xl text-center">
+                <a href={STORE.telUrl()} className="flex flex-col items-center justify-center p-4 bg-[#F5F5F5] rounded-xl text-center">
                   <Phone className="w-5 h-5 mb-2 text-primary" />
                   <span className="text-[10px] font-heading font-bold uppercase tracking-wider text-[#111111]">Call Us</span>
                 </a>
-                <a href="https://wa.me/919876543210" target="_blank" rel="noopener noreferrer" className="flex flex-col items-center justify-center p-4 bg-[#F2F2F2] rounded-xl text-center">
+                <a href={STORE.whatsappUrl()} target="_blank" rel="noopener noreferrer" className="flex flex-col items-center justify-center p-4 bg-[#F2F2F2] rounded-xl text-center">
                   <MessageCircle className="w-5 h-5 mb-2 text-primary" />
                   <span className="text-[10px] font-heading font-bold uppercase tracking-wider text-[#111111]">WhatsApp</span>
                 </a>

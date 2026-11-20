@@ -12,6 +12,14 @@ import {
 import { products, Product } from "@/data/products";
 import { supabase, DbProduct } from "@/lib/supabase";
 import { computeSearchRelevance } from "@/lib/search";
+import {
+  matchesSidebarCategory as matchesCatalogCategory,
+  matchesFrameMaterial as matchesCatalogFrameMaterial,
+  dedupeBrands,
+  brandMatches,
+  catalogPriceCeiling,
+  type CatalogMatchable,
+} from "@/lib/catalogFilters";
 import { getProductBrand } from "@/lib/utils";
 import { useCart } from "@/contexts/CartContext";
 import { motion, AnimatePresence } from "framer-motion";
@@ -30,27 +38,25 @@ import {
   ChevronLeft,
   ChevronRight
 } from "lucide-react";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Slider } from "@/components/ui/slider";
 import sidebarBikerBanner from "@/assets/sidebar_biker_banner.png";
 
-// Bike brands to show in the BIKES filter sidebar (only cycle/bike brands)
-const BIKE_FILTER_BRANDS = [
-  "Argon 18",
+// Bike brands the Brand filter always offers, even when the catalogue currently has zero bikes in stock
+// for them (F30: "Specialized" has no bikes right now but must still be selectable, to show the empty
+// state). `bikeBrandOptions` below unions this with every brand the catalogue actually has a bike for
+// (F31), so a brand is never missing just because this list wasn't kept in sync with the catalogue.
+const CURATED_BIKE_BRANDS = [
   "Bergamont",
-  "Cannondale",
   "Cervelo",
   "Colnago",
   "Corratec",
   "Look",
-  "Merida",
   "Pinarello",
-  "Polygon",
   "Scott",
   "Specialized",
   "Surly",
-  "Trek",
 ];
 
 const sidebarCategories = [
@@ -87,6 +93,10 @@ const topCategories = [
   { key: "pre-owned", label: "Pre-Owned Bikes" },
 ];
 
+// Price slider's ceiling before the catalogue has loaded (or if it's ever empty). Once products are in,
+// the real ceiling is derived from the catalogue's own highest price (C9 fix) — see `maxCatalogPrice` below.
+const DEFAULT_PRICE_CEILING = 450000;
+
 const Shop = () => {
   const { addItem } = useCart();
   const { category } = useParams<{ category?: string }>();
@@ -99,7 +109,7 @@ const Shop = () => {
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedBrand, setSelectedBrand] = useState<string[]>([]);
   const [selectedWheelSizes, setSelectedWheelSizes] = useState<string[]>([]);
-  const [priceRange, setPriceRange] = useState<[number, number]>([0, 450000]);
+  const [priceRange, setPriceRange] = useState<[number, number]>([0, DEFAULT_PRICE_CEILING]);
   const [selectedColors, setSelectedColors] = useState<string[]>([]);
   const [selectedFrameMaterials, setSelectedFrameMaterials] = useState<string[]>([]);
 
@@ -107,7 +117,7 @@ const Shop = () => {
   const [appliedCategory, setAppliedCategory] = useState("all");
   const [appliedBrand, setAppliedBrand] = useState<string[]>([]);
   const [appliedWheelSizes, setAppliedWheelSizes] = useState<string[]>([]);
-  const [appliedPriceRange, setAppliedPriceRange] = useState<[number, number]>([0, 450000]);
+  const [appliedPriceRange, setAppliedPriceRange] = useState<[number, number]>([0, DEFAULT_PRICE_CEILING]);
   const [appliedColors, setAppliedColors] = useState<string[]>([]);
   const [appliedFrameMaterials, setAppliedFrameMaterials] = useState<string[]>([]);
 
@@ -128,12 +138,21 @@ const Shop = () => {
   });
 
   useEffect(() => {
+    let isCurrent = true;
+    setIsLoading(true);
     supabase
       .from("db_products")
       .select("*")
       .eq("is_active", true)
       .order("created_at", { ascending: false })
-      .then(({ data }) => setDbProducts(data || []));
+      .then(({ data }) => {
+        if (!isCurrent) return;
+        setDbProducts(data || []);
+        setIsLoading(false);
+      });
+    return () => {
+      isCurrent = false;
+    };
   }, []);
 
   const allBrands = useMemo(() => {
@@ -144,6 +163,35 @@ const Shop = () => {
     return Array.from(brands).sort();
   }, [dbProducts]);
 
+  // F31 fix (docs/testing/e2e-repair-p03.md): the Brand filter used to offer a hand-maintained list of
+  // brand names that fell out of sync with the catalogue (missing e.g. Wilier, Marin, Avanti). It now
+  // lists every brand that actually has a bike in the catalogue, derived with `getProductBrand` (which
+  // reads the real brand out of the name — this catalogue's own `brand` field on a bike is sometimes a
+  // distributor's name, not the bike's brand) and deduplicated case/whitespace-insensitively (C08).
+  const bikeBrandOptions = useMemo(() => {
+    const bikeLikeDbProducts = dbProducts.filter(p => p.type === "bike");
+    const catalogueBrands = [...bikes, ...bikeLikeDbProducts].map(getProductBrand);
+    return dedupeBrands([...CURATED_BIKE_BRANDS, ...catalogueBrands]);
+  }, [dbProducts]);
+
+  // C9 fix: the price slider's ceiling is derived from the catalogue's own highest price (rounded up to
+  // the nearest step) instead of a hardcoded ₹4,50,000, so the most expensive bike is never silently
+  // filtered out of the default listing or search. Falls back to DEFAULT_PRICE_CEILING before the
+  // catalogue has loaded, or if every price happens to be below it.
+  const maxCatalogPrice = useMemo(() => {
+    const prices = [...bikes, ...products, ...dbProducts].map(p => p.price || 0);
+    return catalogPriceCeiling(prices, DEFAULT_PRICE_CEILING, 5000);
+  }, [dbProducts]);
+
+  // Only auto-track the computed ceiling until the shopper actually moves the slider themselves.
+  const hasUserMovedPriceRef = useRef(false);
+  useEffect(() => {
+    if (!hasUserMovedPriceRef.current) {
+      setPriceRange([0, maxCatalogPrice]);
+      setAppliedPriceRange([0, maxCatalogPrice]);
+    }
+  }, [maxCatalogPrice]);
+
   // Sync parameters from URL
   useEffect(() => {
     const catParam = searchParams.get("category");
@@ -152,8 +200,9 @@ const Shop = () => {
 
     if (isMainHeaderClick) {
       setSearchQuery("");
-      setPriceRange([0, 450000]);
-      setAppliedPriceRange([0, 450000]);
+      hasUserMovedPriceRef.current = false;
+      setPriceRange([0, maxCatalogPrice]);
+      setAppliedPriceRange([0, maxCatalogPrice]);
       setSortBy("featured");
     }
 
@@ -184,86 +233,15 @@ const Shop = () => {
     setCurrentPage(1);
   }, [category, searchParams, brandParam, isSale]);
 
-  useEffect(() => {
-    // Simulate loading for skeletons
-    const timer = setTimeout(() => setIsLoading(false), 800);
-    return () => clearTimeout(timer);
-  }, []);
-
-  const matchesSidebarCategory = (item: any) => {
-    if (appliedCategory === "all") return true;
-
-    if (appliedCategory === "triathlon") {
-      const name = (item.name || "").toLowerCase();
-      const tag = (item.tag || "").toLowerCase();
-      const desc = (item.description || "").toLowerCase();
-      const bikeType = (item.bikeType || "").toLowerCase();
-      const pCat = (item.category || "").toLowerCase();
-      return pCat === "triathlon" || tag.includes("triathlon") || name.includes("triathlon") || name.includes("plasma") || name.includes("tt") || name.includes("time trial") || bikeType.includes("triathlon") || bikeType.includes("time trial") || desc.includes("triathlon") || desc.includes("time trial");
-    }
-    if (appliedCategory === "track") {
-      const name = (item.name || "").toLowerCase();
-      const desc = (item.description || "").toLowerCase();
-      const tag = (item.tag || "").toLowerCase();
-      const bikeType = (item.bikeType || "").toLowerCase();
-      const pCat = (item.category || "").toLowerCase();
-      return pCat === "track" || tag.includes("track") || tag.includes("velodrome") || name.includes("track") || name.includes("pista") || bikeType.includes("track") || desc.includes("track") || desc.includes("velodrome") || desc.includes("fixed gear");
-    }
-    if (appliedCategory === "ebikes" || appliedCategory === "electric") {
-      const name = (item.name || "").toLowerCase();
-      const desc = (item.description || "").toLowerCase();
-      const bikeType = (item.bikeType || "").toLowerCase();
-      const pCat = (item.category || "").toLowerCase();
-      return pCat === "ebikes" || pCat === "electric" || name.includes("electric") || name.includes("e-bike") || desc.includes("electric") || desc.includes("e-bike") || bikeType.includes("electric") || bikeType.includes("e-bike");
-    }
-    if (appliedCategory === "framesets") {
-      const name = (item.name || "").toLowerCase();
-      const desc = (item.description || "").toLowerCase();
-      const tag = (item.tag || "").toLowerCase();
-      const pCat = (item.category || "").toLowerCase();
-      return pCat === "framesets" || pCat === "frameset" || tag.includes("frame") || name.includes("frame") || desc.includes("frameset") || desc.includes("frame set");
-    }
-    if (appliedCategory === "folding") {
-      const name = item.name.toLowerCase();
-      return name.includes("folding") || name.includes("fold");
-    }
-    if (appliedCategory === "bmx") {
-      return item.name.toLowerCase().includes("bmx");
-    }
-    if (appliedCategory === "single-speed") {
-      const name = item.name.toLowerCase();
-      const gears = (item.gears || "").toLowerCase();
-      return gears.includes("1 speed") || gears.includes("single speed") || name.includes("single speed") || name.includes("fixed gear");
-    }
-    if (appliedCategory === "junior") {
-      const name = item.name.toLowerCase();
-      return item.category === "kids" || item.size === "24" || name.includes("junior");
-    }
-    if (appliedCategory === "womens") {
-      const name = item.name.toLowerCase();
-      return name.includes("women") || name.includes("womens") || name.includes("liv") || name.includes("female");
-    }
-    
-    const pCat = item.category ? item.category.toLowerCase() : "";
-    return pCat === appliedCategory ||
-      (appliedCategory === "road" && (pCat === "road" || pCat === "race-road" || pCat === "endurance-road" || pCat === "race road" || pCat === "endurance road")) ||
-      (appliedCategory === "city-fitness" && (pCat === "hybrid" || pCat === "city & fitness" || pCat === "city fitness" || pCat === "city-fitness")) ||
-      (appliedCategory === "hybrid" && (pCat === "hybrid" || pCat === "city-fitness")) ||
-      (appliedCategory === "race-road" && (pCat === "road" || pCat === "race-road" || pCat === "race road")) ||
-      (appliedCategory === "endurance-road" && (pCat === "road" || pCat === "endurance-road" || pCat === "endurance road")) ||
-      (appliedCategory === "gravel" && (pCat === "gravel" || pCat === "road")) ||
-      (appliedCategory === "mtb" && (pCat === "mtb" || pCat === "mountain")) ||
-      (appliedCategory === "kids" && (item.size === "20" || item.size === "24" || item.name.toLowerCase().includes("kids") || item.name.toLowerCase().includes("junior") || pCat === "kids")) ||
-      (appliedCategory === "pre-owned" && (item.tag === "Pre-Owned" || item.name.toLowerCase().includes("used") || item.name.toLowerCase().includes("pre-owned") || (item.description && item.description.toLowerCase().includes("used")) || pCat === "pre-owned")) ||
-      (appliedCategory === "restoration" && (item.tag === "Restoration" || pCat === "restoration"));
-  };
+  type ShopItem = Bike | Product | DbProduct;
+  const matchesSidebarCategory = (item: ShopItem) => matchesCatalogCategory(item as unknown as CatalogMatchable, appliedCategory);
 
   const combinedItems = useMemo(() => {
     // If we have a search query, calculate relevance scores for all items
     const scoredItems = [...bikes, ...products, ...dbProducts].map(item => {
       // Default: if no search query, relevance is 1 and all match
       if (!searchQuery.trim()) {
-        const isBike = (item as any).type === "bike" || !(item as any).type; // fallback for hardcoded bikes
+        const isBike = !("type" in item) || item.type === "bike"; // fallback for hardcoded bikes
         return {
           item,
           relevance: 1,
@@ -278,7 +256,7 @@ const Shop = () => {
       };
     });
 
-    const filterItem = (scored: any) => {
+    const filterItem = (scored: { item: ShopItem; relevance: number; isSearchMatch: boolean }) => {
       const { item, isSearchMatch } = scored;
       
       // 1. Search Match
@@ -288,22 +266,24 @@ const Shop = () => {
       const matchesCategory = matchesSidebarCategory(item);
 
       // 3. Brand
-      const matchesBrand = appliedBrand.length === 0 || appliedBrand.includes(getProductBrand(item));
+      const matchesBrand = appliedBrand.length === 0 || brandMatches(appliedBrand, getProductBrand(item));
 
+      const obj = item as unknown as Record<string, unknown>;
       // 4. Price Slider
-      const matchesPrice = item.price >= appliedPriceRange[0] && item.price <= appliedPriceRange[1];
+      const price = Number(obj.price) || 0;
+      const matchesPrice = price >= appliedPriceRange[0] && price <= appliedPriceRange[1];
 
       // 5. Wheel Size
       const matchesWheelSize = appliedWheelSizes.length === 0 || (() => {
         const cleanSize = (s: string) => s.replace(/"/g, "").trim();
-        const cleanedItemSize = cleanSize(item.wheelSize || "");
+        const cleanedItemSize = cleanSize(typeof obj.wheelSize === "string" ? obj.wheelSize : "");
         return appliedWheelSizes.some(selected => cleanSize(selected) === cleanedItemSize);
       })();
 
       // 6. Color
       const matchesColor = appliedColors.length === 0 || (() => {
-        const itemColor = (item.color || "").toLowerCase();
-        const itemName = (item.name || "").toLowerCase();
+        const itemColor = (typeof obj.color === "string" ? obj.color : "").toLowerCase();
+        const itemName = (typeof obj.name === "string" ? obj.name : "").toLowerCase();
         return appliedColors.some(color => {
           const c = color.toLowerCase();
           if (c === "grey" || c === "gray") {
@@ -313,16 +293,18 @@ const Shop = () => {
         });
       })();
 
-      // 7. Frame Material
-      const matchesFrameMaterial = appliedFrameMaterials.length === 0 || (() => {
-        const itemMat = (item.frameMaterial || "").toLowerCase();
-        return appliedFrameMaterials.some(mat => itemMat.includes(mat.toLowerCase()));
-      })();
+      // 7. Frame Material (F38/F39, "C10" fix — database products don't carry the static bikes' plain
+      // `frameMaterial` field; `matchesCatalogFrameMaterial` reads the specification keys they actually
+      // carry instead. See docs/testing/e2e-repair-p03.md.)
+      const matchesFrameMaterial = appliedFrameMaterials.length === 0 ||
+        appliedFrameMaterials.some(mat => matchesCatalogFrameMaterial(item as unknown as CatalogMatchable, mat));
 
       // 8. Sale tag
-      const isOnSale = item.originalPrice && item.originalPrice > item.price;
-      const isDbOnSale = item.original_price && item.original_price > item.price;
-      const matchesSale = !isSale || item.tag === "Sale" || item.tag === "Stock Clearance/Sale" || isOnSale || isDbOnSale;
+      const origPrice = Number(obj.originalPrice) || 0;
+      const origPriceDb = Number(obj.original_price) || 0;
+      const isOnSale = origPrice > price;
+      const isDbOnSale = origPriceDb > price;
+      const matchesSale = !isSale || obj.tag === "Sale" || obj.tag === "Stock Clearance/Sale" || isOnSale || isDbOnSale;
 
       return matchesCategory && matchesBrand && matchesPrice && matchesWheelSize && matchesColor && matchesFrameMaterial && matchesSale;
     };
@@ -432,17 +414,18 @@ const Shop = () => {
   };
 
   const handleResetFilters = () => {
+    hasUserMovedPriceRef.current = false;
     setSelectedCategory("all");
     setSelectedBrand([]);
     setSelectedWheelSizes([]);
-    setPriceRange([0, 450000]);
+    setPriceRange([0, maxCatalogPrice]);
     setSelectedColors([]);
     setSelectedFrameMaterials([]);
 
     setAppliedCategory("all");
     setAppliedBrand([]);
     setAppliedWheelSizes([]);
-    setAppliedPriceRange([0, 450000]);
+    setAppliedPriceRange([0, maxCatalogPrice]);
     setAppliedColors([]);
     setAppliedFrameMaterials([]);
 
@@ -558,7 +541,7 @@ const Shop = () => {
           </button>
           {expandedSections.brand && (
             <div className="mt-4 space-y-2.5 max-h-48 overflow-y-auto pr-1 no-scrollbar">
-              {BIKE_FILTER_BRANDS.map((brand) => {
+              {bikeBrandOptions.map((brand) => {
                 const checked = selectedBrand.includes(brand);
                 return (
                   <div 
@@ -598,12 +581,12 @@ const Shop = () => {
           </button>
           {expandedSections.price && (
             <div className="mt-4 px-1">
-              <Slider 
+              <Slider
                 min={0}
-                max={450000}
+                max={maxCatalogPrice}
                 step={5000}
                 value={priceRange}
-                onValueChange={(val) => { setPriceRange(val as [number, number]); setCurrentPage(1); }}
+                onValueChange={(val) => { hasUserMovedPriceRef.current = true; setPriceRange(val as [number, number]); setCurrentPage(1); }}
                 className="my-5"
               />
               <div className="flex items-center justify-between text-[11px] text-[#555] font-semibold mt-2">
@@ -719,9 +702,15 @@ const Shop = () => {
     );
   };
 
+  const pageTitle =
+    (category && (sidebarCategories.find((c) => c.key === category)?.label ?? topCategories.find((c) => c.key === category)?.label)) ||
+    "Shop Bikes";
+
   return (
     <div className="min-h-screen bg-[#FBFDFF]">
       <Header />
+      {/* The page has no visible title; this gives screen readers and search engines one. */}
+      <h1 className="sr-only">{pageTitle}</h1>
       
       {/* 2. Category Quick Links */}
       <div className="bg-white pt-28 pb-4">
@@ -825,7 +814,11 @@ const Shop = () => {
               <div className="mt-8 rounded-xl overflow-hidden shadow-sm relative group aspect-[3/4]">
                 <img 
                   src={sidebarBikerBanner} 
-                  alt="Mountain Biking" 
+                  alt="Mountain Biking"
+                  width={1024}
+                  height={1024}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
               </div>

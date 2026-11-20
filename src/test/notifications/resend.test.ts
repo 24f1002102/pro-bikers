@@ -1,0 +1,47 @@
+// @vitest-environment node
+/**
+ * Tests supabase/functions/send-notifications/resend.ts (pure, Deno-free): the Resend request shape and the
+ * permanent/temporary classification of failed responses. No network.
+ */
+import { describe, it, expect } from "vitest";
+import { buildResendRequest, classifyResendFailure } from "../../../supabase/functions/send-notifications/resend";
+
+const EMAIL = { to: "customer@example.com", subject: "Hello", html: "<p>Hi</p>", text: "Hi" };
+
+describe("buildResendRequest", () => {
+  it("posts JSON with the API key, the Idempotency-Key and both bodies", () => {
+    const req = buildResendRequest({ from: "Store <orders@example.com>", email: EMAIL, idempotencyKey: "order_placed:1:customer", apiKey: "test-key" });
+    const headers = req.headers as Record<string, string>;
+    expect(req.method).toBe("POST");
+    expect(headers.Authorization).toBe("Bearer test-key");
+    expect(headers["Idempotency-Key"]).toBe("order_placed:1:customer");
+    const body = JSON.parse(req.body as string);
+    expect(body).toEqual({ from: "Store <orders@example.com>", to: ["customer@example.com"], subject: "Hello", html: "<p>Hi</p>", text: "Hi" });
+    expect(body).not.toHaveProperty("reply_to");
+  });
+
+  it("adds reply_to only when configured", () => {
+    const req = buildResendRequest({ from: "a@example.com", replyTo: " help@example.com ", email: EMAIL, idempotencyKey: "k", apiKey: "x" });
+    expect(JSON.parse(req.body as string).reply_to).toBe("help@example.com");
+    const blank = buildResendRequest({ from: "a@example.com", replyTo: "  ", email: EMAIL, idempotencyKey: "k", apiKey: "x" });
+    expect(JSON.parse(blank.body as string)).not.toHaveProperty("reply_to");
+  });
+});
+
+describe("classifyResendFailure", () => {
+  it.each([400, 422])("%i is permanent", (status) => {
+    expect(classifyResendFailure(status, { name: "validation_error", message: "Invalid `to` field" })).toEqual({
+      ok: false,
+      permanent: true,
+      error: `resend_error_${status} validation_error: Invalid \`to\` field`,
+    });
+  });
+
+  it.each([401, 403, 409, 429, 500, 502, 503])("%i is temporary", (status) => {
+    expect(classifyResendFailure(status, {})).toEqual({ ok: false, permanent: false, error: `resend_error_${status}` });
+  });
+
+  it("caps the stored error length", () => {
+    expect(classifyResendFailure(500, { message: "x".repeat(5000) }).error!.length).toBeLessThanOrEqual(1000);
+  });
+});

@@ -22,7 +22,7 @@ Pro Riders Hub (ProBikers) is a full-stack e-commerce and bike service platform 
 | Backend / DB | Supabase (PostgreSQL) | 2.97.0 |
 | Authentication | Supabase Auth | — |
 | File storage | Supabase Storage | — |
-| Email notifications | EmailJS | 4.4.1 |
+| Email notifications | Supabase notification outbox + Edge Function (`send-notifications`) via Resend | — |
 | Form handling | React Hook Form + Zod | 7.61.1 / 3.25.76 |
 | Charts | Recharts | 2.15.4 |
 | Toasts | Sonner | Latest |
@@ -198,8 +198,8 @@ In-memory shopping cart (not persisted across page refreshes).
 | `ProductsManagement` | Full CRUD for `db_products`; image upload to Supabase Storage |
 | `SalesManagement` | Create/edit/delete sales promotions |
 | `OrdersManagement` | View orders, update `order_status` |
-| `QueriesManagement` | View product queries, send replies via EmailJS |
-| `ReviewsManagement` | View reviews, send admin replies |
+| `QueriesManagement` | View product queries, save replies (the reply email is queued server-side) |
+| `ReviewsManagement` | View reviews, save admin replies (the reply email is queued server-side) |
 
 ### Service Components (`components/services/`)
 
@@ -406,20 +406,19 @@ CheckoutModal (form submitted)
 
 ---
 
-## Email Notification System (`lib/emailjs.ts`)
+## Email Notification System (server-side outbox)
 
-Uses **EmailJS** (browser-side, no server required).
+The browser never sends email. Database triggers write a row to `notification_outbox` in the same
+transaction as the business event (order placed or changed, service booked/changed/rescheduled, estimate
+ready/decided, enquiry, product question, admin reply to a question or review). The `send-notifications`
+Supabase Edge Function, run every minute by pg_cron, claims pending rows, renders them
+(`supabase/functions/send-notifications/templates.ts`) and sends them through Resend with retries,
+de-duplication, a per-recipient hourly limit and a retention purge. Admin → Notifications shows the log,
+retries failures and holds the settings (store email, store name, hourly limit, retention).
 
-| Function | Trigger | Recipient |
-|----------|---------|-----------|
-| `sendAdminNotification()` | New enquiry submitted | Admin (VITE_ADMIN_EMAIL) |
-| `sendCustomerAutoReply()` | Enquiry submitted | Customer |
-| `sendReplyEmail()` | Admin replies to a query | Customer (HTML template with product name and reply) |
-
-Configured via env vars:
-- `VITE_EMAILJS_SERVICE_ID`
-- `VITE_EMAILJS_PUBLIC_KEY`
-- `VITE_EMAILJS_TEMPLATE_ID_CUSTOMER`
+SQL: `supabase/sql/phase-05/` (see its README for events, apply order and rollout). Function secrets
+(`RESEND_API_KEY`, `NOTIFY_FROM`, `CRON_SECRET`, optional `NOTIFY_REPLY_TO`, `NOTIFY_SITE_URL`) are listed in
+`supabase/functions/send-notifications/.env.example` and live only in Supabase.
 
 ---
 
@@ -466,9 +465,6 @@ Configured via env vars:
 |----------|---------|---------|
 | `VITE_SUPABASE_URL` | `lib/supabase.ts` | Supabase project URL |
 | `VITE_SUPABASE_ANON_KEY` | `lib/supabase.ts` | Supabase anonymous/public key |
-| `VITE_EMAILJS_SERVICE_ID` | `lib/emailjs.ts` | EmailJS service identifier |
-| `VITE_EMAILJS_PUBLIC_KEY` | `lib/emailjs.ts` | EmailJS public key |
-| `VITE_EMAILJS_TEMPLATE_ID_CUSTOMER` | `lib/emailjs.ts` | EmailJS template for customer emails |
 | `VITE_ADMIN_EMAIL` | `pages/AdminLogin.tsx` | Admin login credential |
 | `VITE_ADMIN_PASSWORD` | `pages/AdminLogin.tsx` | Admin login credential |
 
@@ -513,5 +509,5 @@ Until this runs: orders are stored without `user_id` (checkout still works via f
 - **Cart is in-memory**: `CartContext` uses React state only — cart is lost on page refresh. This avoids the complexity of cart persistence without compromising the checkout flow.
 - **Resilient order insertion**: `CheckoutModal` tries to insert with `user_id`; if Supabase returns a column-not-found error (migration pending), it retries without it so checkout never breaks.
 - **Admin auth is env-var based**: No Supabase auth for admin — credentials are compared directly in `AdminLogin.tsx` against `VITE_ADMIN_*` env vars.
-- **EmailJS for emails**: All email sending happens in the browser with no backend needed, using EmailJS templates.
+- **Server-side email**: emails are queued by database triggers and sent by a Supabase Edge Function (no email provider key in the browser).
 - **Path alias `@`**: All imports use `@/` which maps to `src/` — configured in both `vite.config.ts` and `tsconfig.json`.

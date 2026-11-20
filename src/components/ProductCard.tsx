@@ -62,6 +62,7 @@ export const ProductCard = ({ product, index, layout = "center" }: ProductCardPr
             alt={product.name}
             className="w-full h-full object-contain relative z-10"
             loading="lazy"
+            decoding="async"
             draggable={false}
           />
         ) : (

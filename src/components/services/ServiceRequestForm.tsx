@@ -9,6 +9,7 @@ import { Camera, FileText, Upload, X, Loader2 } from "lucide-react";
 import { useRef, useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/lib/supabase";
+import { toast } from "sonner";
 
 interface ServiceRequestFormProps {
   onSubmit?: (data: ServiceRequestData) => void;
@@ -53,8 +54,9 @@ const ServiceRequestForm = ({ onSubmit, loading }: ServiceRequestFormProps) => {
             .select("full_name")
             .eq("id", user.id)
             .maybeSingle();
-          if (data && data.full_name && !customerName) {
-            setCustomerName(data.full_name);
+          if (data && data.full_name) {
+            // Only prefill if the customer hasn't typed a name while the profile was loading.
+            setCustomerName((current) => current || data.full_name);
           }
         } catch (e) {
           console.error("Error fetching profile:", e);
@@ -90,7 +92,7 @@ const ServiceRequestForm = ({ onSubmit, loading }: ServiceRequestFormProps) => {
 
   const handleSubmit = () => {
     if (!customerName.trim() || !customerEmail.trim() || !customerPhone.trim() || !problemDescription.trim()) {
-      alert("Please fill in your Name, Email, Phone, and Describe the Problem.");
+      toast.error("Please fill in your Name, Email, Phone, and Describe the Problem.");
       return;
     }
     const data: ServiceRequestData = {

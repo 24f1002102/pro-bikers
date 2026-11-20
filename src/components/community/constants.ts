@@ -1,4 +1,6 @@
-export const WHATSAPP_URL = "https://wa.me/919884057575";
+import { STORE } from "@/lib/storeInfo";
+
+export const WHATSAPP_URL = STORE.whatsappUrl();
 export const MAPS_URL = "https://maps.google.com/?q=Pro-Bikers+Perungudi+Chennai";
 export const FOUNDED_YEAR = 1975;
 export const EVENTS_ANCHOR = "upcoming-experiences";

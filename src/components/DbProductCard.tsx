@@ -44,7 +44,7 @@ const readableCategory = (cat: string) =>
  */
 export const getPrimaryProductImage = (product: DbProduct): string => {
   if (!product) return "";
-  const rawImages: any = product.images;
+  const rawImages: unknown = product.images;
 
   if (Array.isArray(rawImages) && rawImages.length > 0) {
     const valid = rawImages.find((img) => typeof img === "string" && img.trim().length > 0);
@@ -150,6 +150,7 @@ export const DbProductCard = ({ product, index, layout = "center" }: DbProductCa
             alt={product.name}
             className="w-full h-full object-contain relative z-10 transition-transform duration-300 group-hover:scale-105"
             loading="lazy"
+            decoding="async"
             draggable={false}
             onError={() => setImageError(true)}
           />

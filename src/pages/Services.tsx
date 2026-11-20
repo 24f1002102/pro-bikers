@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { ArrowRight, Bike, Calendar, Ruler, Settings, Truck, Wrench } from "lucide-react";
 import { Link } from "react-router-dom";
+import { STORE } from "@/lib/storeInfo";
 
 const services = [
   { icon: Wrench, title: "Bike Servicing", description: "Complete maintenance packages from basic tune-ups to full overhauls. Our certified mechanics handle every brand with precision.", price: "From ₹500", link: "/servicing" },
@@ -72,7 +73,7 @@ const Services = () => (
       </div>
 
       <div className="text-center mt-16">
-        <a href="https://wa.me/919876543210" target="_blank" rel="noopener noreferrer">
+        <a href={STORE.whatsappUrl()} target="_blank" rel="noopener noreferrer">
           <Button size="lg">Book an Appointment</Button>
         </a>
       </div>
@@ -80,7 +81,7 @@ const Services = () => (
 
     {/* Rental Bikes Section */}
     <section className="container mx-auto px-5 md:px-8 py-16">
-      <RentalBikes />
+      <RentalBikes headingLevel="h2" />
     </section>
 
     {/* Supporting Events Section */}

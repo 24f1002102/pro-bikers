@@ -65,8 +65,35 @@ function queryProducts(urlStr, accept) {
   return { status: 200, body: single ? (rows[0] ?? null) : rows };
 }
 
-/** Opens a page wired to the fake Supabase. `stats.writes` counts refused write attempts. */
-export async function openPage(browser, { width = 1440, height = 900 } = {}) {
+/**
+ * Opens a page wired to the fake Supabase. `stats.writes` counts refused write attempts.
+ *
+ * `rpcHandlers` is an **opt-in** addition (default `{}`): a map of RPC function name -> `(body, req) => ({status,
+ * body})` used to answer `POST /rest/v1/rpc/<name>`. When a name has no handler, or the option is omitted
+ * entirely, the request falls through to the pre-existing "writes are disabled" 403 — default behaviour for
+ * every other test is byte-for-byte unchanged.
+ *
+ * `restHandlers` is a second **opt-in** addition (default `{}`, Phase 3 / T-P03-A3-01): a map of REST/Auth
+ * resource name -> `(url, req) => ({status, body})` used to answer `GET /rest/v1/<name>` or `GET /auth/v1/<name>`
+ * (e.g. `{ orders: () => ({ body: [...] }), order_status_history: () => ({ body: [...] }), user: () => ({ body:
+ * {...} }) }`). It is checked before the existing `db_products` branch. When a name has no handler, or the
+ * option is omitted entirely, the request falls through to the existing behaviour (the `db_products` emulation,
+ * or the generic `[]` body) — default behaviour for every other test is unchanged.
+ *
+ * `writeHandlers` is a third **opt-in** addition (default `{}`, feature/email-notifications): a map of table name
+ * -> `(body, req) => ({status, body})` used to answer a POST/PATCH/PUT/DELETE to `/rest/v1/<table>` (never
+ * `/rest/v1/rpc/...`, which `rpcHandlers` owns). Nothing is stored: the handler only shapes the fake response so a
+ * test can exercise the app's success path and inspect what the app tried to write. A write to a table with no
+ * handler is still refused and counted in `stats.writes`, exactly as before.
+ *
+ * `authHandlers` is a fourth **opt-in** addition (default `{}`, Phase 9 / T-P09-A1-01): a map of GoTrue
+ * endpoint name -> `(body, req) => ({status, body})` used to answer a POST to `/auth/v1/<name>` (e.g.
+ * `{ token: () => ({ body: { access_token, token_type, expires_in, refresh_token, user } }) }` for
+ * `signInWithPassword`/`signUp`). This lets a test simulate a successful login/sign-up without ever reaching
+ * real Supabase. When a name has no handler, or the option is omitted entirely, the request falls through to
+ * the existing "writes are disabled" 403 -- default behaviour for every other test is unchanged.
+ */
+export async function openPage(browser, { width = 1440, height = 900, rpcHandlers = {}, restHandlers = {}, writeHandlers = {}, authHandlers = {} } = {}) {
   const page = await browser.newPage();
   await page.setViewport({ width, height });
   const stats = { writes: 0, dbReads: 0, pageErrors: [], consoleErrors: [] };
@@ -80,7 +107,33 @@ export async function openPage(browser, { width = 1440, height = 900 } = {}) {
     if (local) return req.continue();
     if (/\.supabase\.co\//.test(url)) {
       if (req.method() === "OPTIONS") return req.respond({ status: 204, headers: CORS });
+      const rpcMatch = req.method() === "POST" && url.match(/\/rest\/v1\/rpc\/([^/?]+)/);
+      if (rpcMatch && rpcHandlers[rpcMatch[1]]) {
+        let body = {};
+        try { body = JSON.parse(req.postData() || "{}"); } catch { /* ignore malformed body */ }
+        const r = rpcHandlers[rpcMatch[1]](body, req);
+        return req.respond({ status: r.status ?? 200, headers: CORS, contentType: "application/json", body: JSON.stringify(r.body) });
+      }
+      const writeMatch = ["POST", "PATCH", "PUT", "DELETE"].includes(req.method()) && url.match(/\/rest\/v1\/([^/?]+)/);
+      if (writeMatch && writeMatch[1] !== "rpc" && writeHandlers[writeMatch[1]]) {
+        let body = null;
+        try { body = JSON.parse(req.postData() || "null"); } catch { /* ignore malformed body */ }
+        const r = writeHandlers[writeMatch[1]](body, req);
+        return req.respond({ status: r.status ?? 201, headers: CORS, contentType: "application/json", body: r.body === undefined ? "" : JSON.stringify(r.body) });
+      }
+      const authMatch = req.method() === "POST" && url.match(/\/auth\/v1\/([^/?]+)/);
+      if (authMatch && authHandlers[authMatch[1]]) {
+        let body = {};
+        try { body = JSON.parse(req.postData() || "{}"); } catch { /* ignore malformed body */ }
+        const r = authHandlers[authMatch[1]](body, req);
+        return req.respond({ status: r.status ?? 200, headers: CORS, contentType: "application/json", body: JSON.stringify(r.body) });
+      }
       if (req.method() !== "GET") { stats.writes++; return req.respond({ status: 403, headers: CORS, contentType: "application/json", body: JSON.stringify({ message: "writes are disabled in tests" }) }); }
+      const restMatch = url.match(/\/(?:rest|auth)\/v1\/([^/?]+)/);
+      if (restMatch && restHandlers[restMatch[1]]) {
+        const r = restHandlers[restMatch[1]](url, req);
+        return req.respond({ status: r.status ?? 200, headers: CORS, contentType: "application/json", body: JSON.stringify(r.body) });
+      }
       if (/\/rest\/v1\/db_products/.test(url)) {
         stats.dbReads++;
         const r = queryProducts(url, req.headers()["accept"]);
@@ -99,11 +152,40 @@ export async function launch() {
 
 /* ------------------------------------------------------------------ page helpers */
 
-/** Waits for the product grid (or the empty state) to settle after navigation or a filter change. */
+/**
+ * Tracks (on the page object itself, once per page) how many requests to the fake db_products endpoint are
+ * currently in flight. `settle` uses this to know whether the catalogue fetch behind the current view has
+ * actually finished, rather than guessing from a fixed delay. This only *observes* request/requestfinished/
+ * requestfailed events; it never calls continue/respond/abort, so it does not touch `openPage`'s own
+ * interception handler (which still owns responding to the request).
+ */
+function trackDbProducts(page) {
+  if (page.__dbProductsTracked) return;
+  page.__dbProductsTracked = true;
+  page.__dbProductsInFlight = 0;
+  const isTarget = (url) => /\/rest\/v1\/db_products/.test(url);
+  const done = (req) => { if (isTarget(req.url())) page.__dbProductsInFlight = Math.max(0, page.__dbProductsInFlight - 1); };
+  page.on("request", (req) => { if (isTarget(req.url())) page.__dbProductsInFlight++; });
+  page.on("requestfinished", done);
+  page.on("requestfailed", done);
+}
+
+/**
+ * Waits for the product grid (or the empty state) to settle after navigation or a filter change.
+ *
+ * The pages show a fixed-time loading skeleton that is not tied to when the underlying product fetch actually
+ * resolves, so the grid can briefly read as the empty state ("No Matches Found") before real data arrives (the
+ * skeleton disappears on its own timer regardless of whether the fetch is done). Waiting for the skeleton to
+ * disappear is therefore not enough: this also waits for any catalogue fetch that is still in flight to finish,
+ * then gives the page a brief moment to re-render with it.
+ */
 export async function settle(page) {
+  trackDbProducts(page);
   await sleep(250);
   await page.waitForFunction(() => !document.querySelector(".animate-pulse") && (document.querySelector(".product-card, .bike-product-card") || /No Matches Found|No products/i.test(document.body.innerText)), { timeout: 20000 }).catch(() => {});
   await sleep(350);
+  for (let i = 0; i < 40 && page.__dbProductsInFlight > 0; i++) await sleep(150);
+  await sleep(200);
 }
 
 /** Cards currently on screen: [{ title, price }] */

@@ -24,11 +24,13 @@ import {
 import { useState, useMemo, useEffect } from "react";
 import { Navigate, useNavigate, useParams, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import { toast } from "sonner";
+import { STORE } from "@/lib/storeInfo";
 
 const ApparelAccessoryPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { addItem, updateQuantity } = useCart();
+  const { addItem } = useCart();
 
   const product = products.find((p) => p.id === parseInt(id || "0"));
   const images: string[] = product?.images?.length ? product.images : product?.image ? [product.image] : [""];
@@ -78,21 +80,11 @@ const ApparelAccessoryPage = () => {
 
   const handleAddToCart = () => {
     if (!product) return;
-    addItem({
-      id: product.id,
-      name: product.name,
-      brand: product.brand,
-      image: product.image || (images[0] || ""),
-      color: product.color || "Default",
-      size: selectedSize || (product.size ? product.size.split(" / ")[0] : "Standard"),
-    });
-    
-    // Update quantity in the cart if more than 1 is selected
-    if (quantity > 1) {
-      setTimeout(() => {
-        updateQuantity(product.id, quantity);
-      }, 50);
-    }
+    // This legacy static catalogue (src/data/products.ts) carries no database UUID, so it can never be
+    // ordered through the server-validated checkout. In practice this route is unreachable (the list is
+    // always empty, see the Navigate above), but the guard is kept explicit rather than silently adding an
+    // item with a fabricated id.
+    toast.error("This item isn't available for online checkout yet. Please enquire via WhatsApp.");
   };
 
   const handleBuyNow = () => {
@@ -274,7 +266,7 @@ const ApparelAccessoryPage = () => {
                   </div>
                   <button
                     className="enquire-now-button transition-all cursor-pointer flex items-center justify-center hover:bg-[#0b0f14] hover:text-white"
-                    onClick={() => window.open("https://wa.me/919876543210", "_blank")}
+                    onClick={() => window.open(STORE.whatsappUrl(), "_blank")}
                   >
                     <MessageCircle className="w-4.5 h-4.5 mr-2" />
                     Enquire Now

@@ -3,7 +3,9 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import PageShell from "@/components/PageShell";
 import { supabase, DbProduct } from "@/lib/supabase";
 import { bikes } from "@/data/bikes";
+import { rankSimilarProducts } from "@/lib/similarProducts";
 import { useCart } from "@/contexts/CartContext";
+import { resolveVariantKey } from "@/lib/cart";
 import ReviewSection from "@/components/ReviewSection";
 import { DbProductCard } from "@/components/DbProductCard";
 import TrimmedProductImage from "@/components/TrimmedProductImage";
@@ -15,14 +17,12 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
-
-const hashId = (id: string) =>
-  Math.abs(id.split("").reduce((a, c) => a + c.charCodeAt(0), 0)) % 900000 + 100000;
+import { STORE } from "@/lib/storeInfo";
 
 const DBProductPage = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { addItem, updateQuantity } = useCart();
+  const { addItem } = useCart();
   const [product, setProduct] = useState<DbProduct | null>(null);
   const [loading, setLoading] = useState(true);
   const [currentImg, setCurrentImg] = useState(0);
@@ -103,14 +103,17 @@ const DBProductPage = () => {
           setProduct(data);
           if (data.size) setSelectedSize(String(data.size).split(" / ")[0]);
           if (data.color) setSelectedColor(String(data.color).split(" / ")[0]);
+          // P03/P04 fix (docs/testing/e2e-repair-p03.md): fetch every other active product of the same
+          // type (not just the first four Supabase happens to return) and rank them with the pure
+          // `rankSimilarProducts` helper, which prefers the same sub-category, then the same brand, then
+          // keyword overlap, falling back to any same-type product only once closer matches run out.
           const { data: sim } = await supabase
             .from("db_products")
             .select("*")
             .eq("type", data.type)
             .eq("is_active", true)
-            .neq("id", data.id)
-            .limit(4);
-          setSimilarProducts(sim || []);
+            .neq("id", data.id);
+          setSimilarProducts(rankSimilarProducts(data, sim || [], 4));
         }
       } catch (e) {
         console.error(e);
@@ -167,7 +170,7 @@ const DBProductPage = () => {
   // Safely normalize images array
   const images: string[] = useMemo(() => {
     if (!product) return [];
-    const raw = product.images as any;
+    const raw = product.images as unknown;
     if (Array.isArray(raw)) {
       return raw.filter((img) => typeof img === "string" && img.trim().length > 0);
     }
@@ -207,7 +210,9 @@ const DBProductPage = () => {
         if (typeof parsed === "object" && !Array.isArray(parsed)) {
           return parsed;
         }
-      } catch {}
+      } catch {
+        // Fallback to empty if specifications JSON is invalid
+      }
     }
     return {};
   }, [product]);
@@ -230,21 +235,21 @@ const DBProductPage = () => {
   const specs = useMemo(() => allSpecs.filter(([k]) => k !== "Key Features"), [allSpecs]);
 
   const handleAddToCart = () => {
-    if (!product) return;
-    const numId = hashId(product.id!);
-    addItem({
-      id: numId,
-      name: product.name,
-      brand: product.brand,
-      image: images[0] || "",
-      color: selectedColor || "Default",
-      size: selectedSize || product.size || "One Size",
-      price: product.price,
-      dbProductId: product.id!,
-    });
-    if (quantity > 1) {
-      setTimeout(() => updateQuantity(numId, quantity), 50);
-    }
+    if (!product || !product.id) return;
+    const variantKey = resolveVariantKey(product.variant_stock, selectedSize || null, selectedColor || null);
+    addItem(
+      {
+        productId: product.id,
+        variantKey,
+        name: product.name,
+        brand: product.brand,
+        image: images[0] || "",
+        color: selectedColor || "Default",
+        size: selectedSize || product.size || "One Size",
+        price: product.price,
+      },
+      quantity
+    );
     toast.success(`${product.name} added to cart`);
   };
 
@@ -262,7 +267,7 @@ const DBProductPage = () => {
 
   const sizes = product.size ? String(product.size).split(" / ") : [];
 
-  const renderSpecValue = (val: any) => {
+  const renderSpecValue = (val: unknown) => {
     if (val === null || val === undefined) return "";
     if (typeof val === "object") {
       return JSON.stringify(val);
@@ -487,7 +492,7 @@ const DBProductPage = () => {
                   </div>
                   <button
                     className="enquire-now-button transition-all cursor-pointer flex items-center justify-center hover:bg-[#0b0f14] hover:text-white"
-                    onClick={() => window.open("https://wa.me/919876543210", "_blank")}
+                    onClick={() => window.open(STORE.whatsappUrl(), "_blank")}
                   >
                     <MessageCircle className="w-4 h-4 mr-2" />
                     Enquire Now

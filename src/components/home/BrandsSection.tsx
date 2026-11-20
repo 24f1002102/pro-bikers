@@ -70,6 +70,8 @@ const BrandTile = ({ brand, i }: { brand: typeof brands[number]; i: number }) =>
             className={`object-contain transition-transform duration-300 ease-out
               group-hover:scale-105
               ${bucketStyles[brand.bucket]} w-full h-full`}
+            loading="lazy"
+            decoding="async"
             draggable={false}
           />
         </div>

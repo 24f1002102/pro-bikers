@@ -3,11 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import PageShell from "@/components/PageShell";
-
-const ADMIN_EMAIL = import.meta.env.VITE_ADMIN_EMAIL as string;
-const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD as string;
-
-export const ADMIN_SESSION_KEY = "prh_admin_session";
+import { supabase } from "@/lib/supabase";
 
 const AdminLogin = () => {
     const [email, setEmail] = useState("");
@@ -16,9 +12,15 @@ const AdminLogin = () => {
     const navigate = useNavigate();
 
     useEffect(() => {
-        if (sessionStorage.getItem(ADMIN_SESSION_KEY) === "true") {
-            navigate("/admin/dashboard");
-        }
+        const checkSession = async () => {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (!session) return;
+            const { data: isAdmin } = await supabase.rpc("is_admin");
+            if (isAdmin) {
+                navigate("/admin/dashboard");
+            }
+        };
+        checkSession();
     }, [navigate]);
 
     const handleLogin = async (e: React.FormEvent) => {
@@ -28,16 +30,30 @@ const AdminLogin = () => {
             return;
         }
         setLoading(true);
-        await new Promise((r) => setTimeout(r, 400));
+        try {
+            const { error: signInError } = await supabase.auth.signInWithPassword({
+                email: email.trim(),
+                password,
+            });
 
-        if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
-            sessionStorage.setItem(ADMIN_SESSION_KEY, "true");
+            if (signInError) {
+                toast.error("Invalid admin credentials");
+                return;
+            }
+
+            const { data: isAdmin, error: rpcError } = await supabase.rpc("is_admin");
+
+            if (rpcError || !isAdmin) {
+                await supabase.auth.signOut();
+                toast.error("Not an admin account");
+                return;
+            }
+
             toast.success("Login successful");
             navigate("/admin/dashboard");
-        } else {
-            toast.error("Invalid admin credentials");
+        } finally {
+            setLoading(false);
         }
-        setLoading(false);
     };
 
     return (
@@ -45,7 +61,7 @@ const AdminLogin = () => {
             <div className="flex min-h-[60vh] items-center justify-center p-4">
                 <div className="w-full max-w-md space-y-6 rounded-xl bg-white p-8 border border-black" style={{ boxShadow: "0 10px 25px rgba(0,0,0,0.08)" }}>
                     <div className="text-center">
-                        <h2 className="text-2xl font-bold font-heading text-[#111827]">Admin Login</h2>
+                        <h1 className="text-2xl font-bold font-heading text-[#111827]">Admin Login</h1>
                         <p className="mt-2 text-sm text-[#6B7280] font-body">Sign in to manage your store</p>
                     </div>
                     <form className="space-y-4" onSubmit={handleLogin}>

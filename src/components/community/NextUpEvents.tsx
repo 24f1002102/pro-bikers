@@ -13,10 +13,12 @@ import { EVENTS_ANCHOR } from "./constants";
 interface NextUpEventsProps {
   events: CommunityEvent[];
   loading: boolean;
+  /** Set when the `community_events` fetch itself failed (as opposed to it simply returning zero rows). */
+  error?: string | null;
   onOpenEvent: (event: CommunityEvent) => void;
 }
 
-const NextUpEvents = ({ events, loading, onOpenEvent }: NextUpEventsProps) => {
+const NextUpEvents = ({ events, loading, error, onOpenEvent }: NextUpEventsProps) => {
   const ref = useRef<HTMLElement>(null);
   const [preview, setPreview] = useState(0);
   const reduced = useReducedMotion();
@@ -43,6 +45,10 @@ const NextUpEvents = ({ events, loading, onOpenEvent }: NextUpEventsProps) => {
             <p className="py-12 text-center font-heading text-sm text-slate-500" aria-live="polite">
               Loading community events...
             </p>
+          ) : error ? (
+            <div className="rounded-2xl border border-red-200 bg-red-50 py-16 text-center shadow-sm" role="alert">
+              <p className="font-heading text-sm font-medium text-red-700">{error}</p>
+            </div>
           ) : events.length === 0 ? (
             <div className="rounded-2xl border border-slate-200 bg-white py-16 text-center shadow-sm">
               <p className="font-heading text-sm font-medium text-slate-700">No upcoming events at this moment.</p>
