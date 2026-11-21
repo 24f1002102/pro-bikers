@@ -92,8 +92,13 @@ function queryProducts(urlStr, accept) {
  * `signInWithPassword`/`signUp`). This lets a test simulate a successful login/sign-up without ever reaching
  * real Supabase. When a name has no handler, or the option is omitted entirely, the request falls through to
  * the existing "writes are disabled" 403 -- default behaviour for every other test is unchanged.
+ *
+ * `functionHandlers` is a fifth **opt-in** addition (default `{}`, Phase 10 / Razorpay): a map of Edge Function
+ * name -> `(body, req) => ({status, body})` used to answer a POST to `/functions/v1/<name>` (what
+ * `supabase.functions.invoke` sends). When a name has no handler, the request falls through to the existing
+ * "writes are disabled" 403, exactly as before.
  */
-export async function openPage(browser, { width = 1440, height = 900, rpcHandlers = {}, restHandlers = {}, writeHandlers = {}, authHandlers = {} } = {}) {
+export async function openPage(browser, { width = 1440, height = 900, rpcHandlers = {}, restHandlers = {}, writeHandlers = {}, authHandlers = {}, functionHandlers = {} } = {}) {
   const page = await browser.newPage();
   await page.setViewport({ width, height });
   const stats = { writes: 0, dbReads: 0, pageErrors: [], consoleErrors: [] };
@@ -126,6 +131,13 @@ export async function openPage(browser, { width = 1440, height = 900, rpcHandler
         let body = {};
         try { body = JSON.parse(req.postData() || "{}"); } catch { /* ignore malformed body */ }
         const r = authHandlers[authMatch[1]](body, req);
+        return req.respond({ status: r.status ?? 200, headers: CORS, contentType: "application/json", body: JSON.stringify(r.body) });
+      }
+      const fnMatch = req.method() === "POST" && url.match(/\/functions\/v1\/([^/?]+)/);
+      if (fnMatch && functionHandlers[fnMatch[1]]) {
+        let body = {};
+        try { body = JSON.parse(req.postData() || "{}"); } catch { /* ignore malformed body */ }
+        const r = functionHandlers[fnMatch[1]](body, req);
         return req.respond({ status: r.status ?? 200, headers: CORS, contentType: "application/json", body: JSON.stringify(r.body) });
       }
       if (req.method() !== "GET") { stats.writes++; return req.respond({ status: 403, headers: CORS, contentType: "application/json", body: JSON.stringify({ message: "writes are disabled in tests" }) }); }

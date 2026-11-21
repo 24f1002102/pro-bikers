@@ -482,6 +482,11 @@ const OrdersManagement = () => {
                         <p className="font-medium text-gray-800 mt-0.5 uppercase">
                           {order.payment_method}{order.payment_status ? ` · ${order.payment_status}` : ""}
                         </p>
+                        {order.razorpay_payment_id && (
+                          <p className="text-xs text-gray-500 mt-0.5 break-all">
+                            Razorpay: <span className="font-mono">{order.razorpay_payment_id}</span>
+                          </p>
+                        )}
                       </div>
                       <div>
                         <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Total</p>

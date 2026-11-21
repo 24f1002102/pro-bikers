@@ -117,8 +117,13 @@ export interface Order {
   items: OrderItem[];
   total_amount: number;
   subtotal?: number;
-  payment_method: 'cod' | 'upi';
+  /** 'upi' is the retired manual-UPI option; older orders still carry it. */
+  payment_method: 'cod' | 'upi' | 'razorpay';
   payment_status?: 'pending' | 'paid' | 'failed' | 'refunded';
+  // ---- Phase 10 (supabase/sql/phase-10/001_razorpay_payments.sql); written only by the razorpay_* RPCs ----
+  razorpay_order_id?: string | null;
+  razorpay_payment_id?: string | null;
+  paid_at?: string | null;
   order_status?: OrderStatusValue;
   /** Set once, by `admin_set_order_status` / `customer_cancel_order`, when the order is cancelled. */
   cancelled_at?: string | null;

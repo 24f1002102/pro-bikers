@@ -1,0 +1,63 @@
+// Deno Edge Function: razorpay-create-order. Logic lives in ../_shared/razorpay.ts (handleCreateOrder),
+// which is what src/test/razorpay/edge.test.ts tests.
+//
+// Called by the signed-in customer's browser (src/lib/razorpay.ts) right after create_order() returned an
+// order with payment_method = 'razorpay'. Creates (once) the Razorpay order for OUR order's server-computed
+// total and returns what checkout.js needs. The key SECRET never leaves this function; only the key id does.
+//
+// Deploy: supabase functions deploy razorpay-create-order
+//   (JWT verification stays ON: the caller must be a signed-in customer, and the order must be theirs.)
+// Secrets: RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET (see ../razorpay-webhook/.env.example). SUPABASE_URL and
+// SUPABASE_SERVICE_ROLE_KEY are injected by Supabase.
+//
+// deno-lint-ignore-file
+import { createClient } from "npm:@supabase/supabase-js@2.97.0";
+import { CORS_HEADERS, createRazorpayApi, handleCreateOrder, toResponse, type PayableOrder } from "../_shared/razorpay.ts";
+
+declare const Deno: {
+  serve: (handler: (req: Request) => Promise<Response> | Response) => void;
+  env: { get: (key: string) => string | undefined };
+};
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS_HEADERS });
+  if (req.method !== "POST") return toResponse({ status: 405, body: { error: "method_not_allowed" } });
+
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const keyId = Deno.env.get("RAZORPAY_KEY_ID");
+  const keySecret = Deno.env.get("RAZORPAY_KEY_SECRET");
+  if (!supabaseUrl || !serviceRoleKey || !keyId || !keySecret) {
+    return toResponse({ status: 500, body: { error: "payments_not_configured" } });
+  }
+
+  const supabase = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } });
+  const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+  const { data: userData } = await supabase.auth.getUser(token);
+  const userId = userData?.user?.id ?? null;
+
+  try {
+    const result = await handleCreateOrder(await req.json().catch(() => null), userId, {
+      keyId,
+      api: createRazorpayApi(keyId, keySecret),
+      loadOrder: async (orderId) => {
+        const { data, error } = await supabase
+          .from("orders")
+          .select("id, user_id, order_number, total_amount, payment_method, payment_status, order_status, razorpay_order_id, customer_name, customer_email, customer_phone")
+          .eq("id", orderId)
+          .maybeSingle();
+        if (error) throw new Error(error.message);
+        return (data as PayableOrder | null) ?? null;
+      },
+      attach: async (orderId, razorpayOrderId) => {
+        const { data, error } = await supabase.rpc("razorpay_attach_order", { p_order_id: orderId, p_razorpay_order_id: razorpayOrderId });
+        if (error) throw new Error(error.message);
+        return (data as { razorpay_order_id: string }).razorpay_order_id;
+      },
+    });
+    return toResponse(result);
+  } catch (e) {
+    console.error("razorpay-create-order failed", (e as Error).message);
+    return toResponse({ status: 502, body: { error: "payment_setup_failed" } });
+  }
+});

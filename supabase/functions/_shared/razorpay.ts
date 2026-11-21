@@ -1,0 +1,327 @@
+/**
+ * Pure, Deno-free TypeScript shared by the three Razorpay Edge Functions (razorpay-create-order,
+ * razorpay-verify-payment, razorpay-webhook). No Supabase client and no Deno API: the database RPCs and the
+ * Razorpay REST calls are injected, which is what lets src/test/razorpay/*.test.ts run this file in plain
+ * Node. HMAC uses Web Crypto (globalThis.crypto.subtle), available in both Deno and Node 18+.
+ *
+ * Money: every amount sent to or received from Razorpay is integer paise (Rs 1 = 100 paise). Our orders
+ * table stores rupees (numeric), so the conversion happens in exactly one place: toPaise().
+ *
+ * Trust model:
+ *   - The amount always comes from OUR orders row (server-computed by create_order), never from the browser.
+ *   - An order is marked paid only after (a) the checkout signature verifies with the key secret, or (b) the
+ *     webhook signature verifies with the webhook secret. razorpay_mark_paid() then re-checks the amount
+ *     against the order total in the database.
+ *   - The webhook is the source of truth; the browser verify call is a fast path that may never happen.
+ */
+
+// ------------------------------------------------------------------
+// Crypto
+// ------------------------------------------------------------------
+
+const encoder = new TextEncoder();
+
+export async function hmacSha256Hex(secret: string, message: string): Promise<string> {
+  const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, encoder.encode(message)));
+  return Array.from(sig, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** Constant-time comparison (for equal lengths; a length difference is not secret). */
+export function timingSafeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+/** Checkout handler signature: HMAC-SHA256(key_secret, "<order_id>|<payment_id>"). NOT the webhook secret. */
+export async function verifyPaymentSignature(keySecret: string, razorpayOrderId: string, razorpayPaymentId: string, signature: string): Promise<boolean> {
+  if (!keySecret || !signature) return false;
+  const expected = await hmacSha256Hex(keySecret, `${razorpayOrderId}|${razorpayPaymentId}`);
+  return timingSafeEqual(expected, signature.toLowerCase());
+}
+
+/** Webhook signature: HMAC-SHA256(webhook_secret, raw request body). Must be the untouched body text. */
+export async function verifyWebhookSignature(webhookSecret: string, rawBody: string, signature: string): Promise<boolean> {
+  if (!webhookSecret || !signature) return false;
+  const expected = await hmacSha256Hex(webhookSecret, rawBody);
+  return timingSafeEqual(expected, signature.toLowerCase());
+}
+
+export function toPaise(rupees: number): number {
+  return Math.round(Number(rupees) * 100);
+}
+
+// ------------------------------------------------------------------
+// HTTP helpers
+// ------------------------------------------------------------------
+
+export const CORS_HEADERS: Record<string, string> = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+export interface HandlerResult {
+  status: number;
+  body: Record<string, unknown>;
+}
+
+export function toResponse(result: HandlerResult, cors = true): Response {
+  return new Response(JSON.stringify(result.body), {
+    status: result.status,
+    headers: { "content-type": "application/json", ...(cors ? CORS_HEADERS : {}) },
+  });
+}
+
+const RZP_ORDER_ID = /^order_[A-Za-z0-9]+$/;
+const RZP_PAYMENT_ID = /^pay_[A-Za-z0-9]+$/;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// ------------------------------------------------------------------
+// Razorpay REST client (fetch-based; no SDK dependency)
+// ------------------------------------------------------------------
+
+export interface RazorpayOrder {
+  id: string;
+  amount: number;
+  currency: string;
+}
+
+export interface RazorpayPayment {
+  id: string;
+  order_id: string | null;
+  amount: number;
+  currency: string;
+  status: "created" | "authorized" | "captured" | "refunded" | "failed";
+  error_description?: string | null;
+}
+
+export interface RazorpayApi {
+  createOrder(input: { amount: number; currency: "INR"; receipt: string; notes: Record<string, string> }): Promise<RazorpayOrder>;
+  fetchPayment(paymentId: string): Promise<RazorpayPayment>;
+  capturePayment(paymentId: string, amount: number): Promise<RazorpayPayment>;
+}
+
+export class RazorpayApiError extends Error {
+  constructor(public status: number, message: string) {
+    super(message);
+  }
+}
+
+export function createRazorpayApi(keyId: string, keySecret: string, fetchImpl: typeof fetch = fetch, baseUrl = "https://api.razorpay.com/v1"): RazorpayApi {
+  const auth = `Basic ${btoa(`${keyId}:${keySecret}`)}`;
+  const call = async <T>(method: "GET" | "POST", path: string, body?: unknown): Promise<T> => {
+    const resp = await fetchImpl(`${baseUrl}${path}`, {
+      method,
+      headers: { Authorization: auth, "content-type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const json = (await resp.json().catch(() => ({}))) as Record<string, unknown>;
+    if (!resp.ok) {
+      const err = json.error as { description?: string } | undefined;
+      throw new RazorpayApiError(resp.status, err?.description ?? `razorpay_http_${resp.status}`);
+    }
+    return json as T;
+  };
+  return {
+    createOrder: (input) => call<RazorpayOrder>("POST", "/orders", input),
+    fetchPayment: (id) => call<RazorpayPayment>("GET", `/payments/${encodeURIComponent(id)}`),
+    capturePayment: (id, amount) => call<RazorpayPayment>("POST", `/payments/${encodeURIComponent(id)}/capture`, { amount, currency: "INR" }),
+  };
+}
+
+// ------------------------------------------------------------------
+// razorpay-create-order
+// ------------------------------------------------------------------
+
+/** The subset of an orders row the create-order handler needs (loaded with service_role). */
+export interface PayableOrder {
+  id: string;
+  user_id: string | null;
+  order_number: string | null;
+  total_amount: number;
+  payment_method: string;
+  payment_status: string;
+  order_status: string;
+  razorpay_order_id: string | null;
+  customer_name: string | null;
+  customer_email: string | null;
+  customer_phone: string | null;
+}
+
+export interface CreateOrderDeps {
+  keyId: string;
+  api: RazorpayApi;
+  loadOrder: (orderId: string) => Promise<PayableOrder | null>;
+  /** razorpay_attach_order RPC; returns the Razorpay order id actually stored (first writer wins). */
+  attach: (orderId: string, razorpayOrderId: string) => Promise<string>;
+}
+
+export async function handleCreateOrder(input: unknown, userId: string | null, deps: CreateOrderDeps): Promise<HandlerResult> {
+  if (!userId) return { status: 401, body: { error: "not_signed_in" } };
+  const orderId = (input as { order_id?: unknown } | null)?.order_id;
+  if (typeof orderId !== "string" || !UUID.test(orderId)) return { status: 400, body: { error: "invalid_request" } };
+
+  const order = await deps.loadOrder(orderId);
+  // Someone else's order looks exactly like a missing one.
+  if (!order || order.user_id !== userId) return { status: 404, body: { error: "order_not_found" } };
+  if (order.payment_method !== "razorpay") return { status: 400, body: { error: "not_an_online_order" } };
+  if (order.payment_status === "paid" || order.payment_status === "refunded") return { status: 409, body: { error: "already_paid" } };
+  if (order.order_status !== "placed") return { status: 409, body: { error: "order_not_payable" } };
+
+  const amount = toPaise(order.total_amount);
+  if (!Number.isInteger(amount) || amount < 100) return { status: 400, body: { error: "invalid_amount" } };
+
+  let razorpayOrderId = order.razorpay_order_id;
+  if (!razorpayOrderId) {
+    const created = await deps.api.createOrder({
+      amount,
+      currency: "INR",
+      receipt: (order.order_number ?? order.id).slice(0, 40),
+      notes: { order_id: order.id, order_number: order.order_number ?? "" },
+    });
+    if (created.amount !== amount) return { status: 502, body: { error: "razorpay_amount_mismatch" } };
+    razorpayOrderId = await deps.attach(order.id, created.id);
+  }
+
+  return {
+    status: 200,
+    body: {
+      key_id: deps.keyId,
+      razorpay_order_id: razorpayOrderId,
+      amount,
+      currency: "INR",
+      order_number: order.order_number,
+      prefill: {
+        name: order.customer_name ?? "",
+        email: order.customer_email ?? "",
+        contact: order.customer_phone ?? "",
+      },
+    },
+  };
+}
+
+// ------------------------------------------------------------------
+// razorpay-verify-payment
+// ------------------------------------------------------------------
+
+export type MarkPaidResult = { result: "paid" | "already_paid" | "duplicate_payment" | "not_found"; order_number?: string | null };
+
+export interface VerifyDeps {
+  keySecret: string;
+  api: RazorpayApi;
+  /** razorpay_mark_paid RPC. Throws (e.g. 'amount_mismatch:...') when the database refuses. */
+  markPaid: (razorpayOrderId: string, paymentId: string, amountPaise: number, source: "verify" | "webhook") => Promise<MarkPaidResult>;
+}
+
+export async function handleVerifyPayment(input: unknown, deps: VerifyDeps): Promise<HandlerResult> {
+  const body = (input ?? {}) as Record<string, unknown>;
+  const orderId = body.razorpay_order_id;
+  const paymentId = body.razorpay_payment_id;
+  const signature = body.razorpay_signature;
+  if (typeof orderId !== "string" || !RZP_ORDER_ID.test(orderId) || typeof paymentId !== "string" || !RZP_PAYMENT_ID.test(paymentId) || typeof signature !== "string") {
+    return { status: 400, body: { error: "invalid_request" } };
+  }
+
+  if (!(await verifyPaymentSignature(deps.keySecret, orderId, paymentId, signature))) {
+    return { status: 400, body: { error: "invalid_signature" } };
+  }
+
+  // The signature proves Razorpay issued this payment for this order; re-fetch it for the real amount/status.
+  let payment = await deps.api.fetchPayment(paymentId);
+  if (payment.order_id !== orderId) return { status: 400, body: { error: "payment_order_mismatch" } };
+
+  if (payment.status === "authorized") {
+    // Accounts with auto-capture switched off: capture now, for the full authorised amount.
+    payment = await deps.api.capturePayment(paymentId, payment.amount);
+  }
+  if (payment.status !== "captured") {
+    // Still settling; the payment.captured webhook will finish the job.
+    return { status: 202, body: { status: "pending" } };
+  }
+
+  try {
+    const res = await deps.markPaid(orderId, paymentId, payment.amount, "verify");
+    if (res.result === "not_found") return { status: 404, body: { error: "order_not_found" } };
+    return { status: 200, body: { status: "paid", order_number: res.order_number ?? null, duplicate: res.result === "duplicate_payment" } };
+  } catch (e) {
+    const msg = (e as Error).message ?? "";
+    if (msg.includes("amount_mismatch")) return { status: 409, body: { error: "amount_mismatch" } };
+    throw e;
+  }
+}
+
+// ------------------------------------------------------------------
+// razorpay-webhook
+// ------------------------------------------------------------------
+
+export const HANDLED_WEBHOOK_EVENTS = ["payment.captured", "order.paid", "payment.failed"] as const;
+
+export interface WebhookDeps {
+  webhookSecret: string;
+  markPaid: VerifyDeps["markPaid"];
+  markFailed: (razorpayOrderId: string, paymentId: string, reason: string | null) => Promise<{ result: string }>;
+  /** razorpay_record_webhook_event RPC (audit + redelivery detection). */
+  recordEvent: (eventId: string, eventType: string, payload: unknown) => Promise<boolean>;
+  log?: (msg: string, extra?: Record<string, unknown>) => void;
+}
+
+interface WebhookEvent {
+  event?: string;
+  payload?: { payment?: { entity?: Partial<RazorpayPayment> } };
+}
+
+/**
+ * Always answers 2xx for anything that verified, except a database error we expect to recover from: Razorpay
+ * retries non-2xx for ~24h and then DISABLES the webhook, so "not ours", "unhandled type" and "amount
+ * mismatch" (retrying cannot fix it) are all acknowledged. The mark_* RPCs are idempotent, so processing a
+ * redelivery again is harmless; the event is recorded only after it was processed successfully.
+ */
+export async function handleWebhook(rawBody: string, signature: string, eventIdHeader: string | null, deps: WebhookDeps): Promise<HandlerResult> {
+  const log = deps.log ?? (() => {});
+  if (!(await verifyWebhookSignature(deps.webhookSecret, rawBody, signature))) {
+    return { status: 400, body: { error: "invalid_signature" } };
+  }
+
+  let event: WebhookEvent;
+  try {
+    event = JSON.parse(rawBody) as WebhookEvent;
+  } catch {
+    return { status: 400, body: { error: "invalid_json" } };
+  }
+
+  const type = event.event ?? "";
+  const payment = event.payload?.payment?.entity;
+  const eventId = eventIdHeader || `${type}:${payment?.id ?? "unknown"}`;
+
+  if (!(HANDLED_WEBHOOK_EVENTS as readonly string[]).includes(type)) {
+    return { status: 200, body: { received: true, ignored: "unhandled_event" } };
+  }
+  // Positive assertion: a payment of ours always belongs to a Razorpay order (payment links, QR codes etc.
+  // on the same account do not). Whether that order is OURS is decided by the database ('not_found').
+  if (!payment?.id || !payment.order_id) {
+    return { status: 200, body: { received: true, ignored: "no_order" } };
+  }
+
+  let outcome: string;
+  if (type === "payment.failed") {
+    outcome = (await deps.markFailed(payment.order_id, payment.id, payment.error_description ?? null)).result;
+  } else {
+    try {
+      outcome = (await deps.markPaid(payment.order_id, payment.id, Number(payment.amount), "webhook")).result;
+    } catch (e) {
+      const msg = (e as Error).message ?? "";
+      if (!msg.includes("amount_mismatch")) throw e; // transient: let Razorpay retry
+      log("razorpay webhook: amount mismatch - order NOT marked paid, investigate", { order_id: payment.order_id, payment_id: payment.id });
+      outcome = "amount_mismatch";
+    }
+  }
+  if (outcome === "duplicate_payment") {
+    log("razorpay webhook: second payment captured for an already-paid order - refund it", { order_id: payment.order_id, payment_id: payment.id });
+  }
+
+  await deps.recordEvent(eventId, type, event);
+  return { status: 200, body: { received: true, result: outcome } };
+}

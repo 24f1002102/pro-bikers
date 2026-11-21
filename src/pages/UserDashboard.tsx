@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase, Enquiry, Order, ServiceRequest, ServiceEstimate, Profile } from "@/lib/supabase";
 import { parseRpcError } from "@/lib/cart";
+import { payForOrder } from "@/lib/razorpay";
 import {
     ORDER_STATUS_LABELS,
     normalizeOrderStatus,
@@ -20,7 +21,7 @@ import {
     isAtLeast24hAway,
 } from "@/lib/serviceStatus";
 import { toast } from "sonner";
-import { ShoppingBag, Calendar, Mail, Package, ChevronDown, ChevronUp, Truck, CheckCircle2, Wrench, Clock, XCircle, Loader2, CalendarClock, Store, PackageSearch, AlertTriangle, RotateCcw, ExternalLink, UserCircle } from "lucide-react";
+import { ShoppingBag, Calendar, Mail, Package, ChevronDown, ChevronUp, Truck, CheckCircle2, Wrench, Clock, XCircle, Loader2, CalendarClock, Store, PackageSearch, AlertTriangle, RotateCcw, ExternalLink, UserCircle, CreditCard } from "lucide-react";
 import { ServiceStatusTracker, EstimateApproval, BookingCalendar, TimeSlotSelector } from "@/components/services";
 import {
     Dialog,
@@ -112,6 +113,27 @@ const getOrderStatusInfo = (status?: string | null) => {
  * walks a shorter path (`PICKUP_TIMELINE`) that skips `shipped`/`out_for_delivery` in favour of
  * `ready_for_pickup`.
  */
+/** An online (Razorpay) order the customer can still pay for: not paid yet and still awaiting confirmation. */
+const canPayOnline = (order: Order) =>
+    order.payment_method === "razorpay" &&
+    (order.payment_status === "pending" || order.payment_status === "failed") &&
+    normalizeOrderStatus(order.order_status) === "placed";
+
+const paymentLabel = (order: Order): string => {
+    if (order.payment_method === "cod") return "Cash on Delivery";
+    if (order.payment_method === "upi") return "UPI";
+    switch (order.payment_status) {
+        case "paid":
+            return "Paid online";
+        case "refunded":
+            return "Refunded";
+        case "failed":
+            return "Online · payment failed";
+        default:
+            return "Online · awaiting payment";
+    }
+};
+
 const OrderProgressTimeline = ({ order }: { order: Order }) => {
     const normalized = normalizeOrderStatus(order.order_status);
 
@@ -204,6 +226,7 @@ const UserDashboard = () => {
     const [cancelTarget, setCancelTarget] = useState<Order | null>(null);
     const [cancelReason, setCancelReason] = useState("");
     const [cancelSubmitting, setCancelSubmitting] = useState(false);
+    const [payingOrderId, setPayingOrderId] = useState<string | null>(null);
 
     // --- Phase 6 (service management) state: the pending estimate per request, slot start times (for the 24h
     // rule), and the cancel/reschedule dialogs. Named distinctly from the orders state above (Agent4 owns the
@@ -408,6 +431,23 @@ const UserDashboard = () => {
         toast.success("Logged out successfully");
     };
 
+    /** Opens Razorpay for an unpaid online order. The order is marked paid server-side only (verify/webhook). */
+    const handlePayNow = async (order: Order, e?: React.MouseEvent) => {
+        e?.stopPropagation();
+        if (!order.id || payingOrderId) return;
+        setPayingOrderId(order.id);
+        const outcome = await payForOrder(order.id);
+        setPayingOrderId(null);
+        if (outcome.status === "paid") {
+            setOrders((prev) => prev.map((o) => (o.id === order.id ? { ...o, payment_status: "paid" } : o)));
+            toast.success("Payment received. Thank you!");
+        } else if (outcome.status === "pending") {
+            toast.info("We're confirming your payment. This page will show it as paid within a few minutes.");
+        } else if (outcome.status === "error") {
+            toast.error(outcome.message);
+        }
+    };
+
     const openCancelDialog = (order: Order, e?: React.MouseEvent) => {
         e?.stopPropagation();
         setCancelReason("");
@@ -435,7 +475,11 @@ const UserDashboard = () => {
                     : o
             )
         );
-        toast.success("Your order has been cancelled.");
+        toast.success(
+            cancelTarget.payment_status === "paid"
+                ? "Your order has been cancelled. Our team will refund your online payment."
+                : "Your order has been cancelled."
+        );
         setCancelTarget(null);
     };
 
@@ -573,7 +617,7 @@ const UserDashboard = () => {
                                                         <span className="font-heading font-bold text-sm">₹{order.total_amount?.toLocaleString("en-IN")}</span>
                                                     </div>
                                                 </div>
-                                                <div className="flex items-center gap-3">
+                                                <div className="flex flex-wrap items-center gap-3">
                                                     {(() => {
                                                         const statusInfo = getOrderStatusInfo(order.order_status);
                                                         return (
@@ -583,6 +627,17 @@ const UserDashboard = () => {
                                                             </span>
                                                         );
                                                     })()}
+                                                    {canPayOnline(order) && (
+                                                        <Button
+                                                            size="sm"
+                                                            onClick={(e) => handlePayNow(order, e)}
+                                                            disabled={payingOrderId !== null}
+                                                            className="text-xs font-semibold gap-1.5"
+                                                        >
+                                                            {payingOrderId === order.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CreditCard className="w-3.5 h-3.5" />}
+                                                            Pay now
+                                                        </Button>
+                                                    )}
                                                     {canCustomerCancel(order.order_status) && (
                                                         <Button
                                                             variant="outline"
@@ -618,7 +673,7 @@ const UserDashboard = () => {
                                                         </div>
                                                         <div>
                                                             <span className="text-xs text-muted-foreground uppercase tracking-wider font-heading block mb-0.5">Payment</span>
-                                                            <p className="font-body text-foreground uppercase font-semibold">{order.payment_method}</p>
+                                                            <p className="font-body text-foreground font-semibold">{paymentLabel(order)}</p>
                                                         </div>
                                                     </div>
 

@@ -1,15 +1,16 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { supabase } from "@/lib/supabase";
 import { useCart } from "@/contexts/CartContext";
 import { useAuth } from "@/contexts/AuthContext";
 import type { CartItem } from "@/contexts/CartContext";
 import { buildOrderPayload, hasBlockingIssues as cartHasBlockingIssues, parseRpcError } from "@/lib/cart";
 import { CHECKOUT_REDIRECT, rememberCheckoutReturn } from "@/lib/checkoutReturn";
+import { payForOrder, type PaymentOutcome } from "@/lib/razorpay";
 import { useLocation, useNavigate } from "react-router-dom";
 import { STORE } from "@/lib/storeInfo";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { X, Loader2, Truck, Smartphone, MapPin, Phone, User, CheckCircle2, ShoppingBag, AlertTriangle, RefreshCw, Store, Mail, ShieldCheck } from "lucide-react";
+import { X, Loader2, Truck, CreditCard, Clock, MapPin, Phone, User, CheckCircle2, ShoppingBag, AlertTriangle, RefreshCw, Store, Mail, ShieldCheck } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface Props {
@@ -18,7 +19,7 @@ interface Props {
   onBackToCart?: () => void;
 }
 
-type PaymentMethod = "cod" | "upi";
+type PaymentMethod = "cod" | "razorpay";
 type DeliveryPreference = "delivery" | "pickup";
 
 /** Pickup location text, centralised in STORE (src/lib/storeInfo.ts) so the owner edits one file. */
@@ -52,6 +53,13 @@ const CheckoutModal = ({ open, onClose, onBackToCart }: Props) => {
   const [success, setSuccess] = useState(false);
   const [orderNumber, setOrderNumber] = useState<string | null>(null);
   const [idempotencyKey, setIdempotencyKey] = useState<string | null>(null);
+  // Online payment (Razorpay): the order is created first (create_order reserves stock and fixes the total),
+  // then paid. These survive clearCart() so the success screen can offer a retry.
+  const [placedOrderId, setPlacedOrderId] = useState<string | null>(null);
+  const [placedTotal, setPlacedTotal] = useState(0);
+  const [paying, setPaying] = useState(false);
+  const [paymentResult, setPaymentResult] = useState<PaymentOutcome["status"] | null>(null);
+  const payingRef = useRef(false);
 
   useEffect(() => {
     if (user?.email) setEmail(user.email);
@@ -100,9 +108,27 @@ const CheckoutModal = ({ open, onClose, onBackToCart }: Props) => {
     setSuccess(false);
     setOrderNumber(null);
     setIdempotencyKey(null);
+    setPlacedOrderId(null);
+    setPlacedTotal(0);
+    setPaying(false);
+    setPaymentResult(null);
+  };
+
+  const startPayment = async (orderId: string) => {
+    setPaying(true);
+    payingRef.current = true;
+    const outcome = await payForOrder(orderId);
+    payingRef.current = false;
+    setPaying(false);
+    setPaymentResult(outcome.status);
+    if (outcome.status === "paid" && outcome.orderNumber) setOrderNumber(outcome.orderNumber);
+    if (outcome.status === "error") toast.error(outcome.message);
   };
 
   const handleClose = () => {
+    // The Razorpay window sits on top while paying; never reset the modal underneath it (the Escape listener
+    // holds a stale closure, hence the ref).
+    if (payingRef.current) return;
     reset();
     onClose();
   };
@@ -182,9 +208,15 @@ const CheckoutModal = ({ open, onClose, onBackToCart }: Props) => {
         return;
       }
 
-      setOrderNumber((data as { order_number?: string } | null)?.order_number ?? null);
+      const placed = data as { order_id?: string; order_number?: string } | null;
+      setOrderNumber(placed?.order_number ?? null);
       setSuccess(true);
       clearCart();
+      if (payment === "razorpay" && placed?.order_id) {
+        setPlacedOrderId(placed.order_id);
+        setPlacedTotal(total);
+        await startPayment(placed.order_id);
+      }
     } catch {
       toast.error("Failed to place order. Please try again.");
     } finally {
@@ -213,7 +245,7 @@ const CheckoutModal = ({ open, onClose, onBackToCart }: Props) => {
             {/* Header: Always pinned at the top, never scrolls away */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-white shrink-0">
               <h2 id="checkout-modal-title" className="text-lg font-bold text-gray-900">
-                {success ? "Order Placed!" : "Checkout"}
+                {!success ? "Checkout" : payment === "razorpay" && paymentResult !== "paid" ? "Payment" : "Order Placed!"}
               </h2>
               <button
                 type="button"
@@ -228,20 +260,69 @@ const CheckoutModal = ({ open, onClose, onBackToCart }: Props) => {
             {/* Scrollable Body */}
             <div className="overflow-y-auto flex-1 overscroll-contain">
               {/* Success State */}
-              {success ? (
+              {success && payment === "razorpay" && paymentResult !== "paid" ? (
+                <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
+                  {paying ? (
+                    <>
+                      <Loader2 className="w-10 h-10 text-gray-400 animate-spin mb-4" />
+                      <h3 className="text-xl font-bold text-gray-900 mb-2">Complete your payment</h3>
+                      <p className="text-gray-500 text-sm">Finish paying in the Razorpay window.</p>
+                    </>
+                  ) : paymentResult === "pending" ? (
+                    <>
+                      <div className="w-16 h-16 rounded-full bg-amber-100 flex items-center justify-center mb-4">
+                        <Clock className="w-9 h-9 text-amber-600" />
+                      </div>
+                      <h3 className="text-xl font-bold text-gray-900 mb-2">Payment processing</h3>
+                      <p className="text-gray-500 text-sm mb-1">
+                        We're confirming your payment with the bank. Your order will show as paid in My Orders within a few minutes.
+                      </p>
+                      {orderNumber && (
+                        <p className="text-gray-700 text-sm font-semibold mb-6">
+                          Order Number: <span className="font-mono">{orderNumber}</span>
+                        </p>
+                      )}
+                      <Button onClick={handleClose} className="w-full">Back to Shopping</Button>
+                    </>
+                  ) : (
+                    <>
+                      <div className="w-16 h-16 rounded-full bg-amber-100 flex items-center justify-center mb-4">
+                        <AlertTriangle className="w-9 h-9 text-amber-600" />
+                      </div>
+                      <h3 className="text-xl font-bold text-gray-900 mb-2">Payment not completed</h3>
+                      <p className="text-gray-500 text-sm mb-1">
+                        Your order is reserved{orderNumber ? <> as <span className="font-mono font-semibold text-gray-700">{orderNumber}</span></> : null}, but we haven't received the payment.
+                      </p>
+                      <p className="text-gray-400 text-xs mb-6">
+                        You can also pay later from My Orders. Unpaid orders are cancelled automatically after 24 hours.
+                      </p>
+                      <div className="w-full space-y-2">
+                        <Button onClick={() => placedOrderId && startPayment(placedOrderId)} disabled={!placedOrderId} className="w-full gap-2">
+                          <CreditCard className="w-4 h-4" /> Pay ₹{placedTotal.toLocaleString()} now
+                        </Button>
+                        <Button variant="ghost" onClick={handleClose} className="w-full text-gray-600 hover:text-gray-900">
+                          I'll pay later
+                        </Button>
+                      </div>
+                    </>
+                  )}
+                </div>
+              ) : success ? (
                 <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
                   <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mb-4">
                     <CheckCircle2 className="w-9 h-9 text-green-600" />
                   </div>
                   <h3 className="text-xl font-bold text-gray-900 mb-2">Thank you, {name}!</h3>
-                  <p className="text-gray-500 text-sm mb-1">Your order has been placed successfully.</p>
+                  <p className="text-gray-500 text-sm mb-1">
+                    {payment === "razorpay" ? "Payment received. Your order has been placed." : "Your order has been placed successfully."}
+                  </p>
                   {orderNumber && (
                     <p className="text-gray-700 text-sm font-semibold mb-1">
                       Order Number: <span className="font-mono">{orderNumber}</span>
                     </p>
                   )}
                   <p className="text-gray-400 text-xs mb-6">
-                    Payment method: <span className="font-semibold uppercase text-gray-600">{payment}</span>
+                    Payment: <span className="font-semibold text-gray-600">{payment === "razorpay" ? `Paid online · ₹${placedTotal.toLocaleString()}` : "Cash on Delivery"}</span>
                   </p>
                   <Button onClick={handleClose} className="w-full">Back to Shopping</Button>
                 </div>
@@ -428,6 +509,7 @@ const CheckoutModal = ({ open, onClose, onBackToCart }: Props) => {
                     <button
                       type="button"
                       onClick={() => setPayment("cod")}
+                      aria-pressed={payment === "cod"}
                       className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all ${
                         payment === "cod"
                           ? "border-gray-900 bg-gray-900 text-white"
@@ -440,24 +522,25 @@ const CheckoutModal = ({ open, onClose, onBackToCart }: Props) => {
 
                     <button
                       type="button"
-                      onClick={() => setPayment("upi")}
+                      onClick={() => setPayment("razorpay")}
+                      aria-pressed={payment === "razorpay"}
                       className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all ${
-                        payment === "upi"
+                        payment === "razorpay"
                           ? "border-gray-900 bg-gray-900 text-white"
                           : "border-gray-200 bg-white text-gray-700 hover:border-gray-400"
                       }`}
                     >
-                      <Smartphone className="w-6 h-6" />
-                      <span className="text-sm font-semibold">UPI Payment</span>
+                      <CreditCard className="w-6 h-6" />
+                      <span className="text-sm font-semibold">Pay Online</span>
+                      <span className={`text-[11px] leading-tight ${payment === "razorpay" ? "text-gray-300" : "text-gray-500"}`}>UPI · Cards · Netbanking</span>
                     </button>
                   </div>
 
-                  {payment === "upi" && (
-                    <div className="mt-3 bg-blue-50 border border-blue-100 rounded-xl p-4 text-center">
-                      <p className="text-xs font-semibold text-blue-700 mb-1">UPI ID</p>
-                      <p className="text-base font-bold text-blue-900 tracking-wide">probikers@upi</p>
-                      <p className="text-xs text-blue-600 mt-1">Pay and mention your order to our team</p>
-                    </div>
+                  {payment === "razorpay" && (
+                    <p className="mt-3 flex items-start gap-2 bg-gray-50 border border-gray-200 rounded-xl p-3 text-xs text-gray-600">
+                      <ShieldCheck className="w-4 h-4 text-green-600 shrink-0 mt-px" />
+                      <span>Secure payment by Razorpay. The payment window opens as soon as you place the order.</span>
+                    </p>
                   )}
                 </div>
 
@@ -468,15 +551,15 @@ const CheckoutModal = ({ open, onClose, onBackToCart }: Props) => {
                       className="w-full gap-2 h-12 text-base font-semibold"
                     >
                       {submitting ? (
-                        <><Loader2 className="w-5 h-5 animate-spin" /> Placing Order...</>
+                        <><Loader2 className="w-5 h-5 animate-spin" /> {payment === "razorpay" ? "Opening payment..." : "Placing Order..."}</>
                       ) : hasBlockingIssues ? (
                         "Resolve Cart Issues to Continue"
                       ) : (
-                        <>Place Order · ₹{total.toLocaleString()}</>
+                        <>{payment === "razorpay" ? "Place Order & Pay" : "Place Order"} · ₹{total.toLocaleString()}</>
                       )}
                     </Button>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1 pb-2">
                       {onBackToCart && (
                         <Button
                           type="button"
@@ -485,7 +568,7 @@ const CheckoutModal = ({ open, onClose, onBackToCart }: Props) => {
                             reset();
                             onBackToCart();
                           }}
-                          className="flex-1 text-sm font-medium"
+                          className="w-full sm:flex-1 text-sm font-medium h-10"
                         >
                           Back to Cart
                         </Button>
@@ -494,7 +577,7 @@ const CheckoutModal = ({ open, onClose, onBackToCart }: Props) => {
                         type="button"
                         variant="ghost"
                         onClick={handleClose}
-                        className="flex-1 text-sm font-medium text-gray-600 hover:text-gray-900"
+                        className="w-full sm:flex-1 text-sm font-medium text-gray-600 hover:text-gray-900 h-10"
                       >
                         Cancel & Keep Shopping
                       </Button>

@@ -26,6 +26,8 @@ const STACK = [
     "phase-09/007_trigger_grants.sql",
     "phase-09/008_notification_claim.sql",
   ],
+  // Phase 10 (Razorpay). Its four razorpay_* functions are service_role only, so CLIENT_CALLABLE is unchanged.
+  ["phase-10/001_razorpay_payments.sql"],
 ];
 // Phase 5 v2 (004) adds purge_notification_outbox (service_role only) and several internal _notify*/
 // _notification_* helpers; none of them is client-callable, so CLIENT_CALLABLE below is unchanged.

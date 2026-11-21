@@ -95,6 +95,15 @@ describe("vercel.json security headers", () => {
     expect(csp).toContain("https://fonts.gstatic.com");
   });
 
+  it("CSP and Permissions-Policy allow Razorpay checkout (script, iframe, API) and nothing broader", () => {
+    const directive = (name: string) => headers["Content-Security-Policy"].match(new RegExp(`${name}([^;]*)`))?.[1] ?? "";
+    expect(directive("script-src")).toContain("https://checkout.razorpay.com");
+    expect(directive("frame-src")).toContain("https://api.razorpay.com");
+    expect(directive("connect-src")).toContain("https://api.razorpay.com");
+    expect(headers["Content-Security-Policy"]).not.toContain("*.razorpay.com");
+    expect(headers["Permissions-Policy"]).toContain('payment=(self "https://api.razorpay.com"');
+  });
+
   it("CSP no longer allows EmailJS (email is sent server-side via the notification outbox)", () => {
     expect(headers["Content-Security-Policy"]).not.toContain("emailjs");
   });
