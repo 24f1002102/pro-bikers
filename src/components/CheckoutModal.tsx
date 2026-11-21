@@ -476,7 +476,7 @@ const CheckoutModal = ({ open, onClose, onBackToCart }: Props) => {
                       )}
                     </Button>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1 pb-2">
                       {onBackToCart && (
                         <Button
                           type="button"
@@ -485,7 +485,7 @@ const CheckoutModal = ({ open, onClose, onBackToCart }: Props) => {
                             reset();
                             onBackToCart();
                           }}
-                          className="flex-1 text-sm font-medium"
+                          className="w-full sm:flex-1 text-sm font-medium h-10"
                         >
                           Back to Cart
                         </Button>
@@ -494,7 +494,7 @@ const CheckoutModal = ({ open, onClose, onBackToCart }: Props) => {
                         type="button"
                         variant="ghost"
                         onClick={handleClose}
-                        className="flex-1 text-sm font-medium text-gray-600 hover:text-gray-900"
+                        className="w-full sm:flex-1 text-sm font-medium text-gray-600 hover:text-gray-900 h-10"
                       >
                         Cancel & Keep Shopping
                       </Button>
