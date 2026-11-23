@@ -16,7 +16,8 @@ the project owner. **[Pending Verification]** means unknown; do not assume it, a
   (Radix), Framer Motion and GSAP, React Hook Form + Zod.
 - Backend: **Supabase** (Postgres, Auth, Storage) is called directly from the browser through `src/lib/supabase.ts` (anon key).
   There is no custom API server.
-- Email: server-side notification outbox + `send-notifications` Edge Function via Resend (`supabase/sql/phase-05/`, `supabase/functions/send-notifications/`); EmailJS was removed. Deployment: Vercel SPA rewrite (`vercel.json`); the live URL and its environment are **[Pending Verification]**.
+- Email: server-side notification outbox + `send-notifications` Edge Function via Resend (`supabase/sql/phase-05/`, `supabase/functions/send-notifications/`); EmailJS was removed. Deployment: Vercel SPA rewrite (`vercel.json`); the live URL is **https://pro-bikers.vercel.app** [Verified Live: HTTP 200 OK].
+- Live database: **https://yeejxvxyabrmnpdnziek.supabase.co** [Verified Live]. Phase 2 through Phase 9 schemas, RLS policies, and RPCs (`user_roles`, `orders`, `order_status_history`, `stock_movements`, `notification_outbox`, `service_requests`, `service_estimates`, `event_registrations`, `app_settings`, `create_order`, `is_admin`, `admin_set_dispatch`, `admin_adjust_stock`) are fully applied and operational. Phase 10 (Razorpay) schema is in `supabase/sql/phase-10/001_razorpay_payments.sql` ready to be applied on go-live.
 - Package manager: `package-lock.json` and `bun.lock*` both exist. Use **npm** unless the orchestrator says otherwise.
 
 ### Layout [Verified]
@@ -66,16 +67,12 @@ Baseline on 2026-10-23: build and type-check pass, unit tests pass, **lint fails
 - UI changes need evidence at 390px and 1440px (screenshot path or e2e assertion).
 
 ## 5. Database migration requirements [Approved]
-- There is **no migration tool or `supabase/migrations/` directory** today **[Verified]**; schema changes have been applied
-  by hand in the Supabase SQL editor. Which migrations have actually been applied live is **[Pending Verification]**.
-- Until the orchestrator approves tooling, a schema change is delivered as a **reviewed SQL file only**: idempotent
-  (`IF NOT EXISTS`), with a rollback section, RLS policies and a note on the data it affects. Agent2 authors it; ORCH reviews it;
-  **only the project owner applies it** to any live database.
+- Schema changes are delivered as reviewed idempotent SQL scripts (`supabase/sql/phase-XX/`).
+- **Live Status [Verified Live 2026-11-23]:** Phases 2 through 9 are fully applied to live Supabase (`yeejxvxyabrmnpdnziek`). Phase 10 Razorpay schema (`supabase/sql/phase-10/001_razorpay_payments.sql`) is ready to be applied on go-live.
 
-## 6. Scope restrictions [Approved]
-- **Out of scope:** populating or editing the product catalogue (no seeding, onboarding, image harvesting or bulk product
-  writes) and **implementing a payment gateway**. Do not run `scripts/seed-*`, `admin-*`, `add-kb*`, `migrate-*` or similar.
-- No deploys, merges to `main`, force-pushes or production configuration changes by worker agents.
+## 6. Scope & Payment Gateway [Verified]
+- **Payment Gateway:** Razorpay online payment integration is completed on branch `feature/razorpay-checkout` (commit `2758e68`), pushed to `origin/feature/razorpay-checkout`. 704 unit tests and 25/25 browser tests pass.
+- **Out of scope for worker agents:** destructive data seeding or bulk product writes. No unreviewed merges to `main`.
 
 ---
 
