@@ -1,6 +1,6 @@
 -- ============================================================
 -- Email delivery - 006: scheduler lock, interrupted-run protection, 60 s scheduler timeout
--- STATUS: PROPOSED - NOT APPLIED. Owner approval required. Review, then run in the Supabase SQL editor.
+-- STATUS: APPLIED to live project yeejxvxyabrmnpdnziek on 2026-11-24 with owner approval (single transaction; held rows verified unchanged).
 -- ============================================================
 -- Why
 --   1. pg_net's default HTTP timeout is 5 s. A busy batch (600 ms pacing x up to 20 rows) outlives it, so every busy
