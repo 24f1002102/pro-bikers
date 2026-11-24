@@ -38,7 +38,7 @@ describe("processBatch", () => {
 
     const summary = await processBatch([row], { send, complete });
 
-    expect(summary).toEqual({ claimed: 1, sent: 1, failed: 0, errors: [] });
+    expect(summary).toEqual({ claimed: 1, sent: 1, failed: 0, deferred: 0, errors: [] });
     expect(send).toHaveBeenCalledTimes(1);
     expect(send.mock.calls[0][0]).toBe(row);
     expect(send.mock.calls[0][1]).toMatchObject({ to: "customer@example.com" });
@@ -58,7 +58,7 @@ describe("processBatch", () => {
 
     const summary = await processBatch([row], { send, complete });
 
-    expect(summary).toEqual({ claimed: 1, sent: 0, failed: 1, errors: [{ id: row.id, error: "resend_error_429", permanent: false }] });
+    expect(summary).toEqual({ claimed: 1, sent: 0, failed: 1, deferred: 0, errors: [{ id: row.id, error: "resend_error_429", permanent: false }] });
     expect(complete).toHaveBeenCalledWith(row.id, false, "resend_error_429", undefined, false);
   });
 
@@ -165,7 +165,7 @@ describe("processBatch", () => {
     const send = vi.fn(async (): Promise<SendResult> => ({ ok: true }));
     const complete = vi.fn(async () => {});
 
-    expect(await processBatch([], { send, complete })).toEqual({ claimed: 0, sent: 0, failed: 0, errors: [] });
+    expect(await processBatch([], { send, complete })).toEqual({ claimed: 0, sent: 0, failed: 0, deferred: 0, errors: [] });
     expect(send).not.toHaveBeenCalled();
     expect(complete).not.toHaveBeenCalled();
   });

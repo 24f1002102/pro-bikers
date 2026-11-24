@@ -4,7 +4,7 @@
  * permanent/temporary classification of failed responses. No network.
  */
 import { describe, it, expect } from "vitest";
-import { buildResendRequest, classifyResendFailure } from "../../../supabase/functions/send-notifications/resend";
+import { AUTH_FAILURE_DELAY_SECONDS, buildResendRequest, classifyResendFailure, parseRetryAfter } from "../../../supabase/functions/send-notifications/resend";
 
 const EMAIL = { to: "customer@example.com", subject: "Hello", html: "<p>Hi</p>", text: "Hi" };
 
@@ -37,8 +37,33 @@ describe("classifyResendFailure", () => {
     });
   });
 
-  it.each([401, 403, 409, 429, 500, 502, 503])("%i is temporary", (status) => {
+  it.each([409, 500, 502, 503])("%i is temporary and does not halt the batch", (status) => {
     expect(classifyResendFailure(status, {})).toEqual({ ok: false, permanent: false, error: `resend_error_${status}` });
+  });
+
+  it.each([401, 403])("%i halts the batch and defers for 15 minutes (configuration problem)", (status) => {
+    expect(classifyResendFailure(status, {})).toEqual({
+      ok: false, permanent: false, error: `resend_error_${status}`, haltBatch: true, retryAfterSeconds: AUTH_FAILURE_DELAY_SECONDS,
+    });
+  });
+
+  it("429 halts the batch and respects Retry-After, with sane defaults", () => {
+    expect(classifyResendFailure(429, {}, "7")).toMatchObject({ haltBatch: true, retryAfterSeconds: 7, permanent: false });
+    expect(classifyResendFailure(429, {})).toMatchObject({ haltBatch: true, retryAfterSeconds: 60 });
+    expect(classifyResendFailure(429, { name: "daily_quota_exceeded" })).toMatchObject({ retryAfterSeconds: 3600 });
+    expect(classifyResendFailure(429, {}, "999999")).toMatchObject({ retryAfterSeconds: 3600 });
+  });
+});
+
+describe("parseRetryAfter", () => {
+  const now = Date.parse("2026-11-24T10:00:00Z");
+  it("parses seconds and HTTP dates, clamps, and ignores junk", () => {
+    expect(parseRetryAfter("30", now)).toBe(30);
+    expect(parseRetryAfter("0", now)).toBe(1);
+    expect(parseRetryAfter("Tue, 24 Nov 2026 10:02:00 GMT", now)).toBe(120);
+    expect(parseRetryAfter("Tue, 24 Nov 2026 09:00:00 GMT", now)).toBe(1);
+    expect(parseRetryAfter("soon", now)).toBeUndefined();
+    expect(parseRetryAfter(null, now)).toBeUndefined();
   });
 
   it("caps the stored error length", () => {

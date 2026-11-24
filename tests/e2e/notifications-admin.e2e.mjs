@@ -372,6 +372,45 @@ try {
     await page.close();
   }
 
+  // ---- email-delivery/004 (audit H1 + M3): held rows and test-inbox sends, at 390px and 1440px ----
+  {
+    const HELD_ID = "77777777-7777-4777-8777-777777777721";
+    const TEST_SENT_ID = "77777777-7777-4777-8777-777777777722";
+    const heldFixture = [
+      { ...OUTBOX_FIXTURE[2], id: HELD_ID, recipient: "held.customer@example.com", dedupe_key: `held:${HELD_ID}` },
+      { ...OUTBOX_FIXTURE[1], id: TEST_SENT_ID, recipient: "test.inbox.customer@example.com", sent_mode: "test", dedupe_key: `t:${TEST_SENT_ID}` },
+    ];
+    const heldRest = {
+      ...restHandlers,
+      notification_outbox: () => ({ body: heldFixture }),
+      notification_outbox_hold: () => ({ body: [{ outbox_id: HELD_ID, reason: "historical stuck row, owner review", held_at: "2026-11-24T10:58:00Z" }] }),
+    };
+    for (const width of [390, 1440]) {
+      const before = retryCalls.length;
+      const { page } = await openNotificationsTab(browser, { width, height: 900, restHandlers: heldRest });
+      const state = await page.evaluate(() => {
+        const rowFor = (t) => [...document.querySelectorAll("tr")].find((r) => r.textContent.includes(t));
+        const held = rowFor("held.customer@example.com");
+        const sent = rowFor("test.inbox.customer@example.com");
+        return {
+          heldBadge: !!held && [...held.querySelectorAll("span")].some((el) => el.title.startsWith("Held:") && el.textContent.trim() === "Held"),
+          heldText: held ? held.innerText : null,
+          heldReason: !!held && held.innerText.includes("Held: historical stuck row"),
+          heldHasButton: !!held && held.querySelectorAll("button").length > 0,
+          testLabel: !!sent && /sent \(test inbox\)/i.test(sent.innerText),
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 2,
+        };
+      });
+      check(`[${width}px] A held row shows the Held badge and its reason`, state.heldBadge && state.heldReason, state.heldBadge && state.heldReason ? "" : JSON.stringify(state.heldText));
+      check(`[${width}px] A held (failed) row offers no Retry button`, !state.heldHasButton);
+      check(`[${width}px] A test-mode send reads "sent (test inbox)", not plain "sent"`, state.testLabel);
+      check(`[${width}px] No horizontal overflow with the held/test badges`, !state.overflow);
+      check(`[${width}px] No retry RPC was sent for the held row`, retryCalls.length === before);
+      await page.screenshot({ path: `docs/testing/notifications-held-${width}.png`, fullPage: true });
+      await page.close();
+    }
+  }
+
   // ---- Viewport checks: no horizontal overflow at 390px and 1440px ----
   for (const width of [390, 1440]) {
     const { page } = await openNotificationsTab(browser, { width, height: 900 });

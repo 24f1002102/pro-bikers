@@ -26,6 +26,13 @@ const STACK = [
     "phase-09/007_trigger_grants.sql",
     "phase-09/008_notification_claim.sql",
   ],
+  // Email delivery (live since 2026-11-24) plus 004 (audit remediation). 005 is a pg_cron schedule (not in PGlite).
+  [
+    "email-delivery/001_delivery_status.sql",
+    "email-delivery/002_welcome_email.sql",
+    "email-delivery/003_outbox_hold.sql",
+    "email-delivery/004_audit_remediation.sql",
+  ],
 ];
 // Phase 5 v2 (004) adds purge_notification_outbox (service_role only) and several internal _notify*/
 // _notification_* helpers; none of them is client-callable, so CLIENT_CALLABLE below is unchanged.
@@ -44,6 +51,9 @@ const CLIENT_CALLABLE = [
   "register_for_event",
 ].sort();
 
+/** Granted to `authenticated` only (never anon); each checks is_admin() in its body (email-delivery/004). */
+const AUTHENTICATED_ONLY = ["admin_hold_notification", "admin_list_held_notifications", "admin_test_mode_customer_sends", "auth_confirmed_email"];
+
 describe("function EXECUTE grants for client roles", () => {
   let sb: SupabaseDb;
   beforeAll(async () => {
@@ -54,8 +64,8 @@ describe("function EXECUTE grants for client roles", () => {
   for (const role of ["anon", "authenticated"]) {
     // Phase 9: auth_confirmed_email() is granted to authenticated only, so authenticated's allowlist
     // is CLIENT_CALLABLE plus that one name; anon's is unchanged.
-    const expected = role === "authenticated" ? [...CLIENT_CALLABLE, "auth_confirmed_email"].sort() : CLIENT_CALLABLE;
-    it(`${role} can execute exactly the allowlisted functions${role === "authenticated" ? " (plus auth_confirmed_email)" : ""}`, async () => {
+    const expected = role === "authenticated" ? [...CLIENT_CALLABLE, ...AUTHENTICATED_ONLY].sort() : CLIENT_CALLABLE;
+    it(`${role} can execute exactly the allowlisted functions${role === "authenticated" ? " (plus the authenticated-only admin functions)" : ""}`, async () => {
       const { rows } = await sb.db.query<{ proname: string }>(
         `SELECT DISTINCT p.proname FROM pg_proc p
            JOIN pg_namespace n ON n.oid = p.pronamespace

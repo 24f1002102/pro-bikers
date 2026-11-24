@@ -35,7 +35,7 @@ in production by design).
 
 Set them with `supabase secrets set NAME=value`. For local serving use `supabase/functions/.env` (git-ignored). Never commit values.
 
-## 2. Deploy order (owner runs these; nothing here has been run for you)
+## 2. Deploy order (reference; for what is actually live see `DEPLOYMENT_READINESS.md`)
 
 Prerequisite: the Phase 5 outbox SQL (`supabase/sql/phase-05/001`, `002`, `004`) and Phase 9 (`phase-09/001`, `002`, `004` to `008`) must
 already be applied live. Which migrations are live is still **[Pending Verification]**. The exact read-only check queries, the full
@@ -131,7 +131,7 @@ What was checked and what changed:
 | RLS and grants | `email_webhook_events` has RLS on and no policies, all client privileges revoked; `record_email_event`, `purge_email_webhook_events` and helpers executable by `service_role` only; `notification_outbox` stays admin-read-only | OK. Tested against `anon` and `authenticated` |
 | Table growth | Replay table also stores events for non-outbox mail | **Added** `purge_email_webhook_events(days)` (minimum 7) |
 | Provider rate limit | 20 sequential sends could exceed 2 req/s, turn into 429s and burn retry attempts | **Fixed**: 600 ms pacing between provider calls (not before the first, not for rows that never reach Resend) |
-| Retry handling | 400/422 permanent; 401/403/409/429/5xx and network errors retried at 1, 5, 15, 60, 240 minutes. Final failure on the 6th attempt with Phase 5 `004` alone, but on the **5th** once Phase 9 `008` is applied (`claim_notifications` fails rows at `attempts >= 5`). The whole window (about 5.3 h) is inside Resend's 24 h idempotency window | OK, unchanged |
+| Retry handling | 400/422 permanent. 401/403/429 stop the batch and defer the rows without consuming an attempt (15 min / `Retry-After`). 409, 5xx, network errors and 10 s timeouts are retried after 1, 5, 15, 60 minutes; **attempt 5 is final** (`email-delivery/004` aligns `complete_notification` with the `claim_notifications` cap). The whole window (about 1.4 h) is inside Resend's 24 h idempotency window | Updated by `004` (see `OPERATIONS.md` section 3) |
 | Test-mode caveat | A 403 from Resend (recipient not the account owner) is treated as temporary and retried six times before failing | Left as is; fix `EMAIL_TEST_RECIPIENT` and use Retry in the admin screen |
 | Logging | Ids and status only; no recipient, body or key | OK |
 | Admin UI | Does not show `delivery_status` yet (the columns do not exist until `001` is applied) | Follow-up after the SQL is live |

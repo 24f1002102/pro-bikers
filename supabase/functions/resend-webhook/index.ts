@@ -12,6 +12,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.97.0";
 import { verifyResendWebhook } from "./verify.ts";
 import { mapResendEvent } from "./events.ts";
+import { readBodyWithLimit } from "./body.ts";
 
 declare const Deno: {
   serve: (handler: (req: Request) => Promise<Response> | Response) => void;
@@ -36,9 +37,9 @@ Deno.serve(async (req: Request) => {
   const declared = Number(req.headers.get("content-length") ?? "0");
   if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) return json({ error: "payload_too_large" }, 413);
 
-  // Raw body: the signature is computed over the exact bytes Resend sent.
-  const rawBody = await req.text();
-  if (rawBody.length > MAX_BODY_BYTES) return json({ error: "payload_too_large" }, 413);
+  // Raw body: the signature is computed over the exact bytes Resend sent. The limit is enforced while streaming.
+  const rawBody = await readBodyWithLimit(req, MAX_BODY_BYTES);
+  if (rawBody === null) return json({ error: "payload_too_large" }, 413);
 
   const svixId = req.headers.get("svix-id");
   const valid = await verifyResendWebhook({

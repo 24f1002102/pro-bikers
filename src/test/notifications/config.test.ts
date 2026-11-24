@@ -8,6 +8,7 @@ import {
   applyRecipientPolicy,
   DEFAULT_TEST_SENDER,
   idempotencyKeyFor,
+  maskEmail,
   resolveEmailConfig,
   usesSharedTestSender,
   type EmailConfig,
@@ -79,6 +80,14 @@ describe("usesSharedTestSender", () => {
   });
 });
 
+describe("maskEmail", () => {
+  it("keeps only the first character and the domain", () => {
+    expect(maskEmail("real.customer@gmail.com")).toBe("r***@gmail.com");
+    expect(maskEmail("@nodomain")).toBe("***");
+    expect(maskEmail("no-at-sign")).toBe("***");
+  });
+});
+
 describe("applyRecipientPolicy", () => {
   const test: EmailConfig = { mode: "test", from: DEFAULT_TEST_SENDER, testRecipient: "owner@example.com" };
 
@@ -87,7 +96,9 @@ describe("applyRecipientPolicy", () => {
       const out = applyRecipientPolicy(test, { ...EMAIL, to });
       expect(out.to).toBe("owner@example.com");
       expect(out.subject).toBe("[TEST] Order confirmed");
-      expect(out.text).toContain(`would have been sent to: ${to}`);
+      expect(out.text).toContain(`would have been sent to: ${maskEmail(to)}`);
+      expect(out.text).not.toContain(to);
+      expect(out.html).not.toContain(to);
       expect(out.html).toContain("TEST MODE");
       expect(out.html.endsWith("<p>Thanks</p>")).toBe(true);
     }

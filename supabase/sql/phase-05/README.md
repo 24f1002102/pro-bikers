@@ -43,7 +43,7 @@ accept any typed address) can be used to email a third party.
 **Skip reasons.** `no_recipient` (no email on file), `invalid_recipient` (not a valid address; stored for
 visibility, never sent), `throttled`. Only `throttled` rows are retriable.
 
-**Delivery.** One initial attempt plus up to 5 retries, after 1, 5, 15, 60 and 240 minutes; `failed` after
+**Delivery.** (Superseded: since `email-delivery/004` attempt **5** is final, with backoff 1, 5, 15, 60 minutes, and Resend 401/403/429 defer rows without consuming an attempt; see `docs/email/OPERATIONS.md`.) Originally: one initial attempt plus up to 5 retries, after 1, 5, 15, 60 and 240 minutes; `failed` after
 the 6th failed attempt. A **permanent** failure (Resend 400/422, an unknown event, no recipient) is marked
 `failed` immediately. Temporary failures (network, 5xx, 429, 401/403, 409) are retried. Every send uses
 Resend's `Idempotency-Key = dedupe_key`, so a retry or a reclaimed row never sends twice. An admin can

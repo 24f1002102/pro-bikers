@@ -19,6 +19,10 @@ export interface SendResult {
   error?: string;
   /** True when retrying the same request can never succeed. */
   permanent?: boolean;
+  /** True when every remaining row would fail the same way (provider 401/403/429): stop the batch and defer. */
+  haltBatch?: boolean;
+  /** With haltBatch: how long to wait before these rows are tried again. */
+  retryAfterSeconds?: number;
 }
 
 /** Sends one rendered email for `row` (via Resend, in `index.ts`). Returns `{ ok: false, error, permanent }`
@@ -31,9 +35,15 @@ export type SendFn = (
 /** Reports the outcome back (via `complete_notification`, in `index.ts`). */
 export type CompleteFn = (id: string, ok: boolean, error?: string, providerId?: string, permanent?: boolean) => Promise<void>;
 
+/** Puts claimed rows back to 'pending' after `delaySeconds` WITHOUT consuming an attempt (defer_notifications). */
+export type DeferFn = (ids: string[], delaySeconds: number, error: string) => Promise<void>;
+
 export interface ProcessDeps {
   send: SendFn;
   complete: CompleteFn;
+  /** Optional: without it a batch-halting failure falls back to a normal temporary failure for that row, and the
+   * rest of the batch is left 'sending' for claim_notifications to reclaim when the lease expires. */
+  defer?: DeferFn;
   renderOptions?: RenderOptions;
   /** Pause (ms) between two provider calls. Resend's default limit is 2 requests/second; without pacing a
    * 20-row batch trips 429 and burns retry attempts. Default 0 (tests); index.ts passes the real value. */
@@ -46,6 +56,10 @@ export interface ProcessSummary {
   claimed: number;
   sent: number;
   failed: number;
+  /** Rows handed back to the queue without consuming an attempt (after a batch-halting provider response). */
+  deferred: number;
+  /** Set when the batch stopped early, e.g. "resend_error_429". */
+  halted?: string;
   errors: Array<{ id: string; error: string; permanent: boolean }>;
 }
 
@@ -56,7 +70,7 @@ export interface ProcessSummary {
  * a duplicate email in that case).
  */
 export async function processBatch(rows: NotificationRow[], deps: ProcessDeps): Promise<ProcessSummary> {
-  const summary: ProcessSummary = { claimed: rows.length, sent: 0, failed: 0, errors: [] };
+  const summary: ProcessSummary = { claimed: rows.length, sent: 0, failed: 0, deferred: 0, errors: [] };
 
   const fail = async (row: NotificationRow, error: string, permanent: boolean) => {
     summary.failed++;
@@ -67,7 +81,8 @@ export async function processBatch(rows: NotificationRow[], deps: ProcessDeps): 
   const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
   let sentToProvider = 0;
 
-  for (const row of rows) {
+  for (let index = 0; index < rows.length; index++) {
+    const row = rows[index];
     let email;
     try {
       email = renderEmail(row, deps.renderOptions ?? {});
@@ -105,6 +120,22 @@ export async function processBatch(rows: NotificationRow[], deps: ProcessDeps): 
         summary.sent++;
         summary.errors.push({ id: row.id, error: `complete_failed:${e instanceof Error ? e.message : String(e)}`, permanent: false });
       }
+    } else if (result.haltBatch) {
+      const error = result.error ?? "send_failed";
+      summary.halted = error;
+      if (deps.defer) {
+        // This row and every row not yet attempted go back to the queue with their attempt refunded.
+        const ids = rows.slice(index).map((r) => r.id);
+        try {
+          await deps.defer(ids, result.retryAfterSeconds ?? 60, error);
+          summary.deferred += ids.length;
+        } catch (e) {
+          summary.errors.push({ id: row.id, error: `defer_failed:${e instanceof Error ? e.message : String(e)}`, permanent: false });
+        }
+      } else {
+        await fail(row, error, false);
+      }
+      break;
     } else {
       await fail(row, result.error ?? "send_failed", result.permanent === true);
     }

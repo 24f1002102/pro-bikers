@@ -88,19 +88,31 @@ export interface OutgoingEmail {
 }
 
 /**
+ * Masks an address for the test banner: first character, then "***", then the domain ("a***@gmail.com"). The owner
+ * can tell which kind of recipient it was without the full customer address being copied into another inbox.
+ */
+export function maskEmail(address: string): string {
+  const at = address.lastIndexOf("@");
+  if (at < 1) return "***";
+  return `${address[0]}***${address.slice(at)}`;
+}
+
+/**
  * Applies the recipient policy right before sending. In production it is the identity function. In test mode the
- * recipient is replaced by the configured test address and the message says who it would have gone to (visible
- * only to the owner).
+ * recipient is replaced by the configured test address, the subject is prefixed "[TEST]" and a banner names the
+ * MASKED intended recipient (visible only to the owner).
  */
 export function applyRecipientPolicy(config: EmailConfig, email: OutgoingEmail): OutgoingEmail {
   if (config.mode === "production" || !config.testRecipient) return email;
-  const intended = email.to;
+  const intended = maskEmail(email.to);
   const note = `TEST MODE - this email would have been sent to: ${intended}`;
-  const escaped = intended.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const escaped = intended.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   return {
     to: config.testRecipient,
     subject: `[TEST] ${email.subject}`,
     html: `<div style="background:#fff3cd;color:#664d03;padding:8px 12px;font:13px sans-serif">TEST MODE - this email would have been sent to: ${escaped}</div>${email.html}`,
-    text: `${note}\n\n${email.text}`,
+    text: `${note}
+
+${email.text}`,
   };
 }

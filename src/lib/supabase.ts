@@ -358,6 +358,17 @@ export interface NotificationOutboxRow {
   provider_id: string | null;
   created_at: string;
   sent_at: string | null;
+  /** email-delivery/004: 'test' = delivered to the owner's TEST inbox only (the recipient did NOT get it). */
+  sent_mode?: 'test' | 'production' | null;
+  /** email-delivery/001: latest Resend delivery event for this row. */
+  delivery_status?: string | null;
+}
+
+/** A row of notification_outbox_hold (email-delivery/003): never claimed until the owner releases it. */
+export interface NotificationHoldRow {
+  outbox_id: string;
+  reason: string;
+  held_at: string;
 }
 
 /** The keys `admin_set_setting()` accepts (004 adds the last two). */

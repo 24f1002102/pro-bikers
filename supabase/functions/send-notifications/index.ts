@@ -12,8 +12,8 @@
 // Scheduled every minute by supabase/sql/phase-05/003_schedule.sql (pg_cron + pg_net), authenticated with
 // CRON_SECRET via a Supabase Vault secret - never committed to this repository.
 //
-// Requires supabase/sql/phase-05/004_notification_events_v2.sql to be applied FIRST: this version calls
-// complete_notification(..., p_permanent).
+// Requires supabase/sql/email-delivery/004_audit_remediation.sql to be applied FIRST: this version calls
+// complete_notification(..., p_permanent, p_mode) and defer_notifications().
 //
 // Deno-only file: lives outside `src/`, so it is never type-checked by tsconfig.app.json and never imported
 // by the Vitest suite. `templates.ts`, `process.ts` and `resend.ts` are pure, Deno-free TypeScript - they are
@@ -25,17 +25,16 @@
 // compatibility layer (and lockable via deno.lock) instead of esm.sh resolving transitive dependencies itself at
 // deploy time. See README.md in this directory for the deploy-time lockfile note.
 import { createClient } from "npm:@supabase/supabase-js@2.97.0";
-import { processBatch, type SendResult } from "./process.ts";
+import { processBatch } from "./process.ts";
 import type { NotificationRow } from "./templates.ts";
-import { buildResendRequest, classifyResendFailure } from "./resend.ts";
-import { applyRecipientPolicy, idempotencyKeyFor, resolveEmailConfig } from "./config.ts";
+import { resolveEmailConfig } from "./config.ts";
+import { createResendSender } from "./pipeline.ts";
 
 declare const Deno: {
   serve: (handler: (req: Request) => Promise<Response> | Response) => void;
   env: { get: (key: string) => string | undefined };
 };
 
-const RESEND_API_URL = "https://api.resend.com/emails";
 const BATCH_SIZE = 20;
 // Resend allows 2 requests/second by default; 600 ms between sends stays under it.
 const SEND_PACE_MS = 600;
@@ -86,20 +85,13 @@ Deno.serve(async (req: Request) => {
   const summary = await processBatch((rows ?? []) as NotificationRow[], {
     renderOptions: { siteUrl },
     paceMs: SEND_PACE_MS,
-    send: async (row, email): Promise<SendResult> => {
-      // Recipient policy is applied last, so test mode can never be bypassed by a workflow or template.
-      const outgoing = applyRecipientPolicy(emailConfig, email);
-      const request = buildResendRequest({ from: emailConfig.from, replyTo: emailConfig.replyTo, email: outgoing, idempotencyKey: idempotencyKeyFor(emailConfig, row.dedupe_key), apiKey: resendApiKey });
-      const resp = await fetch(RESEND_API_URL, request);
-      const body = (await resp.json().catch(() => ({}))) as Record<string, unknown>;
-      // Log ids and status only - never the API key, recipient or message content.
-      console.log(JSON.stringify({ evt: "email_send", outbox_id: row.id, event: row.event, mode: emailConfig.mode, http: resp.status, provider_id: body.id ?? null }));
-      if (!resp.ok) {
-        return classifyResendFailure(resp.status, body);
-      }
-      const providerId = body.id;
-      return { ok: true, providerId: typeof providerId === "string" ? providerId : undefined };
-    },
+    // Recipient policy, sender, timeout and response classification: pipeline.ts (integration-tested).
+    send: createResendSender({
+      config: emailConfig,
+      apiKey: resendApiKey,
+      fetchFn: (url, init) => fetch(url, init),
+      log: (entry) => console.log(JSON.stringify(entry)),
+    }),
     complete: async (id, ok, error, providerId, permanent) => {
       const { error: rpcError } = await supabase.rpc("complete_notification", {
         p_id: id,
@@ -107,7 +99,14 @@ Deno.serve(async (req: Request) => {
         p_error: error ?? null,
         p_provider_id: providerId ?? null,
         p_permanent: permanent === true,
+        // email-delivery/004: records whether a 'sent' row reached the TEST inbox or the real recipient.
+        p_mode: emailConfig.mode,
       });
+      if (rpcError) throw new Error(rpcError.message);
+    },
+    // Provider 401/403/429: hand the rest of the batch back without consuming attempts (email-delivery/004).
+    defer: async (ids, delaySeconds, error) => {
+      const { error: rpcError } = await supabase.rpc("defer_notifications", { p_ids: ids, p_delay_seconds: delaySeconds, p_error: error });
       if (rpcError) throw new Error(rpcError.message);
     },
   });

@@ -10,6 +10,13 @@
  */
 
 export const DEFAULT_TOLERANCE_SECONDS = 300;
+/** svix ids look like "msg_2ZcJ...": short, URL-safe. Anything else is rejected before any crypto or DB work (L4). */
+export const MAX_SVIX_ID_LENGTH = 100;
+const SVIX_ID_RE = /^[A-Za-z0-9_.:-]+$/;
+
+export function isValidSvixId(id: string | null | undefined): id is string {
+  return typeof id === "string" && id.length > 0 && id.length <= MAX_SVIX_ID_LENGTH && SVIX_ID_RE.test(id);
+}
 
 export interface VerifyInput {
   rawBody: string;
@@ -54,7 +61,7 @@ export async function signPayload(secret: string, id: string, timestamp: string,
 /** Returns true only for a fresh, correctly signed request. Never throws on malformed input. */
 export async function verifyResendWebhook(input: VerifyInput): Promise<boolean> {
   const { rawBody, id, timestamp, signature, secret } = input;
-  if (!id || !timestamp || !signature || !secret) return false;
+  if (!isValidSvixId(id) || !timestamp || !signature || !secret) return false;
 
   const ts = Number(timestamp);
   if (!Number.isInteger(ts)) return false;

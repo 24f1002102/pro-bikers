@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { supabase, type NotificationOutboxRow, type AppSettingKey } from "@/lib/supabase";
+import { supabase, type NotificationOutboxRow, type NotificationHoldRow, type AppSettingKey } from "@/lib/supabase";
 import { parseRpcError } from "@/lib/cart";
-import { EVENT_LABELS, isRetriable, reasonFor } from "@/lib/notifications";
+import { EVENT_LABELS, isRetriable, notificationErrorMessage, reasonFor, statusLabel } from "@/lib/notifications";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Bell, Loader2, RotateCcw, Mail, Save, RefreshCw } from "lucide-react";
+import { Bell, Loader2, RotateCcw, Mail, Save, RefreshCw, PauseCircle } from "lucide-react";
 
 type StatusFilter = "all" | "pending" | "failed" | "sent" | "skipped";
 
@@ -64,6 +64,8 @@ const SETTING_FIELDS: { key: AppSettingKey; label: string; type: string; placeho
 
 const NotificationsManagement = () => {
   const [rows, setRows] = useState<NotificationOutboxRow[]>([]);
+  /** outbox id -> hold (email-delivery/003). Held rows are never sent and cannot be retried from here. */
+  const [holds, setHolds] = useState<Record<string, NotificationHoldRow>>({});
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<StatusFilter>("all");
   const [eventFilter, setEventFilter] = useState<string>("all");
@@ -91,6 +93,11 @@ const NotificationsManagement = () => {
     } else {
       setRows((data ?? []) as NotificationOutboxRow[]);
     }
+    // Readable by admins only (RLS, email-delivery/004). On a database without 004 this fails quietly: no badges.
+    const { data: holdRows } = await supabase.from("notification_outbox_hold").select("outbox_id, reason, held_at");
+    const byId: Record<string, NotificationHoldRow> = {};
+    for (const h of (holdRows ?? []) as NotificationHoldRow[]) byId[h.outbox_id] = h;
+    setHolds(byId);
     setLoading(false);
   };
 
@@ -113,7 +120,7 @@ const NotificationsManagement = () => {
     setRetryingId(row.id);
     const { error } = await supabase.rpc("admin_retry_notification", { p_id: row.id });
     if (error) {
-      toast.error(parseRpcError(error.message));
+      toast.error(notificationErrorMessage(error.message) ?? parseRpcError(error.message));
     } else {
       toast.success(row.status === "skipped" ? "Email released and queued." : "Notification queued for retry.");
       setRows((prev) =>
@@ -288,7 +295,8 @@ const NotificationsManagement = () => {
               </thead>
               <tbody className="divide-y divide-gray-150">
                 {filteredRows.map((row) => {
-                  const reason = reasonFor(row);
+                  const hold = holds[row.id];
+                  const reason = hold ? `Held: ${hold.reason}` : reasonFor(row);
                   return (
                     <tr key={row.id} className="hover:bg-gray-50/50 transition-colors">
                       <td className="py-3.5 px-5 text-xs text-gray-900 font-semibold whitespace-nowrap">
@@ -298,12 +306,20 @@ const NotificationsManagement = () => {
                       <td className="py-3.5 px-5 text-xs text-gray-600 whitespace-nowrap">{row.recipient ?? "-"}</td>
                       <td className="py-3.5 px-5 whitespace-nowrap">
                         <span className={`inline-flex px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${STATUS_BADGE_CLASS[row.status]}`}>
-                          {row.status}
+                          {statusLabel(row)}
                         </span>
+                        {hold && (
+                          <span
+                            className="ml-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-purple-50 text-purple-700 border border-purple-200"
+                            title="Held: never sent until the store owner reviews the order and releases it"
+                          >
+                            <PauseCircle className="w-3 h-3" /> Held
+                          </span>
+                        )}
                       </td>
                       <td className="py-3.5 px-5 text-xs text-gray-600">{row.attempts}</td>
                       <td
-                        className={`py-3.5 px-5 text-xs max-w-[240px] truncate ${row.status === "failed" ? "text-red-600" : "text-gray-500"}`}
+                        className={`py-3.5 px-5 text-xs max-w-[240px] truncate ${hold ? "text-purple-700" : row.status === "failed" ? "text-red-600" : "text-gray-500"}`}
                         title={reason}
                       >
                         {reason}
@@ -311,7 +327,7 @@ const NotificationsManagement = () => {
                       <td className="py-3.5 px-5 text-xs text-gray-400 whitespace-nowrap">{formatDateTime(row.created_at)}</td>
                       <td className="py-3.5 px-5 text-xs text-gray-400 whitespace-nowrap">{formatDateTime(row.sent_at)}</td>
                       <td className="py-3.5 px-5 whitespace-nowrap">
-                        {isRetriable(row) && (
+                        {isRetriable(row, !!hold) && (
                           <Button
                             size="sm"
                             variant="outline"
