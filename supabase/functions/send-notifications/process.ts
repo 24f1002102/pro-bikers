@@ -50,6 +50,12 @@ export interface ProcessDeps {
   paceMs?: number;
   /** Injected for tests. */
   sleep?: (ms: number) => Promise<void>;
+  /** Time budget (ms) for the whole batch. Before each provider call, if the budget is spent, the row and every row
+   * not yet attempted are handed back via `defer` (attempt refunded) instead of being sent. This keeps a run inside
+   * the scheduler's 60 s HTTP timeout and the Edge Function wall clock. Default: no budget (tests). */
+  budgetMs?: number;
+  /** Injected for tests. */
+  now?: () => number;
 }
 
 export interface ProcessSummary {
@@ -58,7 +64,7 @@ export interface ProcessSummary {
   failed: number;
   /** Rows handed back to the queue without consuming an attempt (after a batch-halting provider response). */
   deferred: number;
-  /** Set when the batch stopped early, e.g. "resend_error_429". */
+  /** Set when the batch stopped early, e.g. "resend_error_429" or "time_budget_exhausted". */
   halted?: string;
   errors: Array<{ id: string; error: string; permanent: boolean }>;
 }
@@ -79,6 +85,8 @@ export async function processBatch(rows: NotificationRow[], deps: ProcessDeps): 
   };
 
   const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+  const now = deps.now ?? (() => Date.now());
+  const startedAt = now();
   let sentToProvider = 0;
 
   for (let index = 0; index < rows.length; index++) {
@@ -100,6 +108,22 @@ export async function processBatch(rows: NotificationRow[], deps: ProcessDeps): 
     }
 
     if (sentToProvider > 0 && (deps.paceMs ?? 0) > 0) await sleep(deps.paceMs!);
+
+    // Time budget: never START a provider call once the budget is spent. The unsent rows go back to the queue with
+    // their attempt refunded; the next tick picks them up. Nothing is marked failed.
+    if (deps.budgetMs !== undefined && now() - startedAt >= deps.budgetMs) {
+      summary.halted = "time_budget_exhausted";
+      if (deps.defer) {
+        const ids = rows.slice(index).map((r) => r.id);
+        try {
+          await deps.defer(ids, 5, "time_budget_exhausted");
+          summary.deferred += ids.length;
+        } catch (e) {
+          summary.errors.push({ id: row.id, error: `defer_failed:${e instanceof Error ? e.message : String(e)}`, permanent: false });
+        }
+      }
+      break;
+    }
     sentToProvider++;
 
     let result: SendResult;

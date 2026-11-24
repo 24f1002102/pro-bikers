@@ -29,6 +29,7 @@ import { processBatch } from "./process.ts";
 import type { NotificationRow } from "./templates.ts";
 import { resolveEmailConfig } from "./config.ts";
 import { createResendSender } from "./pipeline.ts";
+import { runExclusive } from "./lock.ts";
 
 declare const Deno: {
   serve: (handler: (req: Request) => Promise<Response> | Response) => void;
@@ -38,6 +39,15 @@ declare const Deno: {
 const BATCH_SIZE = 20;
 // Resend allows 2 requests/second by default; 600 ms between sends stays under it.
 const SEND_PACE_MS = 600;
+// Timing contract (all must hold together):
+//   scheduler HTTP timeout (pg_net, 003/006)        60 s
+//   > SEND_BUDGET_MS: no new provider call after     50 s
+//   + one in-flight call (RESEND_TIMEOUT_MS)          10 s  (+ completion RPC)  -> worst case ~60 s, still < LOCK_TTL_SECONDS
+//   LOCK_TTL_SECONDS: lock lease, auto-expires        120 s
+// pg_net's timeout only abandons the client side; the function keeps running and still records outcomes, so a
+// scheduler timeout can never mark a sent email failed.
+const SEND_BUDGET_MS = 50_000;
+const LOCK_TTL_SECONDS = 120;
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -77,14 +87,37 @@ Deno.serve(async (req: Request) => {
 
   const supabase = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } });
 
-  const { data: rows, error: claimError } = await supabase.rpc("claim_notifications", { p_limit: BATCH_SIZE });
-  if (claimError) {
-    return json({ error: claimError.message }, 500);
+  // Only one sender batch at a time (email-delivery/006). A second tick that arrives while one is running exits
+  // at once; an abandoned lock (crashed run) expires by itself after LOCK_TTL_SECONDS.
+  const holder = crypto.randomUUID();
+  try {
+    const result = await runExclusive(
+      {
+        acquire: async () => {
+          const { data, error } = await supabase.rpc("acquire_scheduler_lock", { p_holder: holder, p_ttl_seconds: LOCK_TTL_SECONDS });
+          if (error) throw new Error(error.message);
+          return data === true;
+        },
+        release: () => supabase.rpc("release_scheduler_lock", { p_holder: holder }),
+      },
+      runBatch
+    );
+    if (!result.ran) return json({ skipped: "locked", claimed: 0, sent: 0, failed: 0, deferred: 0, errors: [] });
+    return json(result.value);
+  } catch (e) {
+    return json({ error: e instanceof Error ? e.message : String(e) }, 500);
   }
 
-  const summary = await processBatch((rows ?? []) as NotificationRow[], {
+  async function runBatch() {
+  const { data: rows, error: claimError } = await supabase.rpc("claim_notifications", { p_limit: BATCH_SIZE });
+  if (claimError) {
+    throw new Error(claimError.message);
+  }
+
+  return await processBatch((rows ?? []) as NotificationRow[], {
     renderOptions: { siteUrl },
     paceMs: SEND_PACE_MS,
+    budgetMs: SEND_BUDGET_MS,
     // Recipient policy, sender, timeout and response classification: pipeline.ts (integration-tested).
     send: createResendSender({
       config: emailConfig,
@@ -110,6 +143,5 @@ Deno.serve(async (req: Request) => {
       if (rpcError) throw new Error(rpcError.message);
     },
   });
-
-  return json(summary);
+  }
 });

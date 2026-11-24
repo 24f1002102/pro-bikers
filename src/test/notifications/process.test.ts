@@ -187,4 +187,40 @@ describe("processBatch pacing", () => {
     await processBatch([makeRow({ id: "a" }), makeRow({ id: "c" })], { send: async () => ({ ok: true }), complete: async () => {}, sleep });
     expect(sleep).not.toHaveBeenCalled();
   });
+
+  describe("time budget (scheduler timeout compatibility)", () => {
+    it("stops before the next provider call once the budget is spent, and defers the rest without failing them", async () => {
+      let clock = 0;
+      const rows = [makeRow({ id: "a" }), makeRow({ id: "b" }), makeRow({ id: "c" })];
+      const send = vi.fn(async (): Promise<SendResult> => {
+        clock += 30_000; // each send takes 30 s
+        return { ok: true, providerId: "p" };
+      });
+      const complete = vi.fn(async () => {});
+      const defer = vi.fn(async () => {});
+
+      const summary = await processBatch(rows, { send, complete, defer, budgetMs: 50_000, now: () => clock });
+
+      expect(send).toHaveBeenCalledTimes(2); // a at 0 s, b at 30 s; c would start at 60 s > 50 s
+      expect(summary).toMatchObject({ claimed: 3, sent: 2, failed: 0, deferred: 1, halted: "time_budget_exhausted" });
+      expect(defer).toHaveBeenCalledWith(["c"], 5, "time_budget_exhausted");
+      expect(complete).not.toHaveBeenCalledWith("c", false, expect.anything(), undefined, expect.anything());
+    });
+
+    it("sent rows stay sent when the budget runs out: they are completed before the budget check of the next row", async () => {
+      let clock = 0;
+      const complete = vi.fn(async () => {});
+      const send = vi.fn(async (): Promise<SendResult> => { clock += 100_000; return { ok: true, providerId: "p" }; });
+      await processBatch([makeRow({ id: "a" }), makeRow({ id: "b" })], { send, complete, defer: async () => {}, budgetMs: 50_000, now: () => clock });
+      expect(complete).toHaveBeenCalledWith("a", true, undefined, "p", false);
+      expect(complete).toHaveBeenCalledTimes(1);
+    });
+
+    it("no budget configured: every row is attempted", async () => {
+      const send = vi.fn(async (): Promise<SendResult> => ({ ok: true }));
+      const summary = await processBatch([makeRow({ id: "a" }), makeRow({ id: "b" })], { send, complete: async () => {} });
+      expect(summary.sent).toBe(2);
+      expect(summary.halted).toBeUndefined();
+    });
+  });
 });
