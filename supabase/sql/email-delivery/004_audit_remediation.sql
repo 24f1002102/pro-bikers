@@ -1,7 +1,7 @@
 -- ============================================================
 -- Email delivery - 004: independent audit remediation (H1, H2, M1, M3, L1, L4)
 -- ============================================================
--- STATUS: authored for review. NOT applied. Only the owner approves a live apply.
+-- STATUS: APPLIED to live project yeejxvxyabrmnpdnziek on 2026-11-24 with owner approval.
 --
 -- What it does
 --   H1  notification_outbox.sent_mode ('test' | 'production'): records whether a 'sent' row went to the TEST inbox

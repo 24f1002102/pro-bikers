@@ -6,17 +6,16 @@ are archived in `archive/2026-11-24_PREPARATION.md` (historical; do not follow t
 
 Project: `yeejxvxyabrmnpdnziek` (probikers ecomm). Mode: **TEST**. Branch: `email-automation`.
 
-## 1. Live now (verified 2026-11-24)
+## 1. Live now (verified 2026-11-24, after the audit remediation)
 
 | Item | State |
 |---|---|
 | Email mode | `EMAIL_MODE=test`. **Every** notification (customer and store) goes to the owner's test inbox, from `ProBikers <onboarding@resend.dev>`. **No customer receives notification email.** |
-| SQL applied | Phases 2 to 9, then `email-delivery/001` (delivery status), `002` (welcome email), `003` (outbox hold) |
-| SQL **not** applied | `email-delivery/004` (audit remediation) and `005` (webhook-event retention schedule): awaiting owner approval |
-| Edge Functions | `send-notifications` and `resend-webhook` are ACTIVE with `verify_jwt=false`. A missing or wrong bearer token, or a bad Svix signature, gets 401. The deployed build is commit `19cde88`; the audit fixes are **not deployed yet** (they need `004` first) |
+| SQL applied | Phases 2 to 9, then `email-delivery/001` (delivery status), `002` (welcome email), `003` (outbox hold), `004` (audit remediation: `sent_mode`, hold/release gate, defer, attempt-5 cap, svix-id check), `005` (webhook-event retention job). Pre-change snapshots of the affected objects are kept outside the repo |
+| Edge Functions | `send-notifications` and `resend-webhook` are ACTIVE with `verify_jwt=false`. A missing or wrong bearer token, or a bad Svix signature, gets 401. Deployed from the `email-automation` branch after `004` (`send-notifications` from `f489258`; `resend-webhook` also cancels an oversized declared body before answering 413) |
 | Function secrets (names) | `RESEND_API_KEY`, `CRON_SECRET`, `EMAIL_MODE`, `EMAIL_TEST_RECIPIENT`, `RESEND_WEBHOOK_SECRET`. Not set: `NOTIFY_FROM`, `NOTIFY_REPLY_TO`, `NOTIFY_SITE_URL` |
 | Resend webhook | Endpoint `/functions/v1/resend-webhook`, 6 events (`email.sent/delivered/delivery_delayed/bounced/complained/failed`) |
-| Scheduler | `pg_cron` + `pg_net` enabled; Vault secret `cron_secret`; job `send-notifications` every minute. Not scheduled: `purge-notification-outbox`, `purge-email-webhook-events` (`005`) |
+| Scheduler | `pg_cron` + `pg_net` enabled; Vault secret `cron_secret`; job `send-notifications` every minute. Job `purge-email-webhook-events` daily at 21:30 UTC (30-day retention, deletes only from `email_webhook_events`). Not scheduled: `purge-notification-outbox`. Note: `pg_net`'s default 5 s client timeout is shorter than a busy batch (600 ms pacing), so a busy tick logs a harmless timeout in `net._http_response`; the function still completes |
 | Supabase **Auth** email | **Unchanged and separate** from the notification outbox. Custom SMTP is **not** configured, and must **not** be pointed at `onboarding@resend.dev` (Resend delivers that sender only to the account owner) |
 | Backups | The platform has none (free tier, PITR off). A targeted pre-change snapshot is kept outside the repo |
 
@@ -35,7 +34,10 @@ Project: `yeejxvxyabrmnpdnziek` (probikers ecomm). Mode: **TEST**. Branch: `emai
 | `0b11bc65-d5de-4f0b-ae6d-099ed967f7ff` | order_placed | `placed` |
 | `1ee9aa16-c02b-4834-a50b-893b0ad6c5b8` | order_placed | `placed` |
 
-All 7 are older than 72 hours, so `004`'s release gate treats every one as **stale**. See `OPERATIONS.md` section 1.
+Under `004`'s release gate (checked live on 24 Nov), six are **stale**: the five whose order is gone (`older_than_72h`, `order_missing`) and
+`0b11bc65` (`older_than_72h`). `1ee9aa16` (created 23 Nov 05:10 UTC, order still `placed`) is **not stale until 26 Nov 05:10 UTC**. Before then, a
+release with a review note and the correct order status would succeed without the stale acknowledgement. All 7 stay held; nothing is
+released without the owner. See `OPERATIONS.md` section 1.
 
 ## 3. Verification record (2026-11-24)
 
@@ -46,11 +48,14 @@ All 7 are older than 72 hours, so `004`'s release gate treats every one as **sta
 - Resend's full account history (18 emails) was addressed **only** to the owner's test inbox.
 - Webhook: real signed events were recorded; a replayed event got 200 and was stored once; forged signatures got 401.
 
+- After `004`: 8 more synthetic notifications plus 1 final one went through the new build. All were `sent`, `sent_mode=test` and
+  `delivered`. The masked banner was checked (`e***@example.com`). Resend's full history (27 emails) went only to the owner's test inbox. The
+  release and resend gates were exercised live in rolled-back transactions; every one refused as designed.
+
 ## 4. Before production (blocking)
 
 1. Verify a sending domain in Resend (`probikers.in`, whose DNS is at GoDaddy and whose MX is Zoho; Resend's DKIM and `send.` records do
    not conflict). Also: `probikers.in` itself currently serves a 503 from a non-Vercel host. See the domain notes the owner received.
-2. Apply `004`, then deploy the audited function build (`OPERATIONS.md` section 4).
 3. Run the pre-production review of test-mode customer sends (`OPERATIONS.md` section 2).
 4. Decide on the 7 held rows (`OPERATIONS.md` section 1).
 5. Switch the configuration (`OPERATIONS.md` section 2), and only then configure Auth SMTP on the verified domain.

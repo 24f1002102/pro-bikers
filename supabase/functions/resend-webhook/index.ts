@@ -35,7 +35,12 @@ Deno.serve(async (req: Request) => {
 
   // Reject oversized bodies before reading them (Content-Length is advisory; the length check below still applies).
   const declared = Number(req.headers.get("content-length") ?? "0");
-  if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) return json({ error: "payload_too_large" }, 413);
+  if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) {
+    // Cancel the unread body first: the edge runtime otherwise holds the 413 until the client finishes uploading
+    // (verified live 2026-11-24: an un-cancelled 300 KB upload hung until the client timed out).
+    await req.body?.cancel().catch(() => {});
+    return json({ error: "payload_too_large" }, 413);
+  }
 
   // Raw body: the signature is computed over the exact bytes Resend sent. The limit is enforced while streaming.
   const rawBody = await readBodyWithLimit(req, MAX_BODY_BYTES);

@@ -1,7 +1,6 @@
 # ProBikers email: operations runbook
 
-Applies once `supabase/sql/email-delivery/004_audit_remediation.sql` is applied and the matching `send-notifications`
-build is deployed. All SQL below runs in the Supabase SQL editor (the owner). The service-role functions are **not**
+Applies to the live setup (`email-delivery/004` and `005` applied and the matching functions deployed on 2026-11-24). All SQL below runs in the Supabase SQL editor (the owner). The service-role functions are **not**
 callable from the admin website.
 
 ## 1. Held notifications (audit H2)
@@ -57,7 +56,7 @@ the whole retry window is about 1.4 h).
 
 A 401/403 or quota error never fails rows, so it must be noticed from the logs or `last_error` (`resend_error_401` …) in Admin, Notifications.
 
-## 4. Deploying 004 (when approved)
+## 4. How 004 was deployed (2026-11-24; repeat this for any similar change)
 
 1. Back up: snapshot `notification_outbox`, `notification_outbox_hold`, `app_settings` and the definitions of `complete_notification`,
    `admin_retry_notification` and `record_email_event`.
@@ -70,8 +69,8 @@ A 401/403 or quota error never fails rows, so it must be noticed from the logs o
 ## 5. Retention (audit L2)
 
 - `notification_outbox`: `purge_notification_outbox()` deletes sent, skipped and failed rows older than `notification_retention_days`
-  (90). It is **not scheduled yet**; schedule it with the `purge-notification-outbox` block of `phase-05/003_schedule.sql` when wanted.
+  (90). It is **not scheduled**; schedule it with the `purge-notification-outbox` block of `phase-05/003_schedule.sql` when wanted.
   Held and pending rows are never purged.
-- `email_webhook_events`: `005_webhook_retention_schedule.sql` purges rows older than 30 days, daily. These rows hold no address or
+- `email_webhook_events`: purged daily at 21:30 UTC for rows older than 30 days (`005`, live). These rows hold no address or
   content, and replays happen within about a day.
 - `notification_admin_log`: kept (it is the audit trail; small).

@@ -1,7 +1,7 @@
 -- ============================================================
 -- Email delivery - 005: retention schedule for email_webhook_events (audit L2)
 -- ============================================================
--- STATUS: authored for review. NOT applied. Only the owner approves a live apply.
+-- STATUS: APPLIED to live project yeejxvxyabrmnpdnziek on 2026-11-24 with owner approval.
 --
 -- Retention review
 --   email_webhook_events holds one row per Resend webhook delivery: svix id, Resend email id, status, short bounce
