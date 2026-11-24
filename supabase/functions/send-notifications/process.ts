@@ -35,6 +35,11 @@ export interface ProcessDeps {
   send: SendFn;
   complete: CompleteFn;
   renderOptions?: RenderOptions;
+  /** Pause (ms) between two provider calls. Resend's default limit is 2 requests/second; without pacing a
+   * 20-row batch trips 429 and burns retry attempts. Default 0 (tests); index.ts passes the real value. */
+  paceMs?: number;
+  /** Injected for tests. */
+  sleep?: (ms: number) => Promise<void>;
 }
 
 export interface ProcessSummary {
@@ -59,6 +64,9 @@ export async function processBatch(rows: NotificationRow[], deps: ProcessDeps): 
     await deps.complete(row.id, false, error, undefined, permanent).catch(() => {});
   };
 
+  const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+  let sentToProvider = 0;
+
   for (const row of rows) {
     let email;
     try {
@@ -75,6 +83,9 @@ export async function processBatch(rows: NotificationRow[], deps: ProcessDeps): 
       await fail(row, "no_recipient", true);
       continue;
     }
+
+    if (sentToProvider > 0 && (deps.paceMs ?? 0) > 0) await sleep(deps.paceMs!);
+    sentToProvider++;
 
     let result: SendResult;
     try {

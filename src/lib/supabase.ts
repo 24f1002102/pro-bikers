@@ -332,7 +332,8 @@ export type NotificationEvent =
   | 'enquiry_received'
   | 'product_query_received'
   | 'query_reply'
-  | 'review_reply';
+  | 'review_reply'
+  | 'welcome';
 
 /** Why a row was skipped (004). NULL on rows written before 004, which were only ever skipped for a missing email. */
 export type NotificationSkipReason = 'no_recipient' | 'invalid_recipient' | 'throttled';

@@ -16,6 +16,7 @@ export const EVENT_LABELS: Record<string, string> = {
   product_query_received: "Product question",
   query_reply: "Question reply",
   review_reply: "Review reply",
+  welcome: "Welcome email",
 };
 
 export const SKIP_REASON_LABELS: Record<string, string> = {

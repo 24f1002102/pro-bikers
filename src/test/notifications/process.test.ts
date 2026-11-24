@@ -170,3 +170,21 @@ describe("processBatch", () => {
     expect(complete).not.toHaveBeenCalled();
   });
 });
+
+describe("processBatch pacing", () => {
+  it("waits paceMs between provider calls, but not before the first or for unsendable rows", async () => {
+    const sleep = vi.fn(async (_ms: number) => {});
+    const send = vi.fn(async (): Promise<SendResult> => ({ ok: true, providerId: "p" }));
+    const rows = [makeRow({ id: "a" }), makeRow({ id: "b", recipient: null }), makeRow({ id: "c" }), makeRow({ id: "d" })];
+    await processBatch(rows, { send, complete: async () => {}, paceMs: 600, sleep });
+    expect(send).toHaveBeenCalledTimes(3);
+    expect(sleep).toHaveBeenCalledTimes(2);
+    expect(sleep).toHaveBeenCalledWith(600);
+  });
+
+  it("does not sleep when paceMs is unset", async () => {
+    const sleep = vi.fn(async (_ms: number) => {});
+    await processBatch([makeRow({ id: "a" }), makeRow({ id: "c" })], { send: async () => ({ ok: true }), complete: async () => {}, sleep });
+    expect(sleep).not.toHaveBeenCalled();
+  });
+});

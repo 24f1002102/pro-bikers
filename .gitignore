@@ -30,3 +30,9 @@ scratch/
 *.sln
 *.sw?
 vite.config.ts.timestamp-*
+
+# Supabase CLI link state and local function secrets
+supabase/.temp/
+supabase/functions/.env
+# Locally installed agent skills (third-party tooling, not project code)
+.agents/

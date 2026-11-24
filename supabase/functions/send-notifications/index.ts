@@ -4,8 +4,11 @@
 //   (--no-verify-jwt is REQUIRED: the cron job authenticates with CRON_SECRET, not a Supabase JWT. Deploying
 //   without it makes the gateway reject every scheduled call with 401 and email silently stops.)
 // Secrets (names in ./.env.example; values are set by the owner with `supabase secrets set`, never committed):
-//   RESEND_API_KEY, NOTIFY_FROM, CRON_SECRET          required
+//   RESEND_API_KEY, CRON_SECRET                       required
+//   EMAIL_MODE (test|production, default test), EMAIL_TEST_RECIPIENT (required in test mode),
+//   NOTIFY_FROM (required in production; IGNORED in test mode, which always sends from onboarding@resend.dev)
 //   NOTIFY_REPLY_TO, NOTIFY_SITE_URL                  optional (reply-to inbox; public https site URL for links)
+//   See config.ts for the test/production recipient policy.
 // Scheduled every minute by supabase/sql/phase-05/003_schedule.sql (pg_cron + pg_net), authenticated with
 // CRON_SECRET via a Supabase Vault secret - never committed to this repository.
 //
@@ -25,6 +28,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.97.0";
 import { processBatch, type SendResult } from "./process.ts";
 import type { NotificationRow } from "./templates.ts";
 import { buildResendRequest, classifyResendFailure } from "./resend.ts";
+import { applyRecipientPolicy, idempotencyKeyFor, resolveEmailConfig } from "./config.ts";
 
 declare const Deno: {
   serve: (handler: (req: Request) => Promise<Response> | Response) => void;
@@ -33,6 +37,8 @@ declare const Deno: {
 
 const RESEND_API_URL = "https://api.resend.com/emails";
 const BATCH_SIZE = 20;
+// Resend allows 2 requests/second by default; 600 ms between sends stays under it.
+const SEND_PACE_MS = 600;
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -58,12 +64,17 @@ Deno.serve(async (req: Request) => {
   // the browser.
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const resendApiKey = Deno.env.get("RESEND_API_KEY");
-  const notifyFrom = Deno.env.get("NOTIFY_FROM");
-  const replyTo = Deno.env.get("NOTIFY_REPLY_TO") || undefined;
-  const siteUrl = Deno.env.get("NOTIFY_SITE_URL") || undefined;
-  if (!supabaseUrl || !serviceRoleKey || !resendApiKey || !notifyFrom) {
+  if (!supabaseUrl || !serviceRoleKey || !resendApiKey) {
     return json({ error: "missing_configuration" }, 500);
   }
+  // Sender / recipient policy lives in config.ts (EMAIL_MODE test|production). Fails closed on a bad config.
+  const resolved = resolveEmailConfig((key) => Deno.env.get(key));
+  if (!resolved.ok) {
+    console.error(JSON.stringify({ evt: "email_config_error", error: resolved.error }));
+    return json({ error: "missing_configuration", detail: resolved.error }, 500);
+  }
+  const emailConfig = resolved.config;
+  const siteUrl = emailConfig.siteUrl;
 
   const supabase = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } });
 
@@ -74,10 +85,15 @@ Deno.serve(async (req: Request) => {
 
   const summary = await processBatch((rows ?? []) as NotificationRow[], {
     renderOptions: { siteUrl },
+    paceMs: SEND_PACE_MS,
     send: async (row, email): Promise<SendResult> => {
-      const request = buildResendRequest({ from: notifyFrom, replyTo, email, idempotencyKey: row.dedupe_key, apiKey: resendApiKey });
+      // Recipient policy is applied last, so test mode can never be bypassed by a workflow or template.
+      const outgoing = applyRecipientPolicy(emailConfig, email);
+      const request = buildResendRequest({ from: emailConfig.from, replyTo: emailConfig.replyTo, email: outgoing, idempotencyKey: idempotencyKeyFor(emailConfig, row.dedupe_key), apiKey: resendApiKey });
       const resp = await fetch(RESEND_API_URL, request);
       const body = (await resp.json().catch(() => ({}))) as Record<string, unknown>;
+      // Log ids and status only - never the API key, recipient or message content.
+      console.log(JSON.stringify({ evt: "email_send", outbox_id: row.id, event: row.event, mode: emailConfig.mode, http: resp.status, provider_id: body.id ?? null }));
       if (!resp.ok) {
         return classifyResendFailure(resp.status, body);
       }

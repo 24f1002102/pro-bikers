@@ -548,6 +548,51 @@ function renderReviewReply(row: NotificationRow): RenderedEmail {
   );
 }
 
+// ---------------------------------------------------------------- accounts
+
+/** Sent once, after the customer confirms their email (supabase/sql/email-delivery/002_welcome_email.sql). It
+ * only links to public pages, so it is safe even when no dashboard exists yet. */
+function renderWelcome(row: NotificationRow, options: RenderOptions): RenderedEmail {
+  const p = row.payload;
+  const storeName = str(p, "store_name", "Pro Bikers");
+  const customerName = str(p, "customer_name", "there") || "there";
+
+  if (row.audience === "store") {
+    return build(
+      row,
+      `New customer account confirmed: ${customerName}`,
+      `<p>${escapeHtml(customerName)} confirmed a new customer account.</p>`,
+      `${customerName} confirmed a new customer account.`
+    );
+  }
+
+  const shop = siteLink(options, "/shop");
+  const services = siteLink(options, "/services");
+  const dashboard = siteLink(options, "/dashboard");
+  const intro = `welcome to ${storeName}! Your email is confirmed and your account is ready.`;
+  const points = [
+    "Track your orders from your account",
+    "Book a workshop service for your bike",
+    "Browse bikes, components and accessories",
+  ];
+  const links = [
+    shop ? `<a href="${escapeHtml(shop)}">Start shopping</a>` : "",
+    services ? `<a href="${escapeHtml(services)}">Book a service</a>` : "",
+    dashboard ? `<a href="${escapeHtml(dashboard)}">Your account</a>` : "",
+  ].filter(Boolean);
+  const textLinks = [
+    shop ? `Start shopping: ${shop}` : "",
+    services ? `Book a service: ${services}` : "",
+    dashboard ? `Your account: ${dashboard}` : "",
+  ].filter(Boolean);
+  return build(
+    row,
+    `Welcome to ${storeName}`,
+    `<p>Hi ${escapeHtml(customerName)}, ${escapeHtml(intro)}</p><ul>${points.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul>${links.length ? `<p>${links.join(" &nbsp;|&nbsp; ")}</p>` : ""}`,
+    `Hi ${customerName}, ${intro}\n\n${points.map((x) => `- ${x}`).join("\n")}${textLinks.length ? `\n\n${textLinks.join("\n")}` : ""}`
+  );
+}
+
 // ---------------------------------------------------------------- entry point
 
 /** Every event this module can render. Kept in sync with the triggers in 001_outbox.sql and 004. */
@@ -563,6 +608,7 @@ export const KNOWN_EVENTS = [
   "product_query_received",
   "query_reply",
   "review_reply",
+  "welcome",
 ] as const;
 
 /** Renders one outbox row into a subject/html/text email. Throws `PermanentRenderError` for an event this
@@ -592,6 +638,8 @@ export function renderEmail(row: NotificationRow, options: RenderOptions = {}): 
       return renderQueryReply(row);
     case "review_reply":
       return renderReviewReply(row);
+    case "welcome":
+      return renderWelcome(row, options);
     default:
       throw new PermanentRenderError(`unknown_event:${row.event}`);
   }
