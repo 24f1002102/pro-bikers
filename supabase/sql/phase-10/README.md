@@ -108,6 +108,13 @@ Additive; nothing from 001 or earlier phases is redefined.
 | M4 admin could rewrite payment columns | `orders_guard_payment_columns` trigger: total, method, mode, Razorpay ids and `paid_at` change only inside the payment RPCs. |
 | M5 email-automation compatibility | Deploy only from `integration/razorpay-email` (this branch merged with `email-automation`). See below. |
 
+### Merged with `email-automation` (this branch: `integration/razorpay-email`)
+- Payment emails go through the same outbox, so `EMAIL_MODE=test` redirection, throttling, holds and delivery
+  tracking apply to them unchanged. The phase-10 SQL tests run on top of `email-delivery/001-004` (the live stack).
+- Known limitation: `_notification_release_review` (email-delivery/004, owner-only release of HELD emails) only
+  recognises `order_placed`/`order_status` as order emails, so a held `payment_*` email gets no "order changed"
+  staleness hint. Check the order before releasing a held payment email.
+
 ## Setup, in this order (owner only; nothing here has been applied or deployed)
 
 **Deploy from `integration/razorpay-email`, never from `feature/razorpay-checkout` alone**: the integration branch

@@ -32,6 +32,11 @@ const STACK_AFTER_03 = [
   "supabase/sql/phase-09/006_reviews_and_rls.sql",
   "supabase/sql/phase-09/007_trigger_grants.sql",
   "supabase/sql/phase-09/008_notification_claim.sql",
+  // Live since 2026-11-24 (email-automation), so phase-10 is proven on top of it (integration/razorpay-email).
+  "supabase/sql/email-delivery/001_delivery_status.sql",
+  "supabase/sql/email-delivery/002_welcome_email.sql",
+  "supabase/sql/email-delivery/003_outbox_hold.sql",
+  "supabase/sql/email-delivery/004_audit_remediation.sql",
   "supabase/sql/phase-10/001_razorpay_payments.sql",
 ];
 const FILE = "supabase/sql/phase-10/002_payment_safeguards.sql";

@@ -310,6 +310,30 @@ describe("renderEmail: enquiries, product queries, review replies", () => {
   });
 });
 
+describe("renderEmail: welcome", () => {
+  const payload = { store_name: "Pro Bikers", customer_name: "Asha" };
+
+  it("greets the customer and links only to public pages when a site URL is set", () => {
+    const r = renderEmail(row("welcome", "customer", payload), SITE);
+    expect(r.subject).toBe("Welcome to Pro Bikers");
+    expect(r.html).toContain("Hi Asha");
+    expect(r.html).toContain('href="https://shop.example.com/shop"');
+    expect(r.text).toContain("Start shopping: https://shop.example.com/shop");
+    expect(r.html).toContain("reply to this email");
+  });
+
+  it("omits links without a valid https site URL and falls back to 'there' without a name", () => {
+    const r = renderEmail(row("welcome", "customer", { store_name: "Pro Bikers", customer_name: "" }), { siteUrl: "http://insecure.example" });
+    expect(r.html).toContain("Hi there");
+    expect(r.html).not.toContain("href=");
+  });
+
+  it("escapes a hostile name", () => {
+    const r = renderEmail(row("welcome", "customer", { store_name: "Pro Bikers", customer_name: "<script>x</script>" }));
+    expect(r.html).not.toContain("<script>");
+  });
+});
+
 describe("renderEmail: safety", () => {
   it("renders every known event without throwing", () => {
     for (const event of KNOWN_EVENTS) {

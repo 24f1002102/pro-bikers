@@ -3,7 +3,7 @@
  * retry rule must mirror admin_retry_notification in supabase/sql/phase-05/004_notification_events_v2.sql.
  */
 import { describe, it, expect } from "vitest";
-import { EVENT_LABELS, isRetriable, reasonFor } from "@/lib/notifications";
+import { EVENT_LABELS, isRetriable, notificationErrorMessage, reasonFor, statusLabel } from "@/lib/notifications";
 import { KNOWN_EVENTS } from "../../../supabase/functions/send-notifications/templates";
 
 const base = { recipient: "a@example.com", last_error: null as string | null, skip_reason: null as string | null };
@@ -20,6 +20,20 @@ describe("admin notification helpers", () => {
     expect(isRetriable({ ...base, status: "skipped", skip_reason: "no_recipient", recipient: null })).toBe(false);
     expect(isRetriable({ ...base, status: "skipped", skip_reason: "invalid_recipient" })).toBe(false);
     for (const status of ["pending", "sending", "sent"] as const) expect(isRetriable({ ...base, status })).toBe(false);
+    // Phase 9 global caps
+    expect(isRetriable({ ...base, status: "skipped", last_error: "rate_limited" })).toBe(true);
+  });
+
+  it("a held row is never offered for retry (admin_retry_notification refuses it)", () => {
+    expect(isRetriable({ ...base, status: "failed" }, true)).toBe(false);
+    expect(notificationErrorMessage("notification_held")).toMatch(/held/);
+    expect(notificationErrorMessage("something_else")).toBeNull();
+  });
+
+  it("a test-mode send never reads as delivered to the customer", () => {
+    expect(statusLabel({ status: "sent", sent_mode: "test" })).toBe("sent (test inbox)");
+    expect(statusLabel({ status: "sent", sent_mode: "production" })).toBe("sent");
+    expect(statusLabel({ status: "failed" })).toBe("failed");
   });
 
   it("reasonFor explains skipped rows (including pre-004 rows) and shows the last error otherwise", () => {
