@@ -133,6 +133,30 @@ export function dispatchBlockReason(
   return null;
 }
 
+/** The payment fields the online-payment helpers need (a subset of an orders row). */
+export interface OrderPaymentInfo {
+  payment_method?: string | null;
+  payment_status?: string | null;
+  order_status?: string | null;
+}
+
+/**
+ * Phase 10 (supabase/sql/phase-10/002_payment_safeguards.sql): an online (Razorpay) order can't move past
+ * `placed` - except to `cancelled` - until it is paid. Returns the reason to show on the disabled button, or
+ * `null` when the transition is fine. Mirrors the database's 'payment_required' guard.
+ */
+export function onlinePaymentBlockReason(order: OrderPaymentInfo, nextStatus: OrderStatus): string | null {
+  if (order.payment_method !== "razorpay" || nextStatus === "cancelled") return null;
+  if (order.payment_status === "paid" || order.payment_status === "refunded") return null;
+  return "Waiting for the customer's online payment. Confirm it once the payment shows as Paid.";
+}
+
+/** A paid online order that was cancelled or returned: the money has to be refunded in the Razorpay Dashboard. */
+export function needsOnlineRefund(order: OrderPaymentInfo): boolean {
+  const status = normalizeOrderStatus(order.order_status);
+  return order.payment_method === "razorpay" && order.payment_status === "paid" && (status === "cancelled" || status === "returned");
+}
+
 /**
  * A logged-in customer may cancel their own order only while it is `placed` (contract "Owner decisions" ->
  * "Cancellation"). Admin cancellation has a wider allowance and is covered by `allowedAdminTransitions`.

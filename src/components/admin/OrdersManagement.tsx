@@ -7,6 +7,8 @@ import {
   normalizeOrderStatus,
   allowedAdminTransitions,
   dispatchBlockReason,
+  onlinePaymentBlockReason,
+  needsOnlineRefund,
   allowedPaymentTransitions,
   type OrderStatus,
 } from "@/lib/orderStatus";
@@ -391,6 +393,22 @@ const OrdersManagement = () => {
                           {order.payment_status}
                         </span>
                       )}
+                      {order.payment_method === "razorpay" && (order.payment_status === "pending" || order.payment_status === "failed") && status === "placed" && (
+                        <span
+                          className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800"
+                          title="Online order: confirm it once the payment shows as Paid."
+                        >
+                          Awaiting online payment
+                        </span>
+                      )}
+                      {needsOnlineRefund(order) && (
+                        <span
+                          className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-700"
+                          title="Refund this payment in the Razorpay Dashboard, then set the payment to Refunded."
+                        >
+                          Refund due
+                        </span>
+                      )}
                       <button
                         onClick={() => toggleExpand(order.id!)}
                         aria-label={isExpanded ? "Hide order details" : "Show order details"}
@@ -410,7 +428,7 @@ const OrdersManagement = () => {
                         whose dispatch condition isn't met yet is still shown, disabled, with the reason as its
                         title (contract: "a disabled button explains why"). */}
                     {nextStatuses.map((s) => {
-                      const blockReason = dispatchBlockReason(order.order_status, s, order);
+                      const blockReason = onlinePaymentBlockReason(order, s) ?? dispatchBlockReason(order.order_status, s, order);
                       return (
                         <Button
                           key={s}

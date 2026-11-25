@@ -37,23 +37,58 @@ handler → razorpay-verify-payment ─► HMAC(key_secret, order|payment) ok?
   written to the order history with a note ending "refund it": a second payment on an already-paid order, or a
   payment that arrived after the order was cancelled.
 
+## Safeguards and payment emails (`002_payment_safeguards.sql`)
+
+Additive; nothing from 001 or earlier phases is redefined.
+
+- **An unpaid online order can't be fulfilled.** `orders_require_online_payment` refuses to move a `razorpay`
+  order out of *placed* (except to *cancelled*) until its payment is *paid*. The admin panel shows
+  "Awaiting online payment" and disables the buttons with the reason. COD and legacy UPI orders are untouched.
+- **Payment emails** through the existing outbox (test mode, throttling, retries and delivery tracking all apply):
+  `payment_received` (customer + store), `payment_refunded` (customer, when an admin marks it refunded) and
+  `payment_refund_required` (store: duplicate payment, payment after cancellation, or a paid order cancelled).
+  The admin panel shows "Refund due" on paid online orders that were cancelled or returned. A failure in the
+  email path never blocks recording a payment.
+- The order-placed email no longer tells an online customer the order is complete before payment.
+
+## Keeping the keys safe
+
+- The keys live **only** in the Supabase Edge Function secrets. The code reads them with `Deno.env.get` at
+  request time; they are never in the repository, in `.env`, in `VITE_*` variables or in the browser bundle.
+  Only the public key id is sent to the browser (Razorpay requires it for checkout.js).
+- `RAZORPAY_MODE` (optional secret, default `test`): in test mode a `rzp_live_` key is **refused**
+  (`payments_not_configured`), so a live key can never take real money while the site is being tested. Set
+  `RAZORPAY_MODE=live` only together with the live key pair.
+- `src/test/security/noCommittedSecrets.test.ts` fails the test suite if a key-shaped value or a `.env` file is
+  ever tracked by git.
+- Function logs contain error codes and Razorpay ids only, never a key, secret or Authorization header.
+
 ## Setup, in this order
 
 1. **Back up the database**, then apply `001_razorpay_payments.sql` in the SQL editor (it is idempotent).
    It needs Phases 2–9 already applied. Rollback steps are at the bottom of the file.
 2. **Razorpay Dashboard (Test Mode)** → Account & Settings → API Keys → generate a `rzp_test_` key pair.
    Payment capture: leave **automatic capture** on (the verify function also captures `authorized` payments if it is off).
-3. **Set the Edge Function secrets** (names in `supabase/functions/razorpay-webhook/.env.example`):
+3. **Set the Edge Function secrets** (names in `supabase/functions/razorpay-webhook/.env.example`) in the
+   Supabase Dashboard (Edge Functions -> Secrets) or from your own terminal. Never paste them into a chat,
+   a file in this repository or a commit. `RAZORPAY_MODE` can stay unset (test).
    ```sh
    supabase secrets set RAZORPAY_KEY_ID=rzp_test_... RAZORPAY_KEY_SECRET=... RAZORPAY_WEBHOOK_SECRET=<a long random string>
    ```
 4. **Deploy the functions:**
+   > **Do NOT deploy `send-notifications` from this branch on its own.** The live function comes from the
+   > `email-automation` branch (EMAIL_MODE test-mode redirect, welcome email, delivery tracking); this branch
+   > predates it, and deploying it would remove the test-mode safety. Deploy `send-notifications` only from a
+   > branch that contains **both** `email-automation` and this change (the payment templates in `templates.ts`).
    ```sh
    supabase functions deploy razorpay-create-order
    supabase functions deploy razorpay-verify-payment
    supabase functions deploy razorpay-webhook --no-verify-jwt
    ```
-   `--no-verify-jwt` is required for the webhook only: Razorpay authenticates with its signature, not a Supabase JWT.
+   `--no-verify-jwt` is required for the webhook only: Razorpay authenticates with its signature, not a
+   Supabase JWT. create-order and verify-payment keep JWT verification on.
+   Then apply **`002_payment_safeguards.sql`**, but only after a `send-notifications` that knows the payment
+   templates is live (see the note above); an older function marks the new payment emails as failed.
 5. **Register the webhook (after step 4, never before).** Razorpay Dashboard → Webhooks → Add:
    URL `https://<project-ref>.supabase.co/functions/v1/razorpay-webhook`, secret = the same
    `RAZORPAY_WEBHOOK_SECRET`, events: **payment.captured, order.paid, payment.failed**. Razorpay disables a
@@ -64,5 +99,5 @@ handler → razorpay-verify-payment ─► HMAC(key_secret, order|payment) ok?
    with a `pay_...` id, and Razorpay Dashboard → Webhooks shows a 200 delivery. Also try closing the window,
    then paying from My Orders.
 8. **Go live:** complete Razorpay KYC/activation, generate **live** keys, `supabase secrets set` the live
-   `RAZORPAY_KEY_ID`/`RAZORPAY_KEY_SECRET`, create a **new** webhook in Live Mode (live and test webhooks are
+   `RAZORPAY_KEY_ID`/`RAZORPAY_KEY_SECRET` **and `RAZORPAY_MODE=live`** (a live key is refused without it), create a **new** webhook in Live Mode (live and test webhooks are
    separate) and set its secret. Redeploying the functions is not needed; secrets are read per request.

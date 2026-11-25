@@ -306,7 +306,9 @@ export function parseRpcError(message: string | null | undefined): string {
           return "Please check your contact details and try again.";
       }
     case "invalid_payment_method":
-      return "Please choose Cash on Delivery or UPI.";
+      return "Please choose Cash on Delivery or Pay Online.";
+    case "payment_required": // Phase 10/002: online order not paid yet
+      return "This online order hasn't been paid yet. Confirm it once the payment shows as Paid.";
     case "empty_cart":
       return "Your cart is empty.";
     case "too_many_items":

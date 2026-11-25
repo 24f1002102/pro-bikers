@@ -80,8 +80,45 @@ const RZP_PAYMENT_ID = /^pay_[A-Za-z0-9]+$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // ------------------------------------------------------------------
+// Configuration (secrets are read ONLY from the Edge Function environment)
+// ------------------------------------------------------------------
+
+/**
+ * RAZORPAY_MODE (secret, optional): "test" (the DEFAULT, also when unset) or "live".
+ *   - test: only a rzp_test_ key is accepted. A rzp_live_ key left in the secrets by mistake is REFUSED, so
+ *     real money can never move while the site is still being tested.
+ *   - live: only a rzp_live_ key is accepted (a test key would silently take no real payments).
+ * Any other value is a configuration error (fail closed). Error codes never contain a secret value.
+ */
+export type RazorpayMode = "test" | "live";
+
+export type RazorpayConfigResult =
+  | { ok: true; keyId: string; keySecret: string; mode: RazorpayMode }
+  | { ok: false; error: string };
+
+const RZP_KEY_ID = /^rzp_(test|live)_[A-Za-z0-9]{8,}$/;
+
+export function resolveRazorpayConfig(get: (key: string) => string | undefined): RazorpayConfigResult {
+  const keyId = get("RAZORPAY_KEY_ID")?.trim() ?? "";
+  const keySecret = get("RAZORPAY_KEY_SECRET")?.trim() ?? "";
+  const rawMode = (get("RAZORPAY_MODE")?.trim() || "test").toLowerCase();
+  if (rawMode !== "test" && rawMode !== "live") return { ok: false, error: "invalid_razorpay_mode" };
+  const mode: RazorpayMode = rawMode;
+  if (!keyId || !keySecret) return { ok: false, error: "missing_razorpay_keys" };
+  const match = RZP_KEY_ID.exec(keyId);
+  if (!match) return { ok: false, error: "invalid_razorpay_key_id" };
+  if (keySecret === keyId || keySecret.length < 16) return { ok: false, error: "invalid_razorpay_key_secret" };
+  if (match[1] === "live" && mode !== "live") return { ok: false, error: "live_key_in_test_mode" };
+  if (match[1] === "test" && mode === "live") return { ok: false, error: "test_key_in_live_mode" };
+  return { ok: true, keyId, keySecret, mode };
+}
+
+// ------------------------------------------------------------------
 // Razorpay REST client (fetch-based; no SDK dependency)
 // ------------------------------------------------------------------
+
+/** Upper bound for one Razorpay API call, so a hung connection cannot stall the function. */
+export const RAZORPAY_TIMEOUT_MS = 15_000;
 
 export interface RazorpayOrder {
   id: string;
@@ -110,14 +147,28 @@ export class RazorpayApiError extends Error {
   }
 }
 
-export function createRazorpayApi(keyId: string, keySecret: string, fetchImpl: typeof fetch = fetch, baseUrl = "https://api.razorpay.com/v1"): RazorpayApi {
+export function createRazorpayApi(
+  keyId: string,
+  keySecret: string,
+  fetchImpl: typeof fetch = fetch,
+  baseUrl = "https://api.razorpay.com/v1",
+  timeoutMs = RAZORPAY_TIMEOUT_MS
+): RazorpayApi {
   const auth = `Basic ${btoa(`${keyId}:${keySecret}`)}`;
   const call = async <T>(method: "GET" | "POST", path: string, body?: unknown): Promise<T> => {
-    const resp = await fetchImpl(`${baseUrl}${path}`, {
-      method,
-      headers: { Authorization: auth, "content-type": "application/json" },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
+    let resp: Response;
+    try {
+      resp = await fetchImpl(`${baseUrl}${path}`, {
+        method,
+        headers: { Authorization: auth, "content-type": "application/json" },
+        body: body === undefined ? undefined : JSON.stringify(body),
+        signal: typeof AbortSignal !== "undefined" && "timeout" in AbortSignal ? AbortSignal.timeout(timeoutMs) : undefined,
+      });
+    } catch (e) {
+      // Network error or timeout. Never include the request (it carries the Authorization header).
+      const name = (e as Error)?.name ?? "";
+      throw new RazorpayApiError(0, name === "TimeoutError" || name === "AbortError" ? "razorpay_timeout" : "razorpay_network_error");
+    }
     const json = (await resp.json().catch(() => ({}))) as Record<string, unknown>;
     if (!resp.ok) {
       const err = json.error as { description?: string } | undefined;

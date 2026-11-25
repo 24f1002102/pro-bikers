@@ -7,12 +7,12 @@
 //
 // Deploy: supabase functions deploy razorpay-create-order
 //   (JWT verification stays ON: the caller must be a signed-in customer, and the order must be theirs.)
-// Secrets: RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET (see ../razorpay-webhook/.env.example). SUPABASE_URL and
+// Secrets: RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, optional RAZORPAY_MODE (test|live, default test) (see ../razorpay-webhook/.env.example). SUPABASE_URL and
 // SUPABASE_SERVICE_ROLE_KEY are injected by Supabase.
 //
 // deno-lint-ignore-file
 import { createClient } from "npm:@supabase/supabase-js@2.97.0";
-import { CORS_HEADERS, createRazorpayApi, handleCreateOrder, toResponse, type PayableOrder } from "../_shared/razorpay.ts";
+import { CORS_HEADERS, createRazorpayApi, resolveRazorpayConfig, handleCreateOrder, toResponse, type PayableOrder } from "../_shared/razorpay.ts";
 
 declare const Deno: {
   serve: (handler: (req: Request) => Promise<Response> | Response) => void;
@@ -25,11 +25,17 @@ Deno.serve(async (req: Request) => {
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  const keyId = Deno.env.get("RAZORPAY_KEY_ID");
-  const keySecret = Deno.env.get("RAZORPAY_KEY_SECRET");
-  if (!supabaseUrl || !serviceRoleKey || !keyId || !keySecret) {
+  if (!supabaseUrl || !serviceRoleKey) {
     return toResponse({ status: 500, body: { error: "payments_not_configured" } });
   }
+  // Keys come ONLY from the Function secrets. A live key is refused unless RAZORPAY_MODE=live (see
+  // resolveRazorpayConfig). The log line carries an error code, never a key.
+  const config = resolveRazorpayConfig((key) => Deno.env.get(key));
+  if (!config.ok) {
+    console.error(JSON.stringify({ evt: "razorpay_config_error", error: config.error }));
+    return toResponse({ status: 500, body: { error: "payments_not_configured" } });
+  }
+  const { keyId, keySecret } = config;
 
   const supabase = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } });
   const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");

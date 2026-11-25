@@ -6,11 +6,11 @@
 // order total). This is the fast path; razorpay-webhook is the source of truth if the browser never calls.
 //
 // Deploy: supabase functions deploy razorpay-verify-payment   (JWT verification stays ON)
-// Secrets: RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET.
+// Secrets: RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, optional RAZORPAY_MODE (test|live, default test).
 //
 // deno-lint-ignore-file
 import { createClient } from "npm:@supabase/supabase-js@2.97.0";
-import { CORS_HEADERS, createRazorpayApi, handleVerifyPayment, toResponse, type MarkPaidResult } from "../_shared/razorpay.ts";
+import { CORS_HEADERS, createRazorpayApi, resolveRazorpayConfig, handleVerifyPayment, toResponse, type MarkPaidResult } from "../_shared/razorpay.ts";
 
 declare const Deno: {
   serve: (handler: (req: Request) => Promise<Response> | Response) => void;
@@ -23,11 +23,17 @@ Deno.serve(async (req: Request) => {
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  const keyId = Deno.env.get("RAZORPAY_KEY_ID");
-  const keySecret = Deno.env.get("RAZORPAY_KEY_SECRET");
-  if (!supabaseUrl || !serviceRoleKey || !keyId || !keySecret) {
+  if (!supabaseUrl || !serviceRoleKey) {
     return toResponse({ status: 500, body: { error: "payments_not_configured" } });
   }
+  // Keys come ONLY from the Function secrets. A live key is refused unless RAZORPAY_MODE=live (see
+  // resolveRazorpayConfig). The log line carries an error code, never a key.
+  const config = resolveRazorpayConfig((key) => Deno.env.get(key));
+  if (!config.ok) {
+    console.error(JSON.stringify({ evt: "razorpay_config_error", error: config.error }));
+    return toResponse({ status: 500, body: { error: "payments_not_configured" } });
+  }
+  const { keyId, keySecret } = config;
   const supabase = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } });
 
   try {

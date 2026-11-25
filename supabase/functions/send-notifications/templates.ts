@@ -139,7 +139,7 @@ const SERVICE_STATUS_LABELS: Record<string, string> = {
   cancelled: "Cancelled",
 };
 
-const PAYMENT_METHOD_LABELS: Record<string, string> = { cod: "Cash on delivery", upi: "UPI" };
+const PAYMENT_METHOD_LABELS: Record<string, string> = { cod: "Cash on delivery", upi: "UPI", razorpay: "Online payment (Razorpay)" };
 const DELIVERY_PREFERENCE_LABELS: Record<string, string> = { delivery: "Delivery", pickup: "Store pickup" };
 
 const SUPPORT_LINE = "Questions about this? Just reply to this email and we'll help.";
@@ -276,7 +276,11 @@ function renderOrderPlaced(row: NotificationRow, options: RenderOptions): Render
     ["Fulfilment", DELIVERY_PREFERENCE_LABELS[str(p, "delivery_preference")] ?? str(p, "delivery_preference")],
   ];
   const link = p.has_account === true ? siteLink(options, "/dashboard") : null;
-  const intro = "thanks for your order! We've received it and will let you know as soon as it's confirmed.";
+  // Online orders are created before they are paid: don't tell the customer it is placed and paid yet.
+  const intro =
+    str(p, "payment_method") === "razorpay"
+      ? "thanks for your order! We've reserved it for you. We'll email you again as soon as your online payment is confirmed. If you didn't finish paying, you can pay from My Orders."
+      : "thanks for your order! We've received it and will let you know as soon as it's confirmed.";
   return build(
     row,
     `We've received your order ${orderNumber}`,
@@ -548,6 +552,100 @@ function renderReviewReply(row: NotificationRow): RenderedEmail {
   );
 }
 
+
+// ---------------------------------------------------------------- online payments (phase-10/002)
+
+const REFUND_REASON_LABELS: Record<string, string> = {
+  duplicate_payment: "Second payment captured for an order that was already paid",
+  paid_after_cancellation: "Payment arrived after the order had been cancelled",
+  paid_order_cancelled: "A paid order was cancelled",
+};
+
+function renderPaymentReceived(row: NotificationRow, options: RenderOptions): RenderedEmail {
+  const p = row.payload;
+  const orderNumber = str(p, "order_number");
+  const customerName = str(p, "customer_name", "there");
+  const total = formatCurrency(p.total_amount);
+  const cancelled = p.order_cancelled === true;
+
+  if (row.audience === "store") {
+    const details: Details = [...orderStoreDetails(p), ["Razorpay payment", str(p, "razorpay_payment_id")], ["Paid", formatDateTimeIN(p.paid_at)]];
+    const intro = cancelled
+      ? "An online payment arrived for an order that is already cancelled. Refund it from the Razorpay Dashboard."
+      : "An online payment was received. The order is ready to be confirmed.";
+    return build(
+      row,
+      `Payment received for order ${orderNumber} - ${total}`,
+      `<p>${escapeHtml(intro)}</p>${detailsHtml(details)}${renderOrderItemsHtml(p.items)}`,
+      `${intro}
+${detailsText(details)}
+
+${renderOrderItemsText(p.items)}`
+    );
+  }
+
+  const details: Details = [
+    ["Order", orderNumber],
+    ["Amount paid", total],
+    ["Payment reference", str(p, "razorpay_payment_id")],
+    ["Paid", formatDateTimeIN(p.paid_at)],
+  ];
+  const link = p.has_account === true ? siteLink(options, "/dashboard") : null;
+  const intro = cancelled
+    ? "we've received your payment, but this order had already been cancelled. We'll refund the full amount to your original payment method."
+    : "we've received your payment. Thank you! We'll let you know as soon as your order is confirmed.";
+  return build(
+    row,
+    cancelled ? `Payment received for cancelled order ${orderNumber}` : `Payment received for order ${orderNumber}`,
+    `<p>Hi ${escapeHtml(customerName)}, ${escapeHtml(intro)}</p>${detailsHtml(details)}${renderOrderItemsHtml(p.items)}${linkHtml(link, "View your order")}`,
+    `Hi ${customerName}, ${intro}
+${detailsText(details)}
+
+${renderOrderItemsText(p.items)}${linkText(link, "View your order")}`
+  );
+}
+
+function renderPaymentRefunded(row: NotificationRow, options: RenderOptions): RenderedEmail {
+  const p = row.payload;
+  const orderNumber = str(p, "order_number");
+  const customerName = str(p, "customer_name", "there");
+  const details: Details = [
+    ["Order", orderNumber],
+    ["Amount", formatCurrency(p.total_amount)],
+    ["Payment reference", str(p, "razorpay_payment_id")],
+  ];
+  const link = p.has_account === true ? siteLink(options, "/dashboard") : null;
+  const intro =
+    "we've refunded your online payment. It usually reaches your original payment method within 5-7 working days, depending on your bank.";
+  return build(
+    row,
+    `Refund issued for order ${orderNumber}`,
+    `<p>Hi ${escapeHtml(customerName)}, ${escapeHtml(intro)}</p>${detailsHtml(details)}${linkHtml(link, "View your order")}`,
+    `Hi ${customerName}, ${intro}
+${detailsText(details)}${linkText(link, "View your order")}`
+  );
+}
+
+function renderPaymentRefundRequired(row: NotificationRow): RenderedEmail {
+  const p = row.payload;
+  const orderNumber = str(p, "order_number");
+  const reason = REFUND_REASON_LABELS[str(p, "refund_reason")] ?? str(p, "refund_reason");
+  const details: Details = [
+    ["Reason", reason],
+    ["Razorpay payment to refund", str(p, "razorpay_payment_id")],
+    ...orderStoreDetails(p),
+  ];
+  const intro =
+    "An online payment needs to be refunded. Refund it in the Razorpay Dashboard, then set the order's payment to Refunded in Admin > Orders.";
+  return build(
+    row,
+    `Refund needed: order ${orderNumber}`,
+    `<p>${escapeHtml(intro)}</p>${detailsHtml(details)}`,
+    `${intro}
+${detailsText(details)}`
+  );
+}
+
 // ---------------------------------------------------------------- entry point
 
 /** Every event this module can render. Kept in sync with the triggers in 001_outbox.sql and 004. */
@@ -563,6 +661,9 @@ export const KNOWN_EVENTS = [
   "product_query_received",
   "query_reply",
   "review_reply",
+  "payment_received",
+  "payment_refunded",
+  "payment_refund_required",
 ] as const;
 
 /** Renders one outbox row into a subject/html/text email. Throws `PermanentRenderError` for an event this
@@ -592,6 +693,12 @@ export function renderEmail(row: NotificationRow, options: RenderOptions = {}): 
       return renderQueryReply(row);
     case "review_reply":
       return renderReviewReply(row);
+    case "payment_received":
+      return renderPaymentReceived(row, options);
+    case "payment_refunded":
+      return renderPaymentRefunded(row, options);
+    case "payment_refund_required":
+      return renderPaymentRefundRequired(row);
     default:
       throw new PermanentRenderError(`unknown_event:${row.event}`);
   }
