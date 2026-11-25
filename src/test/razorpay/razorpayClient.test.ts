@@ -80,9 +80,44 @@ describe("payForOrder", () => {
     const { Ctor } = fakeRazorpay(() => {});
     const d = deps(Ctor, async () => ({
       data: null,
+      error: { message: "non-2xx", context: { json: async () => ({ error: "order_not_payable" }) } },
+    }));
+    await expect(payForOrder(ORDER_ID, d)).resolves.toEqual({ status: "error", message: "This order can no longer be paid online. Please contact us." });
+  });
+
+  it("treats 'already_paid' (Razorpay captured an earlier attempt) as paid and never opens checkout again", async () => {
+    const { Ctor, seen } = fakeRazorpay(() => {});
+    const d = deps(Ctor, async () => ({
+      data: null,
       error: { message: "non-2xx", context: { json: async () => ({ error: "already_paid" }) } },
     }));
-    await expect(payForOrder(ORDER_ID, d)).resolves.toEqual({ status: "error", message: "This order is already paid." });
+    await expect(payForOrder(ORDER_ID, d)).resolves.toEqual({ status: "paid", orderNumber: null });
+    expect(seen).toHaveLength(0);
+  });
+
+  it("delayed payment: when verify can't confirm yet, re-checks payment status server-side until paid", async () => {
+    const { Ctor } = fakeRazorpay((o) => void o.handler(SUCCESS));
+    let statusCalls = 0;
+    const d = deps(Ctor, async (fn) => {
+      if (fn === "razorpay-create-order") return { data: SESSION, error: null };
+      if (fn === "razorpay-verify-payment") return { data: { status: "pending" }, error: null };
+      statusCalls++;
+      return { data: { status: statusCalls < 2 ? "pending" : "paid", order_number: "PB-1" }, error: null };
+    });
+    const sleep = vi.fn(async () => {});
+    await expect(payForOrder(ORDER_ID, { ...d, statusPollDelaysMs: [10, 20, 30], sleep })).resolves.toEqual({ status: "paid", orderNumber: "PB-1" });
+    expect(d.invoke).toHaveBeenCalledWith("razorpay-payment-status", { order_id: ORDER_ID });
+    expect(statusCalls).toBe(2);
+  });
+
+  it("delayed payment that never confirms stays 'pending' (never 'failed') after the last re-check", async () => {
+    const { Ctor } = fakeRazorpay((o) => void o.handler(SUCCESS));
+    const d = deps(Ctor, async (fn) =>
+      fn === "razorpay-create-order" ? { data: SESSION, error: null } : { data: { status: "pending" }, error: null }
+    );
+    const sleep = vi.fn(async () => {});
+    await expect(payForOrder(ORDER_ID, { ...d, statusPollDelaysMs: [10, 20], sleep })).resolves.toEqual({ status: "pending" });
+    expect(sleep).toHaveBeenCalledTimes(2);
   });
 
   it("ignores a dismiss that fires after the payment already succeeded", async () => {

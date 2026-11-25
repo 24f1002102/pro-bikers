@@ -26,8 +26,21 @@ Deno.serve(async (req: Request) => {
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  const webhookSecret = Deno.env.get("RAZORPAY_WEBHOOK_SECRET");
-  if (!supabaseUrl || !serviceRoleKey || !webhookSecret) {
+  const webhookSecret = Deno.env.get("RAZORPAY_WEBHOOK_SECRET")?.trim();
+  // DISABLED until the owner sets its OWN secret (never the API key secret). Without it no request can be
+  // verified, so none is processed: answered before the body is even read. Signature verification is never
+  // skipped or weakened. Checkout still works without the webhook: razorpay-verify-payment,
+  // razorpay-payment-status and razorpay-reconcile confirm payments server-side with the API key.
+  if (!webhookSecret) {
+    console.warn(JSON.stringify({ evt: "razorpay_webhook_disabled", reason: "RAZORPAY_WEBHOOK_SECRET not set" }));
+    return toResponse({ status: 503, body: { error: "webhook_disabled" } }, false);
+  }
+  if (webhookSecret === Deno.env.get("RAZORPAY_KEY_SECRET")?.trim()) {
+    // The webhook secret must be a separate value typed into the Razorpay Dashboard, never the API key secret.
+    console.error(JSON.stringify({ evt: "razorpay_webhook_disabled", reason: "webhook secret equals the API key secret" }));
+    return toResponse({ status: 503, body: { error: "webhook_disabled" } }, false);
+  }
+  if (!supabaseUrl || !serviceRoleKey) {
     return toResponse({ status: 500, body: { error: "webhook_not_configured" } }, false);
   }
   const supabase = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } });

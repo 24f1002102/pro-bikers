@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase, Enquiry, Order, ServiceRequest, ServiceEstimate, Profile } from "@/lib/supabase";
 import { parseRpcError } from "@/lib/cart";
-import { payForOrder } from "@/lib/razorpay";
+import { payForOrder, checkPaymentStatus } from "@/lib/razorpay";
 import {
     ORDER_STATUS_LABELS,
     normalizeOrderStatus,
@@ -113,6 +113,31 @@ const getOrderStatusInfo = (status?: string | null) => {
  * walks a shorter path (`PICKUP_TIMELINE`) that skips `shipped`/`out_for_delivery` in favour of
  * `ready_for_pickup`.
  */
+/**
+ * A payment can be captured after the customer left checkout (a delayed payment). For the few most recent unpaid
+ * online orders that already have a Razorpay order, ask the server to check with Razorpay; it records a captured
+ * payment as paid (never on the browser's word) and the card is updated. Works without the Razorpay webhook.
+ */
+async function refreshDelayedPayments(list: Order[], setOrders: React.Dispatch<React.SetStateAction<Order[]>>) {
+    const cutoff = Date.now() - 3 * 24 * 3600 * 1000;
+    const candidates = list
+        .filter(
+            (o) =>
+                o.id &&
+                o.payment_method === "razorpay" &&
+                o.razorpay_order_id &&
+                (o.payment_status === "pending" || o.payment_status === "failed") &&
+                (!o.created_at || new Date(o.created_at).getTime() >= cutoff)
+        )
+        .slice(0, 3);
+    for (const o of candidates) {
+        const res = await checkPaymentStatus(o.id!);
+        if (res.status === "paid" || res.status === "failed") {
+            setOrders((prev) => prev.map((x) => (x.id === o.id ? { ...x, payment_status: res.status as Order["payment_status"] } : x)));
+        }
+    }
+}
+
 /** An online (Razorpay) order the customer can still pay for: not paid yet and still awaiting confirmation. */
 const canPayOnline = (order: Order) =>
     order.payment_method === "razorpay" &&
@@ -334,7 +359,9 @@ const UserDashboard = () => {
                 setEnquiries(enquiryRes.value.data || []);
             }
             if (orderRes.status === "fulfilled" && !orderRes.value.error) {
-                setOrders(orderRes.value.data || []);
+                const loaded = (orderRes.value.data || []) as Order[];
+                setOrders(loaded);
+                void refreshDelayedPayments(loaded, setOrders);
             }
             if (servicesRes.status === "fulfilled" && !servicesRes.value.error) {
                 setServiceRequests(servicesRes.value.data || []);
@@ -431,7 +458,7 @@ const UserDashboard = () => {
         toast.success("Logged out successfully");
     };
 
-    /** Opens Razorpay for an unpaid online order. The order is marked paid server-side only (verify/webhook). */
+    /** Opens Razorpay for an unpaid online order. The order is marked paid server-side only (verify/status/webhook). */
     const handlePayNow = async (order: Order, e?: React.MouseEvent) => {
         e?.stopPropagation();
         if (!order.id || payingOrderId) return;

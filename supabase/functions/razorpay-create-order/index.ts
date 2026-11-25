@@ -12,7 +12,7 @@
 //
 // deno-lint-ignore-file
 import { createClient } from "npm:@supabase/supabase-js@2.97.0";
-import { CORS_HEADERS, createRazorpayApi, resolveRazorpayConfig, handleCreateOrder, toResponse, type PayableOrder } from "../_shared/razorpay.ts";
+import { CORS_HEADERS, createRazorpayApi, makeReconciler, resolveRazorpayConfig, handleCreateOrder, toResponse, type PayableOrder, type RpcCall } from "../_shared/razorpay.ts";
 
 declare const Deno: {
   serve: (handler: (req: Request) => Promise<Response> | Response) => void;
@@ -42,10 +42,20 @@ Deno.serve(async (req: Request) => {
   const { data: userData } = await supabase.auth.getUser(token);
   const userId = userData?.user?.id ?? null;
 
+  const rpc: RpcCall = async (fn, args) => {
+    const { data, error } = await supabase.rpc(fn, args);
+    if (error) throw new Error(error.message);
+    return data;
+  };
+  const api = createRazorpayApi(keyId, keySecret);
+
   try {
     const result = await handleCreateOrder(await req.json().catch(() => null), userId, {
       keyId,
-      api: createRazorpayApi(keyId, keySecret),
+      api,
+      // Before reopening checkout for an order that already has a Razorpay order, ask Razorpay whether it was
+      // paid in the meantime (a delayed payment): a retry must never charge the customer twice.
+      reconcile: makeReconciler(api, rpc),
       loadOrder: async (orderId) => {
         const { data, error } = await supabase
           .from("orders")

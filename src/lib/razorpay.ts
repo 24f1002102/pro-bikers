@@ -49,7 +49,17 @@ declare global {
 export interface RazorpayDeps {
   invoke: (fn: string, body: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string; context?: unknown } | null }>;
   loadCheckout: () => Promise<RazorpayConstructor | null>;
+  /**
+   * When verification can't confirm a payment straight away (a delayed payment), ask razorpay-payment-status
+   * again after each of these delays before reporting "pending". The server asks Razorpay directly with the
+   * API key, so this works without the webhook. Empty/omitted = don't re-check (tests).
+   */
+  statusPollDelaysMs?: number[];
+  sleep?: (ms: number) => Promise<void>;
 }
+
+/** What razorpay-payment-status reports for an order (decided server-side by asking Razorpay). */
+export type ServerPaymentStatus = "paid" | "pending" | "failed" | "not_started" | "refunded";
 
 let scriptPromise: Promise<RazorpayConstructor | null> | null = null;
 
@@ -79,7 +89,41 @@ const defaultDeps: RazorpayDeps = {
     return { data, error: error ? { message: error.message, context: (error as { context?: unknown }).context } : null };
   },
   loadCheckout: loadRazorpayCheckout,
+  statusPollDelaysMs: [2000, 4000, 8000],
 };
+
+/**
+ * Asks the server for an online order's payment status. The server checks with Razorpay itself (never trusting
+ * the browser) and records a captured payment as paid. Resolves "pending" when it can't tell (network etc.).
+ */
+export async function checkPaymentStatus(
+  orderId: string,
+  deps: Pick<RazorpayDeps, "invoke"> = defaultDeps
+): Promise<{ status: ServerPaymentStatus; orderNumber: string | null }> {
+  try {
+    const { data, error } = await deps.invoke("razorpay-payment-status", { order_id: orderId });
+    const body = data as { status?: string; order_number?: string | null } | null;
+    const known: ServerPaymentStatus[] = ["paid", "pending", "failed", "not_started", "refunded"];
+    if (!error && body && known.includes(body.status as ServerPaymentStatus)) {
+      return { status: body.status as ServerPaymentStatus, orderNumber: body.order_number ?? null };
+    }
+  } catch {
+    /* fall through */
+  }
+  return { status: "pending", orderNumber: null };
+}
+
+/** Re-checks a delayed payment a few times; resolves paid as soon as the server confirms it. */
+async function confirmDelayedPayment(orderId: string, deps: RazorpayDeps): Promise<{ status: "paid"; orderNumber: string | null } | null> {
+  const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+  for (const delay of deps.statusPollDelaysMs ?? []) {
+    await sleep(delay);
+    const res = await checkPaymentStatus(orderId, deps);
+    if (res.status === "paid") return { status: "paid", orderNumber: res.orderNumber };
+    if (res.status === "failed" || res.status === "refunded") return null;
+  }
+  return null;
+}
 
 const CREATE_ERRORS: Record<string, string> = {
   already_paid: "This order is already paid.",
@@ -116,6 +160,9 @@ export async function payForOrder(orderId: string, deps: RazorpayDeps = defaultD
   const created = await deps.invoke("razorpay-create-order", { order_id: orderId });
   if (created.error || !created.data) {
     const code = created.error ? await errorCodeOf(created.error) : null;
+    // The server found (with Razorpay) that this order is already paid - e.g. a delayed payment from an earlier
+    // attempt. Never open checkout again: that could charge the customer twice.
+    if (code === "already_paid") return { status: "paid", orderNumber: null };
     return { status: "error", message: (code && CREATE_ERRORS[code]) || "Couldn't start the payment. Please try again." };
   }
   const session = created.data as CheckoutSession;
@@ -146,13 +193,15 @@ export async function payForOrder(orderId: string, deps: RazorpayDeps = defaultD
           const body = verified.data as { status?: string; order_number?: string | null } | null;
           if (!verified.error && body?.status === "paid") {
             finish({ status: "paid", orderNumber: body.order_number ?? session.order_number });
-          } else {
-            // Razorpay says the customer paid; we just couldn't confirm it yet. The webhook will.
-            finish({ status: "pending" });
+            return;
           }
         } catch {
-          finish({ status: "pending" });
+          /* fall through to the server-side re-check */
         }
+        // Razorpay says the customer paid; the server couldn't confirm it yet (a delayed payment). Ask the server
+        // to check with Razorpay again a few times; it records the payment as soon as Razorpay has captured it.
+        const confirmed = await confirmDelayedPayment(orderId, deps);
+        finish(confirmed?.status === "paid" ? { status: "paid", orderNumber: confirmed.orderNumber ?? session.order_number } : { status: "pending" });
       },
       modal: {
         // Razorpay keeps the window open after a failed attempt so the customer can retry with another

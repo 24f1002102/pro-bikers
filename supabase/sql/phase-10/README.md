@@ -28,7 +28,9 @@ handler → razorpay-verify-payment ─► HMAC(key_secret, order|payment) ok?
 
 - The browser never sends an amount and cannot mark anything paid: the four `razorpay_*` RPCs are
   `service_role` only (`src/test/sql/functionGrants.test.ts` enforces this).
-- The webhook is the source of truth. If the customer closes the tab after paying, the order still becomes paid.
+- Payment is always confirmed **server-side with Razorpay**, never on the browser's word. Without the webhook
+  (see "Running without the webhook" below) this is done with the API key; once the webhook secret is set, the
+  webhook confirms payments too. If the customer closes the tab after paying, the order still becomes paid.
 - A customer who closes the payment window keeps a reserved order and can pay later from **My Orders → Pay now**.
   Unpaid orders are auto-cancelled after `unconfirmed_order_ttl_hours` (default 24) like any other unconfirmed
   order; **paid** orders are no longer auto-cancelled (see `001_razorpay_payments.sql` §5).
@@ -36,6 +38,33 @@ handler → razorpay-verify-payment ─► HMAC(key_secret, order|payment) ok?
   (`admin_set_payment_status`). The admin order view shows the Razorpay payment id. Cases that need a refund are
   written to the order history with a note ending "refund it": a second payment on an already-paid order, or a
   payment that arrived after the order was cancelled.
+
+## Running without the webhook (current stage)
+
+Only `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` are configured. That is enough for checkout:
+
+| Situation | What happens (API key only, server-side) |
+|---|---|
+| Customer pays | `razorpay-verify-payment` checks the checkout signature with the key secret, **fetches the payment from Razorpay**, captures it if only authorized, and `razorpay_mark_paid` re-checks the amount against the order total. Only then is the order *paid*. |
+| Delayed payment (bank still processing) | Verify answers *pending*. The browser asks `razorpay-payment-status` again after 2, 4 and 8 s; it asks Razorpay (`GET /orders/:id/payments`) and records the payment once captured. My Orders re-checks recent unpaid online orders when it loads. `razorpay-reconcile` (every 10 min, once scheduled) catches anything left. |
+| Failed payment | Razorpay keeps its window open for a retry. If every attempt failed, a status check / reconcile marks the payment *failed*; the customer can retry from **My Orders → Pay now** (the same Razorpay order is reused). A failed attempt never overrides *paid*. |
+| Abandoned checkout | Nothing changes; the order stays *pending* with a "Pay now" button and is auto-cancelled after `unconfirmed_order_ttl_hours` (24 h). Money that still arrives later is recorded as paid with a "refund it" note and a store email (002). |
+| Retry after a delayed payment | `razorpay-create-order` first asks Razorpay whether the existing Razorpay order was already paid; if so it records it and refuses to open checkout again, so a customer is never charged twice. |
+
+**Needs `RAZORPAY_WEBHOOK_SECRET` (currently disabled):**
+- `razorpay-webhook` (instant push of `payment.captured`, `order.paid`, `payment.failed`). Until its own secret is
+  set it answers `503 webhook_disabled` without reading the body; it is also disabled if the secret equals the API
+  key secret. Signature verification is mandatory and is never skipped.
+- What the webhook would add over the API-key path: instant confirmation even if the customer never returns to the
+  site *and* `razorpay-reconcile` is not scheduled; and a record of failed attempts the moment they happen. With
+  `razorpay-reconcile` scheduled, the gap is at most ~10 minutes.
+- Do **not** register the webhook in the Razorpay Dashboard before the secret is set and the function deployed
+  (Razorpay disables a webhook that keeps failing).
+
+New functions for this stage (none deployed yet):
+- `razorpay-payment-status` - JWT on; the signed-in customer's own order only; sends only the order id.
+- `razorpay-reconcile` - `--no-verify-jwt`, authenticated with `CRON_SECRET`; scheduled by
+  `003_reconcile_schedule.sql` (not applied).
 
 ## Safeguards and payment emails (`002_payment_safeguards.sql`)
 
@@ -81,6 +110,8 @@ Additive; nothing from 001 or earlier phases is redefined.
    > predates it, and deploying it would remove the test-mode safety. Deploy `send-notifications` only from a
    > branch that contains **both** `email-automation` and this change (the payment templates in `templates.ts`).
    ```sh
+   supabase functions deploy razorpay-payment-status
+   supabase functions deploy razorpay-reconcile --no-verify-jwt
    supabase functions deploy razorpay-create-order
    supabase functions deploy razorpay-verify-payment
    supabase functions deploy razorpay-webhook --no-verify-jwt
@@ -89,7 +120,9 @@ Additive; nothing from 001 or earlier phases is redefined.
    Supabase JWT. create-order and verify-payment keep JWT verification on.
    Then apply **`002_payment_safeguards.sql`**, but only after a `send-notifications` that knows the payment
    templates is live (see the note above); an older function marks the new payment emails as failed.
-5. **Register the webhook (after step 4, never before).** Razorpay Dashboard → Webhooks → Add:
+   Then (optional but recommended while there is no webhook) apply `003_reconcile_schedule.sql` with your
+   project ref filled in locally: it runs `razorpay-reconcile` every 10 minutes.
+5. **LATER - only once `RAZORPAY_WEBHOOK_SECRET` is set. Register the webhook (after step 4, never before).** Razorpay Dashboard → Webhooks → Add:
    URL `https://<project-ref>.supabase.co/functions/v1/razorpay-webhook`, secret = the same
    `RAZORPAY_WEBHOOK_SECRET`, events: **payment.captured, order.paid, payment.failed**. Razorpay disables a
    webhook that keeps failing for ~24h, so it must be live first.

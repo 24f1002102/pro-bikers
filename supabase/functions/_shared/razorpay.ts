@@ -141,6 +141,11 @@ export interface RazorpayApi {
   capturePayment(paymentId: string, amount: number): Promise<RazorpayPayment>;
 }
 
+/** GET /v1/orders/:id/payments - every payment attempt made against one Razorpay order. */
+export interface RazorpayOrderPaymentsApi {
+  fetchOrderPayments(razorpayOrderId: string): Promise<RazorpayPayment[]>;
+}
+
 export class RazorpayApiError extends Error {
   constructor(public status: number, message: string) {
     super(message);
@@ -153,7 +158,7 @@ export function createRazorpayApi(
   fetchImpl: typeof fetch = fetch,
   baseUrl = "https://api.razorpay.com/v1",
   timeoutMs = RAZORPAY_TIMEOUT_MS
-): RazorpayApi {
+): RazorpayApi & RazorpayOrderPaymentsApi {
   const auth = `Basic ${btoa(`${keyId}:${keySecret}`)}`;
   const call = async <T>(method: "GET" | "POST", path: string, body?: unknown): Promise<T> => {
     let resp: Response;
@@ -180,6 +185,10 @@ export function createRazorpayApi(
     createOrder: (input) => call<RazorpayOrder>("POST", "/orders", input),
     fetchPayment: (id) => call<RazorpayPayment>("GET", `/payments/${encodeURIComponent(id)}`),
     capturePayment: (id, amount) => call<RazorpayPayment>("POST", `/payments/${encodeURIComponent(id)}/capture`, { amount, currency: "INR" }),
+    fetchOrderPayments: async (id) => {
+      const res = await call<{ items?: RazorpayPayment[] }>("GET", `/orders/${encodeURIComponent(id)}/payments`);
+      return Array.isArray(res.items) ? res.items : [];
+    },
   };
 }
 
@@ -208,6 +217,11 @@ export interface CreateOrderDeps {
   loadOrder: (orderId: string) => Promise<PayableOrder | null>;
   /** razorpay_attach_order RPC; returns the Razorpay order id actually stored (first writer wins). */
   attach: (orderId: string, razorpayOrderId: string) => Promise<string>;
+  /**
+   * Optional: asks Razorpay whether the existing Razorpay order was already paid (a delayed payment the browser
+   * never confirmed) before opening checkout again, so a retry can never charge the customer twice.
+   */
+  reconcile?: (razorpayOrderId: string, expectedPaise: number) => Promise<ReconcileOutcome>;
 }
 
 export async function handleCreateOrder(input: unknown, userId: string | null, deps: CreateOrderDeps): Promise<HandlerResult> {
@@ -226,6 +240,12 @@ export async function handleCreateOrder(input: unknown, userId: string | null, d
   if (!Number.isInteger(amount) || amount < 100) return { status: 400, body: { error: "invalid_amount" } };
 
   let razorpayOrderId = order.razorpay_order_id;
+  if (razorpayOrderId && deps.reconcile) {
+    const outcome = await deps.reconcile(razorpayOrderId, amount);
+    if (outcome === "paid" || outcome === "already_paid" || outcome === "duplicate_payment") {
+      return { status: 409, body: { error: "already_paid" } };
+    }
+  }
   if (!razorpayOrderId) {
     const created = await deps.api.createOrder({
       amount,
@@ -305,6 +325,156 @@ export async function handleVerifyPayment(input: unknown, deps: VerifyDeps): Pro
 }
 
 // ------------------------------------------------------------------
+// Server-side reconciliation with the API keys (works WITHOUT the webhook)
+// ------------------------------------------------------------------
+
+export type ReconcileOutcome =
+  | "paid" // this call recorded the payment
+  | "already_paid" // the order was already recorded as paid with this payment
+  | "duplicate_payment" // a different payment was already recorded: the store must refund this one
+  | "pending" // nothing captured yet (still processing, or authorized for a different amount)
+  | "failed" // every attempt failed; the order moved to payment 'failed' (the customer can retry)
+  | "no_payment" // the customer never attempted to pay (abandoned checkout)
+  | "amount_mismatch" // the database refused: the captured amount differs from the order total
+  | "not_found"; // no order of ours carries this Razorpay order id
+
+export interface ReconcileDeps {
+  api: Pick<RazorpayApi, "capturePayment"> & RazorpayOrderPaymentsApi;
+  markPaid: VerifyDeps["markPaid"];
+  markFailed: (razorpayOrderId: string, paymentId: string, reason: string | null) => Promise<{ result: string }>;
+}
+
+/**
+ * Asks Razorpay, server-side with the API key, what actually happened to one Razorpay order and records it.
+ * This is the webhook-free source of truth for delayed and abandoned payments:
+ *   - a captured payment -> razorpay_mark_paid (which re-checks the amount against the order total);
+ *   - an authorized payment of exactly the order total -> captured first (accounts with auto-capture off);
+ *   - only failed attempts -> razorpay_mark_failed (pending -> failed only; never downgrades 'paid');
+ *   - anything else -> nothing is changed ('pending' / 'no_payment').
+ * Recorded with source 'verify': the payment is verified directly with Razorpay's API, never from browser
+ * input. `expectedPaise` comes from OUR orders row, never from the caller.
+ */
+export async function reconcileRazorpayOrder(razorpayOrderId: string, expectedPaise: number, deps: ReconcileDeps): Promise<ReconcileOutcome> {
+  if (!RZP_ORDER_ID.test(razorpayOrderId) || !Number.isInteger(expectedPaise) || expectedPaise < 100) return "not_found";
+  const payments = (await deps.api.fetchOrderPayments(razorpayOrderId)).filter(
+    (p) => p && p.order_id === razorpayOrderId && typeof p.id === "string" && RZP_PAYMENT_ID.test(p.id)
+  );
+
+  let captured = payments.find((p) => p.status === "captured" && p.amount === expectedPaise) ?? payments.find((p) => p.status === "captured");
+  if (!captured) {
+    const authorized = payments.find((p) => p.status === "authorized" && p.amount === expectedPaise);
+    if (authorized) {
+      const after = await deps.api.capturePayment(authorized.id, authorized.amount);
+      if (after.status !== "captured") return "pending";
+      captured = after;
+    }
+  }
+
+  if (captured) {
+    try {
+      return (await deps.markPaid(razorpayOrderId, captured.id, Number(captured.amount), "verify")).result;
+    } catch (e) {
+      if (((e as Error).message ?? "").includes("amount_mismatch")) return "amount_mismatch";
+      throw e;
+    }
+  }
+
+  if (payments.length === 0) return "no_payment";
+  if (payments.every((p) => p.status === "failed")) {
+    const last = payments[payments.length - 1];
+    const res = await deps.markFailed(razorpayOrderId, last.id, last.error_description ?? null);
+    return res.result === "not_found" ? "not_found" : "failed";
+  }
+  return "pending";
+}
+
+// ------------------------------------------------------------------
+// razorpay-payment-status (signed-in customer: "did my payment go through?")
+// ------------------------------------------------------------------
+
+export interface PaymentStatusDeps {
+  loadOrder: (orderId: string) => Promise<PayableOrder | null>;
+  reconcile: (razorpayOrderId: string, expectedPaise: number) => Promise<ReconcileOutcome>;
+}
+
+export type CustomerPaymentStatus = "paid" | "pending" | "failed" | "not_started" | "refunded";
+
+/** The order's payment status for its owner, after asking Razorpay directly when it is not settled yet. */
+export async function handlePaymentStatus(input: unknown, userId: string | null, deps: PaymentStatusDeps): Promise<HandlerResult> {
+  if (!userId) return { status: 401, body: { error: "not_signed_in" } };
+  const orderId = (input as { order_id?: unknown } | null)?.order_id;
+  if (typeof orderId !== "string" || !UUID.test(orderId)) return { status: 400, body: { error: "invalid_request" } };
+  const order = await deps.loadOrder(orderId);
+  // Someone else's order looks exactly like a missing one.
+  if (!order || order.user_id !== userId) return { status: 404, body: { error: "order_not_found" } };
+  if (order.payment_method !== "razorpay") return { status: 400, body: { error: "not_an_online_order" } };
+
+  const reply = (status: CustomerPaymentStatus): HandlerResult => ({ status: 200, body: { status, order_number: order.order_number } });
+  if (order.payment_status === "paid") return reply("paid");
+  if (order.payment_status === "refunded") return reply("refunded");
+  if (!order.razorpay_order_id) return reply("not_started");
+
+  switch (await deps.reconcile(order.razorpay_order_id, toPaise(order.total_amount))) {
+    case "paid":
+    case "already_paid":
+    case "duplicate_payment":
+      return reply("paid");
+    case "failed":
+      return reply("failed");
+    case "no_payment":
+      return reply(order.payment_status === "failed" ? "failed" : "not_started");
+    default:
+      return reply("pending");
+  }
+}
+
+// ------------------------------------------------------------------
+// razorpay-reconcile (scheduled safety net, authenticated with CRON_SECRET)
+// ------------------------------------------------------------------
+
+/** An online order whose payment is not settled yet (payment_status pending/failed, Razorpay order attached). */
+export interface UnsettledOrder {
+  id: string;
+  razorpay_order_id: string;
+  total_amount: number;
+}
+
+export interface ReconcileBatchDeps {
+  listUnsettled: (limit: number) => Promise<UnsettledOrder[]>;
+  reconcile: (razorpayOrderId: string, expectedPaise: number) => Promise<ReconcileOutcome>;
+  sleep?: (ms: number) => Promise<void>;
+  /** Pause between two Razorpay lookups. */
+  paceMs?: number;
+  log?: (msg: string, extra?: Record<string, unknown>) => void;
+}
+
+/** Reconciles a batch of unsettled online orders one at a time. One order's failure never stops the batch. */
+export async function reconcileBatch(
+  limit: number,
+  deps: ReconcileBatchDeps
+): Promise<{ checked: number; outcomes: Record<string, number>; errors: number }> {
+  const orders = await deps.listUnsettled(limit);
+  const outcomes: Record<string, number> = {};
+  let errors = 0;
+  const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+  for (let i = 0; i < orders.length; i++) {
+    if (i > 0 && (deps.paceMs ?? 0) > 0) await sleep(deps.paceMs!);
+    const o = orders[i];
+    try {
+      const outcome = await deps.reconcile(o.razorpay_order_id, toPaise(o.total_amount));
+      outcomes[outcome] = (outcomes[outcome] ?? 0) + 1;
+      if (outcome === "duplicate_payment" || outcome === "amount_mismatch") {
+        deps.log?.(`razorpay reconcile: ${outcome} - investigate / refund`, { order_id: o.id, razorpay_order_id: o.razorpay_order_id });
+      }
+    } catch (e) {
+      errors++;
+      deps.log?.("razorpay reconcile: order failed", { order_id: o.id, error: (e as Error).message });
+    }
+  }
+  return { checked: orders.length, outcomes, errors };
+}
+
+// ------------------------------------------------------------------
 // razorpay-webhook
 // ------------------------------------------------------------------
 
@@ -375,4 +545,34 @@ export async function handleWebhook(rawBody: string, signature: string, eventIdH
 
   await deps.recordEvent(eventId, type, event);
   return { status: 200, body: { received: true, result: outcome } };
+}
+
+// ------------------------------------------------------------------
+// RPC adapters shared by the Edge Functions (keeps the Deno entry points thin)
+// ------------------------------------------------------------------
+
+/** Calls a Postgres RPC with the service_role client and returns its data; throws on a database error. */
+export type RpcCall = (fn: string, args: Record<string, unknown>) => Promise<unknown>;
+
+export const rpcMarkPaid =
+  (rpc: RpcCall): VerifyDeps["markPaid"] =>
+  async (razorpayOrderId, paymentId, amountPaise, source) =>
+    (await rpc("razorpay_mark_paid", {
+      p_razorpay_order_id: razorpayOrderId,
+      p_razorpay_payment_id: paymentId,
+      p_amount_paise: amountPaise,
+      p_source: source,
+    })) as MarkPaidResult;
+
+export const rpcMarkFailed =
+  (rpc: RpcCall): ReconcileDeps["markFailed"] =>
+  async (razorpayOrderId, paymentId, reason) =>
+    (await rpc("razorpay_mark_failed", { p_razorpay_order_id: razorpayOrderId, p_razorpay_payment_id: paymentId, p_reason: reason })) as {
+      result: string;
+    };
+
+/** A reconcile function bound to one API client and the database RPCs. */
+export function makeReconciler(api: ReconcileDeps["api"], rpc: RpcCall) {
+  const deps: ReconcileDeps = { api, markPaid: rpcMarkPaid(rpc), markFailed: rpcMarkFailed(rpc) };
+  return (razorpayOrderId: string, expectedPaise: number) => reconcileRazorpayOrder(razorpayOrderId, expectedPaise, deps);
 }
