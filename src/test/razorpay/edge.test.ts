@@ -80,6 +80,8 @@ describe("signatures", () => {
 describe("handleCreateOrder", () => {
   const deps = (o: PayableOrder | null, api = fakeApi()) => ({
     keyId: "rzp_test_abc",
+    mode: "test" as const,
+    isAllowed: vi.fn(async () => true),
     api,
     loadOrder: vi.fn(async () => o),
     attach: vi.fn(async (_id: string, rzp: string) => rzp),
@@ -127,6 +129,26 @@ describe("handleCreateOrder", () => {
     expect((await handleCreateOrder({ order_id: "1; drop table" }, USER, d)).status).toBe(400);
     expect(d.loadOrder).not.toHaveBeenCalled();
   });
+
+  // Audit H1 (phase-10/004): online payments switched off / not allowed for this user, or the order's mode differs
+  // from the keys' mode -> never open checkout.
+  it("refuses when online payments are not available to this user", async () => {
+    const d = deps(order());
+    d.isAllowed.mockResolvedValueOnce(false);
+    expect(await handleCreateOrder({ order_id: ORDER_ID }, USER, d)).toEqual({ status: 403, body: { error: "online_payments_unavailable" } });
+    expect(d.isAllowed).toHaveBeenCalledWith(USER);
+    expect(d.api.createOrder).not.toHaveBeenCalled();
+  });
+
+  it("refuses to take a test-mode order with live keys (and a live order with test keys)", async () => {
+    const live = { ...deps(order({ payment_mode: "test" })), mode: "live" as const };
+    expect(await handleCreateOrder({ order_id: ORDER_ID }, USER, live)).toEqual({ status: 409, body: { error: "payment_mode_mismatch" } });
+    const test = deps(order({ payment_mode: "live" }));
+    expect(await handleCreateOrder({ order_id: ORDER_ID }, USER, test)).toEqual({ status: 409, body: { error: "payment_mode_mismatch" } });
+    expect(test.api.createOrder).not.toHaveBeenCalled();
+    // An order from before 004 (payment_mode NULL) counts as test.
+    expect((await handleCreateOrder({ order_id: ORDER_ID }, USER, deps(order({ payment_mode: null })))).status).toBe(200);
+  });
 });
 
 describe("handleVerifyPayment", () => {
@@ -164,6 +186,22 @@ describe("handleVerifyPayment", () => {
     await handleVerifyPayment(body(), { keySecret: KEY_SECRET, api, markPaid });
     expect(api.capturePayment).toHaveBeenCalledWith("pay_A1", 299950);
     expect(markPaid).toHaveBeenCalled();
+  });
+
+  // Audit M2: never capture an authorization that does not match our order total.
+  it("does not capture an authorized payment for a different amount than the order total", async () => {
+    const api = fakeApi({ status: "authorized", amount: 100 });
+    const markPaid = vi.fn();
+    const res = await handleVerifyPayment(body(), { keySecret: KEY_SECRET, api, markPaid, expectedPaise: async () => 299950 });
+    expect(res).toEqual({ status: 409, body: { error: "amount_mismatch" } });
+    expect(api.capturePayment).not.toHaveBeenCalled();
+    expect(markPaid).not.toHaveBeenCalled();
+  });
+
+  it("maps a recorded amount_mismatch result (razorpay_mark_paid v2) to 409", async () => {
+    const markPaid = vi.fn(async () => ({ result: "amount_mismatch" as const }));
+    const res = await handleVerifyPayment(body(), { keySecret: KEY_SECRET, api: fakeApi(), markPaid });
+    expect(res).toEqual({ status: 409, body: { error: "amount_mismatch" } });
   });
 
   it("answers 'pending' (not failed) while the payment has not been captured yet", async () => {

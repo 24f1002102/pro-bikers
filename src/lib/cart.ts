@@ -309,6 +309,14 @@ export function parseRpcError(message: string | null | undefined): string {
       return "Please choose Cash on Delivery or Pay Online.";
     case "payment_required": // Phase 10/002: online order not paid yet
       return "This online order hasn't been paid yet. Confirm it once the payment shows as Paid.";
+    case "online_payments_unavailable": // Phase 10/004
+      return "Online payment isn't available right now. Please choose Cash on Delivery.";
+    case "online_payment_requires_login":
+      return "Please log in to pay online.";
+    case "online_payment_managed_by_razorpay":
+      return "Online payments are confirmed and refunded through Razorpay only. Use Refund via Razorpay for refunds.";
+    case "payment_fields_via_rpc_only":
+      return "Payment details can't be edited directly.";
     case "empty_cart":
       return "Your cart is empty.";
     case "too_many_items":

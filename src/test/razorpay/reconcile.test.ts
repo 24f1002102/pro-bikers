@@ -197,6 +197,8 @@ describe("reconcileBatch (razorpay-reconcile)", () => {
 describe("handleCreateOrder with reconcile", () => {
   const base = {
     keyId: "rzp_" + "test_FAKEKEY01",
+    mode: "test" as const,
+    isAllowed: async () => true,
     api: { createOrder: vi.fn(), fetchPayment: vi.fn(), capturePayment: vi.fn() },
     attach: vi.fn(async (_o: string, r: string) => r),
   };

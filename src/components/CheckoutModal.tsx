@@ -5,7 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import type { CartItem } from "@/contexts/CartContext";
 import { buildOrderPayload, hasBlockingIssues as cartHasBlockingIssues, parseRpcError } from "@/lib/cart";
 import { CHECKOUT_REDIRECT, rememberCheckoutReturn } from "@/lib/checkoutReturn";
-import { payForOrder, type PaymentOutcome } from "@/lib/razorpay";
+import { getOnlinePaymentsStatus, payForOrder, type OnlinePaymentsStatus, type PaymentOutcome } from "@/lib/razorpay";
 import { useLocation, useNavigate } from "react-router-dom";
 import { STORE } from "@/lib/storeInfo";
 import { toast } from "sonner";
@@ -60,10 +60,28 @@ const CheckoutModal = ({ open, onClose, onBackToCart }: Props) => {
   const [paying, setPaying] = useState(false);
   const [paymentResult, setPaymentResult] = useState<PaymentOutcome["status"] | null>(null);
   const payingRef = useRef(false);
+  // Phase 10/004: "Pay Online" is offered only when the server says this user may pay online (off by default;
+  // admins/testers only in test mode). create_order enforces the same rule, so this is presentation only.
+  const [onlinePay, setOnlinePay] = useState<OnlinePaymentsStatus>({ available: false, mode: "off" });
 
   useEffect(() => {
     if (user?.email) setEmail(user.email);
   }, [user]);
+
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    void getOnlinePaymentsStatus().then((s) => {
+      if (!cancelled) setOnlinePay(s);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, user?.id]);
+
+  useEffect(() => {
+    if (!onlinePay.available && payment === "razorpay" && !success) setPayment("cod");
+  }, [onlinePay.available, payment, success]);
 
   // Every checkout attempt gets one idempotency key, generated when the modal opens and reused on retry so a
   // flaky connection or a double click can never create two orders.
@@ -505,7 +523,7 @@ const CheckoutModal = ({ open, onClose, onBackToCart }: Props) => {
                 {/* Payment Method */}
                 <div>
                   <label className="block text-xs font-semibold text-gray-600 mb-2 uppercase tracking-wide">Payment Method</label>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className={`grid gap-3 ${onlinePay.available ? "grid-cols-2" : "grid-cols-1"}`}>
                     <button
                       type="button"
                       onClick={() => setPayment("cod")}
@@ -520,6 +538,7 @@ const CheckoutModal = ({ open, onClose, onBackToCart }: Props) => {
                       <span className="text-sm font-semibold">Cash on Delivery</span>
                     </button>
 
+                    {onlinePay.available && (
                     <button
                       type="button"
                       onClick={() => setPayment("razorpay")}
@@ -534,12 +553,21 @@ const CheckoutModal = ({ open, onClose, onBackToCart }: Props) => {
                       <span className="text-sm font-semibold">Pay Online</span>
                       <span className={`text-[11px] leading-tight ${payment === "razorpay" ? "text-gray-300" : "text-gray-500"}`}>UPI · Cards · Netbanking</span>
                     </button>
+                    )}
                   </div>
 
                   {payment === "razorpay" && (
                     <p className="mt-3 flex items-start gap-2 bg-gray-50 border border-gray-200 rounded-xl p-3 text-xs text-gray-600">
                       <ShieldCheck className="w-4 h-4 text-green-600 shrink-0 mt-px" />
                       <span>Secure payment by Razorpay. The payment window opens as soon as you place the order.</span>
+                    </p>
+                  )}
+                  {payment === "razorpay" && onlinePay.mode === "test" && (
+                    <p role="note" className="mt-2 flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800">
+                      <AlertTriangle className="w-4 h-4 shrink-0 mt-px" />
+                      <span>
+                        <strong>Test mode:</strong> no real money is charged. Use a Razorpay test card or the UPI id <span className="font-mono">success@razorpay</span>.
+                      </span>
                     </p>
                   )}
                 </div>

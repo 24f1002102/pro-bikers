@@ -92,6 +92,84 @@ const defaultDeps: RazorpayDeps = {
   statusPollDelaysMs: [2000, 4000, 8000],
 };
 
+/** Whether the signed-in (or anonymous) caller may pay online, decided server-side (phase-10/004). */
+export interface OnlinePaymentsStatus {
+  available: boolean;
+  mode: "off" | "test" | "live";
+}
+
+const OFF: OnlinePaymentsStatus = { available: false, mode: "off" };
+
+/**
+ * Asks the database whether "Pay Online" may be offered to the current user. Fails CLOSED: any error (including
+ * phase-10/004 not applied yet) means Cash on Delivery only. The database enforces the same rule on create_order.
+ */
+export async function getOnlinePaymentsStatus(
+  rpc: (fn: string) => PromiseLike<{ data: unknown; error: unknown }> = (fn) => supabase.rpc(fn)
+): Promise<OnlinePaymentsStatus> {
+  try {
+    const { data, error } = await rpc("online_payments_status");
+    const body = (typeof data === "string" ? JSON.parse(data) : data) as Partial<OnlinePaymentsStatus> | null;
+    if (error || !body || body.available !== true) return OFF;
+    return { available: true, mode: body.mode === "live" ? "live" : "test" };
+  } catch {
+    return OFF;
+  }
+}
+
+const REFUND_ERRORS: Record<string, string> = {
+  not_authorized: "Only an admin can refund payments.",
+  not_signed_in: "Please log in again.",
+  cancel_before_refund: "Cancel the order (or mark it returned) before refunding its payment.",
+  already_refunded: "This payment has already been refunded.",
+  no_payment: "There is no captured payment to refund on this order.",
+  payment_not_refundable: "Razorpay can only refund a captured payment.",
+  payment_order_mismatch: "That payment does not belong to this order.",
+  not_an_online_order: "Only online (Razorpay) payments can be refunded here.",
+  invalid_request: "Check the payment id (it starts with pay_).",
+  refund_failed: "Razorpay did not accept the refund. Check the Razorpay Dashboard and try again.",
+  payments_not_configured: "Online payments are not configured on the server.",
+};
+
+export type RefundOutcome =
+  | { ok: true; status: "refunded" | "recorded" | "already_recorded"; refundId: string; amountPaise: number }
+  | { ok: false; message: string; refundId?: string };
+
+/**
+ * Admin: refund one captured Razorpay payment of an order through the razorpay-refund Edge Function. The server
+ * checks the admin role, takes the amount from Razorpay and records the refund only after Razorpay accepted it.
+ */
+export async function refundOnlinePayment(
+  input: { orderId: string; paymentId?: string | null; reason?: string | null },
+  deps: Pick<RazorpayDeps, "invoke"> = defaultDeps
+): Promise<RefundOutcome> {
+  try {
+    const { data, error } = await deps.invoke("razorpay-refund", {
+      order_id: input.orderId,
+      ...(input.paymentId ? { payment_id: input.paymentId } : {}),
+      ...(input.reason ? { reason: input.reason } : {}),
+    });
+    if (error) {
+      const ctx = error.context as { json?: () => Promise<unknown> } | undefined;
+      let body: { error?: string; refund_id?: string } | null = null;
+      if (ctx && typeof ctx.json === "function") body = ((await ctx.json().catch(() => null)) as typeof body) ?? null;
+      if (body?.error === "refund_issued_not_recorded") {
+        return {
+          ok: false,
+          refundId: body.refund_id,
+          message: `Razorpay issued refund ${body.refund_id ?? ""} but it could not be recorded here. Note the refund id on the order.`,
+        };
+      }
+      return { ok: false, message: (body?.error && REFUND_ERRORS[body.error]) || "Couldn't refund the payment. Please try again." };
+    }
+    const body = data as { status?: "refunded" | "recorded" | "already_recorded"; refund_id?: string; amount?: number } | null;
+    if (!body?.refund_id || !body.status) return { ok: false, message: "Couldn't refund the payment. Please try again." };
+    return { ok: true, status: body.status, refundId: body.refund_id, amountPaise: Number(body.amount ?? 0) };
+  } catch {
+    return { ok: false, message: "Couldn't reach the server. Check the Razorpay Dashboard before retrying." };
+  }
+}
+
 /**
  * Asks the server for an online order's payment status. The server checks with Razorpay itself (never trusting
  * the browser) and records a captured payment as paid. Resolves "pending" when it can't tell (network etc.).
@@ -127,6 +205,8 @@ async function confirmDelayedPayment(orderId: string, deps: RazorpayDeps): Promi
 
 const CREATE_ERRORS: Record<string, string> = {
   already_paid: "This order is already paid.",
+  online_payments_unavailable: "Online payment isn't available right now. Please contact us, or place a new order with Cash on Delivery.",
+  payment_mode_mismatch: "Online payment isn't available right now. Please try again later or contact us.",
   order_not_payable: "This order can no longer be paid online. Please contact us.",
   order_not_found: "We couldn't find this order.",
   not_signed_in: "Please log in again to pay for your order.",

@@ -9,9 +9,12 @@ import {
   dispatchBlockReason,
   onlinePaymentBlockReason,
   needsOnlineRefund,
-  allowedPaymentTransitions,
+  allowedAdminPaymentTransitions,
+  canRefundOnline,
   type OrderStatus,
 } from "@/lib/orderStatus";
+import { refundOnlinePayment } from "@/lib/razorpay";
+import { Input } from "@/components/ui/input";
 import { logAdminActivity } from "@/lib/activityLogger";
 import { toast } from "sonner";
 import { Loader2, ShoppingBag, CheckCircle2, Clock, ChevronDown, ChevronUp, Truck, Package, Ban, History, RotateCcw, AlertTriangle, PackageSearch } from "lucide-react";
@@ -102,6 +105,12 @@ const OrdersManagement = () => {
   const [cancelTarget, setCancelTarget] = useState<Order | null>(null);
   const [cancelReason, setCancelReason] = useState("");
   const [cancelSubmitting, setCancelSubmitting] = useState(false);
+
+  // Refund dialog (Phase 10/004): refunds go through Razorpay (razorpay-refund), never a status flag.
+  const [refundTarget, setRefundTarget] = useState<Order | null>(null);
+  const [refundPaymentId, setRefundPaymentId] = useState("");
+  const [refundReason, setRefundReason] = useState("");
+  const [refundSubmitting, setRefundSubmitting] = useState(false);
 
   // Dispatch dialog (Phase 7): method, courier, AWB, tracking URL, person, note.
   const [dispatchTarget, setDispatchTarget] = useState<Order | null>(null);
@@ -204,6 +213,39 @@ const OrdersManagement = () => {
     const ok = await runOrderStatusChange(cancelTarget, "cancelled", cancelReason.trim() || undefined);
     setCancelSubmitting(false);
     if (ok) setCancelTarget(null);
+  };
+
+  /** The order's own payment is prefilled only when it is actually refundable (cancelled/returned + paid). */
+  const openRefundDialog = (order: Order) => {
+    setRefundPaymentId(needsOnlineRefund(order) ? order.razorpay_payment_id || "" : "");
+    setRefundReason("");
+    setRefundTarget(order);
+  };
+
+  const confirmRefund = async () => {
+    if (!refundTarget?.id) return;
+    const target = refundTarget;
+    const paymentId = refundPaymentId.trim();
+    setRefundSubmitting(true);
+    const outcome = await refundOnlinePayment({
+      orderId: target.id!,
+      // The order's own payment is the default on the server; send an id only for a different (extra) payment.
+      paymentId: paymentId && paymentId !== target.razorpay_payment_id ? paymentId : null,
+      reason: refundReason.trim() || null,
+    });
+    setRefundSubmitting(false);
+    if (!("refundId" in outcome) || outcome.ok !== true) {
+      toast.error((outcome as { message?: string }).message ?? "Couldn't refund the payment.");
+      return;
+    }
+    const rupees = (outcome.amountPaise / 100).toLocaleString("en-IN");
+    toast.success(`Refund ${outcome.refundId} issued through Razorpay (Rs ${rupees}).`);
+    await logAdminActivity("REFUND_ORDER_PAYMENT", `Refunded Rs ${rupees} (${outcome.refundId}) for customer "${target.customer_name}"`);
+    if (outcome.status === "refunded") {
+      setOrders((prev) => prev.map((o) => (o.id === target.id ? { ...o, payment_status: "refunded" } : o)));
+    }
+    if (historyByOrder[target.id!]) fetchHistory(target.id!);
+    setRefundTarget(null);
   };
 
   const openDispatchDialog = (order: Order) => {
@@ -341,7 +383,8 @@ const OrdersManagement = () => {
             const nextStatuses = allowed.filter((s) => s !== "cancelled");
             const canCancel = allowed.includes("cancelled");
             const canDispatch = DISPATCHABLE_STATUSES.includes(status);
-            const nextPayments = allowedPaymentTransitions(order.payment_status);
+            const nextPayments = allowedAdminPaymentTransitions(order);
+            const canRefund = canRefundOnline(order);
             const isActing = !!actionLoading[order.id!];
             const isPayActing = !!actionLoading[`pay-${order.id}`];
 
@@ -393,6 +436,14 @@ const OrdersManagement = () => {
                           {order.payment_status}
                         </span>
                       )}
+                      {order.payment_method === "razorpay" && order.payment_mode === "test" && (
+                        <span
+                          className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wide bg-fuchsia-100 text-fuchsia-800"
+                          title="Paid with Razorpay TEST keys: no real money was received. Do not ship."
+                        >
+                          Test payment
+                        </span>
+                      )}
                       {order.payment_method === "razorpay" && (order.payment_status === "pending" || order.payment_status === "failed") && status === "placed" && (
                         <span
                           className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800"
@@ -404,7 +455,7 @@ const OrdersManagement = () => {
                       {needsOnlineRefund(order) && (
                         <span
                           className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-700"
-                          title="Refund this payment in the Razorpay Dashboard, then set the payment to Refunded."
+                          title="Use Refund via Razorpay on this order."
                         >
                           Refund due
                         </span>
@@ -421,7 +472,7 @@ const OrdersManagement = () => {
                   </div>
 
                   {/* Row 2: actions, wrapping freely below the details so they can never overlap them */}
-                  {(nextStatuses.length > 0 || canDispatch || canCancel || nextPayments.length > 0) && (
+                  {(nextStatuses.length > 0 || canDispatch || canCancel || nextPayments.length > 0 || canRefund) && (
                   <div className="mt-3 pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
                     {/* Status action buttons: only the allowed next statuses, calling the RPC. A transition
@@ -482,6 +533,28 @@ const OrdersManagement = () => {
                         Mark Payment {p.charAt(0).toUpperCase() + p.slice(1)}
                       </Button>
                     ))}
+                    {canRefund && needsOnlineRefund(order) && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => openRefundDialog(order)}
+                        className="text-xs font-semibold text-red-700 border-red-200 h-8 bg-white hover:bg-red-50"
+                      >
+                        <RotateCcw className="w-3 h-3 mr-1" />
+                        Refund via Razorpay
+                      </Button>
+                    )}
+                    {canRefund && !needsOnlineRefund(order) && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => openRefundDialog(order)}
+                        title="Refund a duplicate or mismatched payment (its pay_ id is in the refund email / order history). The order's own payment is refunded after cancelling."
+                        className="text-xs font-medium text-gray-500 h-8 hover:text-red-700"
+                      >
+                        Refund extra payment…
+                      </Button>
+                    )}
                   </div>
                   </div>
                   )}
@@ -657,6 +730,47 @@ const OrdersManagement = () => {
             <Button variant="destructive" onClick={confirmCancel} disabled={cancelSubmitting}>
               {cancelSubmitting && <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />}
               Confirm Cancellation
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Refund dialog (Phase 10/004): refunds one captured Razorpay payment through the Refunds API */}
+      <Dialog open={!!refundTarget} onOpenChange={(open) => !open && !refundSubmitting && setRefundTarget(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Refund via Razorpay</DialogTitle>
+            <DialogDescription>
+              {refundTarget
+                ? `Refunds the full remaining amount of one payment on ${refundTarget.order_number || `#${refundTarget.id?.slice(-8).toUpperCase()}`} to the customer's original payment method. The order's own payment can be refunded only after the order is cancelled or returned. This cannot be undone.`
+                : ""}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <label htmlFor="refund-payment-id" className="block text-xs font-semibold text-gray-600 mb-1">
+                Razorpay payment id
+              </label>
+              <Input
+                id="refund-payment-id"
+                value={refundPaymentId}
+                onChange={(e) => setRefundPaymentId(e.target.value)}
+                placeholder="pay_..."
+                className="font-mono text-sm"
+              />
+              <p className="text-xs text-gray-500 mt-1">
+                Leave the order's own payment to refund the order. For a duplicate or mismatched payment, use the pay_ id from the refund email or the order history.
+              </p>
+            </div>
+            <Textarea value={refundReason} onChange={(e) => setRefundReason(e.target.value)} placeholder="Reason (kept in the order history)" rows={2} />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRefundTarget(null)} disabled={refundSubmitting}>
+              Back
+            </Button>
+            <Button variant="destructive" onClick={confirmRefund} disabled={refundSubmitting || !/^pay_[A-Za-z0-9]+$/.test(refundPaymentId.trim())}>
+              {refundSubmitting && <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />}
+              Issue Refund
             </Button>
           </DialogFooter>
         </DialogContent>

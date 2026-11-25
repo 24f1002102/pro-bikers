@@ -7,6 +7,7 @@
 //
 // Deploy: supabase functions deploy razorpay-create-order
 //   (JWT verification stays ON: the caller must be a signed-in customer, and the order must be theirs.)
+// Requires supabase/sql/phase-10/004_payment_hardening.sql (payment_mode, online_payments_allowed_for).
 // Secrets: RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, optional RAZORPAY_MODE (test|live, default test) (see ../razorpay-webhook/.env.example). SUPABASE_URL and
 // SUPABASE_SERVICE_ROLE_KEY are injected by Supabase.
 //
@@ -35,7 +36,7 @@ Deno.serve(async (req: Request) => {
     console.error(JSON.stringify({ evt: "razorpay_config_error", error: config.error }));
     return toResponse({ status: 500, body: { error: "payments_not_configured" } });
   }
-  const { keyId, keySecret } = config;
+  const { keyId, keySecret, mode } = config;
 
   const supabase = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } });
   const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
@@ -52,14 +53,17 @@ Deno.serve(async (req: Request) => {
   try {
     const result = await handleCreateOrder(await req.json().catch(() => null), userId, {
       keyId,
+      mode,
       api,
+      // Phase 10/004: online payments switched on for this user (test mode: admins / payment_testers only)?
+      isAllowed: async (uid) => (await rpc("online_payments_allowed_for", { p_user: uid })) === true,
       // Before reopening checkout for an order that already has a Razorpay order, ask Razorpay whether it was
       // paid in the meantime (a delayed payment): a retry must never charge the customer twice.
       reconcile: makeReconciler(api, rpc),
       loadOrder: async (orderId) => {
         const { data, error } = await supabase
           .from("orders")
-          .select("id, user_id, order_number, total_amount, payment_method, payment_status, order_status, razorpay_order_id, customer_name, customer_email, customer_phone")
+          .select("id, user_id, order_number, total_amount, payment_method, payment_status, order_status, razorpay_order_id, payment_mode, customer_name, customer_email, customer_phone")
           .eq("id", orderId)
           .maybeSingle();
         if (error) throw new Error(error.message);

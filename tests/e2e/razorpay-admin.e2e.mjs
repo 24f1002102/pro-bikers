@@ -37,7 +37,8 @@ const ORDERS = [
   { ...base, id: "00000000-0000-4000-8000-0000000000d1", order_number: "PB-UNPAID-1", customer_name: "Unpaid Online",
     payment_method: "razorpay", payment_status: "pending", order_status: "placed", razorpay_order_id: "order_E2eUnpaid" },
   { ...base, id: "00000000-0000-4000-8000-0000000000d2", order_number: "PB-PAID-1", customer_name: "Paid Online",
-    payment_method: "razorpay", payment_status: "paid", order_status: "placed", razorpay_order_id: "order_E2ePaid", razorpay_payment_id: "pay_E2ePaid1" },
+    payment_method: "razorpay", payment_status: "paid", order_status: "placed", razorpay_order_id: "order_E2ePaid", razorpay_payment_id: "pay_E2ePaid1",
+    payment_mode: "test" },
   { ...base, id: "00000000-0000-4000-8000-0000000000d3", order_number: "PB-REFUND-1", customer_name: "Refund Online",
     payment_method: "razorpay", payment_status: "paid", order_status: "cancelled", razorpay_order_id: "order_E2eRefund", razorpay_payment_id: "pay_E2eRefund1" },
   { ...base, id: "00000000-0000-4000-8000-0000000000d4", order_number: "PB-COD-1", customer_name: "Cash Customer",
@@ -81,6 +82,9 @@ try {
           confirmDisabled: confirm ? confirm.disabled : null,
           confirmTitle: confirm?.getAttribute("title") ?? null,
           hasCancel: [...card.querySelectorAll("button")].some((b) => /cancel/i.test(b.textContent)),
+          markPaymentButtons: [...card.querySelectorAll("button")].filter((b) => /^Mark Payment/.test(b.textContent.trim())).length,
+          hasRefund: [...card.querySelectorAll("button")].some((b) => b.textContent.trim() === "Refund via Razorpay"),
+          hasExtraRefund: [...card.querySelectorAll("button")].some((b) => b.textContent.trim().startsWith("Refund extra payment")),
         };
       };
       return {
@@ -101,6 +105,13 @@ try {
     check(`@${width}px paid online order: "Mark Confirmed" is enabled`, facts.paid.confirmDisabled === false, String(facts.paid.confirmDisabled));
     check(`@${width}px paid online order has no "Awaiting" badge`, !facts.paid.text.includes("Awaiting online payment"));
     check(`@${width}px cancelled paid online order shows "Refund due"`, facts.refund.text.includes("Refund due"));
+    // Phase 10/004 (audit H2/M1/H1): online payments are never changed by hand; refunds go through Razorpay.
+    check(`@${width}px online orders have no manual "Mark Payment" buttons`, facts.unpaid.markPaymentButtons === 0 && facts.paid.markPaymentButtons === 0 && facts.refund.markPaymentButtons === 0);
+    check(`@${width}px COD order keeps its "Mark Payment" buttons`, facts.cod.markPaymentButtons > 0, String(facts.cod.markPaymentButtons));
+    check(`@${width}px cancelled paid online order offers "Refund via Razorpay"`, facts.refund.hasRefund);
+    check(`@${width}px COD order has no Razorpay refund button`, !facts.cod.hasRefund && !facts.cod.hasExtraRefund);
+    check(`@${width}px active online orders offer only "Refund extra payment"`, !facts.paid.hasRefund && facts.paid.hasExtraRefund && !facts.unpaid.hasRefund && facts.unpaid.hasExtraRefund);
+    check(`@${width}px test-mode payment is badged "Test payment"`, /Test payment/i.test(facts.paid.text) && !/Test payment/i.test(facts.refund.text));
     check(`@${width}px COD order is unaffected`, facts.cod.confirmDisabled === false && !facts.cod.text.includes("Awaiting online payment"));
     check(`@${width}px no horizontal overflow`, !facts.pageOverflow);
     await page.screenshot({ path: `${SHOTS}/razorpay-admin-orders-${width}.png`, fullPage: true });

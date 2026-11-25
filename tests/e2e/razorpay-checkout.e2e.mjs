@@ -6,7 +6,9 @@
  *   - the success handler's ids + signature go to razorpay-verify-payment and the "Payment received" screen shows;
  *   - closing the payment window shows "Payment not completed" with a working "Pay now" retry;
  *   - My Orders shows "Pay now" for an unpaid online order and flips it to "Paid online";
- *   - no horizontal overflow at 390px and 1440px (screenshots in tests/e2e/lib/tmp/).
+ *   - no horizontal overflow at 390px and 1440px (screenshots in tests/e2e/lib/tmp/);
+ *   - Phase 10/004: "Pay Online" is offered only when online_payments_status() says so (off -> Cash on Delivery
+ *     only, nothing online is ever called), and test mode shows the "no real money" note.
  *
  *   TEST_BASE_URL=http://localhost:8137 node tests/e2e/razorpay-checkout.e2e.mjs
  *
@@ -71,11 +73,12 @@ const check = (name, pass, detail = "") => {
   console.log(`${pass ? "PASS" : "FAIL"}  ${name}${detail ? `  (${detail})` : ""}`);
 };
 
-function makeHandlers() {
+function makeHandlers(onlineStatus = { available: true, mode: "test" }) {
   const calls = { createOrder: [], rzpCreate: [], verify: [] };
   return {
     calls,
     rpcHandlers: {
+      online_payments_status: () => ({ body: onlineStatus }),
       create_order: (body) => {
         calls.createOrder.push(body);
         return { body: { order_id: ORDER_ID, order_number: ORDER_NUMBER, total_amount: PRODUCT.price, created: true } };
@@ -146,7 +149,7 @@ try {
     const refused = [];
     page.on("request", (req) => {
       const u = req.url();
-      if (/\.supabase\.co\//.test(u) && !["GET", "OPTIONS"].includes(req.method()) && !/\/rest\/v1\/rpc\/create_order|\/functions\/v1\/razorpay-/.test(u)) {
+      if (/\.supabase\.co\//.test(u) && !["GET", "OPTIONS"].includes(req.method()) && !/\/rest\/v1\/rpc\/(create_order|online_payments_status)|\/functions\/v1\/razorpay-/.test(u)) {
         refused.push(`${req.method()} ${u.replace(/^https:\/\/[^/]+/, "")}`);
       }
     });
@@ -158,6 +161,7 @@ try {
     const submitLabel = await page.evaluate(() => document.querySelector('form button[type="submit"]')?.textContent ?? "");
     check("Choosing Pay Online changes the button to 'Place Order & Pay'", /Place Order & Pay/.test(submitLabel), submitLabel);
     check("The manual UPI option is gone", !(await bodyText(page)).includes("probikers@upi"));
+    check("Test mode shows the 'no real money' note", /Test mode:.*no real money is charged/.test(await bodyText(page)));
 
     await submit(page);
     const paidShown = await waitForText(page, /Payment received/);
@@ -256,6 +260,30 @@ try {
       .then(() => true, () => false);
     check("Paying from My Orders confirms and removes the 'Pay now' button", toastShown && buttonGone);
     check("My Orders called razorpay-create-order with only the order id", JSON.stringify(h.calls.rzpCreate[0]) === JSON.stringify({ order_id: ORDER_ID }));
+    await page.close();
+  }
+  // ---- Phase 10/004: online payments switched off -> Cash on Delivery only ----
+  {
+    const h = makeHandlers({ available: false, mode: "off" });
+    const { page, stats } = await openPage(browser, { rpcHandlers: h.rpcHandlers, functionHandlers: h.functionHandlers });
+    await signIn(page);
+    await installFakeRazorpay(page);
+    await page.evaluateOnNewDocument((raw) => { localStorage.setItem("pb_cart_v2", raw); }, CART);
+    await page.goto(`${BASE}/db-product/${PRODUCT.id}`, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector(".add-to-cart-button", { timeout: 20000 }).catch(() => {});
+    await sleep(1000);
+    await page.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.querySelector("svg.lucide-shopping-cart"))?.click());
+    await page.waitForFunction(() => [...document.querySelectorAll("button")].some((b) => /Place Order/.test(b.textContent) && b.offsetParent !== null), { timeout: 10000 }).catch(() => {});
+    await sleep(200);
+    await clickText(page, "Place Order");
+    await page.waitForSelector('input[placeholder="Your full name"]', { timeout: 10000 });
+    await sleep(500);
+    const text = await bodyText(page);
+    check("Online payments OFF: 'Pay Online' is not offered", !text.includes("Pay Online") && text.includes("Cash on Delivery"));
+    const submitLabel = await page.evaluate(() => document.querySelector('form button[type="submit"]')?.textContent ?? "");
+    check("Online payments OFF: the button places a COD order", /Place Order/.test(submitLabel) && !/Pay/.test(submitLabel.replace("Place Order", "")), submitLabel);
+    check("Online payments OFF: no payment function was called", h.calls.rzpCreate.length === 0 && h.calls.verify.length === 0);
+    check("Online payments OFF: no page errors", stats.pageErrors.length === 0, stats.pageErrors.join("|").slice(0, 150));
     await page.close();
   }
 } finally {

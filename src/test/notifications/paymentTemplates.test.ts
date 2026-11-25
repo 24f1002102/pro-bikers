@@ -61,7 +61,7 @@ describe("payment emails", () => {
     expect(email.subject).toBe("Payment received for cancelled order PB-261125-00001");
     expect(email.text).toMatch(/refund the full amount/);
     const store = renderEmail(row("payment_received", "store", { ...ONLINE, order_cancelled: true }));
-    expect(store.text).toMatch(/Refund it from the Razorpay Dashboard/);
+    expect(store.text).toMatch(/Refund it with Refund via Razorpay/);
   });
 
   it("payment_received (store) says the order can now be confirmed", () => {
@@ -84,6 +84,20 @@ describe("payment emails", () => {
     expect(email.subject).toBe("Refund needed: order PB-261125-00001");
     expect(email.text).toContain("pay_Second2");
     expect(email.text).toContain("Second payment captured");
+    expect(email.text).toContain("Refund via Razorpay");
+  });
+
+  // Phase 10/004: a test-mode payment must never read as real money, and a recorded amount mismatch is explained.
+  it("tags test-mode payment emails and explains an amount mismatch", () => {
+    const received = renderEmail(row("payment_received", "store", { ...ONLINE, payment_mode: "test" }));
+    expect(received.subject).toMatch(/^\[TEST - no real money\] Payment received for order PB-261125-00001/);
+    const live = renderEmail(row("payment_received", "store", { ...ONLINE, payment_mode: "live" }));
+    expect(live.subject).not.toContain("TEST");
+    const mismatch = renderEmail(
+      row("payment_refund_required", "store", { ...ONLINE, payment_mode: "test", refund_reason: "amount_mismatch", razorpay_payment_id: "pay_Mis1" })
+    );
+    expect(mismatch.subject).toBe("[TEST - no real money] Refund needed: order PB-261125-00001");
+    expect(mismatch.text).toContain("did not match the order total");
   });
 
   it("order_placed for an online order does not claim the order is paid; COD wording is unchanged", () => {

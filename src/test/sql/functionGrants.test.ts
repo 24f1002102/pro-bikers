@@ -28,6 +28,10 @@ const STACK = [
   ],
   // Phase 10 (Razorpay). Its four razorpay_* functions are service_role only, so CLIENT_CALLABLE is unchanged.
   ["phase-10/001_razorpay_payments.sql"],
+  // Phase 10/002 adds only trigger functions. 004 (audit hardening) adds exactly one client entry point,
+  // online_payments_status() (it only reports whether the CALLER may pay online); everything else it adds is
+  // service_role only or internal.
+  ["phase-10/002_payment_safeguards.sql", "phase-10/004_payment_hardening.sql"],
 ];
 // Phase 5 v2 (004) adds purge_notification_outbox (service_role only) and several internal _notify*/
 // _notification_* helpers; none of them is client-callable, so CLIENT_CALLABLE below is unchanged.
@@ -43,7 +47,7 @@ const CLIENT_CALLABLE = [
   "admin_set_service_status", "admin_set_setting", "cancel_event_registration", "claim_guest_orders",
   "create_order", "create_service_request", "customer_cancel_order", "customer_cancel_service",
   "customer_decide_estimate", "customer_reschedule_service", "get_slot_availability", "is_admin",
-  "register_for_event",
+  "online_payments_status", "register_for_event",
 ].sort();
 
 describe("function EXECUTE grants for client roles", () => {

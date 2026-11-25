@@ -1,6 +1,6 @@
 /**
- * Pure, Deno-free TypeScript shared by the three Razorpay Edge Functions (razorpay-create-order,
- * razorpay-verify-payment, razorpay-webhook). No Supabase client and no Deno API: the database RPCs and the
+ * Pure, Deno-free TypeScript shared by the Razorpay Edge Functions (razorpay-create-order,
+ * razorpay-verify-payment, razorpay-payment-status, razorpay-reconcile, razorpay-refund, razorpay-webhook). No Supabase client and no Deno API: the database RPCs and the
  * Razorpay REST calls are injected, which is what lets src/test/razorpay/*.test.ts run this file in plain
  * Node. HMAC uses Web Crypto (globalThis.crypto.subtle), available in both Deno and Node 18+.
  *
@@ -133,12 +133,26 @@ export interface RazorpayPayment {
   currency: string;
   status: "created" | "authorized" | "captured" | "refunded" | "failed";
   error_description?: string | null;
+  /** Paise already refunded (partial refunds leave status 'captured'). */
+  amount_refunded?: number | null;
+}
+
+export interface RazorpayRefund {
+  id: string;
+  payment_id?: string;
+  amount: number;
+  status: "pending" | "processed" | "failed" | string;
 }
 
 export interface RazorpayApi {
   createOrder(input: { amount: number; currency: "INR"; receipt: string; notes: Record<string, string> }): Promise<RazorpayOrder>;
   fetchPayment(paymentId: string): Promise<RazorpayPayment>;
   capturePayment(paymentId: string, amount: number): Promise<RazorpayPayment>;
+}
+
+/** POST /v1/payments/:id/refund - a full or partial refund of one captured payment. */
+export interface RazorpayRefundApi {
+  refundPayment(paymentId: string, amount: number, notes: Record<string, string>): Promise<RazorpayRefund>;
 }
 
 /** GET /v1/orders/:id/payments - every payment attempt made against one Razorpay order. */
@@ -158,7 +172,7 @@ export function createRazorpayApi(
   fetchImpl: typeof fetch = fetch,
   baseUrl = "https://api.razorpay.com/v1",
   timeoutMs = RAZORPAY_TIMEOUT_MS
-): RazorpayApi & RazorpayOrderPaymentsApi {
+): RazorpayApi & RazorpayOrderPaymentsApi & RazorpayRefundApi {
   const auth = `Basic ${btoa(`${keyId}:${keySecret}`)}`;
   const call = async <T>(method: "GET" | "POST", path: string, body?: unknown): Promise<T> => {
     let resp: Response;
@@ -185,6 +199,7 @@ export function createRazorpayApi(
     createOrder: (input) => call<RazorpayOrder>("POST", "/orders", input),
     fetchPayment: (id) => call<RazorpayPayment>("GET", `/payments/${encodeURIComponent(id)}`),
     capturePayment: (id, amount) => call<RazorpayPayment>("POST", `/payments/${encodeURIComponent(id)}/capture`, { amount, currency: "INR" }),
+    refundPayment: (id, amount, notes) => call<RazorpayRefund>("POST", `/payments/${encodeURIComponent(id)}/refund`, { amount, speed: "normal", notes }),
     fetchOrderPayments: async (id) => {
       const res = await call<{ items?: RazorpayPayment[] }>("GET", `/orders/${encodeURIComponent(id)}/payments`);
       return Array.isArray(res.items) ? res.items : [];
@@ -206,6 +221,8 @@ export interface PayableOrder {
   payment_status: string;
   order_status: string;
   razorpay_order_id: string | null;
+  /** Phase 10/004: 'test' | 'live', stamped when the order was created (NULL before 004 = treated as 'test'). */
+  payment_mode?: string | null;
   customer_name: string | null;
   customer_email: string | null;
   customer_phone: string | null;
@@ -213,6 +230,10 @@ export interface PayableOrder {
 
 export interface CreateOrderDeps {
   keyId: string;
+  /** The mode of the configured keys (resolveRazorpayConfig). Must match the order's payment_mode. */
+  mode: RazorpayMode;
+  /** online_payments_allowed_for(user) RPC (phase-10/004): is online payment switched on for this user right now? */
+  isAllowed: (userId: string) => Promise<boolean>;
   api: RazorpayApi;
   loadOrder: (orderId: string) => Promise<PayableOrder | null>;
   /** razorpay_attach_order RPC; returns the Razorpay order id actually stored (first writer wins). */
@@ -235,6 +256,10 @@ export async function handleCreateOrder(input: unknown, userId: string | null, d
   if (order.payment_method !== "razorpay") return { status: 400, body: { error: "not_an_online_order" } };
   if (order.payment_status === "paid" || order.payment_status === "refunded") return { status: 409, body: { error: "already_paid" } };
   if (order.order_status !== "placed") return { status: 409, body: { error: "order_not_payable" } };
+  // H1: online payments must be switched on for this user (test mode: admins/testers only), and a test-mode order
+  // can only be paid with test keys (and live with live), so a test payment can never pass for real money.
+  if (!(await deps.isAllowed(userId))) return { status: 403, body: { error: "online_payments_unavailable" } };
+  if ((order.payment_mode ?? "test") !== deps.mode) return { status: 409, body: { error: "payment_mode_mismatch" } };
 
   const amount = toPaise(order.total_amount);
   if (!Number.isInteger(amount) || amount < 100) return { status: 400, body: { error: "invalid_amount" } };
@@ -278,11 +303,20 @@ export async function handleCreateOrder(input: unknown, userId: string | null, d
 // razorpay-verify-payment
 // ------------------------------------------------------------------
 
-export type MarkPaidResult = { result: "paid" | "already_paid" | "duplicate_payment" | "not_found"; order_number?: string | null };
+export type MarkPaidResult = {
+  /** 'amount_mismatch' is returned (and recorded for a refund) by razorpay_mark_paid v2 (phase-10/004); v1 raised it. */
+  result: "paid" | "already_paid" | "duplicate_payment" | "not_found" | "amount_mismatch";
+  order_number?: string | null;
+};
 
 export interface VerifyDeps {
   keySecret: string;
   api: RazorpayApi;
+  /**
+   * Our order total in paise for a Razorpay order id (null when it is not ours). Used to refuse capturing an
+   * authorized payment for a different amount - an uncaptured authorization is released by Razorpay on its own.
+   */
+  expectedPaise?: (razorpayOrderId: string) => Promise<number | null>;
   /** razorpay_mark_paid RPC. Throws (e.g. 'amount_mismatch:...') when the database refuses. */
   markPaid: (razorpayOrderId: string, paymentId: string, amountPaise: number, source: "verify" | "webhook") => Promise<MarkPaidResult>;
 }
@@ -305,7 +339,9 @@ export async function handleVerifyPayment(input: unknown, deps: VerifyDeps): Pro
   if (payment.order_id !== orderId) return { status: 400, body: { error: "payment_order_mismatch" } };
 
   if (payment.status === "authorized") {
-    // Accounts with auto-capture switched off: capture now, for the full authorised amount.
+    // Accounts with auto-capture switched off: capture now - but only an authorization of exactly our total.
+    const expected = deps.expectedPaise ? await deps.expectedPaise(orderId) : null;
+    if (expected !== null && payment.amount !== expected) return { status: 409, body: { error: "amount_mismatch" } };
     payment = await deps.api.capturePayment(paymentId, payment.amount);
   }
   if (payment.status !== "captured") {
@@ -316,6 +352,7 @@ export async function handleVerifyPayment(input: unknown, deps: VerifyDeps): Pro
   try {
     const res = await deps.markPaid(orderId, paymentId, payment.amount, "verify");
     if (res.result === "not_found") return { status: 404, body: { error: "order_not_found" } };
+    if (res.result === "amount_mismatch") return { status: 409, body: { error: "amount_mismatch" } };
     return { status: 200, body: { status: "paid", order_number: res.order_number ?? null, duplicate: res.result === "duplicate_payment" } };
   } catch (e) {
     const msg = (e as Error).message ?? "";
@@ -439,9 +476,42 @@ export interface UnsettledOrder {
   total_amount: number;
 }
 
+/** A recently paid online order, re-scanned for a second captured payment (M3). */
+export interface PaidOrder {
+  id: string;
+  razorpay_order_id: string;
+  razorpay_payment_id: string | null;
+}
+
+/**
+ * Looks for captured payments on a PAID order's Razorpay order other than the one recorded, and reports each to
+ * razorpay_mark_paid (which notes it once for a refund and emails the store). Without the webhook this is the
+ * only way a double charge is ever noticed. Returns how many extra payments were found.
+ */
+export async function scanPaidOrderForExtraPayments(
+  order: PaidOrder,
+  deps: { api: RazorpayOrderPaymentsApi; markPaid: VerifyDeps["markPaid"] }
+): Promise<number> {
+  if (!RZP_ORDER_ID.test(order.razorpay_order_id)) return 0;
+  const extra = (await deps.api.fetchOrderPayments(order.razorpay_order_id)).filter(
+    (p) =>
+      p &&
+      p.order_id === order.razorpay_order_id &&
+      p.status === "captured" &&
+      typeof p.id === "string" &&
+      RZP_PAYMENT_ID.test(p.id) &&
+      p.id !== order.razorpay_payment_id
+  );
+  for (const p of extra) await deps.markPaid(order.razorpay_order_id, p.id, Number(p.amount), "verify");
+  return extra.length;
+}
+
 export interface ReconcileBatchDeps {
   listUnsettled: (limit: number) => Promise<UnsettledOrder[]>;
   reconcile: (razorpayOrderId: string, expectedPaise: number) => Promise<ReconcileOutcome>;
+  /** Optional M3 pass: recently paid online orders to re-scan for extra captured payments. */
+  listRecentlyPaid?: (limit: number) => Promise<PaidOrder[]>;
+  scanPaid?: (order: PaidOrder) => Promise<number>;
   sleep?: (ms: number) => Promise<void>;
   /** Pause between two Razorpay lookups. */
   paceMs?: number;
@@ -452,7 +522,7 @@ export interface ReconcileBatchDeps {
 export async function reconcileBatch(
   limit: number,
   deps: ReconcileBatchDeps
-): Promise<{ checked: number; outcomes: Record<string, number>; errors: number }> {
+): Promise<{ checked: number; outcomes: Record<string, number>; errors: number; paid_scanned?: number; extra_payments?: number }> {
   const orders = await deps.listUnsettled(limit);
   const outcomes: Record<string, number> = {};
   let errors = 0;
@@ -471,7 +541,22 @@ export async function reconcileBatch(
       deps.log?.("razorpay reconcile: order failed", { order_id: o.id, error: (e as Error).message });
     }
   }
-  return { checked: orders.length, outcomes, errors };
+  if (!deps.listRecentlyPaid || !deps.scanPaid) return { checked: orders.length, outcomes, errors };
+
+  const paid = await deps.listRecentlyPaid(limit);
+  let extraPayments = 0;
+  for (let i = 0; i < paid.length; i++) {
+    if ((orders.length > 0 || i > 0) && (deps.paceMs ?? 0) > 0) await sleep(deps.paceMs!);
+    try {
+      const n = await deps.scanPaid(paid[i]);
+      extraPayments += n;
+      if (n > 0) deps.log?.("razorpay reconcile: extra captured payment on a paid order - refund it", { order_id: paid[i].id, count: n });
+    } catch (e) {
+      errors++;
+      deps.log?.("razorpay reconcile: paid scan failed", { order_id: paid[i].id, error: (e as Error).message });
+    }
+  }
+  return { checked: orders.length, outcomes, errors, paid_scanned: paid.length, extra_payments: extraPayments };
 }
 
 // ------------------------------------------------------------------
@@ -532,6 +617,9 @@ export async function handleWebhook(rawBody: string, signature: string, eventIdH
   } else {
     try {
       outcome = (await deps.markPaid(payment.order_id, payment.id, Number(payment.amount), "webhook")).result;
+      if (outcome === "amount_mismatch") {
+        log("razorpay webhook: amount mismatch - order NOT marked paid, recorded for a refund", { order_id: payment.order_id, payment_id: payment.id });
+      }
     } catch (e) {
       const msg = (e as Error).message ?? "";
       if (!msg.includes("amount_mismatch")) throw e; // transient: let Razorpay retry
@@ -545,6 +633,103 @@ export async function handleWebhook(rawBody: string, signature: string, eventIdH
 
   await deps.recordEvent(eventId, type, event);
   return { status: 200, body: { received: true, result: outcome } };
+}
+
+// ------------------------------------------------------------------
+// razorpay-refund (admin only; phase-10/004 razorpay_record_refund)
+// ------------------------------------------------------------------
+
+/** Order statuses in which the order's OWN payment may be refunded: cancel (or record the return) first. */
+export const REFUNDABLE_ORDER_STATUSES = ["cancelled", "returned"] as const;
+
+export type RecordRefundResult = { result: "refunded" | "recorded" | "already_recorded"; payment_status?: string };
+
+export interface RefundableOrder extends PayableOrder {
+  razorpay_payment_id: string | null;
+}
+
+export interface RefundDeps {
+  /** Is this user an admin (user_roles)? Checked server-side with service_role, never trusted from the browser. */
+  isAdmin: (userId: string) => Promise<boolean>;
+  loadOrder: (orderId: string) => Promise<RefundableOrder | null>;
+  api: Pick<RazorpayApi, "fetchPayment"> & RazorpayRefundApi;
+  recordRefund: (input: {
+    orderId: string;
+    paymentId: string;
+    refundId: string;
+    amountPaise: number;
+    status: string;
+    actor: string;
+    reason: string | null;
+  }) => Promise<RecordRefundResult>;
+  log?: (msg: string, extra?: Record<string, unknown>) => void;
+}
+
+/**
+ * Refunds one captured payment of an online order through Razorpay, then records it. Only an admin may call it.
+ *   - payment_id omitted -> the order's own recorded payment; the order must be cancelled/returned first, and on
+ *     success its payment becomes 'refunded' (and the customer is emailed, by the 002/004 trigger).
+ *   - payment_id given   -> any other captured payment of the same Razorpay order (a duplicate or an amount
+ *     mismatch); it is refunded and added to the ledger without touching the order's payment status.
+ * The amount is always what Razorpay says is still refundable on that payment, never a browser value.
+ */
+export async function handleRefund(input: unknown, userId: string | null, deps: RefundDeps): Promise<HandlerResult> {
+  if (!userId) return { status: 401, body: { error: "not_signed_in" } };
+  if (!(await deps.isAdmin(userId))) return { status: 403, body: { error: "not_authorized" } };
+
+  const body = (input ?? {}) as Record<string, unknown>;
+  const orderId = body.order_id;
+  if (typeof orderId !== "string" || !UUID.test(orderId)) return { status: 400, body: { error: "invalid_request" } };
+  const rawPaymentId = body.payment_id;
+  if (rawPaymentId !== undefined && rawPaymentId !== null && rawPaymentId !== "" && (typeof rawPaymentId !== "string" || !RZP_PAYMENT_ID.test(rawPaymentId))) {
+    return { status: 400, body: { error: "invalid_request" } };
+  }
+  const reason = typeof body.reason === "string" && body.reason.trim() ? body.reason.trim().slice(0, 200) : null;
+
+  const order = await deps.loadOrder(orderId);
+  if (!order) return { status: 404, body: { error: "order_not_found" } };
+  if (order.payment_method !== "razorpay" || !order.razorpay_order_id) return { status: 400, body: { error: "not_an_online_order" } };
+
+  const paymentId = (typeof rawPaymentId === "string" && rawPaymentId) || order.razorpay_payment_id;
+  if (!paymentId) return { status: 409, body: { error: "no_payment" } };
+  if (paymentId === order.razorpay_payment_id) {
+    if (order.payment_status === "refunded") return { status: 409, body: { error: "already_refunded" } };
+    if (order.payment_status !== "paid") return { status: 409, body: { error: "no_payment" } };
+    if (!(REFUNDABLE_ORDER_STATUSES as readonly string[]).includes(order.order_status)) {
+      return { status: 409, body: { error: "cancel_before_refund" } };
+    }
+  }
+
+  const payment = await deps.api.fetchPayment(paymentId);
+  if (payment.order_id !== order.razorpay_order_id) return { status: 400, body: { error: "payment_order_mismatch" } };
+  if (payment.status === "refunded") return { status: 409, body: { error: "already_refunded" } };
+  if (payment.status !== "captured") return { status: 409, body: { error: "payment_not_refundable" } };
+  const amount = Number(payment.amount) - Number(payment.amount_refunded ?? 0);
+  if (!Number.isInteger(amount) || amount <= 0) return { status: 409, body: { error: "already_refunded" } };
+
+  const refund = await deps.api.refundPayment(paymentId, amount, { order_id: order.id, order_number: order.order_number ?? "" });
+  if (!refund?.id || refund.status === "failed") {
+    deps.log?.("razorpay refund: Razorpay did not accept the refund", { order_id: order.id, payment_id: paymentId, status: refund?.status });
+    return { status: 502, body: { error: "refund_failed" } };
+  }
+  const refundedPaise = Number(refund.amount ?? amount);
+
+  try {
+    const recorded = await deps.recordRefund({
+      orderId: order.id,
+      paymentId,
+      refundId: refund.id,
+      amountPaise: refundedPaise,
+      status: String(refund.status ?? "pending"),
+      actor: userId,
+      reason,
+    });
+    return { status: 200, body: { status: recorded.result, refund_id: refund.id, amount: refundedPaise, refund_status: refund.status } };
+  } catch (e) {
+    // The money IS going back; only our record failed. Surface the refund id so the admin can note it.
+    deps.log?.("razorpay refund: issued but NOT recorded - record it by hand", { order_id: order.id, refund_id: refund.id, error: (e as Error).message });
+    return { status: 502, body: { error: "refund_issued_not_recorded", refund_id: refund.id } };
+  }
 }
 
 // ------------------------------------------------------------------

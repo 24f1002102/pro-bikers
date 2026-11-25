@@ -151,7 +151,24 @@ export function onlinePaymentBlockReason(order: OrderPaymentInfo, nextStatus: Or
   return "Waiting for the customer's online payment. Confirm it once the payment shows as Paid.";
 }
 
-/** A paid online order that was cancelled or returned: the money has to be refunded in the Razorpay Dashboard. */
+/**
+ * Payment buttons an admin may use. Online (Razorpay) payments are confirmed only by Razorpay and refunded only through
+ * "Refund via Razorpay" (phase-10/004 refuses admin_set_payment_status for them), so they get none.
+ */
+export function allowedAdminPaymentTransitions(order: OrderPaymentInfo): PaymentStatus[] {
+  if (order.payment_method === "razorpay") return [];
+  return allowedPaymentTransitions(order.payment_status);
+}
+
+/**
+ * An online order that may have money to return through Razorpay: its own payment (paid) or an extra payment
+ * (duplicate / amount mismatch) on its Razorpay order. The server decides what is actually refundable.
+ */
+export function canRefundOnline(order: OrderPaymentInfo & { razorpay_order_id?: string | null }): boolean {
+  return order.payment_method === "razorpay" && !!order.razorpay_order_id && order.payment_status !== "refunded";
+}
+
+/** A paid online order that was cancelled or returned: the money has to be refunded through Razorpay. */
 export function needsOnlineRefund(order: OrderPaymentInfo): boolean {
   const status = normalizeOrderStatus(order.order_status);
   return order.payment_method === "razorpay" && order.payment_status === "paid" && (status === "cancelled" || status === "returned");

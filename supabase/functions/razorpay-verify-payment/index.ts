@@ -10,7 +10,7 @@
 //
 // deno-lint-ignore-file
 import { createClient } from "npm:@supabase/supabase-js@2.97.0";
-import { CORS_HEADERS, createRazorpayApi, resolveRazorpayConfig, handleVerifyPayment, toResponse, type MarkPaidResult } from "../_shared/razorpay.ts";
+import { CORS_HEADERS, createRazorpayApi, resolveRazorpayConfig, handleVerifyPayment, toPaise, toResponse, type MarkPaidResult } from "../_shared/razorpay.ts";
 
 declare const Deno: {
   serve: (handler: (req: Request) => Promise<Response> | Response) => void;
@@ -40,6 +40,12 @@ Deno.serve(async (req: Request) => {
     const result = await handleVerifyPayment(await req.json().catch(() => null), {
       keySecret,
       api: createRazorpayApi(keyId, keySecret),
+      // Never capture an authorization for a different amount than our order total.
+      expectedPaise: async (razorpayOrderId) => {
+        const { data, error } = await supabase.from("orders").select("total_amount").eq("razorpay_order_id", razorpayOrderId).maybeSingle();
+        if (error) throw new Error(error.message);
+        return data ? toPaise((data as { total_amount: number }).total_amount) : null;
+      },
       markPaid: async (razorpayOrderId, paymentId, amountPaise, source) => {
         const { data, error } = await supabase.rpc("razorpay_mark_paid", {
           p_razorpay_order_id: razorpayOrderId,

@@ -124,6 +124,8 @@ export interface Order {
   razorpay_order_id?: string | null;
   razorpay_payment_id?: string | null;
   paid_at?: string | null;
+  /** Phase 10/004: 'test' | 'live' for online orders (a test-mode payment is not real money). */
+  payment_mode?: 'test' | 'live' | null;
   order_status?: OrderStatusValue;
   /** Set once, by `admin_set_order_status` / `customer_cancel_order`, when the order is cancelled. */
   cancelled_at?: string | null;

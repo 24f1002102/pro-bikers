@@ -58,7 +58,7 @@ Deno.serve(async (req: Request) => {
       loadOrder: async (orderId) => {
         const { data, error } = await supabase
           .from("orders")
-          .select("id, user_id, order_number, total_amount, payment_method, payment_status, order_status, razorpay_order_id, customer_name, customer_email, customer_phone")
+          .select("id, user_id, order_number, total_amount, payment_method, payment_status, order_status, razorpay_order_id, payment_mode, customer_name, customer_email, customer_phone")
           .eq("id", orderId)
           .maybeSingle();
         if (error) throw new Error(error.message);

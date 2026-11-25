@@ -559,7 +559,11 @@ const REFUND_REASON_LABELS: Record<string, string> = {
   duplicate_payment: "Second payment captured for an order that was already paid",
   paid_after_cancellation: "Payment arrived after the order had been cancelled",
   paid_order_cancelled: "A paid order was cancelled",
+  amount_mismatch: "Captured amount did not match the order total (order NOT marked paid)",
 };
+
+/** Phase 10/004: payments made with Razorpay TEST keys are not real money; say so in the subject. */
+const testTag = (p: Record<string, unknown>) => (p.payment_mode === "test" ? "[TEST - no real money] " : "");
 
 function renderPaymentReceived(row: NotificationRow, options: RenderOptions): RenderedEmail {
   const p = row.payload;
@@ -571,11 +575,11 @@ function renderPaymentReceived(row: NotificationRow, options: RenderOptions): Re
   if (row.audience === "store") {
     const details: Details = [...orderStoreDetails(p), ["Razorpay payment", str(p, "razorpay_payment_id")], ["Paid", formatDateTimeIN(p.paid_at)]];
     const intro = cancelled
-      ? "An online payment arrived for an order that is already cancelled. Refund it from the Razorpay Dashboard."
+      ? "An online payment arrived for an order that is already cancelled. Refund it with Refund via Razorpay in Admin > Orders."
       : "An online payment was received. The order is ready to be confirmed.";
     return build(
       row,
-      `Payment received for order ${orderNumber} - ${total}`,
+      `${testTag(p)}Payment received for order ${orderNumber} - ${total}`,
       `<p>${escapeHtml(intro)}</p>${detailsHtml(details)}${renderOrderItemsHtml(p.items)}`,
       `${intro}
 ${detailsText(details)}
@@ -596,7 +600,7 @@ ${renderOrderItemsText(p.items)}`
     : "we've received your payment. Thank you! We'll let you know as soon as your order is confirmed.";
   return build(
     row,
-    cancelled ? `Payment received for cancelled order ${orderNumber}` : `Payment received for order ${orderNumber}`,
+    `${testTag(p)}${cancelled ? `Payment received for cancelled order ${orderNumber}` : `Payment received for order ${orderNumber}`}`,
     `<p>Hi ${escapeHtml(customerName)}, ${escapeHtml(intro)}</p>${detailsHtml(details)}${renderOrderItemsHtml(p.items)}${linkHtml(link, "View your order")}`,
     `Hi ${customerName}, ${intro}
 ${detailsText(details)}
@@ -636,10 +640,10 @@ function renderPaymentRefundRequired(row: NotificationRow): RenderedEmail {
     ...orderStoreDetails(p),
   ];
   const intro =
-    "An online payment needs to be refunded. Refund it in the Razorpay Dashboard, then set the order's payment to Refunded in Admin > Orders.";
+    "An online payment needs to be refunded. Open the order in Admin > Orders and use Refund via Razorpay with the payment id below.";
   return build(
     row,
-    `Refund needed: order ${orderNumber}`,
+    `${testTag(p)}Refund needed: order ${orderNumber}`,
     `<p>${escapeHtml(intro)}</p>${detailsHtml(details)}`,
     `${intro}
 ${detailsText(details)}`
