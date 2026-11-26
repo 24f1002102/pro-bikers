@@ -5,7 +5,7 @@
  *   allowedAdminPaymentTransitions / canRefundOnline - no manual payment buttons for online orders (audit H2).
  */
 import { describe, it, expect, vi } from "vitest";
-import { getOnlinePaymentsStatus, refundOnlinePayment } from "@/lib/razorpay";
+import { getOnlinePaymentsStatus, ONLINE_STATUS_TIMEOUT_MS, refundOnlinePayment } from "@/lib/razorpay";
 import { allowedAdminPaymentTransitions, canRefundOnline } from "@/lib/orderStatus";
 
 vi.mock("@/lib/supabase", () => ({ supabase: { functions: { invoke: vi.fn() }, rpc: vi.fn() } }));
@@ -22,13 +22,35 @@ describe("getOnlinePaymentsStatus", () => {
 
   it("fails closed on 'off', an error, a missing function (004 not applied) or a thrown call", async () => {
     const off = { available: false, mode: "off" };
+    const unavailable = { ...off, unavailable: true };
+    // A deliberate 'off' is silent (no 'unavailable' flag) ...
     expect(await getOnlinePaymentsStatus(async () => ({ data: { available: false, mode: "off" }, error: null }))).toEqual(off);
-    expect(await getOnlinePaymentsStatus(async () => ({ data: null, error: { message: "function online_payments_status() does not exist" } }))).toEqual(off);
+    // ... every failure is fail-closed AND flagged, so the checkout can say "temporarily unavailable" (U1).
+    expect(await getOnlinePaymentsStatus(async () => ({ data: null, error: { message: "function online_payments_status() does not exist" } }))).toEqual(unavailable);
     expect(
       await getOnlinePaymentsStatus(async () => {
         throw new Error("network");
       })
-    ).toEqual(off);
+    ).toEqual(unavailable);
+    expect(await getOnlinePaymentsStatus(async () => ({ data: "not-json-object", error: null }))).toEqual(unavailable);
+    expect(await getOnlinePaymentsStatus(async () => ({ data: { mode: "test" }, error: null }))).toEqual(unavailable);
+  });
+
+  it("U1: a status call that never answers is treated as unavailable after the timeout (8 s by default)", async () => {
+    vi.useFakeTimers();
+    try {
+      const pending = getOnlinePaymentsStatus(() => new Promise(() => {}));
+      await vi.advanceTimersByTimeAsync(7999);
+      let settled = false;
+      void pending.then(() => (settled = true));
+      await Promise.resolve();
+      expect(settled).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      await expect(pending).resolves.toEqual({ available: false, mode: "off", unavailable: true });
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(ONLINE_STATUS_TIMEOUT_MS).toBe(8000);
   });
 });
 

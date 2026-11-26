@@ -1,4 +1,4 @@
-import { useEffect, useState, Fragment } from "react";
+import { useEffect, useRef, useState, Fragment } from "react";
 import { useNavigate } from "react-router-dom";
 import PageShell from "@/components/PageShell";
 import { useAuth } from "@/contexts/AuthContext";
@@ -248,6 +248,9 @@ const UserDashboard = () => {
     const [cancelReason, setCancelReason] = useState("");
     const [cancelSubmitting, setCancelSubmitting] = useState(false);
     const [payingOrderId, setPayingOrderId] = useState<string | null>(null);
+    // U2: synchronous in-flight guard. React state is only updated after the event, so two clicks landing in the same
+    // task would both see payingOrderId === null; the ref is set immediately.
+    const payingRef = useRef(false);
     // R-L6: "Pay now" only while online payments are switched on for this customer (fails closed: hidden on error).
     const [onlinePayAvailable, setOnlinePayAvailable] = useState(false);
 
@@ -470,10 +473,16 @@ const UserDashboard = () => {
     /** Opens Razorpay for an unpaid online order. The order is marked paid server-side only (verify/status/webhook). */
     const handlePayNow = async (order: Order, e?: React.MouseEvent) => {
         e?.stopPropagation();
-        if (!order.id || payingOrderId) return;
+        if (!order.id || payingOrderId || payingRef.current) return;
+        payingRef.current = true;
         setPayingOrderId(order.id);
-        const outcome = await payForOrder(order.id);
-        setPayingOrderId(null);
+        let outcome: Awaited<ReturnType<typeof payForOrder>>;
+        try {
+            outcome = await payForOrder(order.id);
+        } finally {
+            payingRef.current = false;
+            setPayingOrderId(null);
+        }
         if (outcome.status === "paid") {
             setOrders((prev) => prev.map((o) => (o.id === order.id ? { ...o, payment_status: "paid" } : o)));
             toast.success("Payment received. Thank you!");

@@ -188,3 +188,32 @@ describe("R-M2: refundOnlinePayment reports a synced Dashboard refund", () => {
     expect(await refundOnlinePayment({ orderId: ORDER_ID }, { invoke })).toEqual({ ok: true, status: "synced", paymentStatus: "refunded", amountPaise: 150000 });
   });
 });
+
+describe("U2: one payment flow per order at a time", () => {
+  it("a synthetic double click (two calls in the same task) makes exactly one create-order call and one checkout window", async () => {
+    let finishCheckout: () => void = () => {};
+    const { Ctor, seen } = fakeRazorpay((o) => {
+      finishCheckout = () => o.modal.ondismiss();
+    });
+    const d = deps(Ctor);
+    const a = payForOrder(ORDER_ID, d);
+    const b = payForOrder(ORDER_ID, d);
+    expect(b).toBe(a);
+    await vi.waitFor(() => expect(seen).toHaveLength(1));
+    finishCheckout();
+    await expect(a).resolves.toEqual({ status: "dismissed" });
+    expect(d.invoke.mock.calls.filter((c) => c[0] === "razorpay-create-order")).toHaveLength(1);
+    // Once settled, paying again is allowed (a new flow).
+    const { Ctor: Ctor2 } = fakeRazorpay((o) => o.modal.ondismiss());
+    const d2 = deps(Ctor2);
+    await payForOrder(ORDER_ID, d2);
+    expect(d2.invoke).toHaveBeenCalledWith("razorpay-create-order", { order_id: ORDER_ID });
+  });
+
+  it("different orders are not blocked by each other", async () => {
+    const { Ctor } = fakeRazorpay((o) => o.modal.ondismiss());
+    const d = deps(Ctor);
+    await Promise.all([payForOrder(ORDER_ID, d), payForOrder("33333333-3333-4333-8333-333333333333", d)]);
+    expect(d.invoke.mock.calls.filter((c) => c[0] === "razorpay-create-order")).toHaveLength(2);
+  });
+});

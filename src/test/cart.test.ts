@@ -1,5 +1,13 @@
 import { describe, it, expect } from "vitest";
 import {
+  CHECKOUT_ATTEMPT_STORAGE_KEY,
+  CHECKOUT_ATTEMPT_TTL_MS,
+  checkoutAttemptHash,
+  checkoutAttemptKey,
+  clearCheckoutAttempt,
+  isDefinitiveRpcRejection,
+} from "@/lib/cart";
+import {
   makeLineId,
   resolveVariantKey,
   addLine,
@@ -553,5 +561,97 @@ describe("parseRpcError", () => {
     expect(parseRpcError(null)).toBe("Something went wrong. Please try again.");
     expect(parseRpcError(undefined)).toBe("Something went wrong. Please try again.");
     expect(parseRpcError("")).toBe("Something went wrong. Please try again.");
+  });
+});
+
+// ------------------------------------------------------------------ U3 checkout attempt key (sprint 2026-11-26)
+
+describe("U3 checkoutAttemptKey", () => {
+  const memory = () => {
+    const m = new Map<string, string>();
+    return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k), m };
+  };
+  const base = {
+    items: [
+      { productId: "11111111-1111-4111-8111-111111111111", variantKey: "M / Red", quantity: 1 },
+      { productId: "22222222-2222-4222-8222-222222222222", variantKey: null, quantity: 2 },
+    ],
+    paymentMethod: "razorpay",
+    userId: "00000000-0000-4000-8000-0000000000c7",
+    phone: "98765 43210",
+  };
+  let n = 0;
+  const newKey = () => `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}`;
+
+  it("reuses the stored key for the same attempt (any line order) and stores it before returning", () => {
+    const s = memory();
+    const k1 = checkoutAttemptKey(base, { storage: s, now: () => 1000, newKey });
+    expect(JSON.parse(s.m.get(CHECKOUT_ATTEMPT_STORAGE_KEY)!)).toMatchObject({ key: k1, paymentMethod: "razorpay", createdAt: 1000 });
+    const reordered = { ...base, items: [...base.items].reverse(), phone: "+91 9876543210" };
+    expect(checkoutAttemptKey(reordered, { storage: s, now: () => 2000, newKey })).toBe(k1);
+  });
+
+  it.each([
+    ["cart quantity", { items: [{ ...base.items[0], quantity: 2 }, base.items[1]] }],
+    ["cart line", { items: [base.items[0]] }],
+    ["payment method", { paymentMethod: "cod" }],
+    ["phone (create_order would refuse the replay)", { phone: "9123456789" }],
+    ["account", { userId: null }],
+  ])("a different %s starts a new attempt", (_l, change) => {
+    const s = memory();
+    const k1 = checkoutAttemptKey(base, { storage: s, now: () => 1000, newKey });
+    expect(checkoutAttemptKey({ ...base, ...change }, { storage: s, now: () => 1000, newKey })).not.toBe(k1);
+  });
+
+  it("expires after 30 minutes", () => {
+    const s = memory();
+    const k1 = checkoutAttemptKey(base, { storage: s, now: () => 0, newKey });
+    expect(checkoutAttemptKey(base, { storage: s, now: () => CHECKOUT_ATTEMPT_TTL_MS - 1, newKey })).toBe(k1);
+    expect(checkoutAttemptKey(base, { storage: s, now: () => CHECKOUT_ATTEMPT_TTL_MS, newKey })).not.toBe(k1);
+  });
+
+  it("clearCheckoutAttempt forgets it; malformed stored data is ignored", () => {
+    const s = memory();
+    const k1 = checkoutAttemptKey(base, { storage: s, now: () => 0, newKey });
+    clearCheckoutAttempt(s);
+    expect(checkoutAttemptKey(base, { storage: s, now: () => 1, newKey })).not.toBe(k1);
+    s.m.set(CHECKOUT_ATTEMPT_STORAGE_KEY, "{not json");
+    expect(typeof checkoutAttemptKey(base, { storage: s, now: () => 2, newKey })).toBe("string");
+    s.m.set(CHECKOUT_ATTEMPT_STORAGE_KEY, JSON.stringify({ key: "not-a-uuid", cartHash: checkoutAttemptHash(base), paymentMethod: "razorpay", createdAt: 2 }));
+    expect(checkoutAttemptKey(base, { storage: s, now: () => 3, newKey })).not.toBe("not-a-uuid");
+  });
+
+  it("never throws when storage is unavailable or throws (private mode, quota)", () => {
+    const throwing = {
+      getItem: () => { throw new Error("SecurityError"); },
+      setItem: () => { throw new Error("QuotaExceededError"); },
+      removeItem: () => { throw new Error("SecurityError"); },
+    };
+    expect(typeof checkoutAttemptKey(base, { storage: throwing, newKey })).toBe("string");
+    expect(typeof checkoutAttemptKey(base, { storage: null, newKey })).toBe("string");
+    expect(() => clearCheckoutAttempt(throwing)).not.toThrow();
+  });
+
+  it("the stored fingerprint does not contain the phone number", () => {
+    const s = memory();
+    checkoutAttemptKey(base, { storage: s, now: () => 0, newKey });
+    expect(s.m.get(CHECKOUT_ATTEMPT_STORAGE_KEY)).not.toMatch(/9876543210|98765/);
+  });
+});
+
+describe("U3 isDefinitiveRpcRejection", () => {
+  it("a SQLSTATE refusal is definitive; network errors, timeouts, 5xx and connection classes are not", () => {
+    expect(isDefinitiveRpcRejection({ code: "P0001", message: "insufficient_stock" })).toBe(true);
+    expect(isDefinitiveRpcRejection({ code: "42501", message: "permission denied" })).toBe(true);
+    for (const e of [
+      { code: "", message: "TypeError: Failed to fetch" },
+      { message: "upstream timeout" },
+      { code: "57014", message: "canceling statement due to statement timeout" },
+      { code: "08006", message: "connection failure" },
+      { code: "PGRST000", message: "could not connect" },
+      null,
+    ]) {
+      expect(isDefinitiveRpcRejection(e)).toBe(false);
+    }
   });
 });
