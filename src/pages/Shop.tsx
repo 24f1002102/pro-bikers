@@ -780,7 +780,7 @@ const Shop = () => {
               <select 
                 value={sortBy}
                 onChange={(e) => { setSortBy(e.target.value); setCurrentPage(1); }}
-                className="text-[11px] font-heading font-black uppercase tracking-wider text-[#111111] bg-transparent border-none cursor-pointer focus:outline-none"
+                className="text-[11px] font-heading font-black uppercase tracking-wider text-[#111111] bg-transparent border-none cursor-pointer focus:outline-none py-1 -my-1"
               >
                 <option value="featured">We Recommend</option>
                 <option value="price-low">Price: Low to High</option>

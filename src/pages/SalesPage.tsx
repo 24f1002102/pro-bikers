@@ -365,7 +365,7 @@ const SalesPage = () => {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="text-[11px] font-heading font-black uppercase tracking-wider text-[#111111] bg-transparent border-none cursor-pointer focus:outline-none"
+                className="text-[11px] font-heading font-black uppercase tracking-wider text-[#111111] bg-transparent border-none cursor-pointer focus:outline-none py-1 -my-1"
               >
                 <option value="discount-high">Highest Discount</option>
                 <option value="price-low">Price: Low to High</option>

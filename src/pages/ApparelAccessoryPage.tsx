@@ -403,7 +403,7 @@ const ApparelAccessoryPage = () => {
             </h2>
             <Link
               to={`/${product.type === "apparel" ? "apparels" : "accessories"}?category=${product.category}`}
-              className="absolute right-0 text-[12px] font-heading font-black text-primary uppercase tracking-widest flex items-center gap-1.5 hover:underline"
+              className="absolute right-0 text-[12px] font-heading font-black text-primary uppercase tracking-widest flex items-center gap-1.5 hover:underline py-1 -my-1"
             >
               View All <ArrowRight className="w-4 h-4" />
             </Link>

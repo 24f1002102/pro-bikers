@@ -288,7 +288,7 @@ const DBProductPage = () => {
       <div className="container mx-auto px-4 md:px-6 pt-5">
         <button
           onClick={() => navigate(-1)}
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors cursor-pointer py-1 -my-1"
         >
           <ArrowLeft className="w-4 h-4" /> Back
         </button>
@@ -626,7 +626,7 @@ const DBProductPage = () => {
             </h2>
             <Link
               to={viewAllLink}
-              className="absolute right-0 text-[12px] font-heading font-black text-primary uppercase tracking-widest flex items-center gap-1.5 hover:underline"
+              className="absolute right-0 text-[12px] font-heading font-black text-primary uppercase tracking-widest flex items-center gap-1.5 hover:underline py-1 -my-1"
             >
               View All <ArrowRight className="w-4 h-4" />
             </Link>
