@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { supabase, ProductReview } from "@/lib/supabase";
 import { toast } from "sonner";
 import { Star, X, Loader2, MessageSquare } from "lucide-react";
@@ -61,11 +61,7 @@ const ReviewSection = ({ productId, productName, showForm: propShowForm, onShowF
   const [rating, setRating] = useState(0);
   const [text, setText] = useState("");
 
-  useEffect(() => {
-    fetchReviews();
-  }, [productId]);
-
-  const fetchReviews = async () => {
+  const fetchReviews = useCallback(async () => {
     setLoading(true);
     // Reads from the public view, which never exposes customer_email.
     const { data } = await supabase
@@ -75,7 +71,11 @@ const ReviewSection = ({ productId, productName, showForm: propShowForm, onShowF
       .order("created_at", { ascending: false });
     setReviews(data || []);
     setLoading(false);
-  };
+  }, [productId]);
+
+  useEffect(() => {
+    fetchReviews();
+  }, [fetchReviews]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

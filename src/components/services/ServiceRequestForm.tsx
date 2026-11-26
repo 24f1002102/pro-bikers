@@ -44,8 +44,9 @@ const ServiceRequestForm = ({ onSubmit, loading }: ServiceRequestFormProps) => {
 
   useEffect(() => {
     if (user) {
-      if (user.email && !customerEmail) {
-        setCustomerEmail(user.email);
+      if (user.email) {
+        // Only prefill when the field is still empty (functional update, so typing never re-runs this effect).
+        setCustomerEmail((current) => current || user.email);
       }
       const fetchProfile = async () => {
         try {

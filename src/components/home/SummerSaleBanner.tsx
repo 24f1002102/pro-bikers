@@ -70,7 +70,7 @@ const SummerSaleBanner = () => {
     if (!emblaApi || saleItems.length <= 1) return;
     autoplayRef.current = setInterval(() => emblaApi.scrollNext(), 3500);
     return () => { if (autoplayRef.current) clearInterval(autoplayRef.current); };
-  }, [emblaApi]);
+  }, [emblaApi, saleItems.length]);
 
   // No empty shell: hide the whole promotional section once we know there is nothing on sale.
   if (!isLoading && saleItems.length === 0) return null;

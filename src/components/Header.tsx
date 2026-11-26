@@ -195,7 +195,7 @@ const Header = () => {
         <div className="container mx-auto px-4 md:px-6 h-full flex items-center">
           <div className="flex items-center justify-between w-full h-full">
             {/* Logo */}
-            <Link to="/" className={`z-50 mr-2 min-w-0 shrink ${searchOpen ? "hidden sm:block" : ""}`}>
+            <Link to="/" className={`z-50 mr-2 min-w-0 shrink py-1.5 -my-1.5 ${searchOpen ? "hidden sm:block" : ""}`}>
               <img src={logo} alt="Pro-Bikers" width={640} height={80} className="block h-auto w-full max-w-[256px] xl:h-7 xl:w-auto xl:max-w-none min-[1600px]:h-10" />
             </Link>
             {/* Center nav */}
