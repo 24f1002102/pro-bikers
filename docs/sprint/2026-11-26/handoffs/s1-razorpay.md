@@ -196,3 +196,42 @@ into `sprint/s1-razorpay` was **refused by this session's permission system**: t
 
 D-6 is ready to do as soon as the user allows the merge: replace each file's copied chain with `createLiveDb()` plus the
 phase-10/005–007 files, then re-run everything.
+
+---
+
+## Review 2: adversarial reviews and U1–U4 (2026-11-26)
+
+### Reviews delivered (read-only; scratchpad tests, no repo edits)
+- **OD-1 guest-email fix (S2):** findings F1 (Medium: trust laundering via `claim_guest_orders` auto-claim), F2/F3
+  (DoS through per-recipient limits, the global cap and subject suppression) and F4 (payment emails suppressed). After
+  S2's fix (`77d6902`), F1–F4 were re-tested and **all fixed**. New Low finding **N1**: the cron expiry cancellation is
+  now outside the guest limits, bounded only by the 10/h per-recipient throttle. N3/N4 are informational (IPv6 /64
+  grouping; a genuine claimed order gets fixed content). Routed to S2 by ORCH.
+- **Customer payment UI:** findings U1–U4 below. Passed: real double-clicks, refresh after success, back during
+  Razorpay, and the `order_expiring` toast (visible, aria-live).
+
+### U1–U4 (implemented; merged by ORCH into `sprint/integration` = `9e8ba9d`)
+| # | Fix | Files |
+|---|---|---|
+| U3 (Low-Medium) | The `create_order` idempotency key is persisted in sessionStorage (`pb_checkout_attempt_v1`: key, cartHash, paymentMethod, createdAt) **before** the call. It is reused for 30 min while the fingerprint matches: cart lines + payment method + user id + last 10 phone digits, hashed with FNV, so the raw phone is not stored. It is cleared on success and on a definitive SQLSTATE refusal, and kept on network errors, timeouts and 5xx. Every storage access is guarded. **Replay is safe:** phase-09/004 P9-08 (kept in phase-10/001, including the `unique_violation` race path) returns the original order only for the same `auth.uid()` and normalised phone, otherwise `idempotency_conflict`. That's why the phone and account are in the fingerprint. | `src/lib/cart.ts`, `CheckoutModal.tsx` |
+| U4 (a11y) | The payment-result and success screens are `role="status" aria-live="polite"`, and focus moves to their heading (`tabIndex=-1`) when the step or result changes | `CheckoutModal.tsx` |
+| U1 | `getOnlinePaymentsStatus` flags `unavailable` on error, throw, a malformed reply or an 8 s timeout. Only then does checkout say "Online payment is temporarily unavailable. You can still order with Cash on Delivery." A deliberate `off` stays silent | `src/lib/razorpay.ts`, `CheckoutModal.tsx` |
+| U2 | `useRef` in-flight guard in `handlePayNow` and an in-flight `Map<orderId, Promise>` in `payForOrder` | `UserDashboard.tsx`, `src/lib/razorpay.ts` |
+
+Commits: `0ab380b` (fix + unit/component tests), `772c276` (e2e checks, per-scenario error reporting,
+EBUSY-tolerant browser close).
+
+### Evidence (honest status)
+- vitest on the touched suites (`cart`, `src/test/razorpay/**` including the new `checkoutModalPayment.test.tsx`,
+  `checkoutModal.guard`, `orderStatus`): **13 files, 280/280 passed**. tsc pass. eslint clean on every touched file.
+- `razorpay-checkout.e2e.mjs`, **partial run** (killed by the OS memory reaper, not a test failure). Passing:
+  - all 43 earlier checks;
+  - U2 same-task double click → 1 call;
+  - U4 live region + heading focus at **390 and 1440**;
+  - U1 note at 390;
+  - U3 at **390**: lost response → refresh → resubmit sends the **same** key; the attempt is cleared after success; a
+    changed cart gets a **new** key.
+- **Not run by S1:** U3 at **1440**, `razorpay-admin.e2e`, `checkout.e2e` and the full vitest. On ORCH's instruction
+  these are covered by the single integration regression on `9e8ba9d` (S3: all e2e sequentially; ORCH: full vitest).
+  S1 did not restart them.
+- `src/test/sql/phase10*.test.ts` were not touched (ORCH's D-6 version lives on integration). No merge into this branch.
