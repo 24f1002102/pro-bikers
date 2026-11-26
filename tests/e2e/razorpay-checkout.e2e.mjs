@@ -9,6 +9,9 @@
  *   - no horizontal overflow at 390px and 1440px (screenshots in tests/e2e/lib/tmp/);
  *   - Phase 10/004: "Pay Online" is offered only when online_payments_status() says so (off -> Cash on Delivery
  *     only, nothing online is ever called), and test mode shows the "no real money" note.
+ *   - Sprint 2026-11-26 (S1): checkout.js gets `timeout` (R-M1b, 900 s or the server's value); a timeout dismissal shows
+ *     "The payment window timed out" (390/1440); My Orders hides "Pay now" while online payments are off (R-L6,
+ *     390/1440); an order about to expire (order_expiring, R-M1a) shows a clear message and never opens checkout.
  *
  *   TEST_BASE_URL=http://localhost:8137 node tests/e2e/razorpay-checkout.e2e.mjs
  *
@@ -37,10 +40,17 @@ const installFakeRazorpay = (page) =>
       return {
         on() {},
         open() {
-          window.__rzpOpened.push({ key: options.key, order_id: options.order_id, amount: options.amount, currency: options.currency });
+          window.__rzpOpened.push({ key: options.key, order_id: options.order_id, amount: options.amount, currency: options.currency, timeout: options.timeout });
           const behaviour = localStorage.getItem("rzp_behaviour") || "pay";
           setTimeout(() => {
             if (behaviour === "dismiss") options.modal.ondismiss();
+            else if (behaviour === "timeout") {
+              // checkout.js closes itself after `timeout` seconds and calls ondismiss; jump the clock past it.
+              const realNow = Date.now.bind(Date);
+              const skew = (options.timeout || 0) * 1000 + 1000;
+              Date.now = () => realNow() + skew;
+              options.modal.ondismiss();
+            }
             else options.handler({ razorpay_order_id: options.order_id, razorpay_payment_id: "pay_E2E1", razorpay_signature: "e2e-signature" });
           }, 50);
         },
@@ -73,7 +83,7 @@ const check = (name, pass, detail = "") => {
   console.log(`${pass ? "PASS" : "FAIL"}  ${name}${detail ? `  (${detail})` : ""}`);
 };
 
-function makeHandlers(onlineStatus = { available: true, mode: "test" }) {
+function makeHandlers(onlineStatus = { available: true, mode: "test" }, createOrderReply = null) {
   const calls = { createOrder: [], rzpCreate: [], verify: [] };
   return {
     calls,
@@ -87,9 +97,11 @@ function makeHandlers(onlineStatus = { available: true, mode: "test" }) {
     functionHandlers: {
       "razorpay-create-order": (body) => {
         calls.rzpCreate.push(body);
+        if (createOrderReply) return createOrderReply;
         return {
           body: {
             key_id: "rzp_test_e2e", razorpay_order_id: "order_E2E1", amount: AMOUNT_PAISE, currency: "INR", order_number: ORDER_NUMBER,
+            checkout_timeout_seconds: 900,
             prefill: { name: "Jamie Rider", email: "rzp@example.com", contact: "9876543210" },
           },
         };
@@ -180,6 +192,7 @@ try {
       opened.length === 1 && opened[0].amount === AMOUNT_PAISE && opened[0].order_id === "order_E2E1" && opened[0].key === "rzp_test_e2e",
       JSON.stringify(opened)
     );
+    check("R-M1(b): checkout.js is opened with timeout = 900 s", opened[0]?.timeout === 900, String(opened[0]?.timeout));
     check(
       "razorpay-verify-payment receives the payment id, order id and signature",
       h.calls.verify[0]?.razorpay_payment_id === "pay_E2E1" && h.calls.verify[0]?.razorpay_order_id === "order_E2E1" && h.calls.verify[0]?.razorpay_signature === "e2e-signature"
@@ -284,6 +297,60 @@ try {
     check("Online payments OFF: the button places a COD order", /Place Order/.test(submitLabel) && !/Pay/.test(submitLabel.replace("Place Order", "")), submitLabel);
     check("Online payments OFF: no payment function was called", h.calls.rzpCreate.length === 0 && h.calls.verify.length === 0);
     check("Online payments OFF: no page errors", stats.pageErrors.length === 0, stats.pageErrors.join("|").slice(0, 150));
+    await page.close();
+  }
+
+  // ---- R-M1(b): the checkout window times out -> "Payment not completed" says why; 390 and 1440 ----
+  for (const width of [390, 1440]) {
+    const h = makeHandlers();
+    const { page, stats } = await openPage(browser, { width, height: 900, rpcHandlers: h.rpcHandlers, functionHandlers: h.functionHandlers });
+    await signIn(page);
+    await installFakeRazorpay(page);
+    await page.evaluateOnNewDocument((raw) => { localStorage.setItem("pb_cart_v2", raw); localStorage.setItem("rzp_behaviour", "timeout"); }, CART);
+    await openCheckout(page);
+    await submit(page);
+    const shown = await waitForText(page, /The payment window timed out/);
+    check(`[${width}px] A checkout timeout shows 'The payment window timed out' with a retry`, shown && /Payment not completed/.test(await bodyText(page)));
+    check(`[${width}px] The timeout screen has no horizontal overflow`, await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 2));
+    check(`[${width}px] Timeout: no page errors`, stats.pageErrors.length === 0, stats.pageErrors.join("|").slice(0, 150));
+    await page.screenshot({ path: fileURLToPath(new URL(`razorpay-timed-out-${width}.png`, TMP)) });
+    await page.close();
+  }
+
+  // ---- R-L6: My Orders hides "Pay now" while online payments are off; 390 and 1440 ----
+  const unpaidOrder = {
+    id: ORDER_ID, user_id: USER_ID, order_number: ORDER_NUMBER, customer_name: "Jamie Rider", customer_email: "rzp@example.com",
+    customer_phone: "9876543210", delivery_address: "221B Baker Street", delivery_preference: "delivery",
+    items: [{ id: PRODUCT.id, name: PRODUCT.name, brand: PRODUCT.brand, image: "", price: PRODUCT.price, quantity: 1 }],
+    total_amount: PRODUCT.price, payment_method: "razorpay", payment_status: "pending", order_status: "placed",
+    created_at: "2026-11-21T10:00:00Z", updated_at: "2026-11-21T10:00:00Z",
+  };
+  for (const width of [390, 1440]) {
+    const h = makeHandlers({ available: false, mode: "off" });
+    const { page, stats } = await openPage(browser, { width, height: 900, rpcHandlers: h.rpcHandlers, functionHandlers: h.functionHandlers, restHandlers: { orders: () => ({ body: [unpaidOrder] }) } });
+    await signIn(page);
+    await page.goto(`${BASE}/dashboard`, { waitUntil: "domcontentloaded" });
+    const cardShown = await waitForText(page, new RegExp(ORDER_NUMBER), 15000);
+    await sleep(800); // online_payments_status() has answered by now
+    const buttons = await page.evaluate(() => [...document.querySelectorAll("button")].map((b) => b.textContent.trim()));
+    check(`[${width}px] Online payments OFF: My Orders shows the order but no 'Pay now'`, cardShown && !buttons.includes("Pay now") && buttons.includes("Cancel Order"));
+    check(`[${width}px] Online payments OFF: no payment function called, no page errors`, h.calls.rzpCreate.length === 0 && stats.pageErrors.length === 0);
+    await page.screenshot({ path: fileURLToPath(new URL(`razorpay-my-orders-off-${width}.png`, TMP)) });
+    await page.close();
+  }
+
+  // ---- R-M1(a): an order about to expire cannot be paid; the customer is told why, checkout never opens ----
+  {
+    const h = makeHandlers(undefined, { status: 409, body: { error: "order_expiring" } });
+    const { page } = await openPage(browser, { width: 1440, rpcHandlers: h.rpcHandlers, functionHandlers: h.functionHandlers, restHandlers: { orders: () => ({ body: [unpaidOrder] }) } });
+    await signIn(page);
+    await installFakeRazorpay(page);
+    await page.goto(`${BASE}/dashboard`, { waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => [...document.querySelectorAll("button")].some((b) => b.textContent.trim() === "Pay now"), { timeout: 15000 }).catch(() => {});
+    await page.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === "Pay now")?.click());
+    const told = await waitForText(page, /about to expire/);
+    check("order_expiring: My Orders explains the order is about to expire", told);
+    check("order_expiring: checkout.js was never opened", (await page.evaluate(() => window.__rzpOpened.length)) === 0);
     await page.close();
   }
 } finally {
