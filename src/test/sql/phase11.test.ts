@@ -386,6 +386,24 @@ describe("phase 11: guest email hardening + release review", () => {
       expect(c).toMatchObject({ status: "pending", guest_limited: true, guest_source_hash: null });
     });
 
+    it("an enquiry flood fills only the inbound store window: the store copy of a real booking still goes out", async () => {
+      await resetGuestWindows();
+      await setSetting("store_email_hourly_limit", "3");
+      try {
+        for (let i = 0; i < 5; i++) {
+          await sb.as(anonFrom("192.0.2.90"), `INSERT INTO enquiries (name, email, subject, message) VALUES ('x', $1, 's', 'flood')`, [`enqflood${i}-11@example.com`]);
+        }
+        const inbound = (await sb.db.query<{ status: string; last_error: string | null }>(
+          `SELECT status, last_error FROM notification_outbox WHERE audience = 'store' AND event = 'enquiry_received' AND payload->>'customer_email' LIKE 'enqflood%' ORDER BY created_at`)).rows;
+        expect(inbound.map((r) => r.status)).toEqual(["pending", "pending", "pending", "skipped", "skipped"]);
+        expect(inbound[4].last_error).toBe("rate_limited");
+        const r = await book(anonFrom("192.0.2.91"), { customer_email: "after-flood11@example.com" });
+        expect((await rowsFor(r.id)).find((x) => x.audience === "store")!.status).toBe("pending");
+      } finally {
+        await setSetting("store_email_hourly_limit", "10000");
+      }
+    });
+
     it("admin-driven emails to a guest are never guest-limited, but a booking whose first email was abuse-skipped stays suppressed", async () => {
       await resetGuestWindows();
       await setSetting("guest_email_recipient_daily_limit", "1");

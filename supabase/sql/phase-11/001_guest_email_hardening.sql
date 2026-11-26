@@ -48,6 +48,9 @@
 --      waiting for the system to send a later email. Admins can retry any guest-limit skip (phase-11/002).
 --   5. The BOOKING / ORDER ITSELF ALWAYS SUCCEEDS. Nothing here raises: email checks only change the outbox row's
 --      status. The STORE copy (_notify_store, unchanged) keeps the full details and goes only to store_notify_email.
+--      The phase-09 store cap (store_email_hourly_limit) is now counted separately for anonymous inbound messages
+--      (enquiry_received, product_query_received) and for transactional copies, so flooding the contact or product
+--      question forms cannot suppress the store copy of a real booking/order.
 --   6. One guest confirmation per booking/order: the existing UNIQUE dedupe keys ('service_booked:<id>:customer',
 --      'order_placed:<id>:customer'), unchanged.
 --
@@ -343,7 +346,7 @@ REVOKE EXECUTE ON FUNCTION _notification_is_client_request() FROM PUBLIC, anon, 
 -- 3. _notify_enqueue v3 - CREATE OR REPLACE from phase-09/002 (same signature)
 -- ------------------------------------------------------------
 -- Unchanged from phase-09/002: no_recipient, per-recipient hourly 'throttled' for every customer email, the store
--- global cap (last_error 'rate_limited'), ON CONFLICT (dedupe_key) DO NOTHING.
+-- cap's setting and skip marker (last_error 'rate_limited'; now one window per family), ON CONFLICT DO NOTHING.
 -- Replaced: phase-09's recipient-agnostic guest global cap (which counted every untrusted row, including the
 -- store's own admin-driven updates, and let one attacker fill it) by the trust / fixed-content / layered limits
 -- described in the header.
@@ -478,14 +481,19 @@ BEGIN
     END IF;
 
   ELSIF p_audience = 'store' THEN
-    -- P9-01(d), unchanged: a global cap on all store rows.
+    -- P9-01(d) store cap, now counted per family: anonymous inbound messages (enquiries, product questions - free
+    -- INSERTs anyone can make) and transactional copies (orders, bookings, payments, estimates - bounded by stock,
+    -- slot capacity and per-phone limits) each get their own store_email_hourly_limit window, so an enquiry flood can
+    -- no longer silence the store copy of a real guest booking or order.
     v_limit := greatest(_notification_int_setting('store_email_hourly_limit', 60), 1);
     PERFORM pg_advisory_xact_lock(hashtext('notify-store-global'));
     SELECT count(*) INTO v_recent
     FROM notification_outbox
     WHERE audience = 'store'
       AND created_at > now() - interval '1 hour'
-      AND status <> 'skipped';
+      AND status <> 'skipped'
+      AND (event IN ('enquiry_received', 'product_query_received'))
+          = (p_event IN ('enquiry_received', 'product_query_received'));
     IF v_recent >= v_limit THEN
       v_status := 'skipped';
       v_rate_limited := true;

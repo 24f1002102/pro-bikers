@@ -110,8 +110,8 @@
  {
   "section": "function",
   "object": "public._notify_enqueue(p_event text, p_audience text, p_recipient text, p_subject_ref uuid, p_payload jsonb, p_dedupe_key text)",
-  "md5": "52bf968efef8e1bbc7a621554c7b9208",
-  "detail": "security_definer search_path=public src=3533f1f877d34ea0bc3b932f02da515e"
+  "md5": "9056e237b30027f058c8de6c98312980",
+  "detail": "security_definer search_path=public src=2424629ce9c53b0a0922c07cde8e5b86"
  },
  {
   "section": "function",
