@@ -39,6 +39,38 @@ const pageFacts = (page) => page.evaluate(() => ({
   path: location.pathname,
 }));
 
+/**
+ * Opens an admin section and reads pageFacts once the page has settled. Under load a click can coincide with a full
+ * document navigation (seen once at "Community Events" @1440, cause unproven), which destroys the execution context.
+ * In that case, and only that case, the WHOLE step (open menu, click the section, read facts) is retried ONCE after the
+ * navigation settles: a reload resets the dashboard to Overview, so only re-reading facts would check the wrong section.
+ * A second failure, or any other error, propagates and fails the suite. Each retry is logged as a NOTE.
+ */
+async function openAdminSection(page, section, width) {
+  const attempt = async () => {
+    if (width < 1024) {
+      // The sidebar is a slide-out menu on small screens: open it first.
+      await page.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.querySelector("svg.lucide-menu"))?.click());
+      await sleep(300);
+    }
+    let opened = true;
+    await clickText(page, section, "aside").catch((e) => { if (/Execution context was destroyed/.test(e.message)) throw e; opened = false; });
+    await sleep(700);
+    await page.waitForFunction(() => document.readyState === "complete", { timeout: 10000 }).catch(() => {});
+    return { opened, facts: await pageFacts(page) };
+  };
+  try {
+    return await attempt();
+  } catch (e) {
+    if (!/Execution context was destroyed/.test(e.message)) throw e;
+    console.log(`NOTE  admin "${section}" @${width}px: execution context destroyed by a navigation; waiting for it to settle and retrying the step once`);
+    await page.waitForNavigation({ waitUntil: "domcontentloaded", timeout: 10000 }).catch(() => {});
+    await page.waitForFunction(() => document.readyState === "complete", { timeout: 10000 }).catch(() => {});
+    await sleep(1500);
+    return attempt();
+  }
+}
+
 // Product pages must render, not bounce back to /shop.
 const MUST_STAY = new Set([`/product/${bike.id}`, `/db-product/${accessory.id}`]);
 
@@ -98,16 +130,8 @@ try {
     await page.goto(`${BASE}/admin/dashboard`, { waitUntil: "domcontentloaded" });
     await sleep(1500);
     for (const section of ADMIN_SECTIONS) {
-      if (width < 1024) {
-        // The sidebar is a slide-out menu on small screens: open it first.
-        await page.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.querySelector("svg.lucide-menu"))?.click());
-        await sleep(300);
-      }
       const before = stats.consoleErrors.length + stats.pageErrors.length;
-      let opened = true;
-      await clickText(page, section, "aside").catch(() => { opened = false; });
-      await sleep(700);
-      const facts = await pageFacts(page);
+      const { opened, facts } = await openAdminSection(page, section, width);
       const fresh = { pageErrors: stats.pageErrors.slice(), consoleErrors: stats.consoleErrors.slice() };
       const newCount = fresh.consoleErrors.length + fresh.pageErrors.length - before;
       const problems = [
