@@ -565,6 +565,7 @@ const REFUND_REASON_LABELS: Record<string, string> = {
   paid_after_cancellation: "Payment arrived after the order had been cancelled",
   paid_order_cancelled: "A paid order was cancelled",
   amount_mismatch: "Captured amount did not match the order total (order NOT marked paid)",
+  refund_failed: "A refund failed - the customer has NOT been refunded; refund again",
 };
 
 /** Phase 10/004: payments made with Razorpay TEST keys are not real money; say so in the subject. */

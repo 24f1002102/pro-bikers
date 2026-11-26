@@ -12,6 +12,9 @@ Severity: High = an outsider can abuse it today; Medium = abuse needs effort or 
 | ID | Sev | Area | Finding | Status |
 |---|---|---|---|---|
 | E-G1 | High | Email relay | Anyone could make the store email an arbitrary address with text they chose: `create_service_request` (anon) -> `service_booked` carried the submitter's `customer_name`; same for guest `create_order` -> `order_placed` (`customer_name`, item size/colour). Every later email about that subject (status, reschedule, estimate, expiry cancellation) went to the same address with the same name. The only limit was a single global cap of 30/h that one attacker could fill, starving every real guest | **Fixed in `phase-11/001`** (proposed) + `templates.ts`. See §2 |
+| F1 | Medium | Email relay (S1 adversarial review) | `claim_guest_orders` (automatic on sign-in) set `user_id` on an attacker's guest order addressed to the victim, so later emails (admin status, cron expiry, payment) became trusted `full` content with attacker text | **Fixed in `phase-11/001`**: `claimed_at` on orders / service_requests, `claim_guest_orders` v2 stamps it, a claimed subject is never trusted |
+| F2/F3 | Medium | Email DoS (S1 adversarial review) | Subject suppression made one skipped first email (per-recipient limit, or the global cap filled by ~6 IPs) silence every later email about that order/booking, including admin and cron ones | **Fixed in `phase-11/001`**: suppression only for client-triggered follow-ups, only after blocked / per-recipient / phone / IP skips, never the global cap |
+| F4 | Low | Email (S1 adversarial review) | Suppression ran before the client-request check, so service_role `payment_received` / `payment_refunded` for a real paid order could be suppressed | **Fixed in `phase-11/001`** (same change) |
 | E-G1b | Medium | Email relay | `query_reply` / `review_reply` echoed the submitter's question/review text and typed product name back to the address they typed (admin reply needed, so not automatic) | **Fixed in `phase-11/001`**: reply + catalogue product name only |
 | E-G1c | Medium | Store inbox | The phase-09 store cap (60/h) was one window for every store email, so a flood of anonymous enquiries / product questions could suppress the store copy of real bookings and orders | **Fixed in `phase-11/001`**: one window for inbound messages, one for transactional copies |
 | P9-01 | — | Enquiry relay | Re-checked on the live chain + phase 11: an anonymous enquiry creates no customer row; a confirmed user's ack for their own address carries no subject/message. `phase-09/002`'s `notify_enquiry_fn` is not redefined anywhere later | **Intact** (test `phase11.test.ts` "P9-01 stays closed") |
@@ -46,9 +49,10 @@ Severity: High = an outsider can abuse it today; Medium = abuse needs effort or 
 
 ### 2.2 The rule (enforced once, in `_notify_enqueue`, so it also covers S1's payment trigger)
 
-1. **Trusted** = the recipient is the confirmed email of the account that owns the subject (order/booking `user_id`, the
-   welcome user, or the signed-in confirmed enquirer). Everything else is untrusted, including an anonymous booking for a
-   real customer's address.
+1. **Trusted** = the recipient is the confirmed email of the account that PLACED the subject (order/booking `user_id`
+   and not claimed, the welcome user, or the signed-in confirmed enquirer). Everything else is untrusted, including an
+   anonymous booking for a real customer's address and a guest order that account later claimed (`claim_guest_orders`
+   v2 stamps `claimed_at`; F1).
 2. **Untrusted -> fixed content**: the payload is rebuilt from a per-event allowlist of server-derived keys
    (`_notification_fixed_payload`); package names and product names are re-read from `service_packages` / `db_products`;
    order items keep only name/quantity/line total. Marked `content_policy: 'fixed'`; trusted rows are marked `'full'`.
@@ -60,8 +64,10 @@ Severity: High = an outsider can abuse it today; Medium = abuse needs effort or 
    actions, cron and service_role are never guest-limited, so an attacker cannot block the store's own updates:
    per recipient 3/24 h, per normalised phone 3/24 h (md5 only), per client IP 5/h (IPv6 /64; md5 only), then the
    global 30/h backstop. Skipped rows never count, and the per-IP check runs before the global one, so a single source
-   contributes at most 5/h to the global window. A later email about a subject whose first email was abuse-skipped is
-   skipped too (`guest_subject_suppressed`), so the limits cannot be bypassed by waiting for an expiry cancellation.
+   contributes at most 5/h to the global window. A later **client-triggered** email about a subject whose first email
+   was skipped as `blocked_recipient` or by the per-recipient / phone / IP limit is skipped too
+   (`guest_subject_suppressed`). Never because of the global cap, and never for admin / cron / service_role emails
+   (status changes, expiry, payments, refunds): those always go out, with fixed content when untrusted (F2-F4).
 5. **Nothing raises.** The booking/order always succeeds; the store copy keeps full details and goes only to
    `store_notify_email`. One guest confirmation per booking: the existing unique dedupe key.
 6. **Admin visibility**: skip reasons are labelled in Admin -> Notifications (`src/lib/notifications.ts`); all guest-limit
@@ -70,12 +76,27 @@ Severity: High = an outsider can abuse it today; Medium = abuse needs effort or 
 Residual risk (accepted, documented): a distributed attacker with many IPs, phones and addresses can still cause up to
 30 fixed-content confirmations per hour. Each one only says "your service is booked, reference SR-..., package, date,
 price" from the store's own domain, with no attacker text or link. If that is too much, lower
-`guest_email_hourly_limit` or add a CAPTCHA (SW-4). The client IP is taken from PostgREST's `request.headers`
-(`cf-connecting-ip`, then the first `x-forwarded-for` hop, then `x-real-ip`). **[Pending verification]** which of these the
-live gateway sets; if none is set, the per-IP layer is inactive and the per-recipient, per-phone and global layers still apply.
-Owner check after applying 001 (owner's choice; it creates one real booking, cancel it afterwards in Admin): make one
-guest test booking on the site, then run (read-only)
-`SELECT guest_source_hash IS NOT NULL AS ip_seen FROM notification_outbox WHERE guest_limited ORDER BY created_at DESC LIMIT 1;`.
+`guest_email_hourly_limit` or add a CAPTCHA (SW-4). The client IP is taken **only** from the `cf-connecting-ip` request
+header (PostgREST `request.headers`), which Cloudflare sets and overwrites. `x-forwarded-for` and `x-real-ip` are
+deliberately ignored (ORCH review 1, D-5): the left-most XFF entry is written by the client and could be rotated per
+request to bypass the per-IP limit, and the right-most entry is a shared proxy address. A missing, multi-valued or
+malformed `cf-connecting-ip` gives no source: the per-IP layer is then inactive and the per-recipient, per-phone and
+global layers still apply. **[Pending verification]** that `cf-connecting-ip` reaches Postgres on the live project.
+
+Owner check (read-only SELECT, after 001 is applied and at least one guest has booked a service or placed an order
+without signing in; a test booking by the owner also works, cancel it afterwards in Admin):
+
+```sql
+SELECT created_at, event, guest_source_hash IS NOT NULL AS cf_connecting_ip_seen
+FROM notification_outbox
+WHERE guest_limited AND audience = 'customer'
+ORDER BY created_at DESC
+LIMIT 5;
+```
+
+`cf_connecting_ip_seen = true` means the header reaches Postgres and the per-IP layer is active. `false` on rows created
+by real browser requests means the gateway does not forward it: the layer is inactive (report to ORCH; nothing breaks).
+The SQL editor itself sends no request headers, so a row created from the editor always shows `false`.
 
 Settings (SQL editor, owner): `guest_email_recipient_daily_limit`, `guest_email_phone_daily_limit`,
 `guest_email_source_hourly_limit`, `guest_email_hourly_limit`, `store_email_hourly_limit`, `blocked_email_domains`
@@ -86,9 +107,17 @@ Settings (SQL editor, owner): `guest_email_recipient_daily_limit`, `guest_email_
 1. SQL editor -> paste `supabase/sql/phase-11/000_preflight_readonly.sql` -> Run -> export the result as CSV. It is one
    SELECT over catalog views and contains definitions/grants only (no customer data; cron commands are hashed, not shown).
 2. Save it outside the repo, e.g. `C:\tmp\live-drift.csv`.
-3. `DRIFT_LIVE_FILE=C:\tmp\live-drift.csv npx vitest run src/test/sql/driftCheck.test.ts` (before phase 11), or with
-   `DRIFT_EXPECTED=after` once 001/002 are applied. It prints missing / different / format-only / live-only objects and
-   fails on any missing or different one.
+3. Diff it with `DRIFT_LIVE_FILE=C:\tmp\live-drift.csv npx vitest run src/test/sql/driftCheck.test.ts`, choosing the
+   expectation for the step you are at (sprint apply order, orch-review-1 §6; ORCH review 1 D-2):
+
+   | Step | Live state | `DRIFT_EXPECTED` | Expectation file | A clean diff means |
+   |---|---|---|---|---|
+   | 1 | today, before anything | (unset) | `phase-11/expected/live-chain.json` | live = repo's live chain; safe to start |
+   | 2 | after `phase-10/005 → 006 → 007` (optional check) | `phase10` | `after-phase-10-005-007.json` | S1's three files landed exactly; expected change: 4 functions replaced (`expire_unconfirmed_orders`, `notify_online_payment_fn`, `orders_guard_payment_columns_fn`, `razorpay_record_refund`), 3 new service_role functions, table `razorpay_rate_limits` (RLS on, no client grants) |
+   | 3 | after `phase-11/001 → 002` (the full sprint apply) | `after` | `after-phase-11.json` | everything landed; expected change from step 2: `_notify_enqueue`, `_notification_release_review`, `admin_retry_notification` replaced, 8 new internal `_notification_*` helpers, no grant/policy/RLS/trigger change |
+
+   It prints missing / different / format-only / live-only objects and fails on any missing or different one. A
+   difference at step 1 must be investigated before applying anything.
 4. Expected live-only objects: Supabase-managed functions/tables in `public`, if any. Expected cron jobs (compare by eye):
    `send-notifications` `* * * * *`, `purge-notification-outbox` `0 21 * * *`, `expire-unconfirmed-orders` `0 * * * *`,
    `purge-email-webhook-events` `30 21 * * *`, `razorpay-reconcile` `*/10 * * * *`.

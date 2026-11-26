@@ -40,6 +40,10 @@ const STACK = [
   // online_payments_status() (it only reports whether the CALLER may pay online); everything else it adds is
   // service_role only or internal.
   ["phase-10/002_payment_safeguards.sql", "phase-10/004_payment_hardening.sql"],
+  // Phase 10/005-007 (sprint 2026-11-26, S1, proposed; ORCH review 1 D-3), applied before phase 11 in the owner's
+  // order. razorpay_begin_checkout, razorpay_sync_refunds and razorpay_rate_limit_hit are service_role only, so
+  // CLIENT_CALLABLE is unchanged.
+  ["phase-10/005_late_payment_guard.sql", "phase-10/006_refund_sync.sql", "phase-10/007_status_rate_limit.sql"],
   // Phase 11 (sprint 2026-11-26, proposed): eight internal _notification_* helpers, none client-callable;
   // admin_retry_notification keeps its existing grant. CLIENT_CALLABLE is unchanged.
   ["phase-11/001_guest_email_hardening.sql", "phase-11/002_release_review_payments.sql"],

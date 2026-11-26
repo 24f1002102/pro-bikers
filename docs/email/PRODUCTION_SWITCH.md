@@ -11,8 +11,9 @@ Do the steps in order. Stop at the first one that does not check out.
 - [ ] `phase-11/001_guest_email_hardening.sql` and `002_release_review_payments.sql` are **applied** (after ORCH review) and the
       `send-notifications` function from the same branch is **deployed**. **Do not switch to production before this**: on the
       current live code a guest booking sends the submitter's own name to any address they type (finding E-G1).
-      Order: run `000_preflight_readonly.sql` (save the export) -> apply 001 -> apply 002 -> run 000 again and diff with
-      `DRIFT_EXPECTED=after` -> deploy `send-notifications` (`--no-verify-jwt`). SQL first: the new function renders any customer
+      Order (orch-review-1 §6): run `000_preflight_readonly.sql` (save the export, diff against `live-chain`) -> apply
+      `phase-10/005 -> 006 -> 007` -> apply `phase-11/001 -> 002` -> run 000 again and diff with `DRIFT_EXPECTED=after` ->
+      deploy `send-notifications` (`--no-verify-jwt`). SQL first: the new function renders any customer
       row that the SQL has not marked `content_policy: 'full'` with fixed content only, so deploying it before the SQL is safe
       but every customer email would use the neutral fixed text.
 - [ ] Drift check is clean (`docs/security/sprint-2026-11-26-review.md` §3).

@@ -115,3 +115,129 @@ widened skip_reason CHECK (superset), 4 new `app_settings` keys (ON CONFLICT DO 
   diff tool reports those as `format-only` via the version-independent body md5.
 
 S2 stops here and waits for ORCH.
+
+---
+
+# S2 rework after ORCH review 1 (2026-11-26)
+
+Branch `sprint/s2-backend`. `10e380c` = D-1/D-4/D-5 (before the merge). Then `git merge e5f5895` (integration SHA
+announced by ORCH; clean, no conflicts), then D-2/D-3 and the inventory/email audits in the commit that adds this section.
+Not pushed, not merged anywhere else. No live access, no SQL applied, no `.env` read, no `scripts/*` run. Held rows untouched.
+
+## Items
+
+| ID | Result |
+|---|---|
+| D-1 (High) CRLF | **Fixed.** Cause: JS `.` does not match `\r`, so `--.*$` never matched a CRLF line; comment words then tripped the write-keyword check. `readSql` (`src/test/sql/supabaseDb.ts`) now normalises CRLF to LF for every caller (safe: Postgres accepts both, drift md5s already ignore CR), and the drift test's check splits on `\r?\n` itself. New tests: the check on a real CRLF temp copy (raw and through `readSql`), and identical drift rows from CRLF and LF text. **Proof:** every repo `.sql` file converted to CRLF in place, then: full `npx vitest run` = 71 files / 1022 passed (pre-merge); after the merge `npx vitest run src/test/sql` = 27 files / 429 passed (S1 suites included); files restored byte for byte. No other test had the EOL assumption (`bundles.test.ts` already normalised; the other `readFileSync` users do not parse lines). |
+| D-4 (Low) | **Done.** `REFUND_REASON_LABELS.refund_failed` = "A refund failed - the customer has NOT been refunded; refund again". Event `payment_refund_required`, payload keys unchanged. Test: `src/test/notifications/refundReasons.test.ts` (new S2 file; S1's `paymentTemplates.test.ts` untouched). |
+| D-5 (Medium) XFF spoof | **Fixed in `phase-11/001`** (not live). `_notification_request_source_hash` trusts **only** `cf-connecting-ip`. `x-forwarded-for` and `x-real-ip` are ignored (left-most XFF is client-written; right-most is a shared proxy address). Missing, empty, non-string, multi-valued, CIDR or unparseable value -> NULL (per-IP layer inactive, other layers apply). Tests in `phase11.test.ts`: rotating spoofed XFF with the same `cf-connecting-ip` is still limited at 5/h; XFF / x-real-ip alone -> NULL; cf present is hashed and unaffected by XFF; malformed values -> NULL. Drift expectations regenerated. |
+| D-2 (High) | **Done.** Three states, one per owner step: `live-chain.json` (today), `after-phase-10-005-007.json` (`DRIFT_EXPECTED=phase10`), `after-phase-11.json` (`DRIFT_EXPECTED=after` = live + 005-007 + phase-11). Tests pin what each step changes (005-007: 4 replaced functions, 3 new service_role functions, table `razorpay_rate_limits` with RLS on and no client grants; phase 11: 3 replaced, 8 new internal helpers, no grant/policy/RLS/trigger change). Owner diff per step: review doc §3 table. `PHASE_10_SPRINT` exported from `supabaseDb.ts`; `phase11.test.ts` now runs on live + 005-007 (owner order). |
+| D-3 (Medium) | **Done.** `functionGrants.test.ts` STACK += phase-10/005-007 (before phase 11). `CLIENT_CALLABLE` unchanged; passes. |
+
+## Owner query: which IP header reaches Postgres (read-only)
+
+After phase-11/001 is applied and at least one guest booking or guest order has been made from the website (or one
+owner test booking, cancelled afterwards in Admin):
+
+```sql
+SELECT created_at, event, guest_source_hash IS NOT NULL AS cf_connecting_ip_seen
+FROM notification_outbox
+WHERE guest_limited AND audience = 'customer'
+ORDER BY created_at DESC
+LIMIT 5;
+```
+
+`true` = `cf-connecting-ip` reaches Postgres and the per-IP layer is active. `false` on rows from real browser requests =
+it does not; the layer is inactive, nothing breaks, report to ORCH. **[Pending verification]**. Rows created from the SQL
+editor always show `false` (no request headers).
+
+## Inventory audit (`src/test/sql/inventoryIntegrity.test.ts`, 17 tests, live + 005-007 + phase-11)
+
+Proven: create_order reserves product and variant stock with one `sale` ledger row per line; over-ordering (single line,
+same product twice, variant, missing/invalid variant) is refused and changes nothing; last unit -> Out of Stock.
+Customer cancel, admin cancel (from confirmed/packed), expiry and return each release **exactly once** (second cancel
+refused, cancelled/returned terminal, re-running expiry and `_release_order_stock` are no-ops, one release row per
+order); paid orders never expire. **S1 late payment:** order expired -> stock released -> unit resold to another customer
+-> late payment captured: order stays cancelled, payment recorded, one `payment_refund_required`
+(`paid_after_cancellation`) store email, stock stays 0 (no re-reservation, never negative, no oversell), webhook
+redelivery changes nothing. 005 grace: an online order with a checkout opened < 30 min ago is not expired and keeps its
+stock. `admin_adjust_stock`: anon and customers get `not_authorized`; reason/delta/variant validated; never negative.
+Clients cannot UPDATE stock, INSERT ledger rows or call `_release_order_stock`. Ledger sum = stock on hand for every
+product touched (per variant key for variant products). Mutation check: disabling the `stock_released_at` guard makes
+the suite fail.
+
+**No defect found; no SQL changed.** Observation (Low, S1-owned `create_order`, not changed): for a variant product whose
+`stock_quantity` is lower than the sum of its variants (only possible through a manual product edit), `create_order`
+clamps `stock_quantity` at 0 while `_release_order_stock` adds the full quantity back, so the product total can drift
+upward. Variant stock itself stays correct. Suggestion: the admin product form keeps `stock_quantity` = sum of variants.
+
+## Email audit (`src/test/sql/emailEventAudit.test.ts`, 6 tests)
+
+Reads the FINAL body of every function after live + 005-007 + phase-11 and checks every `_notify_enqueue` /
+`_notify_store` call. Emitted events (15): enquiry_received, estimate_decided, estimate_ready, order_placed,
+order_status, payment_received, payment_refund_required, payment_refunded, product_query_received, query_reply,
+review_reply, service_booked, service_rescheduled, service_status, welcome.
+- **No event without a template**, and no dead template (KNOWN_EVENTS = emitted set).
+- Every call's dedupe key is built per subject (`||`), never constant/NULL; customer and store copies never share a
+  key; `dedupe_key` is UNIQUE NOT NULL and `_notify_enqueue` uses `ON CONFLICT (dedupe_key) DO NOTHING`.
+- Every (event, audience) renders (customer rows in both `full` and fixed-content form) and, in `EMAIL_MODE=test`, is
+  redirected to `EMAIL_TEST_RECIPIENT` with the `[TEST]` subject and the masked "would have been sent to" banner.
+
+## Test evidence (after the merge, at the commit that adds this section)
+
+| Check | Result |
+|---|---|
+| `npx vitest run` | **77 files, 1136 passed, 1 skipped** (opt-in live drift diff) |
+| `npx vitest run src/test/sql` with every `.sql` converted to CRLF | **27 files, 429 passed, 1 skipped** |
+| `npx tsc -p tsconfig.app.json --noEmit` | pass |
+| `npx eslint .` | 0 errors, 10 warnings (= baseline) |
+| `npx vite build` | pass |
+
+e2e not re-run: no UI, harness or Edge Function runtime file changed in this rework (`templates.ts` gained one label,
+covered by unit tests).
+
+## Apply order (orch-review-1 §6)
+
+000 (diff vs `live-chain`) -> phase-10/005 -> 006 -> 007 -> (optional 000, `DRIFT_EXPECTED=phase10`) -> phase-11/001 ->
+002 -> 000 (`DRIFT_EXPECTED=after`) -> deploy the Razorpay functions (after 005-007) and `send-notifications` (after
+phase 11).
+
+S2 stops here and waits for ORCH.
+
+---
+
+# S2 rework: OD-1 gaps F1-F4 (credit: S1 adversarial review, relayed by ORCH, 2026-11-26)
+
+All in `phase-11/001` (not live, so edited in place). Proofs: `src/test/sql/phase11Adversarial.test.ts` (10 tests, on
+live + phase-10/005-007 + phase-11). **Run against the previous 001 (`39b21fb`), 7 of the 10 fail** (F1 orders, F1
+bookings, F1b, F2, F3, F4, OD-1 sweep); with the fix all 10 pass. S1's scenarios (og1.test.ts) are reproduced 1:1.
+
+| ID | Fix |
+|---|---|
+| F1 (Medium) trust laundering via `claim_guest_orders` | New nullable `claimed_at` on `orders` and `service_requests`. `claim_guest_orders` v2 (same name, signature, return, grants - CREATE OR REPLACE keeps the ACL; drift shows no grant change) sets `user_id` **and** `claimed_at = now()`. `_notification_subject_owner` returns an owner only when `claimed_at IS NULL`, so a claimed subject is never trusted: every later email (admin status, cron expiry, payment) is fixed content. The claim UPDATE touches none of the columns `orders_guard_payment_columns_fn` (S1, unchanged) guards; proven by claiming an online order with Razorpay columns set. Contract re-proven: unconfirmed -> 0, own address only, already owned -> 0, anon -> 0. |
+| F1b cron path | Covered by the same rule (expire_unconfirmed_orders of a claimed attacker order -> fixed content, still sent). |
+| F2 / F3 (DoS) | `guest_subject_suppressed` now applies only to **client-triggered** follow-ups, and only when the subject's first customer email was skipped as `blocked_recipient`, `guest_recipient_limit`, `guest_phone_limit` or `guest_source_limit`. **Never** after `guest_global_limit`. Admin, cron and service_role emails are never limited or suppressed; they only get fixed content when untrusted. Proven: real order behind 3 attacker orders -> admin confirmation sent; global cap filled by 6 IPs x 5 -> admin confirmation and cron expiry for capped guests sent. Kept: a client follow-up (owner reschedule) after a limited first email stays suppressed (`phase11.test.ts`). Also fixed: the suppression lookup no longer requires `guest_limited`, which `blocked_recipient` rows never had. |
+| F4 (Low) | Same change: service_role `payment_received` / `payment_refunded` for a paid order whose `order_placed` was limited are now sent (fixed content). |
+
+Kept on purpose: `blocked_recipient` (role/system mailboxes, blocked disposable domains) still applies to every
+untrusted email, including admin/cron/service_role ones. It is address validation like `invalid_recipient`, not a
+rate limit. Tell me if ORCH wants it client-only.
+
+**OD-1 re-proven** (`phase11Adversarial.test.ts` "OD-1 re-proven", plus the existing `phase11.test.ts`):
+- no submitter text (name, address, size/colour, bike, problem) reaches any untrusted recipient. Checked on every
+  customer row in the suite, stored payload and rendered email, including claimed, capped, limited and
+  service_role rows;
+- a confirmed owner who placed the order while signed in gets full content, never limited, before and after a later
+  sign-in claim;
+- ordering and booking always succeed (12 orders in a row from one IP to one address all created).
+
+Trade-offs:
+- A real guest who orders, then creates an account and signs in, keeps getting neutral fixed-content emails for that
+  order (it was claimed, not placed signed-in).
+- Orders claimed before 001 is applied carry no stamp and stay trusted. This is a small window: open guest orders
+  expire in 24 h.
+
+Drift: phase 11 now also replaces `claim_guest_orders` (pinned in `driftCheck.test.ts`). The new columns don't appear
+in the drift sections (no column section). Expectations regenerated. Review doc: F1-F4 added to §1 and the rules in §2.2.
+
+S2 stops here and waits for ORCH.

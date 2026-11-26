@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
- * Phase 11 (sprint 2026-11-26, S2) on the LIVE chain (phase-02..10/004, email-delivery/001-006) in PGlite, each file
- * applied twice.
+ * Phase 11 (sprint 2026-11-26, S2) on the LIVE chain (phase-02..10/004, email-delivery/001-006) plus S1's
+ * phase-10/005-007, i.e. the owner's apply order (orch-review-1 s6), in PGlite; each phase-11 file applied twice.
  *   001 E-G1  guest bookings stay open (OD-1), but no outsider can make the store email arbitrary text to an arbitrary
  *             address: fixed content for untrusted recipients, strict recipient validation, blocked role/disposable
  *             addresses, per-recipient / per-phone / per-source limits that run BEFORE the global backstop, follow-up
@@ -12,7 +12,7 @@
  */
 import { randomUUID } from "node:crypto";
 import { describe, it, expect, beforeAll } from "vitest";
-import { createLiveDb, readSql, PHASE_11, type SupabaseDb, type Who } from "./supabaseDb";
+import { createLiveDb, readSql, PHASE_10_SPRINT, PHASE_11, type SupabaseDb, type Who } from "./supabaseDb";
 
 const ADMIN: Who = { role: "authenticated", sub: "11000000-0000-4000-8000-0000000000a1", email: "admin11@example.com" };
 const ALICE: Who = { role: "authenticated", sub: "11000000-0000-4000-8000-0000000000a2", email: "alice11@example.com" };
@@ -98,6 +98,7 @@ describe("phase 11: guest email hardening + release review", () => {
     `);
     heldBefore = (await sb.db.query(`SELECT id, event, recipient, audience, subject_ref, payload, dedupe_key, status, skip_reason, attempts, next_attempt_at, last_error, created_at FROM notification_outbox WHERE dedupe_key LIKE 'hist11-%' ORDER BY dedupe_key`)).rows;
 
+    for (const file of PHASE_10_SPRINT) await sb.script(readSql(file)); // owner order: S1's 005-007 first
     for (const file of PHASE_11) {
       await sb.script(readSql(file));
       await sb.script(readSql(file)); // idempotent
@@ -386,6 +387,54 @@ describe("phase 11: guest email hardening + release review", () => {
       expect(c).toMatchObject({ status: "pending", guest_limited: true, guest_source_hash: null });
     });
 
+    describe("D-5: only the proxy-set cf-connecting-ip identifies the source", () => {
+      // The helper is internal (no anon EXECUTE); evaluate it with the given request headers in one transaction.
+      const srcHash = (headers?: Record<string, unknown>) =>
+        sb.db.transaction(async (tx) => {
+          if (headers) await tx.query("SELECT set_config('request.headers', $1, true)", [JSON.stringify(headers)]);
+          return (await tx.query<{ h: string | null }>("SELECT _notification_request_source_hash() AS h")).rows[0].h;
+        });
+
+      it("a spoofed x-forwarded-for (rotated per request) does not bypass the per-source limit", async () => {
+        await resetGuestWindows();
+        const out: string[] = [];
+        for (let i = 0; i < 7; i++) {
+          const who: Who = { role: "anon", headers: { "cf-connecting-ip": "192.0.2.77", "x-forwarded-for": `10.9.${i}.1, 192.0.2.77`, "x-real-ip": `10.8.${i}.1` } };
+          const r = await book(who, { customer_email: `xff${i}-11@example.com` });
+          const c = await customerRow(r.id);
+          out.push(c.skip_reason ?? c.status);
+        }
+        expect(out).toEqual(["pending", "pending", "pending", "pending", "pending", "guest_source_limit", "guest_source_limit"]);
+      });
+
+      it("x-forwarded-for / x-real-ip alone are ignored (source NULL: layer inactive, other layers apply)", async () => {
+        await resetGuestWindows();
+        const r = await book({ role: "anon", headers: { "x-forwarded-for": "203.0.113.200", "x-real-ip": "203.0.113.200" } },
+          { customer_email: "xffonly11@example.com" });
+        expect(await customerRow(r.id)).toMatchObject({ status: "pending", guest_limited: true, guest_source_hash: null });
+        expect(await srcHash({ "x-forwarded-for": "203.0.113.200" })).toBeNull();
+        expect(await srcHash({ "x-real-ip": "203.0.113.200" })).toBeNull();
+      });
+
+      it("cf-connecting-ip present: hashed; same IP with different XFF gives the same hash", async () => {
+        const a = await srcHash({ "cf-connecting-ip": "198.51.100.9" });
+        const b = await srcHash({ "cf-connecting-ip": " 198.51.100.9 ", "x-forwarded-for": "1.2.3.4" });
+        expect(a).toMatch(/^[0-9a-f]{32}$/);
+        expect(b).toBe(a);
+        expect(await srcHash({ "cf-connecting-ip": "198.51.100.10" })).not.toBe(a);
+      });
+
+      it("no headers, multi-valued, malformed or non-string cf-connecting-ip -> NULL", async () => {
+        expect(await srcHash()).toBeNull();
+        expect(await srcHash({})).toBeNull();
+        expect(await srcHash({ "cf-connecting-ip": "" })).toBeNull();
+        expect(await srcHash({ "cf-connecting-ip": "198.51.100.9, 10.0.0.1" })).toBeNull();
+        expect(await srcHash({ "cf-connecting-ip": "not-an-ip" })).toBeNull();
+        expect(await srcHash({ "cf-connecting-ip": "10.0.0.0/8" })).toBeNull();
+        expect(await srcHash({ "cf-connecting-ip": ["198.51.100.9"] })).toBeNull();
+      });
+    });
+
     it("an enquiry flood fills only the inbound store window: the store copy of a real booking still goes out", async () => {
       await resetGuestWindows();
       await setSetting("store_email_hourly_limit", "3");
@@ -404,7 +453,7 @@ describe("phase 11: guest email hardening + release review", () => {
       }
     });
 
-    it("admin-driven emails to a guest are never guest-limited, but a booking whose first email was abuse-skipped stays suppressed", async () => {
+    it("admin-driven emails to a guest are never limited or suppressed, even after the first email was abuse-skipped (F2)", async () => {
       await resetGuestWindows();
       await setSetting("guest_email_recipient_daily_limit", "1");
       try {
@@ -414,11 +463,27 @@ describe("phase 11: guest email hardening + release review", () => {
 
         await sb.as(ADMIN, `SELECT admin_set_service_status($1, 'in-service', NULL)`, [ok.id]);
         await sb.as(ADMIN, `SELECT admin_set_service_status($1, 'in-service', NULL)`, [blocked.id]);
-        const okStatus = await customerRow(ok.id, "service_status");
-        const blockedStatus = await customerRow(blocked.id, "service_status");
-        expect(okStatus).toMatchObject({ status: "pending", guest_limited: false });
-        expect(okStatus.payload.content_policy).toBe("fixed");
-        expect(blockedStatus).toMatchObject({ status: "skipped", skip_reason: "guest_subject_suppressed" });
+        for (const id of [ok.id, blocked.id]) {
+          const s = await customerRow(id, "service_status");
+          expect(s).toMatchObject({ status: "pending", guest_limited: false, skip_reason: null });
+          expect(s.payload.content_policy).toBe("fixed");
+          expect(JSON.stringify(s.payload)).not.toContain("WIN-A-PRIZE");
+        }
+      } finally {
+        await setSetting("guest_email_recipient_daily_limit", "3");
+      }
+    });
+
+    it("a CLIENT-triggered follow-up about a subject whose first email was limited stays suppressed", async () => {
+      await resetGuestWindows();
+      await setSetting("guest_email_recipient_daily_limit", "1");
+      try {
+        // Alice (signed in) books for an address that is not hers: untrusted, client-limited.
+        await book(anonFrom("192.0.2.180"), { customer_email: "alice-typed11@example.com" });
+        const mine = await book({ ...ALICE, headers: { "cf-connecting-ip": "192.0.2.181" } }, { customer_email: "alice-typed11@example.com" });
+        expect((await customerRow(mine.id)).skip_reason).toBe("guest_recipient_limit");
+        await sb.as(ALICE, `SELECT customer_reschedule_service($1::uuid, $2::date, 'slot-p11')`, [mine.id, nextDate()]);
+        expect(await customerRow(mine.id, "service_rescheduled")).toMatchObject({ status: "skipped", skip_reason: "guest_subject_suppressed" });
       } finally {
         await setSetting("guest_email_recipient_daily_limit", "3");
       }

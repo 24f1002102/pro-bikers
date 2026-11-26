@@ -68,8 +68,8 @@
  {
   "section": "function",
   "object": "public._notification_request_source_hash()",
-  "md5": "733e76b07c61da8b2fe32af5f76f711c",
-  "detail": "security_invoker search_path=public src=c2ccca1bcd2a8b3d13e50402384162ef"
+  "md5": "2c0584dcbe401d77d75c05ac78025141",
+  "detail": "security_invoker search_path=public src=b6833bd510d1bc89967a10937825e5df"
  },
  {
   "section": "function",
@@ -98,8 +98,8 @@
  {
   "section": "function",
   "object": "public._notification_subject_owner(p_event text, p_subject_ref uuid)",
-  "md5": "08fffcd6b2485dad183ed2d1a2d425a0",
-  "detail": "security_definer search_path=public src=b524f589ce4d89ff7e1c72c5c8d1b98e"
+  "md5": "27b9b0bf23afba89ffe601117e352c15",
+  "detail": "security_definer search_path=public src=b9f427a5492df41aea915c9700e48c1b"
  },
  {
   "section": "function",
@@ -110,8 +110,8 @@
  {
   "section": "function",
   "object": "public._notify_enqueue(p_event text, p_audience text, p_recipient text, p_subject_ref uuid, p_payload jsonb, p_dedupe_key text)",
-  "md5": "9056e237b30027f058c8de6c98312980",
-  "detail": "security_definer search_path=public src=2424629ce9c53b0a0922c07cde8e5b86"
+  "md5": "a7f91eb66f0a0435853f291cc4b4fc93",
+  "detail": "security_definer search_path=public src=5b0c6aaa3db0aa1de3c14689d8803c60"
  },
  {
   "section": "function",
@@ -230,8 +230,8 @@
  {
   "section": "function",
   "object": "public.claim_guest_orders()",
-  "md5": "ea6c405c48acc2a351ce04d1e580616c",
-  "detail": "security_definer search_path=public src=50d58968a7668b04ae4a237fe5073fa2"
+  "md5": "b2b7abce8aa7d89c6975ca250ff561d1",
+  "detail": "security_definer search_path=public src=29c5e9cb71ed579fe032c2d5ec0bf6ea"
  },
  {
   "section": "function",
@@ -302,8 +302,8 @@
  {
   "section": "function",
   "object": "public.expire_unconfirmed_orders()",
-  "md5": "6e5a7aa5d7c6f7d169cdadedb130a1ba",
-  "detail": "security_definer search_path=public src=9cfadc692624081f7346d6e04e8d6a4b"
+  "md5": "bb05f3ed7a3a29d9bb8c4675ade391e6",
+  "detail": "security_definer search_path=public src=64fa69ce3a6b249e506aa33c37306e7b"
  },
  {
   "section": "function",
@@ -338,8 +338,8 @@
  {
   "section": "function",
   "object": "public.notify_online_payment_fn()",
-  "md5": "ff45ff2433019d5d73dd0d1d5f010606",
-  "detail": "security_definer search_path=public src=f1426ff483b2a34607399026117d343c"
+  "md5": "b58fe34f44f1c39b21d1f89c4d161ff2",
+  "detail": "security_definer search_path=public src=7f097660337574805e58d793e605ac3c"
  },
  {
   "section": "function",
@@ -398,8 +398,8 @@
  {
   "section": "function",
   "object": "public.orders_guard_payment_columns_fn()",
-  "md5": "13dc66749f238c4e7daa841ea443280a",
-  "detail": "security_invoker search_path=public src=c27489ebc3bb59a268ee9c72827afac5"
+  "md5": "b4a928cf2f06562bd43bb5f5aa1a4522",
+  "detail": "security_invoker search_path=public src=378dcbfba215c4606a5f040736118b3e"
  },
  {
   "section": "function",
@@ -439,6 +439,12 @@
  },
  {
   "section": "function",
+  "object": "public.razorpay_begin_checkout(p_order_id uuid)",
+  "md5": "b233a885e70fddffd99f0e4fb4cfa94e",
+  "detail": "security_definer search_path=public src=14b36e5a906c479673ab5bf7885404ef"
+ },
+ {
+  "section": "function",
   "object": "public.razorpay_mark_failed(p_razorpay_order_id text, p_razorpay_payment_id text, p_reason text)",
   "md5": "b585df1ef198238f9bb80f5c28a0f7f7",
   "detail": "security_definer search_path=public src=e6270421c872bc1b803be71f4e551e88"
@@ -451,15 +457,27 @@
  },
  {
   "section": "function",
+  "object": "public.razorpay_rate_limit_hit(p_user uuid, p_bucket text, p_max integer, p_window_seconds integer)",
+  "md5": "36990680249e1593095ba24ee2f3d091",
+  "detail": "security_definer search_path=public src=997adb16fb4f697f6b6f1c481862e3a0"
+ },
+ {
+  "section": "function",
   "object": "public.razorpay_record_refund(p_order_id uuid, p_payment_id text, p_refund_id text, p_amount_paise bigint, p_status text, p_actor uuid, p_reason text)",
-  "md5": "a1aefadb8cef4314cddba5b67acd3f0b",
-  "detail": "security_definer search_path=public src=b3ad3331faa6889caadea5876df38d55"
+  "md5": "a5ea7298217437f2cc91b01c6e32aaf7",
+  "detail": "security_definer search_path=public src=282707d9103463e453c3c3d1a40e96a2"
  },
  {
   "section": "function",
   "object": "public.razorpay_record_webhook_event(p_event_id text, p_event_type text, p_payload jsonb)",
   "md5": "60ce2d8591dd0e1b80f63df7d34b38b8",
   "detail": "security_definer search_path=public src=3fbe030856012fc6869a1f4f6d98705d"
+ },
+ {
+  "section": "function",
+  "object": "public.razorpay_sync_refunds(p_razorpay_order_id text, p_refunds jsonb)",
+  "md5": "84d3f0d3f9c9c8b6522ac9fa30d69a7f",
+  "detail": "security_definer search_path=public src=dc1757f358cd182a612c2c7a15d83864"
  },
  {
   "section": "function",
@@ -841,6 +859,12 @@
  },
  {
   "section": "function_grant",
+  "object": "public.razorpay_begin_checkout(p_order_id uuid)",
+  "md5": "51f61d371ec390efdb16befced115b03",
+  "detail": "anon=false,authenticated=false,service_role=true"
+ },
+ {
+  "section": "function_grant",
   "object": "public.razorpay_mark_failed(p_razorpay_order_id text, p_razorpay_payment_id text, p_reason text)",
   "md5": "51f61d371ec390efdb16befced115b03",
   "detail": "anon=false,authenticated=false,service_role=true"
@@ -853,6 +877,12 @@
  },
  {
   "section": "function_grant",
+  "object": "public.razorpay_rate_limit_hit(p_user uuid, p_bucket text, p_max integer, p_window_seconds integer)",
+  "md5": "51f61d371ec390efdb16befced115b03",
+  "detail": "anon=false,authenticated=false,service_role=true"
+ },
+ {
+  "section": "function_grant",
   "object": "public.razorpay_record_refund(p_order_id uuid, p_payment_id text, p_refund_id text, p_amount_paise bigint, p_status text, p_actor uuid, p_reason text)",
   "md5": "51f61d371ec390efdb16befced115b03",
   "detail": "anon=false,authenticated=false,service_role=true"
@@ -860,6 +890,12 @@
  {
   "section": "function_grant",
   "object": "public.razorpay_record_webhook_event(p_event_id text, p_event_type text, p_payload jsonb)",
+  "md5": "51f61d371ec390efdb16befced115b03",
+  "detail": "anon=false,authenticated=false,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.razorpay_sync_refunds(p_razorpay_order_id text, p_refunds jsonb)",
   "md5": "51f61d371ec390efdb16befced115b03",
   "detail": "anon=false,authenticated=false,service_role=true"
  },
@@ -1417,6 +1453,12 @@
  },
  {
   "section": "table_grant",
+  "object": "public.razorpay_rate_limits",
+  "md5": "5e86d11bb43454fb541275a57550b88b",
+  "detail": "anon:,authenticated:"
+ },
+ {
+  "section": "table_grant",
   "object": "public.razorpay_refunds",
   "md5": "8e76e8c56dc75cb586388db9c8d9532d",
   "detail": "anon:,authenticated:S"
@@ -1592,6 +1634,12 @@
  {
   "section": "table_rls",
   "object": "public.profiles",
+  "md5": "4e40fec7d7a89e66d8268b1290b21ee8",
+  "detail": "kind=r,rls=true,force=false"
+ },
+ {
+  "section": "table_rls",
+  "object": "public.razorpay_rate_limits",
   "md5": "4e40fec7d7a89e66d8268b1290b21ee8",
   "detail": "kind=r,rls=true,force=false"
  },

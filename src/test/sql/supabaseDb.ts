@@ -11,7 +11,9 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 
 const ROOT = path.resolve(__dirname, "../../..");
-export const readSql = (rel: string) => readFileSync(path.join(ROOT, rel), "utf8");
+/** File text with CRLF normalised to LF, so a Windows (core.autocrlf=true) checkout behaves like an LF one. Postgres
+ * accepts either; the drift md5s already ignore CR. */
+export const readSql = (rel: string) => readFileSync(path.join(ROOT, rel), "utf8").replace(/\r\n/g, "\n");
 
 const SUPABASE_STUB = `
 CREATE ROLE anon NOLOGIN;
@@ -190,6 +192,14 @@ export const LIVE_CHAIN: Array<{ file: string; cutAt?: string }> = [
   "supabase/sql/phase-10/002_payment_safeguards.sql",
   "supabase/sql/phase-10/004_payment_hardening.sql",
 ].map((f) => (typeof f === "string" ? { file: f } : f));
+
+/** Phase 10/005-007 (sprint 2026-11-26, S1): proposed, NOT live. The owner applies them BEFORE phase 11
+ * (orch-review-1 s6: 000 -> phase-10/005 -> 006 -> 007 -> phase-11/001 -> 002 -> 000). Pure SQL, no pg_cron. */
+export const PHASE_10_SPRINT = [
+  "supabase/sql/phase-10/005_late_payment_guard.sql",
+  "supabase/sql/phase-10/006_refund_sync.sql",
+  "supabase/sql/phase-10/007_status_rate_limit.sql",
+];
 
 /** Phase 11 (sprint 2026-11-26, S2): proposed, NOT live. Apply order. */
 export const PHASE_11 = [

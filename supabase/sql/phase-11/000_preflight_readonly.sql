@@ -17,8 +17,9 @@
 --   2. Save it locally, e.g. C:\tmp\live-drift.csv. It contains no customer data (definitions and grants only).
 --   3. In a checkout of this branch:  DRIFT_LIVE_FILE=C:\tmp\live-drift.csv npx vitest run src/test/sql/driftCheck.test.ts
 --      The test diffs the export against the expectations generated from the repository's live chain in PGlite
---      (supabase/sql/phase-11/expected/live-chain.json, or after-phase-11.json once 001/002 are applied) and lists
---      every missing, extra or different object.
+--      (supabase/sql/phase-11/expected/live-chain.json; DRIFT_EXPECTED=phase10 -> after-phase-10-005-007.json once
+--      phase-10/005-007 are applied; DRIFT_EXPECTED=after -> after-phase-11.json once phase-11/001-002 are applied too)
+--      and lists every missing, extra or different object.
 --   Known benign differences: Supabase-managed objects outside the repo (they show up as "only live"), and the
 --   cron_job section, which PGlite cannot produce (compare those four job names/schedules by eye; expected list in
 --   the review doc).
