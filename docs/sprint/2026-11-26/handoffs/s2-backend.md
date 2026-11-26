@@ -203,3 +203,41 @@ covered by unit tests).
 phase 11).
 
 S2 stops here and waits for ORCH.
+
+---
+
+# S2 rework: OD-1 gaps F1-F4 (credit: S1 adversarial review, relayed by ORCH, 2026-11-26)
+
+All in `phase-11/001` (not live, so edited in place). Proofs: `src/test/sql/phase11Adversarial.test.ts` (10 tests, on
+live + phase-10/005-007 + phase-11). **Run against the previous 001 (`39b21fb`), 7 of the 10 fail** (F1 orders, F1
+bookings, F1b, F2, F3, F4, OD-1 sweep); with the fix all 10 pass. S1's scenarios (og1.test.ts) are reproduced 1:1.
+
+| ID | Fix |
+|---|---|
+| F1 (Medium) trust laundering via `claim_guest_orders` | New nullable `claimed_at` on `orders` and `service_requests`. `claim_guest_orders` v2 (same name, signature, return, grants - CREATE OR REPLACE keeps the ACL; drift shows no grant change) sets `user_id` **and** `claimed_at = now()`. `_notification_subject_owner` returns an owner only when `claimed_at IS NULL`, so a claimed subject is never trusted: every later email (admin status, cron expiry, payment) is fixed content. The claim UPDATE touches none of the columns `orders_guard_payment_columns_fn` (S1, unchanged) guards; proven by claiming an online order with Razorpay columns set. Contract re-proven: unconfirmed -> 0, own address only, already owned -> 0, anon -> 0. |
+| F1b cron path | Covered by the same rule (expire_unconfirmed_orders of a claimed attacker order -> fixed content, still sent). |
+| F2 / F3 (DoS) | `guest_subject_suppressed` now applies only to **client-triggered** follow-ups, and only when the subject's first customer email was skipped as `blocked_recipient`, `guest_recipient_limit`, `guest_phone_limit` or `guest_source_limit`. **Never** after `guest_global_limit`. Admin, cron and service_role emails are never limited or suppressed; they only get fixed content when untrusted. Proven: real order behind 3 attacker orders -> admin confirmation sent; global cap filled by 6 IPs x 5 -> admin confirmation and cron expiry for capped guests sent. Kept: a client follow-up (owner reschedule) after a limited first email stays suppressed (`phase11.test.ts`). Also fixed: the suppression lookup no longer requires `guest_limited`, which `blocked_recipient` rows never had. |
+| F4 (Low) | Same change: service_role `payment_received` / `payment_refunded` for a paid order whose `order_placed` was limited are now sent (fixed content). |
+
+Kept on purpose: `blocked_recipient` (role/system mailboxes, blocked disposable domains) still applies to every
+untrusted email, including admin/cron/service_role ones. It is address validation like `invalid_recipient`, not a
+rate limit. Tell me if ORCH wants it client-only.
+
+**OD-1 re-proven** (`phase11Adversarial.test.ts` "OD-1 re-proven", plus the existing `phase11.test.ts`):
+- no submitter text (name, address, size/colour, bike, problem) reaches any untrusted recipient. Checked on every
+  customer row in the suite, stored payload and rendered email, including claimed, capped, limited and
+  service_role rows;
+- a confirmed owner who placed the order while signed in gets full content, never limited, before and after a later
+  sign-in claim;
+- ordering and booking always succeed (12 orders in a row from one IP to one address all created).
+
+Trade-offs:
+- A real guest who orders, then creates an account and signs in, keeps getting neutral fixed-content emails for that
+  order (it was claimed, not placed signed-in).
+- Orders claimed before 001 is applied carry no stamp and stay trusted. This is a small window: open guest orders
+  expire in 24 h.
+
+Drift: phase 11 now also replaces `claim_guest_orders` (pinned in `driftCheck.test.ts`). The new columns don't appear
+in the drift sections (no column section). Expectations regenerated. Review doc: F1-F4 added to §1 and the rules in §2.2.
+
+S2 stops here and waits for ORCH.

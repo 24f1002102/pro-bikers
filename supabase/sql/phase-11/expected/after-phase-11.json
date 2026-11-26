@@ -98,8 +98,8 @@
  {
   "section": "function",
   "object": "public._notification_subject_owner(p_event text, p_subject_ref uuid)",
-  "md5": "08fffcd6b2485dad183ed2d1a2d425a0",
-  "detail": "security_definer search_path=public src=b524f589ce4d89ff7e1c72c5c8d1b98e"
+  "md5": "27b9b0bf23afba89ffe601117e352c15",
+  "detail": "security_definer search_path=public src=b9f427a5492df41aea915c9700e48c1b"
  },
  {
   "section": "function",
@@ -110,8 +110,8 @@
  {
   "section": "function",
   "object": "public._notify_enqueue(p_event text, p_audience text, p_recipient text, p_subject_ref uuid, p_payload jsonb, p_dedupe_key text)",
-  "md5": "9056e237b30027f058c8de6c98312980",
-  "detail": "security_definer search_path=public src=2424629ce9c53b0a0922c07cde8e5b86"
+  "md5": "a7f91eb66f0a0435853f291cc4b4fc93",
+  "detail": "security_definer search_path=public src=5b0c6aaa3db0aa1de3c14689d8803c60"
  },
  {
   "section": "function",
@@ -230,8 +230,8 @@
  {
   "section": "function",
   "object": "public.claim_guest_orders()",
-  "md5": "ea6c405c48acc2a351ce04d1e580616c",
-  "detail": "security_definer search_path=public src=50d58968a7668b04ae4a237fe5073fa2"
+  "md5": "b2b7abce8aa7d89c6975ca250ff561d1",
+  "detail": "security_definer search_path=public src=29c5e9cb71ed579fe032c2d5ec0bf6ea"
  },
  {
   "section": "function",

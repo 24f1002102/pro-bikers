@@ -12,6 +12,9 @@ Severity: High = an outsider can abuse it today; Medium = abuse needs effort or 
 | ID | Sev | Area | Finding | Status |
 |---|---|---|---|---|
 | E-G1 | High | Email relay | Anyone could make the store email an arbitrary address with text they chose: `create_service_request` (anon) -> `service_booked` carried the submitter's `customer_name`; same for guest `create_order` -> `order_placed` (`customer_name`, item size/colour). Every later email about that subject (status, reschedule, estimate, expiry cancellation) went to the same address with the same name. The only limit was a single global cap of 30/h that one attacker could fill, starving every real guest | **Fixed in `phase-11/001`** (proposed) + `templates.ts`. See §2 |
+| F1 | Medium | Email relay (S1 adversarial review) | `claim_guest_orders` (automatic on sign-in) set `user_id` on an attacker's guest order addressed to the victim, so later emails (admin status, cron expiry, payment) became trusted `full` content with attacker text | **Fixed in `phase-11/001`**: `claimed_at` on orders / service_requests, `claim_guest_orders` v2 stamps it, a claimed subject is never trusted |
+| F2/F3 | Medium | Email DoS (S1 adversarial review) | Subject suppression made one skipped first email (per-recipient limit, or the global cap filled by ~6 IPs) silence every later email about that order/booking, including admin and cron ones | **Fixed in `phase-11/001`**: suppression only for client-triggered follow-ups, only after blocked / per-recipient / phone / IP skips, never the global cap |
+| F4 | Low | Email (S1 adversarial review) | Suppression ran before the client-request check, so service_role `payment_received` / `payment_refunded` for a real paid order could be suppressed | **Fixed in `phase-11/001`** (same change) |
 | E-G1b | Medium | Email relay | `query_reply` / `review_reply` echoed the submitter's question/review text and typed product name back to the address they typed (admin reply needed, so not automatic) | **Fixed in `phase-11/001`**: reply + catalogue product name only |
 | E-G1c | Medium | Store inbox | The phase-09 store cap (60/h) was one window for every store email, so a flood of anonymous enquiries / product questions could suppress the store copy of real bookings and orders | **Fixed in `phase-11/001`**: one window for inbound messages, one for transactional copies |
 | P9-01 | — | Enquiry relay | Re-checked on the live chain + phase 11: an anonymous enquiry creates no customer row; a confirmed user's ack for their own address carries no subject/message. `phase-09/002`'s `notify_enquiry_fn` is not redefined anywhere later | **Intact** (test `phase11.test.ts` "P9-01 stays closed") |
@@ -46,9 +49,10 @@ Severity: High = an outsider can abuse it today; Medium = abuse needs effort or 
 
 ### 2.2 The rule (enforced once, in `_notify_enqueue`, so it also covers S1's payment trigger)
 
-1. **Trusted** = the recipient is the confirmed email of the account that owns the subject (order/booking `user_id`, the
-   welcome user, or the signed-in confirmed enquirer). Everything else is untrusted, including an anonymous booking for a
-   real customer's address.
+1. **Trusted** = the recipient is the confirmed email of the account that PLACED the subject (order/booking `user_id`
+   and not claimed, the welcome user, or the signed-in confirmed enquirer). Everything else is untrusted, including an
+   anonymous booking for a real customer's address and a guest order that account later claimed (`claim_guest_orders`
+   v2 stamps `claimed_at`; F1).
 2. **Untrusted -> fixed content**: the payload is rebuilt from a per-event allowlist of server-derived keys
    (`_notification_fixed_payload`); package names and product names are re-read from `service_packages` / `db_products`;
    order items keep only name/quantity/line total. Marked `content_policy: 'fixed'`; trusted rows are marked `'full'`.
@@ -60,8 +64,10 @@ Severity: High = an outsider can abuse it today; Medium = abuse needs effort or 
    actions, cron and service_role are never guest-limited, so an attacker cannot block the store's own updates:
    per recipient 3/24 h, per normalised phone 3/24 h (md5 only), per client IP 5/h (IPv6 /64; md5 only), then the
    global 30/h backstop. Skipped rows never count, and the per-IP check runs before the global one, so a single source
-   contributes at most 5/h to the global window. A later email about a subject whose first email was abuse-skipped is
-   skipped too (`guest_subject_suppressed`), so the limits cannot be bypassed by waiting for an expiry cancellation.
+   contributes at most 5/h to the global window. A later **client-triggered** email about a subject whose first email
+   was skipped as `blocked_recipient` or by the per-recipient / phone / IP limit is skipped too
+   (`guest_subject_suppressed`). Never because of the global cap, and never for admin / cron / service_role emails
+   (status changes, expiry, payments, refunds): those always go out, with fixed content when untrusted (F2-F4).
 5. **Nothing raises.** The booking/order always succeeds; the store copy keeps full details and goes only to
    `store_notify_email`. One guest confirmation per booking: the existing unique dedupe key.
 6. **Admin visibility**: skip reasons are labelled in Admin -> Notifications (`src/lib/notifications.ts`); all guest-limit

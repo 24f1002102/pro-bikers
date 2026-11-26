@@ -207,7 +207,7 @@ describe("S-DR drift check (000_preflight_readonly.sql)", () => {
   it("phase 11 (applied after phase-10/005-007) changes exactly the functions it says it changes", () => {
     const d = diffDrift(mid, after);
     const changedFns = d.changed.filter((c) => c.expected.section === "function").map((c) => c.expected.object.replace(/\(.*/, "")).sort();
-    expect(changedFns).toEqual(["public._notification_release_review", "public._notify_enqueue", "public.admin_retry_notification"]);
+    expect(changedFns).toEqual(["public._notification_release_review", "public._notify_enqueue", "public.admin_retry_notification", "public.claim_guest_orders"]);
     const newFns = d.onlyLive.filter((r) => r.section === "function").map((r) => r.object.replace(/\(.*/, "")).sort();
     expect(newFns).toEqual([
       "public._notification_email_valid", "public._notification_fixed_payload", "public._notification_is_client_request",

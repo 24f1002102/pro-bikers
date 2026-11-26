@@ -44,9 +44,12 @@
 --        - global backstop: the existing guest_email_hourly_limit (default 30 / h)               -> 'guest_global_limit'
 --      Skipped rows never count toward any limit, and the per-source limit is checked BEFORE the global one, so a
 --      single source contributes at most 5 rows/hour to the global window: one attacker can no longer fill it.
---      A follow-up email (status change, expiry cancellation, reschedule...) about a subject whose first guest email
---      was skipped by these limits is also skipped ('guest_subject_suppressed'), so the limits cannot be bypassed by
---      waiting for the system to send a later email. Admins can retry any guest-limit skip (phase-11/002).
+--      A CLIENT-triggered follow-up (e.g. a reschedule) about a subject whose first guest email was skipped as
+--      blocked_recipient or by the per-recipient / phone / source limit is also skipped ('guest_subject_suppressed').
+--      Never because of the global cap, and never for admin / cron / service_role emails (status changes, expiry
+--      cancellations, payments, refunds): those always go out, with fixed content when the recipient is untrusted
+--      (F2/F3/F4, S1 adversarial review). Admins can retry any guest-limit skip (phase-11/002).
+--      Claiming (claim_guest_orders v2 below stamps claimed_at) never makes a guest subject trusted (F1).
 --   5. The BOOKING / ORDER ITSELF ALWAYS SUCCEEDS. Nothing here raises: email checks only change the outbox row's
 --      status. The STORE copy (_notify_store, unchanged) keeps the full details and goes only to store_notify_email.
 --      The phase-09 store cap (store_email_hourly_limit) is now counted separately for anonymous inbound messages
@@ -58,9 +61,10 @@
 -- Settings (owner-managed in the SQL editor; admin_set_setting is deliberately not widened): seeded below with
 -- ON CONFLICT DO NOTHING, so a value the owner already set is kept.
 --
--- Data impact: adds 3 nullable/defaulted columns + 3 partial indexes to notification_outbox, widens the skip_reason
+-- Data impact: adds 3 nullable/defaulted columns + 3 partial indexes to notification_outbox, one nullable column
+-- claimed_at to orders and to service_requests (no existing row written), widens the skip_reason
 -- CHECK (superset - every existing row still passes), seeds 4 app_settings keys. CREATE OR REPLACEs _notify_enqueue
--- and adds 7 internal helpers (no client grants). Existing outbox rows - including the 7 held rows in
+-- and claim_guest_orders (same signature and grants) and adds 8 internal helpers (no client grants). Existing outbox rows - including the 7 held rows in
 -- notification_outbox_hold - are NOT read, changed, released or sent by this file.
 -- The constraint swap takes a brief ACCESS EXCLUSIVE lock on notification_outbox (milliseconds on this table size).
 --
@@ -74,6 +78,13 @@
 ALTER TABLE notification_outbox ADD COLUMN IF NOT EXISTS guest_limited boolean NOT NULL DEFAULT false;
 ALTER TABLE notification_outbox ADD COLUMN IF NOT EXISTS guest_phone_hash text;
 ALTER TABLE notification_outbox ADD COLUMN IF NOT EXISTS guest_source_hash text;
+
+-- F1 (S1 adversarial review): when a guest order / booking is claimed by an account (claim_guest_orders, run on
+-- every sign-in), the stamp records that the account did NOT place it, so claiming never confers email trust.
+-- Neither column is guarded by orders_guard_payment_columns_fn (phase-10/005, S1), which checks named payment
+-- columns only.
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS claimed_at timestamptz;
+ALTER TABLE service_requests ADD COLUMN IF NOT EXISTS claimed_at timestamptz;
 
 CREATE INDEX IF NOT EXISTS notification_outbox_guest_created_idx
   ON notification_outbox (created_at) WHERE guest_limited;
@@ -139,7 +150,10 @@ AS $$
 $$;
 REVOKE EXECUTE ON FUNCTION _notification_recipient_blocked(text) FROM PUBLIC, anon, authenticated;
 
--- The account that owns a notification's subject, or NULL (guest subject, or an event with no owner).
+-- The account that PLACED a notification's subject, or NULL (guest subject, a guest subject later claimed by an
+-- account, or an event with no owner). A claimed subject (claimed_at set by claim_guest_orders v2 below) has no
+-- trusted owner: its customer_name / items were typed by whoever placed it as a guest, possibly an attacker who
+-- used the victim's address (F1). Subjects claimed before this file was applied have no stamp and keep their owner.
 CREATE OR REPLACE FUNCTION _notification_subject_owner(p_event text, p_subject_ref uuid)
 RETURNS uuid
 LANGUAGE sql
@@ -151,9 +165,9 @@ AS $$
     WHEN p_subject_ref IS NULL THEN NULL
     WHEN p_event = 'welcome' THEN p_subject_ref
     WHEN p_event IN ('order_placed', 'order_status', 'payment_received', 'payment_refunded')
-      THEN (SELECT o.user_id FROM orders o WHERE o.id = p_subject_ref)
+      THEN (SELECT o.user_id FROM orders o WHERE o.id = p_subject_ref AND o.claimed_at IS NULL)
     WHEN p_event IN ('service_booked', 'service_status', 'service_rescheduled', 'estimate_ready')
-      THEN (SELECT r.user_id FROM service_requests r WHERE r.id = p_subject_ref)
+      THEN (SELECT r.user_id FROM service_requests r WHERE r.id = p_subject_ref AND r.claimed_at IS NULL)
     ELSE NULL
   END;
 $$;
@@ -348,6 +362,49 @@ AS $$
 $$;
 REVOKE EXECUTE ON FUNCTION _notification_is_client_request() FROM PUBLIC, anon, authenticated;
 
+-- claim_guest_orders v2 - CREATE OR REPLACE from phase-02/002 (same name, signature, return value and grants; the
+-- grants are kept by CREATE OR REPLACE). Unchanged: only a confirmed account claims, only unowned rows with its
+-- email. New: claimed rows get claimed_at = now(), so _notification_subject_owner never treats the claimer as the
+-- trusted owner (F1). The UPDATE runs as the function owner (SECURITY DEFINER) and touches none of the payment
+-- columns orders_guard_payment_columns_fn guards.
+CREATE OR REPLACE FUNCTION claim_guest_orders()
+RETURNS integer
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_uid uuid := auth.uid();
+  v_email text;
+  v_confirmed timestamptz;
+  v_orders_claimed int := 0;
+  v_services_claimed int := 0;
+BEGIN
+  IF v_uid IS NULL THEN
+    RETURN 0;
+  END IF;
+
+  SELECT email, email_confirmed_at INTO v_email, v_confirmed
+  FROM auth.users WHERE id = v_uid;
+
+  IF v_email IS NULL OR v_confirmed IS NULL THEN
+    RETURN 0;
+  END IF;
+
+  UPDATE orders
+  SET user_id = v_uid, claimed_at = now()
+  WHERE user_id IS NULL AND customer_email IS NOT NULL AND lower(customer_email) = lower(v_email);
+  GET DIAGNOSTICS v_orders_claimed = ROW_COUNT;
+
+  UPDATE service_requests
+  SET user_id = v_uid, claimed_at = now()
+  WHERE user_id IS NULL AND customer_email IS NOT NULL AND lower(customer_email) = lower(v_email);
+  GET DIAGNOSTICS v_services_claimed = ROW_COUNT;
+
+  RETURN v_orders_claimed + v_services_claimed;
+END;
+$$;
+
 -- ------------------------------------------------------------
 -- 3. _notify_enqueue v3 - CREATE OR REPLACE from phase-09/002 (same signature)
 -- ------------------------------------------------------------
@@ -410,20 +467,26 @@ BEGIN
       v_reason := 'throttled';
     END IF;
 
+    -- Untrusted recipient. Address validation (role/system mailbox, blocked domain) applies to every untrusted email,
+    -- like invalid_recipient. Abuse limits and subject suppression apply ONLY to client-triggered emails (anon or a
+    -- signed-in non-admin: the requests an attacker controls). Admin actions, cron jobs and service_role (payments,
+    -- refunds, expiry) are never limited or suppressed: they only get the fixed content above (F2/F3/F4, S1
+    -- adversarial review).
     IF v_status = 'pending' AND NOT v_trusted THEN
       IF _notification_recipient_blocked(v_recipient) THEN
         v_status := 'skipped';
         v_reason := 'blocked_recipient';
 
-      ELSIF p_subject_ref IS NOT NULL AND EXISTS (
+      ELSIF _notification_is_client_request() AND p_subject_ref IS NOT NULL AND EXISTS (
         SELECT 1 FROM notification_outbox o
-        WHERE o.subject_ref = p_subject_ref AND o.audience = 'customer' AND o.guest_limited
+        WHERE o.subject_ref = p_subject_ref AND o.audience = 'customer'
           AND o.status = 'skipped'
-          AND o.skip_reason IN ('blocked_recipient', 'guest_recipient_limit', 'guest_phone_limit',
-                                'guest_source_limit', 'guest_global_limit')
+          AND o.skip_reason IN ('blocked_recipient', 'guest_recipient_limit', 'guest_phone_limit', 'guest_source_limit')
       ) THEN
-        -- The first guest email about this order/booking was held back as possible abuse: later emails about it
-        -- (including system/admin-driven ones) stay suppressed until an admin retries that first email.
+        -- A client-triggered follow-up about a subject whose first guest email was held back as targeted abuse
+        -- (blocked address or a per-recipient / phone / source limit) stays suppressed, so the limits cannot be
+        -- bypassed with client follow-ups (e.g. a guest reschedule). Never because of the global cap (that would let
+        -- a distributed flood silence other guests' later emails), and never for admin/cron/service_role emails.
         v_status := 'skipped';
         v_reason := 'guest_subject_suppressed';
 
@@ -539,6 +602,9 @@ REVOKE EXECUTE ON FUNCTION _notify_enqueue(text, text, text, uuid, jsonb, text) 
 --      _notification_subject_phone_hash(text, uuid), _notification_fixed_payload(text, uuid, jsonb),
 --      _notification_recipient_trusted(text, uuid, text), _notification_subject_owner(text, uuid),
 --      _notification_recipient_blocked(text), _notification_email_valid(text);
+-- 3b. Restore claim_guest_orders: re-run its CREATE OR REPLACE block from supabase/sql/phase-02/002_orders_rpc.sql
+--     (grants are unchanged). The claimed_at columns may stay (nothing else reads them) or:
+--     ALTER TABLE orders DROP COLUMN IF EXISTS claimed_at; ALTER TABLE service_requests DROP COLUMN IF EXISTS claimed_at;
 -- 4. Optional (columns are harmless if left): DROP INDEX IF EXISTS notification_outbox_guest_created_idx,
 --      notification_outbox_guest_phone_idx, notification_outbox_guest_source_idx;
 --    ALTER TABLE notification_outbox DROP COLUMN IF EXISTS guest_source_hash, DROP COLUMN IF EXISTS guest_phone_hash,

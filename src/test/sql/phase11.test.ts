@@ -453,7 +453,7 @@ describe("phase 11: guest email hardening + release review", () => {
       }
     });
 
-    it("admin-driven emails to a guest are never guest-limited, but a booking whose first email was abuse-skipped stays suppressed", async () => {
+    it("admin-driven emails to a guest are never limited or suppressed, even after the first email was abuse-skipped (F2)", async () => {
       await resetGuestWindows();
       await setSetting("guest_email_recipient_daily_limit", "1");
       try {
@@ -463,11 +463,27 @@ describe("phase 11: guest email hardening + release review", () => {
 
         await sb.as(ADMIN, `SELECT admin_set_service_status($1, 'in-service', NULL)`, [ok.id]);
         await sb.as(ADMIN, `SELECT admin_set_service_status($1, 'in-service', NULL)`, [blocked.id]);
-        const okStatus = await customerRow(ok.id, "service_status");
-        const blockedStatus = await customerRow(blocked.id, "service_status");
-        expect(okStatus).toMatchObject({ status: "pending", guest_limited: false });
-        expect(okStatus.payload.content_policy).toBe("fixed");
-        expect(blockedStatus).toMatchObject({ status: "skipped", skip_reason: "guest_subject_suppressed" });
+        for (const id of [ok.id, blocked.id]) {
+          const s = await customerRow(id, "service_status");
+          expect(s).toMatchObject({ status: "pending", guest_limited: false, skip_reason: null });
+          expect(s.payload.content_policy).toBe("fixed");
+          expect(JSON.stringify(s.payload)).not.toContain("WIN-A-PRIZE");
+        }
+      } finally {
+        await setSetting("guest_email_recipient_daily_limit", "3");
+      }
+    });
+
+    it("a CLIENT-triggered follow-up about a subject whose first email was limited stays suppressed", async () => {
+      await resetGuestWindows();
+      await setSetting("guest_email_recipient_daily_limit", "1");
+      try {
+        // Alice (signed in) books for an address that is not hers: untrusted, client-limited.
+        await book(anonFrom("192.0.2.180"), { customer_email: "alice-typed11@example.com" });
+        const mine = await book({ ...ALICE, headers: { "cf-connecting-ip": "192.0.2.181" } }, { customer_email: "alice-typed11@example.com" });
+        expect((await customerRow(mine.id)).skip_reason).toBe("guest_recipient_limit");
+        await sb.as(ALICE, `SELECT customer_reschedule_service($1::uuid, $2::date, 'slot-p11')`, [mine.id, nextDate()]);
+        expect(await customerRow(mine.id, "service_rescheduled")).toMatchObject({ status: "skipped", skip_reason: "guest_subject_suppressed" });
       } finally {
         await setSetting("guest_email_recipient_daily_limit", "3");
       }
