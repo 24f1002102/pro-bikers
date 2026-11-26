@@ -688,7 +688,7 @@ const CategoryListingPage = ({ type, title, description }: CategoryListingPagePr
     }
 
     return combined;
-  }, [typeProducts, dbProducts, searchQuery, appliedCategory, selectedSubType, appliedBrand, appliedSizes, appliedGenders, appliedAvailability, appliedPriceRange, sortBy]);
+  }, [type, typeProducts, dbProducts, searchQuery, appliedCategory, selectedSubType, appliedBrand, appliedSizes, appliedGenders, appliedAvailability, appliedPriceRange, sortBy]);
 
   const toggleBrand = (brand: string) => {
     setSelectedBrand((prev) =>

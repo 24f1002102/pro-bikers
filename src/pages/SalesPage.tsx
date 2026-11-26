@@ -24,6 +24,69 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
+type SaleItem = DbProduct | Product | Bike;
+
+const getSaleItemProps = (item: SaleItem) => {
+  const obj = item as unknown as Record<string, unknown>;
+  const name = typeof obj.name === "string" ? obj.name.toLowerCase() : "";
+  const brand = typeof obj.brand === "string" ? obj.brand.toLowerCase() : "";
+  const rawTag = typeof obj.tag === "string" ? obj.tag : "";
+  const tag = rawTag.toLowerCase();
+  const desc = typeof obj.description === "string" ? obj.description.toLowerCase() : "";
+  const condition = typeof obj.condition === "string" ? obj.condition.toLowerCase() : "";
+  const pCategory = typeof obj.category === "string" ? obj.category.toLowerCase() : "";
+  const price = typeof obj.price === "number" ? obj.price : 0;
+  const originalPrice = typeof obj.original_price === "number" ? obj.original_price : typeof obj.originalPrice === "number" ? obj.originalPrice : 0;
+  // R-08: only the camelCase `originalPrice` field, matching the pre-8b72717 open-box/new-take-offs fallback
+  // below (which must not widen to also match the DB's snake_case `original_price`).
+  const originalPriceCamelOnly = typeof obj.originalPrice === "number" ? obj.originalPrice : 0;
+  const hasDiscount = originalPrice > price;
+  const onSaleFlag = obj.on_sale === true || tag.includes("sale");
+  // R-08: restores `rating || 5` semantics -- an item with no rating, or explicitly rated 0, sorts as if
+  // rated 5 (the lint-only refactor made a literal 0 sink to the bottom instead).
+  const rating = (typeof obj.rating === "number" ? obj.rating : 0) || 5;
+  return { name, brand, rawTag, tag, desc, condition, pCategory, price, originalPrice, originalPriceCamelOnly, hasDiscount, onSaleFlag, rating };
+};
+
+// Helper to categorize items
+const matchesSaleCategory = (item: SaleItem, catKey: string): boolean => {
+  const { name, tag, desc, condition, pCategory, price, originalPrice, hasDiscount, onSaleFlag } = getSaleItemProps(item);
+
+  if (catKey === "all") {
+    return onSaleFlag || hasDiscount || condition === "used" || condition === "restored" || tag.includes("pre-owned") || tag.includes("restoration") || tag.includes("clearance") || tag.includes("demo");
+  }
+
+  if (catKey === "demo-display") {
+    return tag.includes("demo") || tag.includes("display") || name.includes("demo") || name.includes("display") || desc.includes("demo") || desc.includes("floor model") || desc.includes("test bike");
+  }
+
+  if (catKey === "special-offers") {
+    return (onSaleFlag || hasDiscount) && !condition.includes("used") && !condition.includes("restored");
+  }
+
+  if (catKey === "pre-loved") {
+    return condition === "used" || tag.includes("pre-owned") || tag.includes("pre-loved") || name.includes("used") || name.includes("pre-owned") || pCategory === "pre-owned" || desc.includes("pre-owned");
+  }
+
+  if (catKey === "open-box") {
+    return tag.includes("open box") || tag.includes("open-box") || name.includes("open box") || desc.includes("open box") || desc.includes("unsealed");
+  }
+
+  if (catKey === "new-take-offs") {
+    return tag.includes("take-off") || tag.includes("take off") || name.includes("take-off") || name.includes("take off") || desc.includes("take-off") || desc.includes("oem surplus");
+  }
+
+  if (catKey === "refurbished") {
+    return condition === "restored" || tag.includes("restoration") || tag.includes("refurbished") || name.includes("restoration") || name.includes("refurbished") || desc.includes("refurbished") || desc.includes("restored");
+  }
+
+  if (catKey === "clearance") {
+    return tag.includes("clearance") || tag.includes("stock clearance") || name.includes("clearance") || (hasDiscount && (originalPrice - price) / originalPrice >= 0.15);
+  }
+
+  return false;
+};
+
 const SalesPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const catParam = searchParams.get("category") || "all";
@@ -84,68 +147,6 @@ const SalesPage = () => {
     }
   };
 
-type SaleItem = DbProduct | Product | Bike;
-
-const getSaleItemProps = (item: SaleItem) => {
-  const obj = item as unknown as Record<string, unknown>;
-  const name = typeof obj.name === "string" ? obj.name.toLowerCase() : "";
-  const brand = typeof obj.brand === "string" ? obj.brand.toLowerCase() : "";
-  const rawTag = typeof obj.tag === "string" ? obj.tag : "";
-  const tag = rawTag.toLowerCase();
-  const desc = typeof obj.description === "string" ? obj.description.toLowerCase() : "";
-  const condition = typeof obj.condition === "string" ? obj.condition.toLowerCase() : "";
-  const pCategory = typeof obj.category === "string" ? obj.category.toLowerCase() : "";
-  const price = typeof obj.price === "number" ? obj.price : 0;
-  const originalPrice = typeof obj.original_price === "number" ? obj.original_price : typeof obj.originalPrice === "number" ? obj.originalPrice : 0;
-  // R-08: only the camelCase `originalPrice` field, matching the pre-8b72717 open-box/new-take-offs fallback
-  // below (which must not widen to also match the DB's snake_case `original_price`).
-  const originalPriceCamelOnly = typeof obj.originalPrice === "number" ? obj.originalPrice : 0;
-  const hasDiscount = originalPrice > price;
-  const onSaleFlag = obj.on_sale === true || tag.includes("sale");
-  // R-08: restores `rating || 5` semantics -- an item with no rating, or explicitly rated 0, sorts as if
-  // rated 5 (the lint-only refactor made a literal 0 sink to the bottom instead).
-  const rating = (typeof obj.rating === "number" ? obj.rating : 0) || 5;
-  return { name, brand, rawTag, tag, desc, condition, pCategory, price, originalPrice, originalPriceCamelOnly, hasDiscount, onSaleFlag, rating };
-};
-
-  // Helper to categorize items
-  const matchesSaleCategory = (item: SaleItem, catKey: string): boolean => {
-    const { name, tag, desc, condition, pCategory, price, originalPrice, hasDiscount, onSaleFlag } = getSaleItemProps(item);
-
-    if (catKey === "all") {
-      return onSaleFlag || hasDiscount || condition === "used" || condition === "restored" || tag.includes("pre-owned") || tag.includes("restoration") || tag.includes("clearance") || tag.includes("demo");
-    }
-
-    if (catKey === "demo-display") {
-      return tag.includes("demo") || tag.includes("display") || name.includes("demo") || name.includes("display") || desc.includes("demo") || desc.includes("floor model") || desc.includes("test bike");
-    }
-
-    if (catKey === "special-offers") {
-      return (onSaleFlag || hasDiscount) && !condition.includes("used") && !condition.includes("restored");
-    }
-
-    if (catKey === "pre-loved") {
-      return condition === "used" || tag.includes("pre-owned") || tag.includes("pre-loved") || name.includes("used") || name.includes("pre-owned") || pCategory === "pre-owned" || desc.includes("pre-owned");
-    }
-
-    if (catKey === "open-box") {
-      return tag.includes("open box") || tag.includes("open-box") || name.includes("open box") || desc.includes("open box") || desc.includes("unsealed");
-    }
-
-    if (catKey === "new-take-offs") {
-      return tag.includes("take-off") || tag.includes("take off") || name.includes("take-off") || name.includes("take off") || desc.includes("take-off") || desc.includes("oem surplus");
-    }
-
-    if (catKey === "refurbished") {
-      return condition === "restored" || tag.includes("restoration") || tag.includes("refurbished") || name.includes("restoration") || name.includes("refurbished") || desc.includes("refurbished") || desc.includes("restored");
-    }
-
-    if (catKey === "clearance") {
-      return tag.includes("clearance") || tag.includes("stock clearance") || name.includes("clearance") || (hasDiscount && (originalPrice - price) / originalPrice >= 0.15);
-    }
-
-    return false;
-  };
 
   // Combine and filter items
   const filteredItems = useMemo(() => {

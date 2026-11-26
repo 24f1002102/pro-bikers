@@ -38,7 +38,7 @@ import {
   ChevronLeft,
   ChevronRight
 } from "lucide-react";
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Slider } from "@/components/ui/slider";
 import sidebarBikerBanner from "@/assets/sidebar_biker_banner.png";
@@ -234,7 +234,10 @@ const Shop = () => {
   }, [category, searchParams, brandParam, isSale]);
 
   type ShopItem = Bike | Product | DbProduct;
-  const matchesSidebarCategory = (item: ShopItem) => matchesCatalogCategory(item as unknown as CatalogMatchable, appliedCategory);
+  const matchesSidebarCategory = useCallback(
+    (item: ShopItem) => matchesCatalogCategory(item as unknown as CatalogMatchable, appliedCategory),
+    [appliedCategory]
+  );
 
   const combinedItems = useMemo(() => {
     // If we have a search query, calculate relevance scores for all items
@@ -338,7 +341,6 @@ const Shop = () => {
     return filtered.map(f => f.item);
   }, [
     searchQuery,
-    appliedCategory,
     appliedBrand,
     appliedPriceRange,
     appliedWheelSizes,
@@ -346,7 +348,8 @@ const Shop = () => {
     appliedFrameMaterials,
     sortBy,
     isSale,
-    dbProducts
+    dbProducts,
+    matchesSidebarCategory
   ]);
 
   const toggleBrand = (brand: string) => {
