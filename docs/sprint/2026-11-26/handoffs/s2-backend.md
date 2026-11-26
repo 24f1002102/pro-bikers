@@ -221,7 +221,13 @@ bookings, F1b, F2, F3, F4, OD-1 sweep); with the fix all 10 pass. S1's scenarios
 
 Kept on purpose: `blocked_recipient` (role/system mailboxes, blocked disposable domains) still applies to every
 untrusted email, including admin/cron/service_role ones. It is address validation like `invalid_recipient`, not a
-rate limit. Tell me if ORCH wants it client-only.
+rate limit. **ORCH decision (2026-11-26): KEEP for all untrusted emails.** Legitimate customers ordering with their own
+confirmed account email are trusted and never blocked; role/disposable addresses on untrusted subjects are the abuse
+profile; the store copy still reaches the store. Owner-tunable: the disposable-domain list is
+`app_settings.blocked_email_domains` (comma-separated, subdomains included; e.g.
+`UPDATE app_settings SET value = '<list>' WHERE key = 'blocked_email_domains';`, empty string disables the domain
+check). The role-mailbox names (postmaster, abuse, noreply, ...) are fixed in `_notification_recipient_blocked`.
+Integrated as `sprint/integration` 77d6902.
 
 **OD-1 re-proven** (`phase11Adversarial.test.ts` "OD-1 re-proven", plus the existing `phase11.test.ts`):
 - no submitter text (name, address, size/colour, bike, problem) reaches any untrusted recipient. Checked on every
