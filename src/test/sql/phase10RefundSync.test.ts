@@ -15,39 +15,8 @@
  */
 import { randomUUID } from "node:crypto";
 import { describe, it, expect, beforeAll } from "vitest";
-import { createSupabaseDb, readSql, PHASE_02, PHASE_03, type SupabaseDb, type Who } from "./supabaseDb";
+import { createLiveDb, readSql, type SupabaseDb, type Who } from "./supabaseDb";
 
-/** Copied from phase10Hardening.test.ts (the live apply chain), plus the live phase-10/004. */
-const LIVE_CHAIN_AFTER_03 = [
-  "supabase/sql/phase-04/001_stock_movements.sql",
-  "supabase/sql/phase-04/002_stock_triggers.sql",
-  "supabase/sql/phase-04/003_admin_adjust_stock.sql",
-  "supabase/sql/phase-06/001_service_status.sql",
-  "supabase/sql/phase-06/002_service_rpcs.sql",
-  "supabase/sql/phase-07/001_delivery_columns.sql",
-  "supabase/sql/phase-07/002_dispatch_and_status.sql",
-  "supabase/sql/phase-07/003_create_order_v3.sql",
-  "supabase/sql/phase-05/001_outbox.sql",
-  "supabase/sql/phase-05/002_notification_rpcs.sql",
-  "supabase/sql/phase-05/004_notification_events_v2.sql",
-  "supabase/sql/phase-08/001_event_registrations.sql",
-  "supabase/sql/phase-08/002_accounting_export.sql",
-  "supabase/sql/phase-09/001_helpers_and_settings.sql",
-  "supabase/sql/phase-09/002_notification_relay.sql",
-  "supabase/sql/phase-09/004_orders.sql",
-  "supabase/sql/phase-09/005_service_requests.sql",
-  "supabase/sql/phase-09/006_reviews_and_rls.sql",
-  "supabase/sql/phase-09/007_trigger_grants.sql",
-  "supabase/sql/phase-09/008_notification_claim.sql",
-  "supabase/sql/email-delivery/001_delivery_status.sql",
-  "supabase/sql/email-delivery/002_welcome_email.sql",
-  "supabase/sql/email-delivery/003_outbox_hold.sql",
-  "supabase/sql/email-delivery/004_audit_remediation.sql",
-  "supabase/sql/phase-10/001_razorpay_payments.sql",
-  "supabase/sql/phase-10/002_payment_safeguards.sql",
-  "supabase/sql/phase-10/004_payment_hardening.sql",
-  "supabase/sql/phase-10/005_late_payment_guard.sql",
-];
 const FILE = "supabase/sql/phase-10/006_refund_sync.sql";
 
 const ADMIN_ID = "10000000-0000-4000-8000-0000000006a1";
@@ -139,9 +108,9 @@ describe("phase 10/006: refund sync (Dashboard refunds, partial refunds)", () =>
   const r = (id: string, payment_id: string, amount: number, status = "processed"): Refund => ({ id, payment_id, amount, status });
 
   beforeAll(async () => {
-    sb = await createSupabaseDb(PHASE_02);
-    await sb.admin(PHASE_03.map(readSql).join("\n"));
-    await sb.admin(LIVE_CHAIN_AFTER_03.map(readSql).join("\n;\n"));
+    // D-6 (ORCH): the full live chain from supabaseDb.ts (incl. the 2026-11-18 hotfix and email-delivery/006).
+    sb = await createLiveDb();
+    await sb.admin(readSql("supabase/sql/phase-10/005_late_payment_guard.sql"));
     await sb.admin(readSql(FILE));
     await sb.admin(readSql(FILE)); // idempotent
     for (const who of [ADMIN, CUSTOMER]) {
