@@ -1,4 +1,4 @@
-// Deno Edge Function: razorpay-refund. Thin entry point (R-L4): wiring in ../_shared/razorpay_entry.ts
+// Deno Edge Function: razorpay-refund. Thin entry point (R-L4): wiring in ../_shared/razorpay.ts
 // (makeRefundHandler), logic in ../_shared/razorpay.ts (handleRefund).
 //
 // Called by an ADMIN from the admin Orders panel with {order_id, payment_id?, reason?}. The admin role is checked here
@@ -12,7 +12,7 @@
 
 // deno-lint-ignore-file
 import { createClient } from "npm:@supabase/supabase-js@2.97.0";
-import { makeRefundHandler, type CreateClientFn } from "../_shared/razorpay_entry.ts";
+import { makeRefundHandler, type CreateClientFn } from "../_shared/razorpay.ts";
 
 declare const Deno: {
   serve: (handler: (req: Request) => Promise<Response> | Response) => void;

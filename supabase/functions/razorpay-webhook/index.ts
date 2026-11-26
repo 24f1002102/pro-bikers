@@ -1,4 +1,4 @@
-// Deno Edge Function: razorpay-webhook. Thin entry point (R-L4): wiring in ../_shared/razorpay_entry.ts
+// Deno Edge Function: razorpay-webhook. Thin entry point (R-L4): wiring in ../_shared/razorpay.ts
 // (makeWebhookHandler), logic in ../_shared/razorpay.ts (handleWebhook).
 //
 // Razorpay calls this for payment.captured, order.paid, payment.failed, refund.processed and refund.failed, even when
@@ -13,7 +13,7 @@
 
 // deno-lint-ignore-file
 import { createClient } from "npm:@supabase/supabase-js@2.97.0";
-import { makeWebhookHandler, type CreateClientFn } from "../_shared/razorpay_entry.ts";
+import { makeWebhookHandler, type CreateClientFn } from "../_shared/razorpay.ts";
 
 declare const Deno: {
   serve: (handler: (req: Request) => Promise<Response> | Response) => void;

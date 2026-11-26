@@ -1,4 +1,4 @@
-// Deno Edge Function: razorpay-reconcile. Thin entry point (R-L4): wiring in ../_shared/razorpay_entry.ts
+// Deno Edge Function: razorpay-reconcile. Thin entry point (R-L4): wiring in ../_shared/razorpay.ts
 // (makeReconcileHandler), logic in ../_shared/razorpay.ts (reconcileBatch, reconcileRazorpayOrder, scanPaidOrder).
 //
 // The webhook-free safety net, scheduled every 10 min by supabase/sql/phase-10/003_reconcile_schedule.sql:
@@ -17,7 +17,7 @@
 
 // deno-lint-ignore-file
 import { createClient } from "npm:@supabase/supabase-js@2.97.0";
-import { makeReconcileHandler, type CreateClientFn } from "../_shared/razorpay_entry.ts";
+import { makeReconcileHandler, type CreateClientFn } from "../_shared/razorpay.ts";
 
 declare const Deno: {
   serve: (handler: (req: Request) => Promise<Response> | Response) => void;

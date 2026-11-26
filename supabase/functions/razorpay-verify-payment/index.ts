@@ -1,4 +1,4 @@
-// Deno Edge Function: razorpay-verify-payment. Thin entry point (R-L4): wiring in ../_shared/razorpay_entry.ts
+// Deno Edge Function: razorpay-verify-payment. Thin entry point (R-L4): wiring in ../_shared/razorpay.ts
 // (makeVerifyPaymentHandler), logic in ../_shared/razorpay.ts (handleVerifyPayment).
 //
 // Called by the browser from checkout.js's success handler with {razorpay_order_id, razorpay_payment_id,
@@ -10,7 +10,7 @@
 
 // deno-lint-ignore-file
 import { createClient } from "npm:@supabase/supabase-js@2.97.0";
-import { makeVerifyPaymentHandler, type CreateClientFn } from "../_shared/razorpay_entry.ts";
+import { makeVerifyPaymentHandler, type CreateClientFn } from "../_shared/razorpay.ts";
 
 declare const Deno: {
   serve: (handler: (req: Request) => Promise<Response> | Response) => void;

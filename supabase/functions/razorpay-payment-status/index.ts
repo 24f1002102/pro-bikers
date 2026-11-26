@@ -1,4 +1,4 @@
-// Deno Edge Function: razorpay-payment-status. Thin entry point (R-L4): wiring in ../_shared/razorpay_entry.ts
+// Deno Edge Function: razorpay-payment-status. Thin entry point (R-L4): wiring in ../_shared/razorpay.ts
 // (makePaymentStatusHandler), logic in ../_shared/razorpay.ts (handlePaymentStatus, reconcileRazorpayOrder).
 //
 // Called by the signed-in customer's browser after a delayed payment and from My Orders. Asks Razorpay directly,
@@ -12,7 +12,7 @@
 
 // deno-lint-ignore-file
 import { createClient } from "npm:@supabase/supabase-js@2.97.0";
-import { makePaymentStatusHandler, type CreateClientFn } from "../_shared/razorpay_entry.ts";
+import { makePaymentStatusHandler, type CreateClientFn } from "../_shared/razorpay.ts";
 
 declare const Deno: {
   serve: (handler: (req: Request) => Promise<Response> | Response) => void;

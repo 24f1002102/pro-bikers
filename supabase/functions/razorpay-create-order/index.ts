@@ -1,5 +1,5 @@
 // Deno Edge Function: razorpay-create-order. Thin entry point (sprint 2026-11-26, R-L4): the wiring is in
-// ../_shared/razorpay_entry.ts (makeCreateOrderHandler, tested in src/test/razorpay/entry.test.ts) and the logic in
+// ../_shared/razorpay.ts (makeCreateOrderHandler, tested in src/test/razorpay/entry.test.ts) and the logic in
 // ../_shared/razorpay.ts (handleCreateOrder, tested in src/test/razorpay/edge.test.ts and sprintFixes.test.ts).
 //
 // Called by the signed-in customer's browser (src/lib/razorpay.ts) right after create_order() returned an order with
@@ -14,7 +14,7 @@
 
 // deno-lint-ignore-file
 import { createClient } from "npm:@supabase/supabase-js@2.97.0";
-import { makeCreateOrderHandler, type CreateClientFn } from "../_shared/razorpay_entry.ts";
+import { makeCreateOrderHandler, type CreateClientFn } from "../_shared/razorpay.ts";
 
 declare const Deno: {
   serve: (handler: (req: Request) => Promise<Response> | Response) => void;

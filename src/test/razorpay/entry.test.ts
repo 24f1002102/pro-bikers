@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * R-L4: runtime tests of the Edge Function wiring (supabase/functions/_shared/razorpay_entry.ts), which each index.ts
+ * R-L4: runtime tests of the Edge Function wiring (supabase/functions/_shared/razorpay.ts), which each index.ts
  * now hands to Deno.serve. A recording fake Supabase client and a mocked fetch stand in for the database and Razorpay:
  * nothing leaves the process. Verified here: HTTP method/secret/JWT checks, the admin lookup, and the exact RPC names and
  * parameter names (they must match supabase/sql/phase-10/*.sql).
@@ -18,7 +18,7 @@ import {
   type DbResult,
   type EntryRuntime,
   type MinimalSupabase,
-} from "../../../supabase/functions/_shared/razorpay_entry";
+} from "../../../supabase/functions/_shared/razorpay";
 
 const KEY_ID = "rzp_" + "test_ENTRYKEY01";
 const API_SECRET_VALUE = "entry-key-" + "secret-0123456789";
