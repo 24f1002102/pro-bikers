@@ -1,0 +1,1694 @@
+[
+ {
+  "section": "function",
+  "object": "public._email_apply_early_events()",
+  "md5": "d1ef83b7db4f8f49faffe0e70a3e04be",
+  "detail": "security_definer search_path=public src=3a54c4f7e50c50cf72b6c1d7f623b247"
+ },
+ {
+  "section": "function",
+  "object": "public._email_status_rank(p_status text)",
+  "md5": "a16ce1d87ff87632cd9d4b0ac8ccc27d",
+  "detail": "security_invoker search_path=public src=98968354313edd6367cc13c4fb2cffb5"
+ },
+ {
+  "section": "function",
+  "object": "public._notification_int_setting(p_key text, p_default integer)",
+  "md5": "20dd43d91e9e65d3ab3771e267f32a33",
+  "detail": "security_definer search_path=public src=1cee3b25a6e4bc9e1fb431527caca4c7"
+ },
+ {
+  "section": "function",
+  "object": "public._notification_order_payload(p_order orders)",
+  "md5": "b183c08f15ca7f3fb582b9e4681638d9",
+  "detail": "security_definer search_path=public src=d88004b2bfba39d9c589958404f6e62d"
+ },
+ {
+  "section": "function",
+  "object": "public._notification_order_store_payload(p_order orders)",
+  "md5": "ecac33707a2a001981c469e4d9b31605",
+  "detail": "security_definer search_path=public src=d42d14803a6b9f8613a7433dd9406736"
+ },
+ {
+  "section": "function",
+  "object": "public._notification_release_review(p_id uuid)",
+  "md5": "9c86647add0a2cc148846342b81d6ca5",
+  "detail": "security_definer search_path=public src=98bba6696b3357205665746b3919161e"
+ },
+ {
+  "section": "function",
+  "object": "public._notification_service_payload(p_req service_requests)",
+  "md5": "617051812efd078e6f2ace00628307fd",
+  "detail": "security_definer search_path=public src=3b6dabefb342f51f83c7af83e36f27e2"
+ },
+ {
+  "section": "function",
+  "object": "public._notification_service_store_payload(p_req service_requests)",
+  "md5": "9710b16ffd6a1ef214387fdd1832954e",
+  "detail": "security_definer search_path=public src=22413391c9ca13a122f0cd5eb6aa2e3b"
+ },
+ {
+  "section": "function",
+  "object": "public._notification_slot_label(p_slot text)",
+  "md5": "700d00fdc011b0a47191e5d5c8605612",
+  "detail": "security_definer search_path=public src=02b9291af731806dc406b4e787828305"
+ },
+ {
+  "section": "function",
+  "object": "public._notification_store_name()",
+  "md5": "94f854b4ad36ba95d533faa16982a832",
+  "detail": "security_definer search_path=public src=cba713dd2ab3ac070b169ecde5258ebe"
+ },
+ {
+  "section": "function",
+  "object": "public._notify_enqueue(p_event text, p_audience text, p_recipient text, p_subject_ref uuid, p_payload jsonb, p_dedupe_key text)",
+  "md5": "c3620b6b84701c0c5863b438d854481c",
+  "detail": "security_definer search_path=public src=1dad286a847603996dfbb8f02470f2f9"
+ },
+ {
+  "section": "function",
+  "object": "public._notify_store(p_event text, p_subject_ref uuid, p_payload jsonb, p_dedupe_key text)",
+  "md5": "6f9cf76903c13884935293c118163936",
+  "detail": "security_definer search_path=public src=97a6bfe11e393b0e0a7c9929e9993a87"
+ },
+ {
+  "section": "function",
+  "object": "public._online_payments_setting()",
+  "md5": "36ba0aaaa09f4320d5011cfb3a5cbb15",
+  "detail": "security_definer search_path=public src=760272e2137bc839ce0e2a7543f16cc2"
+ },
+ {
+  "section": "function",
+  "object": "public._release_order_stock(p_order_id uuid)",
+  "md5": "f64c18a0ab1bbfbe1d477ff3da1b66f8",
+  "detail": "security_definer search_path=public src=8b5fa92c8d2c7146f6d01328eb6b4217"
+ },
+ {
+  "section": "function",
+  "object": "public.acquire_scheduler_lock(p_holder uuid, p_ttl_seconds integer)",
+  "md5": "9b5af9eb24460694c29fa8ee61c819f5",
+  "detail": "security_definer search_path=public src=02ec09cfb1e7927918c1b3f23f156e37"
+ },
+ {
+  "section": "function",
+  "object": "public.admin_accounting_export(p_from date, p_to date)",
+  "md5": "973fa62322a8fabcff49a5ec8ae89e1b",
+  "detail": "security_definer search_path=public src=808d8f628f569db0353bfa7b7e6dda63"
+ },
+ {
+  "section": "function",
+  "object": "public.admin_adjust_stock(p_product_id uuid, p_variant_key text, p_delta integer, p_reason text, p_note text)",
+  "md5": "6e620bc1c6ea6f2da584a2bd91f6e9fe",
+  "detail": "security_definer search_path=public src=38f39499fd2f5e6a900429f4802e9b00"
+ },
+ {
+  "section": "function",
+  "object": "public.admin_create_estimate(p_request_id uuid, p_items jsonb, p_note text)",
+  "md5": "7ebca40b21d008dd151817b82183a0c4",
+  "detail": "security_definer search_path=public src=10a7c6b484ff22accd83124db8dc2f3d"
+ },
+ {
+  "section": "function",
+  "object": "public.admin_event_registrations(p_event_id uuid)",
+  "md5": "69ac97d5e59a410f93ce2ccf31533d71",
+  "detail": "security_definer search_path=public src=e6d13922af3730c91c4d1bd6d684e635"
+ },
+ {
+  "section": "function",
+  "object": "public.admin_hold_notification(p_id uuid, p_reason text)",
+  "md5": "34cd6b4dd3da3e7628b78a0428178086",
+  "detail": "security_definer search_path=public src=539cb7f35b543a5724278ffa8d3c81a1"
+ },
+ {
+  "section": "function",
+  "object": "public.admin_list_held_notifications()",
+  "md5": "56e4cdf81d4fe38464c5fa1c81ca3a3c",
+  "detail": "security_definer search_path=public src=c54ae0beea9d069ea46f83c1ef9cc14c"
+ },
+ {
+  "section": "function",
+  "object": "public.admin_retry_notification(p_id uuid)",
+  "md5": "bc58cc76587b38cf5d697e4cf9a7d18b",
+  "detail": "security_definer search_path=public src=06ed0a618c15d130478213742a2da882"
+ },
+ {
+  "section": "function",
+  "object": "public.admin_set_dispatch(p_order_id uuid, p_details jsonb)",
+  "md5": "8279c78e5299c1a7c94a8de611f675d1",
+  "detail": "security_definer search_path=public src=91c8decf83ffb567e7ab1f9c1f011b74"
+ },
+ {
+  "section": "function",
+  "object": "public.admin_set_order_status(p_order_id uuid, p_new_status text, p_note text)",
+  "md5": "3287e4ae6975e2ef41c2d0e6bd685387",
+  "detail": "security_definer search_path=public src=9f070aebab34c0124da8d211dfd4aa0c"
+ },
+ {
+  "section": "function",
+  "object": "public.admin_set_payment_status(p_order_id uuid, p_new_status text, p_note text)",
+  "md5": "1053395cea12eee0e3bd00bd229c54f6",
+  "detail": "security_definer search_path=public src=aa56ad9d09e0d7b591807cc54114c7db"
+ },
+ {
+  "section": "function",
+  "object": "public.admin_set_service_status(p_request_id uuid, p_new_status text, p_note text)",
+  "md5": "6fff3e8ea044b9a59d16335bddfe5d99",
+  "detail": "security_definer search_path=public src=ee196bab39600ba3d39578e847865613"
+ },
+ {
+  "section": "function",
+  "object": "public.admin_set_setting(p_key text, p_value text)",
+  "md5": "6c6e2a6c4c52efb5a478719b32a5c7a9",
+  "detail": "security_definer search_path=public src=5dab0dce49a8cc47626d749c01e319c2"
+ },
+ {
+  "section": "function",
+  "object": "public.admin_test_mode_customer_sends()",
+  "md5": "a0f903c2ebc01aaaa6221d131d5716cd",
+  "detail": "security_definer search_path=public src=ca21358a306da058b710f962a386794b"
+ },
+ {
+  "section": "function",
+  "object": "public.auth_confirmed_email()",
+  "md5": "3b9044cc82caa3911aa20256909f0c32",
+  "detail": "security_definer search_path=public src=ee0eafc7b059fca29b5fe7c09e765bef"
+ },
+ {
+  "section": "function",
+  "object": "public.cancel_event_registration(p_event_id uuid)",
+  "md5": "ac50c763ecbd977a353c6d8e8e00320b",
+  "detail": "security_definer search_path=public src=127fcf78e8e87c03eaefd3cee0c21af4"
+ },
+ {
+  "section": "function",
+  "object": "public.claim_guest_orders()",
+  "md5": "b79db82b805cb8adb53d21d9306e262e",
+  "detail": "security_definer search_path=public src=808763e18cc32b3c96ddb4b5371252e4"
+ },
+ {
+  "section": "function",
+  "object": "public.claim_notifications(p_limit integer)",
+  "md5": "919ca2406017d3fdcfc194ba25e9a739",
+  "detail": "security_definer search_path=public src=58fdbc1ea050a76f6ac5caf5706cea3a"
+ },
+ {
+  "section": "function",
+  "object": "public.complete_notification(p_id uuid, p_ok boolean, p_error text, p_provider_id text, p_permanent boolean, p_mode text)",
+  "md5": "525358ad84eaa7fae7ca3cfcb3bdcaa3",
+  "detail": "security_definer search_path=public src=4c274c7e7340e2b09320c943d195aecb"
+ },
+ {
+  "section": "function",
+  "object": "public.create_order(p_items jsonb, p_customer jsonb, p_payment_method text, p_idempotency_key uuid, p_expected_total numeric)",
+  "md5": "c9d329066a423d5da3d4feb54b53415f",
+  "detail": "security_definer search_path=public src=233d919235719cf2127336c877d7191e"
+ },
+ {
+  "section": "function",
+  "object": "public.create_service_request(p_request jsonb, p_idempotency_key uuid)",
+  "md5": "90782ac562c9bcfd964ee9ebc9c9e144",
+  "detail": "security_definer search_path=public src=c50c009a602433a2e615f5dfd86c31ab"
+ },
+ {
+  "section": "function",
+  "object": "public.customer_cancel_order(p_order_id uuid, p_reason text)",
+  "md5": "9e085201905a1736267e754d8af17578",
+  "detail": "security_definer search_path=public src=ec7172673ad9b8b0af684e1618dc4973"
+ },
+ {
+  "section": "function",
+  "object": "public.customer_cancel_service(p_request_id uuid, p_reason text)",
+  "md5": "c22fa254bc339e21c78a0ebceaa6557e",
+  "detail": "security_definer search_path=public src=7292fad5d054ea556d21a99df71a8ca7"
+ },
+ {
+  "section": "function",
+  "object": "public.customer_decide_estimate(p_estimate_id uuid, p_decision text, p_note text)",
+  "md5": "12d36adb055d4f060964c51a91978343",
+  "detail": "security_definer search_path=public src=7f06df986515c6874852d46b58bf6066"
+ },
+ {
+  "section": "function",
+  "object": "public.customer_reschedule_service(p_request_id uuid, p_date date, p_slot_id text)",
+  "md5": "da5d707c3c6bf930e5cc57743eb1327b",
+  "detail": "security_definer search_path=public src=e6417869a617ba7fc6f72eea5b70e00f"
+ },
+ {
+  "section": "function",
+  "object": "public.db_products_guard_stock_fn()",
+  "md5": "288bb72eb56793b943f818bd4c8d21fb",
+  "detail": "security_invoker search_path=public src=3d0b36af760b672efedb5d5181428a97"
+ },
+ {
+  "section": "function",
+  "object": "public.db_products_opening_fn()",
+  "md5": "3782eeb1cfefd89f0d5a5a38804b7f15",
+  "detail": "security_definer search_path=public src=8e4f3a3d67f29b53a644cd20ae1af1a6"
+ },
+ {
+  "section": "function",
+  "object": "public.defer_notifications(p_ids uuid[], p_delay_seconds integer, p_error text)",
+  "md5": "3d610c406bd1c5ca15497ba9fc7c10e3",
+  "detail": "security_definer search_path=public src=20edc1c0a7e46d2903ef1f4b20db7de3"
+ },
+ {
+  "section": "function",
+  "object": "public.expire_unconfirmed_orders()",
+  "md5": "1f6672dc280cf22666404b808c24b0da",
+  "detail": "security_definer search_path=public src=147a0ce7e390c28550ec3c5208674bd4"
+ },
+ {
+  "section": "function",
+  "object": "public.get_slot_availability(p_date date)",
+  "md5": "d5c5d7cf3a50b1fe7413813f8dc1126e",
+  "detail": "security_definer search_path=public src=09a37b3f3fe4e859fd12d1000475fbfa"
+ },
+ {
+  "section": "function",
+  "object": "public.is_admin()",
+  "md5": "3733961d559b30a05131e0c9e8a5cead",
+  "detail": "security_definer search_path=public src=da5b9a2f34e2869db243084d8bb0c0c6"
+ },
+ {
+  "section": "function",
+  "object": "public.normalize_phone(p_phone text)",
+  "md5": "b11f2f11b98afac30d7137c9dba2247f",
+  "detail": "security_invoker NO_CONFIG src=a8f4dd063c0249ac5c3aa554b34024b8"
+ },
+ {
+  "section": "function",
+  "object": "public.notify_enquiry_fn()",
+  "md5": "72e1075c58f42dd6b9b3234ff86fb4d6",
+  "detail": "security_definer search_path=public src=5c60308e641040597b7d6958f97ca7eb"
+ },
+ {
+  "section": "function",
+  "object": "public.notify_estimate_ready_fn()",
+  "md5": "da52e0fc3040fb8d5212a8fbd7f5c7ad",
+  "detail": "security_definer search_path=public src=e047598539dc2656d0d2a8527aa64cbc"
+ },
+ {
+  "section": "function",
+  "object": "public.notify_online_payment_fn()",
+  "md5": "23e01bbbe98911ca1fdf0b228583a21e",
+  "detail": "security_definer search_path=public src=393f14766a64234eb4f6db58fe7adcc4"
+ },
+ {
+  "section": "function",
+  "object": "public.notify_order_status_history_fn()",
+  "md5": "bef42674004ab79b08ef5c0f09f6be6e",
+  "detail": "security_definer search_path=public src=1dea8ae6347906f8a1f94f991b809b4e"
+ },
+ {
+  "section": "function",
+  "object": "public.notify_product_query_fn()",
+  "md5": "e2568e0f1351fcdf5686df8f72b2cbc5",
+  "detail": "security_definer search_path=public src=99077c2b1237e70d50eca44c0be850b3"
+ },
+ {
+  "section": "function",
+  "object": "public.notify_query_reply_fn()",
+  "md5": "d37e5b9c5321d25be6d45213c78bae7b",
+  "detail": "security_definer search_path=public src=474c3e3987d5c841d4f80f5ac5fe995c"
+ },
+ {
+  "section": "function",
+  "object": "public.notify_review_reply_fn()",
+  "md5": "0464b6c137baeb3594e722f42736b08c",
+  "detail": "security_definer search_path=public src=23784be9b6035a9287b3b562c9b28dd1"
+ },
+ {
+  "section": "function",
+  "object": "public.notify_service_booked_fn()",
+  "md5": "5acb5f42b0aadfa50776729b28a247d4",
+  "detail": "security_definer search_path=public src=c274d7d0fdcfe4617eb522d153316cb8"
+ },
+ {
+  "section": "function",
+  "object": "public.notify_service_status_history_fn()",
+  "md5": "5548519ee57ce14781a459f9a7bc205a",
+  "detail": "security_definer search_path=public src=f03e79b7137abec274ca6a5052d7533d"
+ },
+ {
+  "section": "function",
+  "object": "public.notify_welcome_fn()",
+  "md5": "b5ee449b7460a24e72df9a50aef248ae",
+  "detail": "security_definer search_path=public src=cd5876b8b27fa82142884b2187914b47"
+ },
+ {
+  "section": "function",
+  "object": "public.online_payments_allowed_for(p_user uuid)",
+  "md5": "976be4b18d1846e893f7ba6f99f39b43",
+  "detail": "security_definer search_path=public src=09df0c666433e80f450e7b9ce334e399"
+ },
+ {
+  "section": "function",
+  "object": "public.online_payments_status()",
+  "md5": "a832006488da4bbc498ff457ec0d601b",
+  "detail": "security_definer search_path=public src=1e9ba0b49f739eefd01ee74c5c946d02"
+ },
+ {
+  "section": "function",
+  "object": "public.orders_guard_payment_columns_fn()",
+  "md5": "8f84660fab8f4685cd3c431800869749",
+  "detail": "security_invoker search_path=public src=a24b4fe24237f6c491f704835fd83a13"
+ },
+ {
+  "section": "function",
+  "object": "public.orders_guard_status_payment_fn()",
+  "md5": "b6310b878eb134c48fa64f7f96825562",
+  "detail": "security_invoker search_path=public src=7979966fe226244d0e7d118bc2c0b81f"
+ },
+ {
+  "section": "function",
+  "object": "public.orders_online_payment_gate_fn()",
+  "md5": "ff1f19e8dd93dbf12c007b094be4388d",
+  "detail": "security_definer search_path=public src=1c796346a847203ff877f7c0c8270948"
+ },
+ {
+  "section": "function",
+  "object": "public.orders_require_online_payment_fn()",
+  "md5": "b4d51096bf90866824f6b8e6fa9a718d",
+  "detail": "security_invoker search_path=public src=6e5301bf708204b27a5c4620ab1169a3"
+ },
+ {
+  "section": "function",
+  "object": "public.purge_email_webhook_events(p_days integer)",
+  "md5": "a5bbf0b1c4ed2155ecaeac7688e6e3f1",
+  "detail": "security_definer search_path=public src=0965c27aefd058b887c05567268c541c"
+ },
+ {
+  "section": "function",
+  "object": "public.purge_notification_outbox(p_days integer)",
+  "md5": "6fe4413dbe26136d25d0a8595a1c87ce",
+  "detail": "security_definer search_path=public src=f559cc2b549bb732e26b4efc19f14c9f"
+ },
+ {
+  "section": "function",
+  "object": "public.razorpay_attach_order(p_order_id uuid, p_razorpay_order_id text)",
+  "md5": "bb000f99c6d8fa6b8deb306f23f2cefa",
+  "detail": "security_definer search_path=public src=39c3f157a4b382c791cf2f30eb5b9d83"
+ },
+ {
+  "section": "function",
+  "object": "public.razorpay_mark_failed(p_razorpay_order_id text, p_razorpay_payment_id text, p_reason text)",
+  "md5": "0dec5665ec6ecc6bfd9bc830b9c8a0ac",
+  "detail": "security_definer search_path=public src=4b9423e89504a8cb7b729bba44180b8e"
+ },
+ {
+  "section": "function",
+  "object": "public.razorpay_mark_paid(p_razorpay_order_id text, p_razorpay_payment_id text, p_amount_paise bigint, p_source text)",
+  "md5": "127200561ac9eedc5992a056a6fd16b9",
+  "detail": "security_definer search_path=public src=c868ca691f3324a3d279d1bfaaf2509e"
+ },
+ {
+  "section": "function",
+  "object": "public.razorpay_record_refund(p_order_id uuid, p_payment_id text, p_refund_id text, p_amount_paise bigint, p_status text, p_actor uuid, p_reason text)",
+  "md5": "8285b195871b213c9cfa79983d402a38",
+  "detail": "security_definer search_path=public src=4f890924ebec355efa77e6e90ef3fac3"
+ },
+ {
+  "section": "function",
+  "object": "public.razorpay_record_webhook_event(p_event_id text, p_event_type text, p_payload jsonb)",
+  "md5": "880fbf36872a6d37bf44c222d1527f55",
+  "detail": "security_definer search_path=public src=e39eedf9c5798f8da64deb52a90a1aaa"
+ },
+ {
+  "section": "function",
+  "object": "public.record_email_event(p_svix_id text, p_provider_id text, p_status text, p_detail text)",
+  "md5": "4de95b0ca7c4d753548e420e16bacbdb",
+  "detail": "security_definer search_path=public src=9cd56266a85532a0fdc00a98ba5179b3"
+ },
+ {
+  "section": "function",
+  "object": "public.register_for_event(p_event_id uuid)",
+  "md5": "f76ccb70e13fefcac5ee35747dc01f81",
+  "detail": "security_definer search_path=public src=15f5dc536495d8ef50d3540b5957cd14"
+ },
+ {
+  "section": "function",
+  "object": "public.release_notification_hold(p_id uuid, p_reviewed_order_status text, p_review_note text, p_acknowledge_stale boolean)",
+  "md5": "830582ee5d0677cd88d8e4a1edbbfbe0",
+  "detail": "security_definer search_path=public src=e2db593ad06a04e868ac2ef42a8e4766"
+ },
+ {
+  "section": "function",
+  "object": "public.release_scheduler_lock(p_holder uuid)",
+  "md5": "83d9131f72dbb1bb1aa30bfabc7ee9ad",
+  "detail": "security_definer search_path=public src=5b3c264800cc6aecaf5b75bb13f2ca49"
+ },
+ {
+  "section": "function",
+  "object": "public.requeue_test_mode_send(p_id uuid, p_review_note text, p_confirm_production_mode boolean)",
+  "md5": "8d9578e49088b32dd07feb34d2f17a4e",
+  "detail": "security_definer search_path=public src=919cfe8ccb152ba7650660a7518fba2d"
+ },
+ {
+  "section": "function",
+  "object": "public.service_requests_guard_status_fn()",
+  "md5": "44699e27b1bbc771167d29733f4fe657",
+  "detail": "security_invoker search_path=public src=0be5784177f0bc3c6eec08f60bf86c4c"
+ },
+ {
+  "section": "function",
+  "object": "public.stock_movements_sale_fn()",
+  "md5": "e262e38a7c0699465fa2b7d057128aa4",
+  "detail": "security_definer search_path=public src=463a6c9e4957cb950ed85c2909ae48d1"
+ },
+ {
+  "section": "function_grant",
+  "object": "public._email_status_rank(p_status text)",
+  "md5": "51f61d371ec390efdb16befced115b03",
+  "detail": "anon=false,authenticated=false,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public._notification_int_setting(p_key text, p_default integer)",
+  "md5": "51f61d371ec390efdb16befced115b03",
+  "detail": "anon=false,authenticated=false,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public._notification_order_payload(p_order orders)",
+  "md5": "51f61d371ec390efdb16befced115b03",
+  "detail": "anon=false,authenticated=false,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public._notification_order_store_payload(p_order orders)",
+  "md5": "51f61d371ec390efdb16befced115b03",
+  "detail": "anon=false,authenticated=false,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public._notification_release_review(p_id uuid)",
+  "md5": "51f61d371ec390efdb16befced115b03",
+  "detail": "anon=false,authenticated=false,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public._notification_service_payload(p_req service_requests)",
+  "md5": "51f61d371ec390efdb16befced115b03",
+  "detail": "anon=false,authenticated=false,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public._notification_service_store_payload(p_req service_requests)",
+  "md5": "51f61d371ec390efdb16befced115b03",
+  "detail": "anon=false,authenticated=false,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public._notification_slot_label(p_slot text)",
+  "md5": "51f61d371ec390efdb16befced115b03",
+  "detail": "anon=false,authenticated=false,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public._notification_store_name()",
+  "md5": "51f61d371ec390efdb16befced115b03",
+  "detail": "anon=false,authenticated=false,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public._notify_enqueue(p_event text, p_audience text, p_recipient text, p_subject_ref uuid, p_payload jsonb, p_dedupe_key text)",
+  "md5": "51f61d371ec390efdb16befced115b03",
+  "detail": "anon=false,authenticated=false,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public._notify_store(p_event text, p_subject_ref uuid, p_payload jsonb, p_dedupe_key text)",
+  "md5": "51f61d371ec390efdb16befced115b03",
+  "detail": "anon=false,authenticated=false,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public._online_payments_setting()",
+  "md5": "51f61d371ec390efdb16befced115b03",
+  "detail": "anon=false,authenticated=false,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public._release_order_stock(p_order_id uuid)",
+  "md5": "51f61d371ec390efdb16befced115b03",
+  "detail": "anon=false,authenticated=false,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.acquire_scheduler_lock(p_holder uuid, p_ttl_seconds integer)",
+  "md5": "51f61d371ec390efdb16befced115b03",
+  "detail": "anon=false,authenticated=false,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.admin_accounting_export(p_from date, p_to date)",
+  "md5": "eb5d283cec1b42ceb94893851e85185e",
+  "detail": "anon=true,authenticated=true,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.admin_adjust_stock(p_product_id uuid, p_variant_key text, p_delta integer, p_reason text, p_note text)",
+  "md5": "eb5d283cec1b42ceb94893851e85185e",
+  "detail": "anon=true,authenticated=true,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.admin_create_estimate(p_request_id uuid, p_items jsonb, p_note text)",
+  "md5": "eb5d283cec1b42ceb94893851e85185e",
+  "detail": "anon=true,authenticated=true,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.admin_event_registrations(p_event_id uuid)",
+  "md5": "eb5d283cec1b42ceb94893851e85185e",
+  "detail": "anon=true,authenticated=true,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.admin_hold_notification(p_id uuid, p_reason text)",
+  "md5": "5800367623df994f6639e6727c559ec9",
+  "detail": "anon=false,authenticated=true,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.admin_list_held_notifications()",
+  "md5": "5800367623df994f6639e6727c559ec9",
+  "detail": "anon=false,authenticated=true,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.admin_retry_notification(p_id uuid)",
+  "md5": "eb5d283cec1b42ceb94893851e85185e",
+  "detail": "anon=true,authenticated=true,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.admin_set_dispatch(p_order_id uuid, p_details jsonb)",
+  "md5": "eb5d283cec1b42ceb94893851e85185e",
+  "detail": "anon=true,authenticated=true,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.admin_set_order_status(p_order_id uuid, p_new_status text, p_note text)",
+  "md5": "eb5d283cec1b42ceb94893851e85185e",
+  "detail": "anon=true,authenticated=true,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.admin_set_payment_status(p_order_id uuid, p_new_status text, p_note text)",
+  "md5": "eb5d283cec1b42ceb94893851e85185e",
+  "detail": "anon=true,authenticated=true,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.admin_set_service_status(p_request_id uuid, p_new_status text, p_note text)",
+  "md5": "eb5d283cec1b42ceb94893851e85185e",
+  "detail": "anon=true,authenticated=true,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.admin_set_setting(p_key text, p_value text)",
+  "md5": "eb5d283cec1b42ceb94893851e85185e",
+  "detail": "anon=true,authenticated=true,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.admin_test_mode_customer_sends()",
+  "md5": "5800367623df994f6639e6727c559ec9",
+  "detail": "anon=false,authenticated=true,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.auth_confirmed_email()",
+  "md5": "5800367623df994f6639e6727c559ec9",
+  "detail": "anon=false,authenticated=true,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.cancel_event_registration(p_event_id uuid)",
+  "md5": "eb5d283cec1b42ceb94893851e85185e",
+  "detail": "anon=true,authenticated=true,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.claim_guest_orders()",
+  "md5": "eb5d283cec1b42ceb94893851e85185e",
+  "detail": "anon=true,authenticated=true,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.claim_notifications(p_limit integer)",
+  "md5": "51f61d371ec390efdb16befced115b03",
+  "detail": "anon=false,authenticated=false,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.complete_notification(p_id uuid, p_ok boolean, p_error text, p_provider_id text, p_permanent boolean, p_mode text)",
+  "md5": "51f61d371ec390efdb16befced115b03",
+  "detail": "anon=false,authenticated=false,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.create_order(p_items jsonb, p_customer jsonb, p_payment_method text, p_idempotency_key uuid, p_expected_total numeric)",
+  "md5": "eb5d283cec1b42ceb94893851e85185e",
+  "detail": "anon=true,authenticated=true,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.create_service_request(p_request jsonb, p_idempotency_key uuid)",
+  "md5": "eb5d283cec1b42ceb94893851e85185e",
+  "detail": "anon=true,authenticated=true,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.customer_cancel_order(p_order_id uuid, p_reason text)",
+  "md5": "eb5d283cec1b42ceb94893851e85185e",
+  "detail": "anon=true,authenticated=true,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.customer_cancel_service(p_request_id uuid, p_reason text)",
+  "md5": "eb5d283cec1b42ceb94893851e85185e",
+  "detail": "anon=true,authenticated=true,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.customer_decide_estimate(p_estimate_id uuid, p_decision text, p_note text)",
+  "md5": "eb5d283cec1b42ceb94893851e85185e",
+  "detail": "anon=true,authenticated=true,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.customer_reschedule_service(p_request_id uuid, p_date date, p_slot_id text)",
+  "md5": "eb5d283cec1b42ceb94893851e85185e",
+  "detail": "anon=true,authenticated=true,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.defer_notifications(p_ids uuid[], p_delay_seconds integer, p_error text)",
+  "md5": "51f61d371ec390efdb16befced115b03",
+  "detail": "anon=false,authenticated=false,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.expire_unconfirmed_orders()",
+  "md5": "51f61d371ec390efdb16befced115b03",
+  "detail": "anon=false,authenticated=false,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.get_slot_availability(p_date date)",
+  "md5": "eb5d283cec1b42ceb94893851e85185e",
+  "detail": "anon=true,authenticated=true,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.is_admin()",
+  "md5": "eb5d283cec1b42ceb94893851e85185e",
+  "detail": "anon=true,authenticated=true,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.normalize_phone(p_phone text)",
+  "md5": "51f61d371ec390efdb16befced115b03",
+  "detail": "anon=false,authenticated=false,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.online_payments_allowed_for(p_user uuid)",
+  "md5": "51f61d371ec390efdb16befced115b03",
+  "detail": "anon=false,authenticated=false,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.online_payments_status()",
+  "md5": "eb5d283cec1b42ceb94893851e85185e",
+  "detail": "anon=true,authenticated=true,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.purge_email_webhook_events(p_days integer)",
+  "md5": "51f61d371ec390efdb16befced115b03",
+  "detail": "anon=false,authenticated=false,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.purge_notification_outbox(p_days integer)",
+  "md5": "51f61d371ec390efdb16befced115b03",
+  "detail": "anon=false,authenticated=false,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.razorpay_attach_order(p_order_id uuid, p_razorpay_order_id text)",
+  "md5": "51f61d371ec390efdb16befced115b03",
+  "detail": "anon=false,authenticated=false,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.razorpay_mark_failed(p_razorpay_order_id text, p_razorpay_payment_id text, p_reason text)",
+  "md5": "51f61d371ec390efdb16befced115b03",
+  "detail": "anon=false,authenticated=false,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.razorpay_mark_paid(p_razorpay_order_id text, p_razorpay_payment_id text, p_amount_paise bigint, p_source text)",
+  "md5": "51f61d371ec390efdb16befced115b03",
+  "detail": "anon=false,authenticated=false,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.razorpay_record_refund(p_order_id uuid, p_payment_id text, p_refund_id text, p_amount_paise bigint, p_status text, p_actor uuid, p_reason text)",
+  "md5": "51f61d371ec390efdb16befced115b03",
+  "detail": "anon=false,authenticated=false,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.razorpay_record_webhook_event(p_event_id text, p_event_type text, p_payload jsonb)",
+  "md5": "51f61d371ec390efdb16befced115b03",
+  "detail": "anon=false,authenticated=false,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.record_email_event(p_svix_id text, p_provider_id text, p_status text, p_detail text)",
+  "md5": "51f61d371ec390efdb16befced115b03",
+  "detail": "anon=false,authenticated=false,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.register_for_event(p_event_id uuid)",
+  "md5": "eb5d283cec1b42ceb94893851e85185e",
+  "detail": "anon=true,authenticated=true,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.release_notification_hold(p_id uuid, p_reviewed_order_status text, p_review_note text, p_acknowledge_stale boolean)",
+  "md5": "51f61d371ec390efdb16befced115b03",
+  "detail": "anon=false,authenticated=false,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.release_scheduler_lock(p_holder uuid)",
+  "md5": "51f61d371ec390efdb16befced115b03",
+  "detail": "anon=false,authenticated=false,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public.requeue_test_mode_send(p_id uuid, p_review_note text, p_confirm_production_mode boolean)",
+  "md5": "51f61d371ec390efdb16befced115b03",
+  "detail": "anon=false,authenticated=false,service_role=true"
+ },
+ {
+  "section": "policy",
+  "object": "public.admin_activity_logs.admin_activity_logs_insert",
+  "md5": "0ead38f24c9ab1b029f26014d6e3237f",
+  "detail": "INSERT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.admin_activity_logs.admin_activity_logs_select",
+  "md5": "dbb2af1ffc2689d97227c49289617b9a",
+  "detail": "SELECT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.app_settings.app_settings_select",
+  "md5": "dbb2af1ffc2689d97227c49289617b9a",
+  "detail": "SELECT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.community_events.community_events_delete",
+  "md5": "4a0a0e145c8f93a9a406adf8bc22720f",
+  "detail": "DELETE PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.community_events.community_events_insert",
+  "md5": "6595929c57fe4dd94a41db79f4e73d12",
+  "detail": "INSERT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.community_events.community_events_select",
+  "md5": "fbb2b368e7e449e332843c862514fbcd",
+  "detail": "SELECT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.community_events.community_events_update",
+  "md5": "57a6d779e6a96a4cd5e5c2d825fc279b",
+  "detail": "UPDATE PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.db_products.db_products_delete",
+  "md5": "4a0a0e145c8f93a9a406adf8bc22720f",
+  "detail": "DELETE PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.db_products.db_products_insert",
+  "md5": "6595929c57fe4dd94a41db79f4e73d12",
+  "detail": "INSERT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.db_products.db_products_select",
+  "md5": "5ae35f26ece72a60c56c74fece1547f2",
+  "detail": "SELECT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.db_products.db_products_update",
+  "md5": "57a6d779e6a96a4cd5e5c2d825fc279b",
+  "detail": "UPDATE PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.enquiries.enquiries_delete",
+  "md5": "4a0a0e145c8f93a9a406adf8bc22720f",
+  "detail": "DELETE PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.enquiries.enquiries_insert",
+  "md5": "dc07ebdbf63d86f8bec657528e0a8429",
+  "detail": "INSERT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.enquiries.enquiries_select",
+  "md5": "d8bc4802c0487365cc93b1b86480f155",
+  "detail": "SELECT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.enquiries.enquiries_update",
+  "md5": "57a6d779e6a96a4cd5e5c2d825fc279b",
+  "detail": "UPDATE PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.event_registrations.event_registrations_select",
+  "md5": "2f0cb730e6d3d28d565151cceb83cb3d",
+  "detail": "SELECT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.notification_admin_log.notification_admin_log_select",
+  "md5": "dbb2af1ffc2689d97227c49289617b9a",
+  "detail": "SELECT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.notification_outbox.notification_outbox_select",
+  "md5": "dbb2af1ffc2689d97227c49289617b9a",
+  "detail": "SELECT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.notification_outbox_hold.notification_outbox_hold_select",
+  "md5": "dbb2af1ffc2689d97227c49289617b9a",
+  "detail": "SELECT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.order_items.order_items_select",
+  "md5": "418ab87acfd33c5dfa89014bde985107",
+  "detail": "SELECT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.order_status_history.order_status_history_select",
+  "md5": "daa06b3e3ba851ccfd02f09a84a60759",
+  "detail": "SELECT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.orders.orders_delete",
+  "md5": "4a0a0e145c8f93a9a406adf8bc22720f",
+  "detail": "DELETE PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.orders.orders_select",
+  "md5": "6850f6c63750cb684a52ff46dec59feb",
+  "detail": "SELECT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.orders.orders_update",
+  "md5": "57a6d779e6a96a4cd5e5c2d825fc279b",
+  "detail": "UPDATE PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.product_queries.product_queries_delete",
+  "md5": "4a0a0e145c8f93a9a406adf8bc22720f",
+  "detail": "DELETE PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.product_queries.product_queries_insert",
+  "md5": "c9a2412a668e7ad6f0d7248101bb7efa",
+  "detail": "INSERT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.product_queries.product_queries_select",
+  "md5": "dbb2af1ffc2689d97227c49289617b9a",
+  "detail": "SELECT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.product_queries.product_queries_update",
+  "md5": "57a6d779e6a96a4cd5e5c2d825fc279b",
+  "detail": "UPDATE PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.product_reviews.product_reviews_delete",
+  "md5": "4a0a0e145c8f93a9a406adf8bc22720f",
+  "detail": "DELETE PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.product_reviews.product_reviews_insert",
+  "md5": "afb1b50dea90aae74043088101492cdb",
+  "detail": "INSERT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.product_reviews.product_reviews_select",
+  "md5": "dbb2af1ffc2689d97227c49289617b9a",
+  "detail": "SELECT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.product_reviews.product_reviews_update",
+  "md5": "57a6d779e6a96a4cd5e5c2d825fc279b",
+  "detail": "UPDATE PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.profiles.profiles_insert",
+  "md5": "2926e18a1eae6e809bfb554a72c0ede3",
+  "detail": "INSERT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.profiles.profiles_select",
+  "md5": "f8dcafa42eb26cd264aa32d5895091da",
+  "detail": "SELECT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.profiles.profiles_update",
+  "md5": "2b8b2c8f52971269bf2f64916265aa09",
+  "detail": "UPDATE PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.razorpay_refunds.razorpay_refunds_select",
+  "md5": "dbb2af1ffc2689d97227c49289617b9a",
+  "detail": "SELECT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.sales.sales_delete",
+  "md5": "4a0a0e145c8f93a9a406adf8bc22720f",
+  "detail": "DELETE PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.sales.sales_insert",
+  "md5": "6595929c57fe4dd94a41db79f4e73d12",
+  "detail": "INSERT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.sales.sales_select",
+  "md5": "5ae35f26ece72a60c56c74fece1547f2",
+  "detail": "SELECT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.sales.sales_update",
+  "md5": "57a6d779e6a96a4cd5e5c2d825fc279b",
+  "detail": "UPDATE PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.service_addons.service_addons_delete",
+  "md5": "4a0a0e145c8f93a9a406adf8bc22720f",
+  "detail": "DELETE PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.service_addons.service_addons_insert",
+  "md5": "6595929c57fe4dd94a41db79f4e73d12",
+  "detail": "INSERT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.service_addons.service_addons_select",
+  "md5": "fbb2b368e7e449e332843c862514fbcd",
+  "detail": "SELECT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.service_addons.service_addons_update",
+  "md5": "57a6d779e6a96a4cd5e5c2d825fc279b",
+  "detail": "UPDATE PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.service_estimates.service_estimates_select",
+  "md5": "745190475abb1e8fa66467669ee44daf",
+  "detail": "SELECT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.service_packages.service_packages_delete",
+  "md5": "4a0a0e145c8f93a9a406adf8bc22720f",
+  "detail": "DELETE PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.service_packages.service_packages_insert",
+  "md5": "6595929c57fe4dd94a41db79f4e73d12",
+  "detail": "INSERT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.service_packages.service_packages_select",
+  "md5": "fbb2b368e7e449e332843c862514fbcd",
+  "detail": "SELECT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.service_packages.service_packages_update",
+  "md5": "57a6d779e6a96a4cd5e5c2d825fc279b",
+  "detail": "UPDATE PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.service_requests.service_requests_delete",
+  "md5": "4a0a0e145c8f93a9a406adf8bc22720f",
+  "detail": "DELETE PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.service_requests.service_requests_select",
+  "md5": "6850f6c63750cb684a52ff46dec59feb",
+  "detail": "SELECT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.service_requests.service_requests_update",
+  "md5": "57a6d779e6a96a4cd5e5c2d825fc279b",
+  "detail": "UPDATE PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.service_slots.service_slots_delete",
+  "md5": "4a0a0e145c8f93a9a406adf8bc22720f",
+  "detail": "DELETE PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.service_slots.service_slots_insert",
+  "md5": "6595929c57fe4dd94a41db79f4e73d12",
+  "detail": "INSERT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.service_slots.service_slots_select",
+  "md5": "fbb2b368e7e449e332843c862514fbcd",
+  "detail": "SELECT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.service_slots.service_slots_update",
+  "md5": "57a6d779e6a96a4cd5e5c2d825fc279b",
+  "detail": "UPDATE PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.service_status_history.service_status_history_select",
+  "md5": "bed7e04a207ed34b70ac8e60e8d1aeec",
+  "detail": "SELECT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.stock_movements.stock_movements_select",
+  "md5": "dbb2af1ffc2689d97227c49289617b9a",
+  "detail": "SELECT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "public.user_roles.user_roles_select",
+  "md5": "61587463e0a9b2fe8ae5f4d2a98566fb",
+  "detail": "SELECT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "storage.objects.product_images_delete",
+  "md5": "64638323dfd12df7783d99671c25a31b",
+  "detail": "DELETE PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "storage.objects.product_images_insert",
+  "md5": "1834eba2112e50c603029c26531f6002",
+  "detail": "INSERT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "storage.objects.product_images_select",
+  "md5": "98c5f483c6edd0a004b6123fe51c4250",
+  "detail": "SELECT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "storage.objects.product_images_update",
+  "md5": "80ee5cf0a264d06bf9b47c9f86f80713",
+  "detail": "UPDATE PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "storage.objects.service_uploads_delete",
+  "md5": "873f6b0e1bc4cc6b82710a50d4ee9073",
+  "detail": "DELETE PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "storage.objects.service_uploads_insert",
+  "md5": "25e0beca4b008c8206df01d5690535da",
+  "detail": "INSERT PERMISSIVE public"
+ },
+ {
+  "section": "policy",
+  "object": "storage.objects.service_uploads_select",
+  "md5": "a193bf4dcd7f609aba1b7002dab4290d",
+  "detail": "SELECT PERMISSIVE public"
+ },
+ {
+  "section": "storage_bucket",
+  "object": "storage.buckets.product-images",
+  "md5": "31e8c465adf063e79075c21a6ce1d6d2",
+  "detail": "public=true"
+ },
+ {
+  "section": "storage_bucket",
+  "object": "storage.buckets.service-uploads",
+  "md5": "111e08f60045dcb9de2f8656feecac45",
+  "detail": "public=false"
+ },
+ {
+  "section": "table_grant",
+  "object": "public.admin_activity_logs",
+  "md5": "c9c6b45d486085c8545316fbd3cad4b4",
+  "detail": "anon:SIUD,authenticated:SIUD"
+ },
+ {
+  "section": "table_grant",
+  "object": "public.app_settings",
+  "md5": "c9c6b45d486085c8545316fbd3cad4b4",
+  "detail": "anon:SIUD,authenticated:SIUD"
+ },
+ {
+  "section": "table_grant",
+  "object": "public.community_events",
+  "md5": "c9c6b45d486085c8545316fbd3cad4b4",
+  "detail": "anon:SIUD,authenticated:SIUD"
+ },
+ {
+  "section": "table_grant",
+  "object": "public.db_products",
+  "md5": "c9c6b45d486085c8545316fbd3cad4b4",
+  "detail": "anon:SIUD,authenticated:SIUD"
+ },
+ {
+  "section": "table_grant",
+  "object": "public.email_webhook_events",
+  "md5": "5e86d11bb43454fb541275a57550b88b",
+  "detail": "anon:,authenticated:"
+ },
+ {
+  "section": "table_grant",
+  "object": "public.enquiries",
+  "md5": "c9c6b45d486085c8545316fbd3cad4b4",
+  "detail": "anon:SIUD,authenticated:SIUD"
+ },
+ {
+  "section": "table_grant",
+  "object": "public.event_registrations",
+  "md5": "c9c6b45d486085c8545316fbd3cad4b4",
+  "detail": "anon:SIUD,authenticated:SIUD"
+ },
+ {
+  "section": "table_grant",
+  "object": "public.notification_admin_log",
+  "md5": "8e76e8c56dc75cb586388db9c8d9532d",
+  "detail": "anon:,authenticated:S"
+ },
+ {
+  "section": "table_grant",
+  "object": "public.notification_outbox",
+  "md5": "c9c6b45d486085c8545316fbd3cad4b4",
+  "detail": "anon:SIUD,authenticated:SIUD"
+ },
+ {
+  "section": "table_grant",
+  "object": "public.notification_outbox_hold",
+  "md5": "8e76e8c56dc75cb586388db9c8d9532d",
+  "detail": "anon:,authenticated:S"
+ },
+ {
+  "section": "table_grant",
+  "object": "public.notification_scheduler_lock",
+  "md5": "5e86d11bb43454fb541275a57550b88b",
+  "detail": "anon:,authenticated:"
+ },
+ {
+  "section": "table_grant",
+  "object": "public.order_items",
+  "md5": "c9c6b45d486085c8545316fbd3cad4b4",
+  "detail": "anon:SIUD,authenticated:SIUD"
+ },
+ {
+  "section": "table_grant",
+  "object": "public.order_status_history",
+  "md5": "c9c6b45d486085c8545316fbd3cad4b4",
+  "detail": "anon:SIUD,authenticated:SIUD"
+ },
+ {
+  "section": "table_grant",
+  "object": "public.orders",
+  "md5": "c9c6b45d486085c8545316fbd3cad4b4",
+  "detail": "anon:SIUD,authenticated:SIUD"
+ },
+ {
+  "section": "table_grant",
+  "object": "public.payment_testers",
+  "md5": "5e86d11bb43454fb541275a57550b88b",
+  "detail": "anon:,authenticated:"
+ },
+ {
+  "section": "table_grant",
+  "object": "public.product_queries",
+  "md5": "c9c6b45d486085c8545316fbd3cad4b4",
+  "detail": "anon:SIUD,authenticated:SIUD"
+ },
+ {
+  "section": "table_grant",
+  "object": "public.product_reviews",
+  "md5": "c9c6b45d486085c8545316fbd3cad4b4",
+  "detail": "anon:SIUD,authenticated:SIUD"
+ },
+ {
+  "section": "table_grant",
+  "object": "public.product_reviews_public",
+  "md5": "c9c6b45d486085c8545316fbd3cad4b4",
+  "detail": "anon:SIUD,authenticated:SIUD"
+ },
+ {
+  "section": "table_grant",
+  "object": "public.profiles",
+  "md5": "c9c6b45d486085c8545316fbd3cad4b4",
+  "detail": "anon:SIUD,authenticated:SIUD"
+ },
+ {
+  "section": "table_grant",
+  "object": "public.razorpay_refunds",
+  "md5": "8e76e8c56dc75cb586388db9c8d9532d",
+  "detail": "anon:,authenticated:S"
+ },
+ {
+  "section": "table_grant",
+  "object": "public.razorpay_webhook_events",
+  "md5": "5e86d11bb43454fb541275a57550b88b",
+  "detail": "anon:,authenticated:"
+ },
+ {
+  "section": "table_grant",
+  "object": "public.sales",
+  "md5": "c9c6b45d486085c8545316fbd3cad4b4",
+  "detail": "anon:SIUD,authenticated:SIUD"
+ },
+ {
+  "section": "table_grant",
+  "object": "public.service_addons",
+  "md5": "c9c6b45d486085c8545316fbd3cad4b4",
+  "detail": "anon:SIUD,authenticated:SIUD"
+ },
+ {
+  "section": "table_grant",
+  "object": "public.service_estimates",
+  "md5": "c9c6b45d486085c8545316fbd3cad4b4",
+  "detail": "anon:SIUD,authenticated:SIUD"
+ },
+ {
+  "section": "table_grant",
+  "object": "public.service_packages",
+  "md5": "c9c6b45d486085c8545316fbd3cad4b4",
+  "detail": "anon:SIUD,authenticated:SIUD"
+ },
+ {
+  "section": "table_grant",
+  "object": "public.service_requests",
+  "md5": "c9c6b45d486085c8545316fbd3cad4b4",
+  "detail": "anon:SIUD,authenticated:SIUD"
+ },
+ {
+  "section": "table_grant",
+  "object": "public.service_slots",
+  "md5": "c9c6b45d486085c8545316fbd3cad4b4",
+  "detail": "anon:SIUD,authenticated:SIUD"
+ },
+ {
+  "section": "table_grant",
+  "object": "public.service_status_history",
+  "md5": "c9c6b45d486085c8545316fbd3cad4b4",
+  "detail": "anon:SIUD,authenticated:SIUD"
+ },
+ {
+  "section": "table_grant",
+  "object": "public.stock_movements",
+  "md5": "c9c6b45d486085c8545316fbd3cad4b4",
+  "detail": "anon:SIUD,authenticated:SIUD"
+ },
+ {
+  "section": "table_grant",
+  "object": "public.user_roles",
+  "md5": "c9c6b45d486085c8545316fbd3cad4b4",
+  "detail": "anon:SIUD,authenticated:SIUD"
+ },
+ {
+  "section": "table_rls",
+  "object": "public.admin_activity_logs",
+  "md5": "4e40fec7d7a89e66d8268b1290b21ee8",
+  "detail": "kind=r,rls=true,force=false"
+ },
+ {
+  "section": "table_rls",
+  "object": "public.app_settings",
+  "md5": "4e40fec7d7a89e66d8268b1290b21ee8",
+  "detail": "kind=r,rls=true,force=false"
+ },
+ {
+  "section": "table_rls",
+  "object": "public.community_events",
+  "md5": "4e40fec7d7a89e66d8268b1290b21ee8",
+  "detail": "kind=r,rls=true,force=false"
+ },
+ {
+  "section": "table_rls",
+  "object": "public.db_products",
+  "md5": "4e40fec7d7a89e66d8268b1290b21ee8",
+  "detail": "kind=r,rls=true,force=false"
+ },
+ {
+  "section": "table_rls",
+  "object": "public.email_webhook_events",
+  "md5": "4e40fec7d7a89e66d8268b1290b21ee8",
+  "detail": "kind=r,rls=true,force=false"
+ },
+ {
+  "section": "table_rls",
+  "object": "public.enquiries",
+  "md5": "4e40fec7d7a89e66d8268b1290b21ee8",
+  "detail": "kind=r,rls=true,force=false"
+ },
+ {
+  "section": "table_rls",
+  "object": "public.event_registrations",
+  "md5": "4e40fec7d7a89e66d8268b1290b21ee8",
+  "detail": "kind=r,rls=true,force=false"
+ },
+ {
+  "section": "table_rls",
+  "object": "public.notification_admin_log",
+  "md5": "4e40fec7d7a89e66d8268b1290b21ee8",
+  "detail": "kind=r,rls=true,force=false"
+ },
+ {
+  "section": "table_rls",
+  "object": "public.notification_outbox",
+  "md5": "4e40fec7d7a89e66d8268b1290b21ee8",
+  "detail": "kind=r,rls=true,force=false"
+ },
+ {
+  "section": "table_rls",
+  "object": "public.notification_outbox_hold",
+  "md5": "4e40fec7d7a89e66d8268b1290b21ee8",
+  "detail": "kind=r,rls=true,force=false"
+ },
+ {
+  "section": "table_rls",
+  "object": "public.notification_scheduler_lock",
+  "md5": "4e40fec7d7a89e66d8268b1290b21ee8",
+  "detail": "kind=r,rls=true,force=false"
+ },
+ {
+  "section": "table_rls",
+  "object": "public.order_items",
+  "md5": "4e40fec7d7a89e66d8268b1290b21ee8",
+  "detail": "kind=r,rls=true,force=false"
+ },
+ {
+  "section": "table_rls",
+  "object": "public.order_status_history",
+  "md5": "4e40fec7d7a89e66d8268b1290b21ee8",
+  "detail": "kind=r,rls=true,force=false"
+ },
+ {
+  "section": "table_rls",
+  "object": "public.orders",
+  "md5": "4e40fec7d7a89e66d8268b1290b21ee8",
+  "detail": "kind=r,rls=true,force=false"
+ },
+ {
+  "section": "table_rls",
+  "object": "public.payment_testers",
+  "md5": "4e40fec7d7a89e66d8268b1290b21ee8",
+  "detail": "kind=r,rls=true,force=false"
+ },
+ {
+  "section": "table_rls",
+  "object": "public.product_queries",
+  "md5": "4e40fec7d7a89e66d8268b1290b21ee8",
+  "detail": "kind=r,rls=true,force=false"
+ },
+ {
+  "section": "table_rls",
+  "object": "public.product_reviews",
+  "md5": "4e40fec7d7a89e66d8268b1290b21ee8",
+  "detail": "kind=r,rls=true,force=false"
+ },
+ {
+  "section": "table_rls",
+  "object": "public.product_reviews_public",
+  "md5": "3d8f2a990f498518ad2de6b2c70a0444",
+  "detail": "kind=v,rls=false,force=false"
+ },
+ {
+  "section": "table_rls",
+  "object": "public.profiles",
+  "md5": "4e40fec7d7a89e66d8268b1290b21ee8",
+  "detail": "kind=r,rls=true,force=false"
+ },
+ {
+  "section": "table_rls",
+  "object": "public.razorpay_refunds",
+  "md5": "4e40fec7d7a89e66d8268b1290b21ee8",
+  "detail": "kind=r,rls=true,force=false"
+ },
+ {
+  "section": "table_rls",
+  "object": "public.razorpay_webhook_events",
+  "md5": "4e40fec7d7a89e66d8268b1290b21ee8",
+  "detail": "kind=r,rls=true,force=false"
+ },
+ {
+  "section": "table_rls",
+  "object": "public.sales",
+  "md5": "4e40fec7d7a89e66d8268b1290b21ee8",
+  "detail": "kind=r,rls=true,force=false"
+ },
+ {
+  "section": "table_rls",
+  "object": "public.service_addons",
+  "md5": "4e40fec7d7a89e66d8268b1290b21ee8",
+  "detail": "kind=r,rls=true,force=false"
+ },
+ {
+  "section": "table_rls",
+  "object": "public.service_estimates",
+  "md5": "4e40fec7d7a89e66d8268b1290b21ee8",
+  "detail": "kind=r,rls=true,force=false"
+ },
+ {
+  "section": "table_rls",
+  "object": "public.service_packages",
+  "md5": "4e40fec7d7a89e66d8268b1290b21ee8",
+  "detail": "kind=r,rls=true,force=false"
+ },
+ {
+  "section": "table_rls",
+  "object": "public.service_requests",
+  "md5": "4e40fec7d7a89e66d8268b1290b21ee8",
+  "detail": "kind=r,rls=true,force=false"
+ },
+ {
+  "section": "table_rls",
+  "object": "public.service_slots",
+  "md5": "4e40fec7d7a89e66d8268b1290b21ee8",
+  "detail": "kind=r,rls=true,force=false"
+ },
+ {
+  "section": "table_rls",
+  "object": "public.service_status_history",
+  "md5": "4e40fec7d7a89e66d8268b1290b21ee8",
+  "detail": "kind=r,rls=true,force=false"
+ },
+ {
+  "section": "table_rls",
+  "object": "public.stock_movements",
+  "md5": "4e40fec7d7a89e66d8268b1290b21ee8",
+  "detail": "kind=r,rls=true,force=false"
+ },
+ {
+  "section": "table_rls",
+  "object": "public.user_roles",
+  "md5": "4e40fec7d7a89e66d8268b1290b21ee8",
+  "detail": "kind=r,rls=true,force=false"
+ },
+ {
+  "section": "table_rls",
+  "object": "storage.buckets",
+  "md5": "3d8f2a990f498518ad2de6b2c70a0444",
+  "detail": "kind=r,rls=false,force=false"
+ },
+ {
+  "section": "table_rls",
+  "object": "storage.objects",
+  "md5": "4e40fec7d7a89e66d8268b1290b21ee8",
+  "detail": "kind=r,rls=true,force=false"
+ },
+ {
+  "section": "trigger",
+  "object": "auth.users.notify_welcome",
+  "md5": "1c31ba6c1693616aab2db0a8a5f0a22a",
+  "detail": "enabled=O fn=notify_welcome_fn"
+ },
+ {
+  "section": "trigger",
+  "object": "public.db_products.db_products_guard_stock",
+  "md5": "6f66887568faff0964ee518b2c9aac0d",
+  "detail": "enabled=O fn=db_products_guard_stock_fn"
+ },
+ {
+  "section": "trigger",
+  "object": "public.db_products.db_products_opening",
+  "md5": "405201ebe823c65ceaaed1d639459b4b",
+  "detail": "enabled=O fn=db_products_opening_fn"
+ },
+ {
+  "section": "trigger",
+  "object": "public.enquiries.notify_enquiry",
+  "md5": "55227804e33bf467c3d198d846c28516",
+  "detail": "enabled=O fn=notify_enquiry_fn"
+ },
+ {
+  "section": "trigger",
+  "object": "public.notification_outbox.notification_outbox_apply_early_events",
+  "md5": "e692f709bc4f594d275bd60d4d2cb276",
+  "detail": "enabled=O fn=_email_apply_early_events"
+ },
+ {
+  "section": "trigger",
+  "object": "public.order_items.stock_movements_sale",
+  "md5": "d6974c08d3e9b2eeeb234a908f44ca71",
+  "detail": "enabled=O fn=stock_movements_sale_fn"
+ },
+ {
+  "section": "trigger",
+  "object": "public.order_status_history.notify_online_payment",
+  "md5": "c8186003ab4f25f943e157c4b4f31097",
+  "detail": "enabled=O fn=notify_online_payment_fn"
+ },
+ {
+  "section": "trigger",
+  "object": "public.order_status_history.notify_order_status_history",
+  "md5": "1d4693bc02d823b7e0d73d198460e6eb",
+  "detail": "enabled=O fn=notify_order_status_history_fn"
+ },
+ {
+  "section": "trigger",
+  "object": "public.orders.orders_guard_payment_columns",
+  "md5": "8857ff69de4145012b756c79701c312a",
+  "detail": "enabled=O fn=orders_guard_payment_columns_fn"
+ },
+ {
+  "section": "trigger",
+  "object": "public.orders.orders_guard_status_payment",
+  "md5": "4d5e547eb0701a2fbeee0f8f73692dca",
+  "detail": "enabled=O fn=orders_guard_status_payment_fn"
+ },
+ {
+  "section": "trigger",
+  "object": "public.orders.orders_online_payment_gate",
+  "md5": "7846b7677a40e5825a551d8c6e6dde66",
+  "detail": "enabled=O fn=orders_online_payment_gate_fn"
+ },
+ {
+  "section": "trigger",
+  "object": "public.orders.orders_require_online_payment",
+  "md5": "8d026edb6f2aec17e4dbd45de9ff5174",
+  "detail": "enabled=O fn=orders_require_online_payment_fn"
+ },
+ {
+  "section": "trigger",
+  "object": "public.product_queries.notify_product_query",
+  "md5": "388f004dd0f0e4136eac5d3c4a00e3e6",
+  "detail": "enabled=O fn=notify_product_query_fn"
+ },
+ {
+  "section": "trigger",
+  "object": "public.product_queries.notify_query_reply",
+  "md5": "378ad8895cbb496f9a798466b34a4bc9",
+  "detail": "enabled=O fn=notify_query_reply_fn"
+ },
+ {
+  "section": "trigger",
+  "object": "public.product_reviews.notify_review_reply",
+  "md5": "7800f67a7f285521ad7fabdcc5cdcc34",
+  "detail": "enabled=O fn=notify_review_reply_fn"
+ },
+ {
+  "section": "trigger",
+  "object": "public.service_estimates.notify_estimate_ready",
+  "md5": "d5f8d6bca2429d562f29483c541ba196",
+  "detail": "enabled=O fn=notify_estimate_ready_fn"
+ },
+ {
+  "section": "trigger",
+  "object": "public.service_requests.notify_service_booked",
+  "md5": "d32dd8b3c1e73f7fbbd13321e0ed8024",
+  "detail": "enabled=O fn=notify_service_booked_fn"
+ },
+ {
+  "section": "trigger",
+  "object": "public.service_requests.service_requests_guard_status",
+  "md5": "6c96606f3b087019cb77d43c17d9bb46",
+  "detail": "enabled=O fn=service_requests_guard_status_fn"
+ },
+ {
+  "section": "trigger",
+  "object": "public.service_status_history.notify_service_status_history",
+  "md5": "32d3b5182a3c8b08c914b880bf425c86",
+  "detail": "enabled=O fn=notify_service_status_history_fn"
+ }
+]
