@@ -842,8 +842,10 @@ html {
 /* Mobile responsive behavior */
 
 @media (max-width: 1024px) {
+  /* minmax(0, 1fr), not 1fr: a 1fr track never shrinks below its widest child's min-content, so a long
+     unbreakable product title pushed the page 5-6px past a 320px viewport (sprint 2026-11-26 S3 audit). */
   .product-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 36px;
   }
 
@@ -852,10 +854,16 @@ html {
     border-right: none;
     padding-right: 0;
     width: 100%;
+    min-width: 0;
   }
 
   .product-info {
     max-width: 100%;
+    min-width: 0;
+  }
+
+  .product-title {
+    overflow-wrap: anywhere;
   }
 }
 
@@ -865,7 +873,11 @@ html {
   }
 
   .product-media {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .product-thumbnails {
+    min-width: 0;
   }
 
   .product-thumbnails {
