@@ -41,4 +41,5 @@ Every suite prints `PASS` / `FAIL` lines and ends with `N passed, M failed`; the
 | `inventory-admin`, `notifications-admin`, `accounting-export`, `email-outbox-flows` | Admin stock ledger, email outbox, CSV export |
 | `community`, `storefront-hygiene`, `route-splitting`, `asset-loading` | Events, store info and headers, code splitting, image loading |
 | `security-fixes` | Phase 9: open redirect, review moderation, neutral sign-up |
+| `responsive-a11y` | Bike product pages have no overflow at 320/390/768/1440 (longest name); audited controls are at least 24x24 (WCAG 2.5.8); empty Contact/booking submits write nothing |
 | `brand-gallery` | `/brand/:slug`: published bikes only, honest empty state, load-error state with retry (390/1440 screenshots) |
