@@ -36,3 +36,6 @@ supabase/.temp/
 supabase/functions/.env
 # Locally installed agent skills (third-party tooling, not project code)
 .agents/
+
+# e2e screenshots and temp output (sprint 2026-11-26, D-8)
+tests/e2e/lib/tmp/
