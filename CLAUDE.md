@@ -17,6 +17,12 @@ the project owner. **[Pending Verification]** means unknown; do not assume it, a
 - Backend: **Supabase** (Postgres, Auth, Storage) is called directly from the browser through `src/lib/supabase.ts` (anon key).
   There is no custom API server.
 - Email: server-side notification outbox + `send-notifications` Edge Function via Resend (`supabase/sql/phase-05/`, `supabase/functions/send-notifications/`); EmailJS was removed. Deployment: Vercel SPA rewrite (`vercel.json`); the live URL and its environment are **[Pending Verification]**.
+- **Live state (from owner-approved rollout records, 2026-11-26)**: Supabase project `yeejxvxyabrmnpdnziek` has phases 2–9,
+  `email-delivery/001–006` and `phase-10/001–004` applied. Email runs in `EMAIL_MODE=test`, and Razorpay runs with `online_payments='test'` (admins only).
+  Seven held outbox rows must never be sent, released, deleted or failed without the owner. Applied SQL files are **immutable**,
+  so a change always goes in a new file. Current sprint docs: `docs/sprint/2026-11-26/`.
+- **Payments**: Razorpay (test mode) is implemented: `supabase/functions/razorpay-*`, `supabase/sql/phase-10/`. Going live
+  needs an explicit owner decision.
 - Package manager: `package-lock.json` and `bun.lock*` both exist. Use **npm** unless the orchestrator says otherwise.
 
 ### Layout [Verified]
@@ -51,9 +57,13 @@ Baseline on 2026-10-23: build and type-check pass, unit tests pass, **lint fails
 ## 3. Security rules [Approved: mandatory]
 - **Never read, print, copy or commit `.env` values.** Use `.env.example` for variable names. Credentials were
   previously committed to Git history; rotating them is a known P0 item (see the release-readiness report §7).
-- Known P0 defects (confirmed in code): admin login is client-side with credentials compiled into the bundle; the repository schema
-  grants `FOR ALL USING (true)` on most tables and on `product-images` storage; order totals and stock are computed in the browser.
-  Do not copy these patterns into new code.
+- Former P0 defects, **fixed** (verified 2026-11-26):
+  - Admin login is Supabase Auth plus `is_admin()`.
+  - RLS was locked down in phase-02/005 and phase-09.
+  - Order totals and stock are server-side (`create_order` RPC).
+
+  `supabase_schema.sql` still shows the old open policies and is a historical reference only. Never copy those patterns.
+  The credential rotation P0 is **still open** (owner action).
 - New tables or policies must use least-privilege RLS. Never grant public write. Any privileged logic belongs server-side
   (Postgres functions/RPC or Edge Functions; the exact mechanism is **[Pending Verification]** and needs an orchestrator decision).
 - **No writes to the live Supabase project** from agents, tests or scripts unless the orchestrator approves it in writing for that task.
@@ -74,7 +84,7 @@ Baseline on 2026-10-23: build and type-check pass, unit tests pass, **lint fails
 
 ## 6. Scope restrictions [Approved]
 - **Out of scope:** populating or editing the product catalogue (no seeding, onboarding, image harvesting or bulk product
-  writes) and **implementing a payment gateway**. Do not run `scripts/seed-*`, `admin-*`, `add-kb*`, `migrate-*` or similar.
+  writes), and **switching payments to live mode** (Razorpay exists in test mode; live needs the owner). Do not run `scripts/seed-*`, `admin-*`, `add-kb*`, `migrate-*` or similar.
 - No deploys, merges to `main`, force-pushes or production configuration changes by worker agents.
 
 ---
