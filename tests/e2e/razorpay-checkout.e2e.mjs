@@ -12,6 +12,10 @@
  *   - Sprint 2026-11-26 (S1): checkout.js gets `timeout` (R-M1b, 900 s or the server's value); a timeout dismissal shows
  *     "The payment window timed out" (390/1440); My Orders hides "Pay now" while online payments are off (R-L6,
  *     390/1440); an order about to expire (order_expiring, R-M1a) shows a clear message and never opens checkout.
+ *   - ORCH review U1-U4: a failing online_payments_status shows "temporarily unavailable" (U1); two clicks on
+ *     "Pay now" in one task make one create-order call (U2); a lost create_order response + refresh + resubmit sends
+ *     the SAME idempotency key, a changed cart a new one (U3, 390/1440); the timeout result is a live region and its
+ *     heading has focus (U4, 390/1440).
  *
  *   TEST_BASE_URL=http://localhost:8137 node tests/e2e/razorpay-checkout.e2e.mjs
  *
@@ -83,14 +87,15 @@ const check = (name, pass, detail = "") => {
   console.log(`${pass ? "PASS" : "FAIL"}  ${name}${detail ? `  (${detail})` : ""}`);
 };
 
-function makeHandlers(onlineStatus = { available: true, mode: "test" }, createOrderReply = null) {
+function makeHandlers(onlineStatus = { available: true, mode: "test" }, createOrderReply = null, opts = {}) {
   const calls = { createOrder: [], rzpCreate: [], verify: [] };
   return {
     calls,
     rpcHandlers: {
-      online_payments_status: () => ({ body: onlineStatus }),
+      online_payments_status: () => (opts.statusError ? { status: 500, body: { message: "boom" } } : { body: onlineStatus }),
       create_order: (body) => {
         calls.createOrder.push(body);
+        if (opts.createOrder) return opts.createOrder(body, calls.createOrder.length);
         return { body: { order_id: ORDER_ID, order_number: ORDER_NUMBER, total_amount: PRODUCT.price, created: true } };
       },
     },
@@ -265,6 +270,13 @@ try {
         .map((b) => b.textContent.trim());
     });
     check("[390px] 'Pay now' and 'Cancel Order' both fit inside the order card", clipped.length === 0, clipped.join(", "));
+    // U2: two clicks landing in the SAME task (stress; a human double-click is two tasks) -> one create-order call.
+    await page.evaluate(() => localStorage.setItem("rzp_behaviour", "dismiss"));
+    await page.evaluate(() => { const b = [...document.querySelectorAll("button")].find((x) => x.textContent.trim() === "Pay now"); b?.click(); b?.click(); });
+    await sleep(1200);
+    check("U2: two 'Pay now' clicks in one task make exactly one razorpay-create-order call", h.calls.rzpCreate.length === 1, `calls=${h.calls.rzpCreate.length}`);
+    h.calls.rzpCreate.length = 0;
+    await page.evaluate(() => localStorage.setItem("rzp_behaviour", "pay"));
     await page.screenshot({ path: fileURLToPath(new URL("razorpay-my-orders-390.png", TMP)) });
     await page.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === "Pay now")?.click());
     const toastShown = await waitForText(page, /Payment received/);
@@ -313,6 +325,15 @@ try {
     check(`[${width}px] A checkout timeout shows 'The payment window timed out' with a retry`, shown && /Payment not completed/.test(await bodyText(page)));
     check(`[${width}px] The timeout screen has no horizontal overflow`, await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 2));
     check(`[${width}px] Timeout: no page errors`, stats.pageErrors.length === 0, stats.pageErrors.join("|").slice(0, 150));
+    await sleep(300);
+    const a11y = await page.evaluate(() => {
+      const p = [...document.querySelectorAll("p")].find((x) => x.textContent.includes("The payment window timed out"));
+      const live = p?.closest('[role="status"][aria-live="polite"]');
+      const active = document.activeElement;
+      return { live: !!live, focus: active?.tagName === "H3" && /Payment not completed/.test(active.textContent || "") };
+    });
+    check(`[${width}px] U4: the timeout result is a live region (role=status, aria-live=polite)`, a11y.live);
+    check(`[${width}px] U4: focus moves to the 'Payment not completed' heading`, a11y.focus);
     await page.screenshot({ path: fileURLToPath(new URL(`razorpay-timed-out-${width}.png`, TMP)) });
     await page.close();
   }
@@ -353,8 +374,73 @@ try {
     check("order_expiring: checkout.js was never opened", (await page.evaluate(() => window.__rzpOpened.length)) === 0);
     await page.close();
   }
+
+  // ---- U1: online_payments_status fails -> COD only, with a 'temporarily unavailable' note ----
+  {
+    const h = makeHandlers(undefined, null, { statusError: true });
+    const { page, stats } = await openPage(browser, { width: 390, rpcHandlers: h.rpcHandlers, functionHandlers: h.functionHandlers });
+    await signIn(page);
+    await page.evaluateOnNewDocument((raw) => localStorage.setItem("pb_cart_v2", raw), CART);
+    await page.goto(`${BASE}/db-product/${PRODUCT.id}`, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector(".add-to-cart-button", { timeout: 20000 }).catch(() => {});
+    await sleep(1000);
+    await page.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.querySelector("svg.lucide-shopping-cart"))?.click());
+    await page.waitForFunction(() => [...document.querySelectorAll("button")].some((b) => /Place Order/.test(b.textContent) && b.offsetParent !== null), { timeout: 10000 }).catch(() => {});
+    await sleep(200);
+    await clickText(page, "Place Order");
+    await page.waitForSelector('input[placeholder="Your full name"]', { timeout: 10000 });
+    const shown = await waitForText(page, /Online payment is temporarily unavailable\. You can still order with Cash on Delivery\./);
+    const text = await bodyText(page);
+    check("[390px] U1: a failing status check shows the 'temporarily unavailable' note, COD only", shown && !text.includes("Pay Online"));
+    check("[390px] U1: no page errors", stats.pageErrors.length === 0, stats.pageErrors.join("|").slice(0, 150));
+    await page.screenshot({ path: fileURLToPath(new URL("razorpay-status-unavailable-390.png", TMP)) });
+    await page.close();
+  }
+
+  // ---- U3: create_order response lost -> refresh -> resubmit sends the SAME key; a changed cart a NEW one ----
+  const CART2 = JSON.stringify({ ...JSON.parse(CART), items: JSON.parse(CART).items.map((i) => ({ ...i, quantity: 2 })) });
+  for (const width of [390, 1440]) {
+    for (const changeCart of [false, true]) {
+     try {
+      const h = makeHandlers(undefined, null, {
+        createOrder: (_b, n) =>
+          n === 1 ? { status: 503, body: { message: "upstream timeout" } } : { body: { order_id: ORDER_ID, order_number: ORDER_NUMBER, total_amount: PRODUCT.price, created: false } },
+      });
+      const { page } = await openPage(browser, { width, height: 900, rpcHandlers: h.rpcHandlers, functionHandlers: h.functionHandlers });
+      await signIn(page);
+      await installFakeRazorpay(page);
+      // The cart stays in localStorage across the refresh (as for a real customer); the second visit may change it.
+      await page.evaluateOnNewDocument((a, b) => {
+        const visit = Number(sessionStorage.getItem("e2e_visit") || "0") + 1;
+        sessionStorage.setItem("e2e_visit", String(visit));
+        localStorage.setItem("pb_cart_v2", visit === 1 ? a : b);
+        localStorage.setItem("rzp_behaviour", "dismiss");
+      }, CART, changeCart ? CART2 : CART);
+      await openCheckout(page);
+      await submit(page);
+      await page.waitForFunction(() => true);
+      await sleep(1500);
+      await openCheckout(page); // full navigation = the customer refreshed
+      await submit(page);
+      await sleep(1500);
+      const [k1, k2] = [h.calls.createOrder[0]?.p_idempotency_key, h.calls.createOrder[1]?.p_idempotency_key];
+      if (changeCart) {
+        check(`[${width}px] U3 control: a changed cart after the refresh sends a NEW key`, !!k1 && !!k2 && k1 !== k2, `${k1} / ${k2}`);
+      } else {
+        check(`[${width}px] U3: response lost -> refresh -> resubmit sends the SAME idempotency key`, !!k1 && k1 === k2, `${k1} / ${k2}`);
+        const stored = await page.evaluate(() => sessionStorage.getItem("pb_checkout_attempt_v1"));
+        check(`[${width}px] U3: the attempt is forgotten after the order is confirmed`, stored === null, String(stored).slice(0, 60));
+      }
+      await page.close();
+     } catch (e) {
+      check(`[${width}px] U3 ${changeCart ? "control " : ""}scenario completed`, false, String(e?.message ?? e).slice(0, 200));
+      for (const p of await browser.pages()) if (p.url() !== "about:blank") await p.close().catch(() => {});
+     }
+    }
+  }
 } finally {
-  await browser.close();
+  // Windows: Chrome can still hold its temp profile for a moment (EBUSY); that must not hide the results.
+  await browser.close().catch((e) => console.log(`(browser close: ${e?.code ?? e?.message})`));
   if (server.started) await server.stop();
 }
 
