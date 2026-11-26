@@ -309,6 +309,7 @@ const CheckoutModal = ({ open, onClose, onBackToCart }: Props) => {
                       </div>
                       <h3 className="text-xl font-bold text-gray-900 mb-2">Payment not completed</h3>
                       <p className="text-gray-500 text-sm mb-1">
+                        {paymentResult === "timed_out" ? "The payment window timed out. " : null}
                         Your order is reserved{orderNumber ? <> as <span className="font-mono font-semibold text-gray-700">{orderNumber}</span></> : null}, but we haven't received the payment.
                       </p>
                       <p className="text-gray-400 text-xs mb-6">

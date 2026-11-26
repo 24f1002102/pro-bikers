@@ -17,7 +17,11 @@ export type PaymentOutcome =
   | { status: "paid"; orderNumber: string | null }
   | { status: "pending" } // money may have moved; the webhook will confirm
   | { status: "dismissed" } // customer closed the payment window without paying
+  | { status: "timed_out" } // R-M1: the checkout window closed itself after checkout_timeout_seconds
   | { status: "error"; message: string };
+
+/** R-M1(b): Razorpay checkout `timeout` in seconds when the server does not send one (matches phase-10/005). */
+export const DEFAULT_CHECKOUT_TIMEOUT_SECONDS = 900;
 
 interface CheckoutSession {
   key_id: string;
@@ -25,7 +29,15 @@ interface CheckoutSession {
   amount: number;
   currency: string;
   order_number: string | null;
+  /** R-M1: how long checkout may stay open (phase-10/005 razorpay_begin_checkout); the browser passes it as `timeout`. */
+  checkout_timeout_seconds?: number;
   prefill: { name: string; email: string; contact: string };
+}
+
+/** The checkout `timeout` to use: the server's value when sane (60-900 s), otherwise the 900 s default. */
+export function checkoutTimeoutSeconds(session: { checkout_timeout_seconds?: unknown }): number {
+  const t = session.checkout_timeout_seconds;
+  return typeof t === "number" && Number.isInteger(t) && t >= 60 && t <= DEFAULT_CHECKOUT_TIMEOUT_SECONDS ? t : DEFAULT_CHECKOUT_TIMEOUT_SECONDS;
 }
 
 interface RazorpaySuccess {
@@ -56,6 +68,9 @@ export interface RazorpayDeps {
    */
   statusPollDelaysMs?: number[];
   sleep?: (ms: number) => Promise<void>;
+  /** Injected in tests (defaults to Date.now / setTimeout). */
+  now?: () => number;
+  setTimer?: (cb: () => void, ms: number) => unknown;
 }
 
 /** What razorpay-payment-status reports for an order (decided server-side by asking Razorpay). */
@@ -133,6 +148,8 @@ const REFUND_ERRORS: Record<string, string> = {
 
 export type RefundOutcome =
   | { ok: true; status: "refunded" | "recorded" | "already_recorded"; refundId: string; amountPaise: number }
+  /** R-M2: Razorpay had already refunded the payment (e.g. in the Razorpay Dashboard); those refunds were recorded. */
+  | { ok: true; status: "synced"; paymentStatus: string | null; amountPaise: number }
   | { ok: false; message: string; refundId?: string };
 
 /**
@@ -162,7 +179,16 @@ export async function refundOnlinePayment(
       }
       return { ok: false, message: (body?.error && REFUND_ERRORS[body.error]) || "Couldn't refund the payment. Please try again." };
     }
-    const body = data as { status?: "refunded" | "recorded" | "already_recorded"; refund_id?: string; amount?: number } | null;
+    const body = data as {
+      status?: "refunded" | "recorded" | "already_recorded" | "synced";
+      refund_id?: string;
+      amount?: number;
+      payment_status?: string | null;
+      refunded_paise?: number;
+    } | null;
+    if (body?.status === "synced") {
+      return { ok: true, status: "synced", paymentStatus: body.payment_status ?? null, amountPaise: Number(body.refunded_paise ?? 0) };
+    }
     if (!body?.refund_id || !body.status) return { ok: false, message: "Couldn't refund the payment. Please try again." };
     return { ok: true, status: body.status, refundId: body.refund_id, amountPaise: Number(body.amount ?? 0) };
   } catch {
@@ -208,6 +234,7 @@ const CREATE_ERRORS: Record<string, string> = {
   online_payments_unavailable: "Online payment isn't available right now. Please contact us, or place a new order with Cash on Delivery.",
   payment_mode_mismatch: "Online payment isn't available right now. Please try again later or contact us.",
   order_not_payable: "This order can no longer be paid online. Please contact us.",
+  order_expiring: "This order is about to expire, so it can no longer be paid online. Please place a new order.",
   order_not_found: "We couldn't find this order.",
   not_signed_in: "Please log in again to pay for your order.",
   payments_not_configured: "Online payment isn't available right now. Please try again later or choose Cash on Delivery.",
@@ -247,8 +274,13 @@ export async function payForOrder(orderId: string, deps: RazorpayDeps = defaultD
   }
   const session = created.data as CheckoutSession;
 
+  const timeoutSeconds = checkoutTimeoutSeconds(session);
+  const now = deps.now ?? Date.now;
+  const setTimer = deps.setTimer ?? ((cb: () => void, ms: number) => setTimeout(cb, ms));
+
   return new Promise<PaymentOutcome>((resolve) => {
     let settled = false;
+    let openedAt = 0;
     // Once Razorpay reports a success, a later dismiss must not turn it into "not paid".
     let paymentReported = false;
     const finish = (outcome: PaymentOutcome) => {
@@ -266,6 +298,8 @@ export async function payForOrder(orderId: string, deps: RazorpayDeps = defaultD
       description: session.order_number ? `Order ${session.order_number}` : "Order payment",
       prefill: session.prefill,
       theme: { color: "#111827" },
+      // R-M1(b): the window closes itself, so a payment can never be started minutes before the order auto-expires.
+      timeout: timeoutSeconds,
       handler: async (resp: RazorpaySuccess) => {
         paymentReported = true;
         try {
@@ -286,13 +320,21 @@ export async function payForOrder(orderId: string, deps: RazorpayDeps = defaultD
       modal: {
         // Razorpay keeps the window open after a failed attempt so the customer can retry with another
         // method; closing it is what ends the attempt.
+        // It also fires when the `timeout` closes the window: tell those apart, so the customer knows why.
         ondismiss: () => {
-          if (!paymentReported) finish({ status: "dismissed" });
+          if (paymentReported) return;
+          finish(openedAt > 0 && now() - openedAt >= timeoutSeconds * 1000 - 2000 ? { status: "timed_out" } : { status: "dismissed" });
         },
         confirm_close: true,
       },
       retry: { enabled: true },
     });
+    openedAt = now();
     rzp.open();
+    // Safety net: if checkout.js never reports the timeout, stop waiting shortly after it. A payment reported after
+    // this still reaches razorpay-verify-payment (the handler runs regardless) and reconcile.
+    setTimer(() => {
+      if (!paymentReported) finish({ status: "timed_out" });
+    }, (timeoutSeconds + 30) * 1000);
   });
 }

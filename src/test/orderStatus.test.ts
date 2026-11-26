@@ -215,3 +215,25 @@ describe("statusProgress", () => {
     expect(PROGRESS_STEP_COUNT).toBe(6);
   });
 });
+
+describe("canPayOrderOnline (R-L6: Pay now only while online payments are on)", () => {
+  const unpaid = { payment_method: "razorpay", payment_status: "pending", order_status: "placed" };
+  it("offers Pay now for an unpaid/failed placed online order only when online payments are available", async () => {
+    const { canPayOrderOnline } = await import("@/lib/orderStatus");
+    expect(canPayOrderOnline(unpaid, true)).toBe(true);
+    expect(canPayOrderOnline({ ...unpaid, payment_status: "failed" }, true)).toBe(true);
+    expect(canPayOrderOnline(unpaid, false)).toBe(false);
+  });
+  it("never offers it for paid/refunded, non-placed or non-online orders", async () => {
+    const { canPayOrderOnline } = await import("@/lib/orderStatus");
+    for (const o of [
+      { ...unpaid, payment_status: "paid" },
+      { ...unpaid, payment_status: "refunded" },
+      { ...unpaid, order_status: "cancelled" },
+      { ...unpaid, order_status: "confirmed" },
+      { ...unpaid, payment_method: "cod" },
+    ]) {
+      expect(canPayOrderOnline(o, true)).toBe(false);
+    }
+  });
+});
