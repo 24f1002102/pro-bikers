@@ -229,6 +229,22 @@ profile; the store copy still reaches the store. Owner-tunable: the disposable-d
 check). The role-mailbox names (postmaster, abuse, noreply, ...) are fixed in `_notification_recipient_blocked`.
 Integrated as `sprint/integration` 77d6902.
 
+## Follow-ups N1 / N3 (S1 re-test on 77d6902, relayed by ORCH)
+
+S1's re-test confirmed F1, F1b, F2, F3, F4 fixed. Two follow-ups, both in `phase-11/001` (not live):
+
+| ID | Fix |
+|---|---|
+| N1 (Low) decoy orders -> one cron expiry email each | New internal helper `_notification_system_triggered(event, subject)`: TRUE for an `order_status` email when an `order_status_history` row for that order with `kind = 'status'` and `actor_role = 'system'` was written in the current transaction (`created_at >= now()`, the transaction start). Today that is exactly the `expire_unconfirmed_orders` cancellation (pg_cron), whichever role runs it. Clients cannot write history rows, admin RPCs write `'admin'`, payment rows are `kind = 'payment'` and payment events are excluded. Subject suppression now applies to client- **or** system-triggered emails, still only after a `blocked_recipient` / per-recipient / phone / IP skip. Unchanged: admin-triggered emails and service_role payment emails are never suppressed; a subject whose first email hit only the global cap is never suppressed. The order itself is still cancelled and its stock released; only the email is skipped. |
+| N3 (info) IPv6 per /64 | IPv6 sources are grouped per **/48** (IPv4 stays /32). |
+
+Tests (`phase11Adversarial.test.ts`, now 13; S1's og2 scenarios):
+- N1: 8 decoys to one address give 3 confirmations, then only those 3 get expiry emails. The 5 decoys are `guest_subject_suppressed`, and all 8 orders are still cancelled.
+- N1 guard: an admin cancellation of a limited subject is sent, and the cron expiry of a global-cap-only subject is sent.
+- N3: three /64s in one /48 hash the same, while different /48s and different IPv4 addresses don't. Six orders from six /64s of one /48 make the 6th `guest_source_limit`.
+
+Against the previous 001 (`7be46a6`), the N1 and N3 tests fail and the rest pass; with the fix all 13 pass. The phase-11 suites pass (phase11, driftCheck, functionGrants, emailEventAudit, inventoryIntegrity: 74 passed, 1 skipped). Drift expectations are regenerated, and the new helper is pinned in `driftCheck.test.ts` and in the grants test in `phase11.test.ts`.
+
 **OD-1 re-proven** (`phase11Adversarial.test.ts` "OD-1 re-proven", plus the existing `phase11.test.ts`):
 - no submitter text (name, address, size/colour, bike, problem) reaches any untrusted recipient. Checked on every
   customer row in the suite, stored payload and rendered email, including claimed, capped, limited and

@@ -330,7 +330,7 @@ describe("phase 11: guest email hardening + release review", () => {
       }
     });
 
-    it("per source: the 6th guest email from one IP in an hour is skipped; IPv6 is grouped by /64", async () => {
+    it("per source: the 6th guest email from one IP in an hour is skipped; IPv6 is grouped by /48", async () => {
       await resetGuestWindows();
       const out: string[] = [];
       for (let i = 0; i < 6; i++) {
@@ -568,6 +568,7 @@ describe("phase 11: guest email hardening + release review", () => {
       "_notification_email_valid(text)", "_notification_recipient_blocked(text)", "_notification_subject_owner(text,uuid)",
       "_notification_recipient_trusted(text,uuid,text)", "_notification_fixed_payload(text,uuid,jsonb)",
       "_notification_subject_phone_hash(text,uuid)", "_notification_request_source_hash()", "_notification_is_client_request()",
+      "_notification_system_triggered(text,uuid)",
       "_notify_enqueue(text,text,text,uuid,jsonb,text)", "_notification_release_review(uuid)",
     ];
     for (const fn of helpers) {
