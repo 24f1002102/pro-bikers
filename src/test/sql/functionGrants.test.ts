@@ -40,6 +40,9 @@ const STACK = [
   // online_payments_status() (it only reports whether the CALLER may pay online); everything else it adds is
   // service_role only or internal.
   ["phase-10/002_payment_safeguards.sql", "phase-10/004_payment_hardening.sql"],
+  // Phase 11 (sprint 2026-11-26, proposed): eight internal _notification_* helpers, none client-callable;
+  // admin_retry_notification keeps its existing grant. CLIENT_CALLABLE is unchanged.
+  ["phase-11/001_guest_email_hardening.sql", "phase-11/002_release_review_payments.sql"],
 ];
 // Phase 5 v2 (004) adds purge_notification_outbox (service_role only) and several internal _notify*/
 // _notification_* helpers; none of them is client-callable, so CLIENT_CALLABLE below is unchanged.

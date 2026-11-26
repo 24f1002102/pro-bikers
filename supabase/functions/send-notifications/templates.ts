@@ -532,11 +532,14 @@ function renderQueryReply(row: NotificationRow): RenderedEmail {
   const p = row.payload;
   const customerName = str(p, "customer_name", "there");
   const productName = str(p, "product_name");
+  const question = str(p, "query_message");
+  const about = productName ? ` about ${productName}` : "";
+  const aboutHtml = productName ? ` about <strong>${escapeHtml(productName)}</strong>` : "";
   return build(
     row,
-    `Re: your question about ${productName}`,
-    `<p>Hi ${escapeHtml(customerName)}, here's our reply to your question about <strong>${escapeHtml(productName)}</strong>:</p><p>${escapeMultiline(str(p, "reply_message"))}</p><p style="color:#666;font-size:13px;">Your question: ${escapeMultiline(str(p, "query_message"))}</p>`,
-    `Hi ${customerName}, here's our reply to your question about ${productName}:\n\n${str(p, "reply_message")}\n\nYour question: ${str(p, "query_message")}`
+    `Re: your question${about}`,
+    `<p>Hi ${escapeHtml(customerName)}, here's our reply to your question${aboutHtml}:</p><p>${escapeMultiline(str(p, "reply_message"))}</p>${question ? `<p style="color:#666;font-size:13px;">Your question: ${escapeMultiline(question)}</p>` : ""}`,
+    `Hi ${customerName}, here's our reply to your question${about}:\n\n${str(p, "reply_message")}${question ? `\n\nYour question: ${question}` : ""}`
   );
 }
 
@@ -544,11 +547,13 @@ function renderReviewReply(row: NotificationRow): RenderedEmail {
   const p = row.payload;
   const customerName = str(p, "customer_name", "there");
   const productName = str(p, "product_name");
+  const review = str(p, "review_text");
+  const thing = productName || "our product";
   return build(
     row,
-    `We replied to your review of ${productName}`,
-    `<p>Hi ${escapeHtml(customerName)}, thanks for reviewing <strong>${escapeHtml(productName)}</strong>. Here's our reply:</p><p>${escapeMultiline(str(p, "reply_message"))}</p><p style="color:#666;font-size:13px;">Your review: ${escapeMultiline(str(p, "review_text"))}</p>`,
-    `Hi ${customerName}, thanks for reviewing ${productName}. Here's our reply:\n\n${str(p, "reply_message")}\n\nYour review: ${str(p, "review_text")}`
+    productName ? `We replied to your review of ${productName}` : "We replied to your review",
+    `<p>Hi ${escapeHtml(customerName)}, thanks for reviewing <strong>${escapeHtml(thing)}</strong>. Here's our reply:</p><p>${escapeMultiline(str(p, "reply_message"))}</p>${review ? `<p style="color:#666;font-size:13px;">Your review: ${escapeMultiline(review)}</p>` : ""}`,
+    `Hi ${customerName}, thanks for reviewing ${thing}. Here's our reply:\n\n${str(p, "reply_message")}${review ? `\n\nYour review: ${review}` : ""}`
   );
 }
 
@@ -695,6 +700,57 @@ function renderWelcome(row: NotificationRow, options: RenderOptions): RenderedEm
   );
 }
 
+// ---------------------------------------------------------------- fixed content (phase-11/001, E-G1)
+
+/**
+ * Keys a customer email may use when its recipient is NOT the confirmed email of the subject's owner (a guest
+ * booking/order, someone else's address, a reply to a product question or review). Mirrors
+ * `_notification_fixed_payload` in supabase/sql/phase-11/001_guest_email_hardening.sql: only server-derived values
+ * (references, dates, slot labels, prices, statuses, product names from db_products, admin-written text). Nothing the
+ * submitter typed - customer_name, bike details, problem description, notes, item size/colour, the original question
+ * or review - is ever rendered for such a recipient.
+ */
+export const FIXED_CONTENT_KEYS: Record<string, readonly string[]> = {
+  order_placed: ["order_number", "placed_at", "payment_method", "delivery_preference", "delivery_method", "total_amount", "has_account", "items"],
+  order_status: ["order_number", "new_status", "payment_method", "delivery_method", "total_amount", "courier_name", "tracking_number", "tracking_url", "has_account"],
+  payment_received: ["order_number", "total_amount", "payment_method", "razorpay_payment_id", "paid_at", "payment_mode", "order_cancelled", "has_account", "items"],
+  payment_refunded: ["order_number", "total_amount", "razorpay_payment_id", "payment_mode", "has_account"],
+  service_booked: ["reference", "package_name", "service_date", "service_time_slot", "service_time_label", "total_price", "new_status", "has_account"],
+  service_status: ["reference", "package_name", "service_date", "service_time_slot", "service_time_label", "total_price", "new_status", "has_account"],
+  service_rescheduled: ["reference", "package_name", "service_date", "service_time_slot", "service_time_label", "total_price", "new_status", "has_account"],
+  estimate_ready: ["reference", "package_name", "service_date", "service_time_slot", "service_time_label", "estimate_id", "items", "total", "note", "has_account"],
+  // product_name is kept only when the SQL marked the row 'fixed' (it then re-read the name from db_products).
+  query_reply: ["reply_message", "product_name"],
+  review_reply: ["reply_message", "product_name"],
+  enquiry_received: ["received_at"],
+  welcome: [],
+};
+
+/** True when a row may use its full payload: store rows, and customer rows the SQL proved trusted ('full'). */
+export function isFullContent(row: Pick<NotificationRow, "audience" | "payload">): boolean {
+  return row.audience !== "customer" || row.payload?.content_policy === "full";
+}
+
+/**
+ * The payload a non-trusted customer row is rendered from. Default-deny: a customer row WITHOUT content_policy
+ * 'full' (a guest row, or a row written before phase-11 was applied) gets this treatment too.
+ */
+export function fixedContentPayload(event: string, payload: Record<string, unknown>): Record<string, unknown> {
+  const p = payload ?? {};
+  const markedFixed = p.content_policy === "fixed";
+  const allowed = (FIXED_CONTENT_KEYS[event] ?? []).filter((k) => k !== "product_name" || markedFixed);
+  const out: Record<string, unknown> = {};
+  for (const key of allowed) {
+    if (key in p) out[key] = p[key];
+  }
+  if ((event === "order_placed" || event === "payment_received") && Array.isArray(p.items)) {
+    out.items = (p.items as OrderItemLine[]).map((item) => ({ name: item?.name, quantity: item?.quantity, line_total: item?.line_total }));
+  }
+  if (typeof p.store_name === "string") out.store_name = p.store_name;
+  out.content_policy = "fixed";
+  return out;
+}
+
 // ---------------------------------------------------------------- entry point
 
 /** Every event this module can render. Kept in sync with the triggers in 001_outbox.sql and 004. */
@@ -719,7 +775,10 @@ export const KNOWN_EVENTS = [
 /** Renders one outbox row into a subject/html/text email. Throws `PermanentRenderError` for an event this
  * file doesn't know how to render, so a bad/future row surfaces as a loud, permanent failure (recorded via
  * `complete_notification`) rather than silently sending a blank email. */
-export function renderEmail(row: NotificationRow, options: RenderOptions = {}): RenderedEmail {
+export function renderEmail(input: NotificationRow, options: RenderOptions = {}): RenderedEmail {
+  // Defence in depth for phase-11/001: the SQL already writes fixed-content payloads for untrusted recipients; the
+  // template enforces the same allowlist for every customer row it cannot prove is trusted.
+  const row = isFullContent(input) ? input : { ...input, payload: fixedContentPayload(input.event, input.payload) };
   switch (row.event) {
     case "order_placed":
       return renderOrderPlaced(row, options);

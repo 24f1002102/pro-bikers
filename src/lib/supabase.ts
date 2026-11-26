@@ -340,10 +340,23 @@ export type NotificationEvent =
   | 'product_query_received'
   | 'query_reply'
   | 'review_reply'
+  | 'payment_received'
+  | 'payment_refunded'
+  | 'payment_refund_required'
   | 'welcome';
 
-/** Why a row was skipped (004). NULL on rows written before 004, which were only ever skipped for a missing email. */
-export type NotificationSkipReason = 'no_recipient' | 'invalid_recipient' | 'throttled';
+/** Why a row was skipped (phase-05/004, widened by phase-11/001). NULL on rows written before phase-05/004, which were
+ * only ever skipped for a missing email. */
+export type NotificationSkipReason =
+  | 'no_recipient'
+  | 'invalid_recipient'
+  | 'throttled'
+  | 'blocked_recipient'
+  | 'guest_recipient_limit'
+  | 'guest_phone_limit'
+  | 'guest_source_limit'
+  | 'guest_global_limit'
+  | 'guest_subject_suppressed';
 
 /** A row of `notification_outbox`. SELECT is admin-only. */
 export interface NotificationOutboxRow {
@@ -369,6 +382,9 @@ export interface NotificationOutboxRow {
   sent_mode?: 'test' | 'production' | null;
   /** email-delivery/001: latest Resend delivery event for this row. */
   delivery_status?: string | null;
+  /** phase-11/001: true when a client request triggered this email to an untrusted (guest) recipient and it was
+   * counted against the guest limits. */
+  guest_limited?: boolean;
 }
 
 /** A row of notification_outbox_hold (email-delivery/003): never claimed until the owner releases it. */

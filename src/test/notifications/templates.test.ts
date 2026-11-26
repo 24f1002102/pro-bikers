@@ -30,8 +30,11 @@ const BASE: Omit<NotificationRow, "event" | "payload" | "audience"> = {
   sent_at: null,
 };
 
+/** Customer rows here model a TRUSTED recipient (the SQL stamps content_policy 'full' only for the confirmed email of
+ * the subject's owner). Untrusted / guest rendering is covered by fixedContent.test.ts. */
 function row(event: string, audience: "customer" | "store" | null, payload: Record<string, unknown>): NotificationRow {
-  return { ...BASE, event, audience, payload };
+  const p = audience === "customer" && !("content_policy" in payload) ? { content_policy: "full", ...payload } : payload;
+  return { ...BASE, event, audience, payload: p };
 }
 
 const SITE = { siteUrl: "https://shop.example.com/" };

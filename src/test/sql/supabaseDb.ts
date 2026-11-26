@@ -79,6 +79,8 @@ export interface Who {
   role: "anon" | "authenticated";
   sub?: string;
   email?: string;
+  /** PostgREST request headers (request.headers GUC), e.g. { "cf-connecting-ip": "203.0.113.7" }. */
+  headers?: Record<string, string>;
 }
 
 export interface SupabaseDb {
@@ -111,6 +113,7 @@ export async function createSupabaseDb(migrations: string[] = []): Promise<Supab
     return db.transaction(async (tx) => {
       await tx.exec(`SET LOCAL ROLE ${who.role}`);
       await tx.query("SELECT set_config('request.jwt.claims', $1, true)", [claims]);
+      if (who.headers) await tx.query("SELECT set_config('request.headers', $1, true)", [JSON.stringify(who.headers)]);
       const r = await tx.query<T>(sql, params);
       return r.rows;
     });
@@ -148,3 +151,70 @@ export const PHASE_03 = [
   "supabase/sql/phase-03/002_order_rpcs.sql",
   "supabase/sql/phase-03/003_create_order_v2.sql",
 ];
+
+/**
+ * The SQL chain that is LIVE on the production project (sprint README §2, 2026-11-26), in apply order, as far as
+ * PGlite can run it. pg_cron/pg_net schedule files (phase-05/003, phase-09/003, email-delivery/005, phase-10/003)
+ * are left out, and email-delivery/006 is cut before its section "e" (the cron.schedule call). Used by phase-11 and
+ * the drift-check expectations, which must be proven on top of exactly what is live.
+ */
+export const LIVE_CHAIN: Array<{ file: string; cutAt?: string }> = [
+  ...PHASE_03,
+  "supabase/sql/phase-04/001_stock_movements.sql",
+  "supabase/sql/phase-04/002_stock_triggers.sql",
+  "supabase/sql/phase-04/003_admin_adjust_stock.sql",
+  "supabase/sql/phase-06/001_service_status.sql",
+  "supabase/sql/phase-06/002_service_rpcs.sql",
+  "supabase/sql/phase-07/001_delivery_columns.sql",
+  "supabase/sql/phase-07/002_dispatch_and_status.sql",
+  "supabase/sql/phase-07/003_create_order_v3.sql",
+  "supabase/sql/phase-05/001_outbox.sql",
+  "supabase/sql/phase-05/002_notification_rpcs.sql",
+  "supabase/sql/phase-05/004_notification_events_v2.sql",
+  "supabase/sql/phase-08/001_event_registrations.sql",
+  "supabase/sql/phase-08/002_accounting_export.sql",
+  "supabase/sql/hotfix/2026-11-18_revoke_internal_functions.sql",
+  "supabase/sql/phase-09/001_helpers_and_settings.sql",
+  "supabase/sql/phase-09/002_notification_relay.sql",
+  "supabase/sql/phase-09/004_orders.sql",
+  "supabase/sql/phase-09/005_service_requests.sql",
+  "supabase/sql/phase-09/006_reviews_and_rls.sql",
+  "supabase/sql/phase-09/007_trigger_grants.sql",
+  "supabase/sql/phase-09/008_notification_claim.sql",
+  "supabase/sql/email-delivery/001_delivery_status.sql",
+  "supabase/sql/email-delivery/002_welcome_email.sql",
+  "supabase/sql/email-delivery/003_outbox_hold.sql",
+  "supabase/sql/email-delivery/004_audit_remediation.sql",
+  { file: "supabase/sql/email-delivery/006_scheduler_lock.sql", cutAt: "-- ---------- e." },
+  "supabase/sql/phase-10/001_razorpay_payments.sql",
+  "supabase/sql/phase-10/002_payment_safeguards.sql",
+  "supabase/sql/phase-10/004_payment_hardening.sql",
+].map((f) => (typeof f === "string" ? { file: f } : f));
+
+/** Phase 11 (sprint 2026-11-26, S2): proposed, NOT live. Apply order. */
+export const PHASE_11 = [
+  "supabase/sql/phase-11/001_guest_email_hardening.sql",
+  "supabase/sql/phase-11/002_release_review_payments.sql",
+];
+
+/** The SQL of one LIVE_CHAIN entry, cut before its cron section when it has one. */
+export function liveChainSql(entry: { file: string; cutAt?: string }): string {
+  const sql = readSql(entry.file);
+  if (!entry.cutAt) return sql;
+  const at = sql.indexOf(entry.cutAt);
+  if (at < 0) throw new Error(`${entry.file}: cut marker not found`);
+  return sql.slice(0, at);
+}
+
+/** A database with Phase 2 and then the whole live chain applied, file by file. */
+export async function createLiveDb(): Promise<SupabaseDb> {
+  const sb = await createSupabaseDb(PHASE_02);
+  for (const entry of LIVE_CHAIN) {
+    try {
+      await sb.script(liveChainSql(entry));
+    } catch (e) {
+      throw new Error(`${entry.file} failed to apply: ${(e as Error).message}`);
+    }
+  }
+  return sb;
+}
