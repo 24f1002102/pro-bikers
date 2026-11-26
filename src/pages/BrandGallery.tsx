@@ -6,6 +6,8 @@ import { supabase, DbProduct } from "@/lib/supabase";
 import { useState, useEffect } from "react";
 import { getProductBrand } from "@/lib/utils";
 import { DbProductCard } from "@/components/DbProductCard";
+import { Button } from "@/components/ui/button";
+import { useReducedMotion } from "@/lib/motion";
 
 // Maps URL slug → exact brand name in bikes data
 const slugToBrand: Record<string, string> = {
@@ -52,9 +54,19 @@ const BrandGallery = () => {
   const brandName = slugToBrand[brandSlug ?? ""] ?? brandSlug ?? "Brand";
   const [brandBikes, setBrandBikes] = useState<DbProduct[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  // A failed fetch must not masquerade as "this brand has no bikes": it gets its own state with a retry.
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const reduced = useReducedMotion();
+  const fade = (y: number, delay = 0) =>
+    reduced
+      ? { initial: false as const }
+      : { initial: { opacity: 0, y }, animate: { opacity: 1, y: 0 }, transition: { delay, duration: 0.4, ease: [0.4, 0, 0.2, 1] as [number, number, number, number] } };
 
   useEffect(() => {
+    let cancelled = false;
     setIsLoading(true);
+    setLoadFailed(false);
     supabase
       .from("db_products")
       .select("*")
@@ -62,14 +74,18 @@ const BrandGallery = () => {
       .eq("type", "bike")
       .order("created_at", { ascending: false })
       .then(({ data, error }) => {
-        if (!error && data) {
+        if (cancelled) return;
+        if (error || !data) {
+          setBrandBikes([]);
+          setLoadFailed(true);
+        } else {
           // Client-side filtering by parsed brand name
-          const filtered = data.filter(bike => getProductBrand(bike) === brandName);
-          setBrandBikes(filtered);
+          setBrandBikes(data.filter((bike) => getProductBrand(bike) === brandName));
         }
         setIsLoading(false);
       });
-  }, [brandName]);
+    return () => { cancelled = true; };
+  }, [brandName, attempt]);
 
   return (
     <PageShell>
@@ -85,17 +101,13 @@ const BrandGallery = () => {
 
         {/* Heading */}
         <motion.h1
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
+          {...fade(16)}
           className="font-heading text-hero-sm md:text-section text-foreground mb-2"
         >
           {brandName}
         </motion.h1>
         <motion.p
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.08, duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
+          {...fade(12, 0.08)}
           className="text-muted-foreground font-body text-body mb-10"
         >
           {!isLoading && brandBikes.length > 0
@@ -128,22 +140,30 @@ const BrandGallery = () => {
               />
             ))}
           </div>
+        ) : loadFailed ? (
+          <div role="alert" className="flex flex-col items-center justify-center py-24 text-center">
+            <h2 className="font-heading font-bold text-foreground text-xl mb-2">We couldn't load these bikes</h2>
+            <p className="text-muted-foreground font-body text-sm max-w-sm">
+              Something went wrong while loading the catalogue. Check your connection and try again.
+            </p>
+            <Button className="mt-6" onClick={() => setAttempt((n) => n + 1)}>
+              Try again
+            </Button>
+          </div>
         ) : (
-          /* Empty state for brands with no bikes in data yet */
+          /* Honest empty state: the online catalogue has no active bikes of this brand right now. */
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.15, duration: 0.4 }}
+            {...(reduced ? { initial: false as const } : { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { delay: 0.15, duration: 0.4 } })}
             className="flex flex-col items-center justify-center py-24 text-center"
           >
-            <div className="text-6xl mb-6">🚲</div>
             <h2 className="font-heading font-bold text-foreground text-xl mb-2">
-              Coming Soon
+              No {brandName} bikes listed online right now
             </h2>
             <p className="text-muted-foreground font-body text-sm max-w-sm">
-              We're working on adding {brandName} bikes to our collection. Visit the shop or contact us for availability.
+              Our online shop doesn't have any {brandName} bikes at the moment. Browse the bikes we do have, or contact
+              the store to ask about {brandName} availability.
             </p>
-            <div className="flex gap-4 mt-8">
+            <div className="flex flex-wrap justify-center gap-4 mt-8">
               <Link
                 to="/shop"
                 className="text-sm font-body text-primary hover:underline transition-colors"
