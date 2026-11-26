@@ -4,8 +4,10 @@
  *     (the old hash-based cart id would have merged or collided on this);
  *   - the cart survives a full page reload (localStorage persistence, version 2);
  *   - the request sent to `create_order` never includes a price (server is the only source of truth for price);
- *   - a `price_changed` response is surfaced to the customer and a retry (the same idempotency key) succeeds
- *     and shows the server's `order_number`.
+ *   - a `price_changed` response is surfaced to the customer and a retry succeeds and shows the server's
+ *     `order_number`. `price_changed` is a definitive refusal (SQLSTATE P0001: no order was created), so under S1's U3
+ *     design (src/lib/cart.ts checkoutAttemptKey / isDefinitiveRpcRejection) the retry starts a NEW attempt with a NEW
+ *     idempotency key. A lost response keeps and reuses the key; that path is covered by razorpay-checkout (U3).
  *
  *   node tests/e2e/checkout.e2e.mjs
  *
@@ -216,10 +218,16 @@ try {
     });
     check("The create_order request body never includes a price field", noPriceFields);
 
-    const sameIdempotencyKey =
-      capturedCreateOrderBodies.length === 2 &&
-      capturedCreateOrderBodies[0].p_idempotency_key === capturedCreateOrderBodies[1].p_idempotency_key;
-    check("The retry reuses the same idempotency key", sameIdempotencyKey);
+    // U3 (sprint 2026-11-26): a definitive refusal clears the stored attempt, so the retry carries a NEW, valid key.
+    const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    const [k1, k2] = capturedCreateOrderBodies.map((b) => b.p_idempotency_key);
+    check(
+      "After a definitive price_changed refusal, the retry starts a new attempt (new idempotency key, both UUIDs)",
+      capturedCreateOrderBodies.length === 2 && UUID.test(k1 ?? "") && UUID.test(k2 ?? "") && k1 !== k2,
+      `${k1} / ${k2}`
+    );
+    const attemptLeft = await page.evaluate(() => sessionStorage.getItem("pb_checkout_attempt_v1"));
+    check("The stored checkout attempt is cleared after the order succeeds", attemptLeft === null, String(attemptLeft));
 
     await page.close();
   }
