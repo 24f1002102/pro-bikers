@@ -25,7 +25,7 @@
 | 12 | razorpay-checkout | 30 passed, 0 failed | — | **PASS** | 160 s |
 | 13 | route-splitting | 22 passed, 0 failed | — | **PASS** | 13 s |
 | 14 | route-sweep | 35 PASS, 0 FAIL, then `EBUSY` crash (exit 1, no summary) | 74 passed, 0 failed | **PASS** | 1103 s |
-| 15 | search-and-filters | 55 PASS, 0 FAIL, KNOWN D01/D02, then `EBUSY` crash (exit 1) | 109 tests: 107 passed, 2 known (D01, D02), 0 failed, 0 errored | **PASS** | 594 s |
+| 15 | search-and-filters | 55 PASS, **52 ERROR** ("Connection closed": Chrome died after F15, so F16–P06 never ran), then `EBUSY` crash (exit 1, no summary) | 109 tests: 107 passed, 2 known (D01, D02), 0 failed, 0 errored | **PASS** | 594 s |
 | 16 | security-fixes | 19 passed, 0 failed | — | **PASS** | 18 s |
 | 17 | service-lifecycle | 14 passed, 0 failed | — | **PASS** | 27 s |
 | 18 | storefront-hygiene | 19 passed, 0 failed | — | **PASS** | 24 s |
@@ -39,8 +39,15 @@ Totals on the final runs: **534 checks passed, 0 failed**, plus 2 accepted KNOWN
 
 1. **EBUSY flake (Windows), 4 of 19 suites on run 1.** `EBUSY: resource busy or locked, unlink ...\puppeteer_dev_chrome_profile-*\first_party_sets.db(-journal)`.
    For `delivery` and `email-outbox-flows` it struck near the end of the suite. For `route-sweep` (35 of 74 checks run) and `search-and-filters`
-   (55 of 109 tests run) it **aborted the suite midway**, so run 1 of those two is incomplete rather than a "shutdown-only" flake. Every check that did run passed,
-   and every re-run completed clean. This is a harness robustness issue that S3 owns (`tests/e2e/lib/harness.mjs`). After the start gate,
+   (55 of 109 tests run) it **aborted the suite midway**, so run 1 of those two is incomplete rather than a "shutdown-only" flake. No check FAILED on an
+   assertion, and every re-run completed clean.
+   - **Correction (after the first report):** run 1 of `search-and-filters` did not have "0 FAIL": it logged **52 `ERROR` lines** ("Connection closed"), because Chrome
+     died after F15 and every later test errored. My first summary only counted `FAIL` lines. (The single `ERROR:` line in `email-outbox-flows` run 1 is
+     `taskkill` output from stopping the dev server, not a test.)
+   - **Root cause:** Puppeteer deletes its temporary profile in a process-exit hook that re-throws errors. When Chrome exits (normally, or by crashing
+     midway) while its helper processes still lock `first_party_sets.db`, the EBUSY becomes an unhandled rejection that kills Node. Why Chrome
+     itself exited midway in run 1 is not determinable from the logs (no Chrome output was captured). The likeliest cause is machine load from other sessions'
+     concurrent test runs. The harness fix (`tests/e2e/lib/profile.mjs`, `launch()`) now prints `BROWSER-CRASH` with Chrome's exit code if it happens again. This is a harness robustness issue that S3 owns (`tests/e2e/lib/harness.mjs`). After the start gate,
    I propose to make browser close and temp-profile cleanup tolerate `EBUSY` (catch plus retry) so a run never aborts. That fix is test-only and backwards-compatible.
 2. **Accepted KNOWN items:** only D01 (Trek Marlin 4 Gen 3 filed as `race-road`) and D02 (Trek Dual Sport 3 Gen 5 has no recognisable colour).
    Both are catalogue-data issues fixed in the admin panel, not in code, as documented in `tests/e2e/README.md`.
