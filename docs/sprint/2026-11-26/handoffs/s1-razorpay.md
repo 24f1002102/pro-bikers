@@ -77,7 +77,7 @@ e2e env: `VITE_SUPABASE_URL=https://e2e-fake.supabase.co VITE_SUPABASE_ANON_KEY=
 
 New S1 tests: `sprintFixes.test.ts` 39, `entry.test.ts` 26, `phase10LatePayment.test.ts` 11, `phase10RefundSync.test.ts` 8,
 `razorpayClient.test.ts` +6, `orderStatus.test.ts` +2, plus updated existing cases.
-The 6 now-wrong refund refusals ("already refunded in Razorpay" → 409) were replaced by sync tests.
+The 2 now-wrong refusal cases in `refund.test.ts` (a payment already refunded in Razorpay → 409) were replaced by sync tests.
 
 ## 5. SQL apply order and rollback (owner only)
 
