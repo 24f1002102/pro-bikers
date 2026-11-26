@@ -212,7 +212,7 @@ describe("S-DR drift check (000_preflight_readonly.sql)", () => {
     expect(newFns).toEqual([
       "public._notification_email_valid", "public._notification_fixed_payload", "public._notification_is_client_request",
       "public._notification_recipient_blocked", "public._notification_recipient_trusted", "public._notification_request_source_hash",
-      "public._notification_subject_owner", "public._notification_subject_phone_hash",
+      "public._notification_subject_owner", "public._notification_subject_phone_hash", "public._notification_system_triggered",
     ]);
     expect(d.missing).toEqual([]);
     // No grant, policy, RLS flag or trigger changes at all.

@@ -68,8 +68,8 @@
  {
   "section": "function",
   "object": "public._notification_request_source_hash()",
-  "md5": "2c0584dcbe401d77d75c05ac78025141",
-  "detail": "security_invoker search_path=public src=b6833bd510d1bc89967a10937825e5df"
+  "md5": "313104f632adf0c5146e6f633d50dfd8",
+  "detail": "security_invoker search_path=public src=a9f9f4ec4156608a6a274397d4753a8f"
  },
  {
   "section": "function",
@@ -109,9 +109,15 @@
  },
  {
   "section": "function",
+  "object": "public._notification_system_triggered(p_event text, p_subject_ref uuid)",
+  "md5": "4b81c708fa79c1fac07df8c8529e31a4",
+  "detail": "security_definer search_path=public src=caf5d12ac8fa34e3c1a854aaa35296da"
+ },
+ {
+  "section": "function",
   "object": "public._notify_enqueue(p_event text, p_audience text, p_recipient text, p_subject_ref uuid, p_payload jsonb, p_dedupe_key text)",
-  "md5": "a7f91eb66f0a0435853f291cc4b4fc93",
-  "detail": "security_definer search_path=public src=5b0c6aaa3db0aa1de3c14689d8803c60"
+  "md5": "4276268589c002bb4fb7a7fd2cabe415",
+  "detail": "security_definer search_path=public src=ccbda5efe8f43ac2ea89d6ed507d14b1"
  },
  {
   "section": "function",
@@ -620,6 +626,12 @@
  {
   "section": "function_grant",
   "object": "public._notification_subject_phone_hash(p_event text, p_subject_ref uuid)",
+  "md5": "51f61d371ec390efdb16befced115b03",
+  "detail": "anon=false,authenticated=false,service_role=true"
+ },
+ {
+  "section": "function_grant",
+  "object": "public._notification_system_triggered(p_event text, p_subject_ref uuid)",
   "md5": "51f61d371ec390efdb16befced115b03",
   "detail": "anon=false,authenticated=false,service_role=true"
  },

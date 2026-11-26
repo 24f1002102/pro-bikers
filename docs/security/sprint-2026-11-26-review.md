@@ -62,12 +62,15 @@ Severity: High = an outsider can abuse it today; Medium = abuse needs effort or 
    mailboxes and `app_settings.blocked_email_domains` (disposable domains, subdomains included) -> `blocked_recipient`.
 4. **Abuse limits**, only for untrusted emails caused by a client request (anon, or a signed-in non-admin). Admin
    actions, cron and service_role are never guest-limited, so an attacker cannot block the store's own updates:
-   per recipient 3/24 h, per normalised phone 3/24 h (md5 only), per client IP 5/h (IPv6 /64; md5 only), then the
+   per recipient 3/24 h, per normalised phone 3/24 h (md5 only), per client IP 5/h (IPv6 /48; md5 only), then the
    global 30/h backstop. Skipped rows never count, and the per-IP check runs before the global one, so a single source
-   contributes at most 5/h to the global window. A later **client-triggered** email about a subject whose first email
-   was skipped as `blocked_recipient` or by the per-recipient / phone / IP limit is skipped too
-   (`guest_subject_suppressed`). Never because of the global cap, and never for admin / cron / service_role emails
-   (status changes, expiry, payments, refunds): those always go out, with fixed content when untrusted (F2-F4).
+   contributes at most 5/h to the global window. A later **client-triggered or system-triggered** email (the cron
+   expiry cancellation, recognised by its `actor_role = 'system'` status-history row written in the same transaction;
+   N1) about a subject whose first email was skipped as `blocked_recipient` or by the per-recipient / phone / IP limit
+   is skipped too (`guest_subject_suppressed`): that address was never sent a confirmation, so decoy orders produce no
+   expiry emails. Never because of the global cap, and never for admin-triggered or service_role payment emails
+   (status changes, payments, refunds): those always go out, with fixed content when untrusted (F2-F4).
+   IPv6 sources are grouped per /48 (N3).
 5. **Nothing raises.** The booking/order always succeeds; the store copy keeps full details and goes only to
    `store_notify_email`. One guest confirmation per booking: the existing unique dedupe key.
 6. **Admin visibility**: skip reasons are labelled in Admin -> Notifications (`src/lib/notifications.ts`); all guest-limit

@@ -198,6 +198,72 @@ describe("phase-11/001: S1 adversarial review F1-F4", () => {
     expect((await rows(id, "payment_refunded"))[0]).toMatchObject({ status: "pending", skip_reason: null });
   });
 
+  describe("S1 re-test on 77d6902: N1, N3", () => {
+    it("N1: decoy orders to one address produce no cron expiry emails beyond the confirmations it accepted", async () => {
+      await resetWindows();
+      const target = "spam-target-adv@example.com";
+      const ids: string[] = [];
+      for (let i = 0; i < 8; i++) ids.push(await order(anon(`198.19.${i}.1`), target));
+      const placed = (await Promise.all(ids.map((id) => rows(id, "order_placed")))).map((r) => r[0]);
+      expect(placed.filter((r) => r.status === "pending")).toHaveLength(3); // per-recipient limit on first emails
+      await sb.db.query(`UPDATE orders SET created_at = now() - interval '25 hours' WHERE id = ANY($1::uuid[])`, [ids]);
+      await svc("SELECT expire_unconfirmed_orders()");
+      const cancels = (await Promise.all(ids.map((id) => rows(id, "order_status")))).map((r) => r.at(-1)!);
+      // Only the 3 orders that were confirmed to this address get a cancellation; the 5 decoys stay silent.
+      expect(cancels.filter((r) => r.status === "pending")).toHaveLength(3);
+      expect(cancels.filter((r) => r.skip_reason === "guest_subject_suppressed")).toHaveLength(5);
+      for (const [i, c] of cancels.entries()) expect(c.status === "pending").toBe(placed[i].status === "pending");
+      // Every order was still cancelled (stock released) - only the email is suppressed.
+      const st = (await sb.db.query<{ s: string }>(`SELECT DISTINCT order_status AS s FROM orders WHERE id = ANY($1::uuid[])`, [ids])).rows;
+      expect(st).toEqual([{ s: "cancelled" }]);
+    });
+
+    it("N1 keeps F2-F4: ADMIN cancellation and PAYMENT emails of a limited subject still go out; global-cap skips are never suppressed", async () => {
+      await resetWindows();
+      const target = "n1-admin-adv@example.com";
+      for (let i = 0; i < 3; i++) await order(anon(`198.20.${i}.1`), target);
+      const limited = await order(anon("198.20.9.1"), target);
+      expect((await rows(limited, "order_placed"))[0].skip_reason).toBe("guest_recipient_limit");
+      await sb.as(ADMIN, `SELECT admin_set_order_status($1::uuid, 'cancelled', NULL)`, [limited]);
+      expect((await rows(limited, "order_status")).at(-1)).toMatchObject({ status: "pending", skip_reason: null });
+
+      // Global cap only: the cron expiry email is NOT suppressed.
+      await resetWindows();
+      await sb.db.query(`INSERT INTO app_settings (key, value) VALUES ('guest_email_hourly_limit', '2') ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`);
+      try {
+        for (let i = 0; i < 2; i++) await order(anon(`198.21.${i}.1`), `cap${i}-adv@example.com`);
+        const capped = await order(anon("198.21.9.1"), "capped-adv@example.com");
+        expect((await rows(capped, "order_placed"))[0].skip_reason).toBe("guest_global_limit");
+        await sb.db.query(`UPDATE orders SET created_at = now() - interval '25 hours' WHERE id = $1`, [capped]);
+        await svc("SELECT expire_unconfirmed_orders()");
+        expect((await rows(capped, "order_status")).at(-1)).toMatchObject({ status: "pending", skip_reason: null });
+      } finally {
+        await sb.db.query(`INSERT INTO app_settings (key, value) VALUES ('guest_email_hourly_limit', '30') ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`);
+      }
+    });
+
+    it("N3: IPv6 sources are grouped by /48 (rotating /64s inside one /48 is one source); different /48s differ; IPv4 stays /32", async () => {
+      const hash = (ip: string) =>
+        sb.db.transaction(async (tx) => {
+          await tx.query("SELECT set_config('request.headers', $1, true)", [JSON.stringify({ "cf-connecting-ip": ip })]);
+          return (await tx.query<{ h: string | null }>("SELECT _notification_request_source_hash() AS h")).rows[0].h;
+        });
+      const inside = new Set(await Promise.all(["2001:db8:1:0::1", "2001:db8:1:1::1", "2001:db8:1:ffff::abcd"].map(hash)));
+      expect(inside.size).toBe(1);
+      expect(await hash("2001:db8:2::1")).not.toBe([...inside][0]);
+      expect(await hash("198.51.100.1")).not.toBe(await hash("198.51.100.2"));
+      // And the limit itself: 6 orders from 6 different /64s of one /48 -> the 6th is source-limited.
+      await resetWindows();
+      const out: string[] = [];
+      for (let i = 0; i < 6; i++) {
+        const id = await order(anon(`2001:db8:7:${i}::1`), `v6-${i}-adv@example.com`);
+        const r = (await rows(id, "order_placed"))[0];
+        out.push(r.skip_reason ?? r.status);
+      }
+      expect(out).toEqual(["pending", "pending", "pending", "pending", "pending", "guest_source_limit"]);
+    });
+  });
+
   describe("OD-1 re-proven", () => {
     it("the confirmed owner who placed the order while signed in still gets full content, never limited", async () => {
       await resetWindows();

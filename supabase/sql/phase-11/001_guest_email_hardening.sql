@@ -40,14 +40,14 @@
 --        - per source:      guest_email_source_hourly_limit (default 5 / h; client IP from the PostgREST request
 --                           header cf-connecting-ip ONLY, which Cloudflare overwrites; x-forwarded-for / x-real-ip
 --                           are client-controllable and ignored; no usable header -> layer inactive; IPv6 is
---                           grouped by /64; stored only as an md5)                              -> 'guest_source_limit'
+--                           grouped by /48; stored only as an md5)                              -> 'guest_source_limit'
 --        - global backstop: the existing guest_email_hourly_limit (default 30 / h)               -> 'guest_global_limit'
 --      Skipped rows never count toward any limit, and the per-source limit is checked BEFORE the global one, so a
 --      single source contributes at most 5 rows/hour to the global window: one attacker can no longer fill it.
---      A CLIENT-triggered follow-up (e.g. a reschedule) about a subject whose first guest email was skipped as
+--      A CLIENT- or SYSTEM-triggered (cron expiry; N1) follow-up about a subject whose first guest email was skipped as
 --      blocked_recipient or by the per-recipient / phone / source limit is also skipped ('guest_subject_suppressed').
---      Never because of the global cap, and never for admin / cron / service_role emails (status changes, expiry
---      cancellations, payments, refunds): those always go out, with fixed content when the recipient is untrusted
+--      Never because of the global cap, and never for admin-triggered or service_role payment emails (status changes,
+--      payments, refunds): those always go out, with fixed content when the recipient is untrusted
 --      (F2/F3/F4, S1 adversarial review). Admins can retry any guest-limit skip (phase-11/002).
 --      Claiming (claim_guest_orders v2 below stamps claimed_at) never makes a guest subject trusted (F1).
 --   5. The BOOKING / ORDER ITSELF ALWAYS SUCCEEDS. Nothing here raises: email checks only change the outbox row's
@@ -64,7 +64,7 @@
 -- Data impact: adds 3 nullable/defaulted columns + 3 partial indexes to notification_outbox, one nullable column
 -- claimed_at to orders and to service_requests (no existing row written), widens the skip_reason
 -- CHECK (superset - every existing row still passes), seeds 4 app_settings keys. CREATE OR REPLACEs _notify_enqueue
--- and claim_guest_orders (same signature and grants) and adds 8 internal helpers (no client grants). Existing outbox rows - including the 7 held rows in
+-- and claim_guest_orders (same signature and grants) and adds 9 internal helpers (no client grants). Existing outbox rows - including the 7 held rows in
 -- notification_outbox_hold - are NOT read, changed, released or sent by this file.
 -- The constraint swap takes a brief ACCESS EXCLUSIVE lock on notification_outbox (milliseconds on this table size).
 --
@@ -300,7 +300,7 @@ AS $$
 $$;
 REVOKE EXECUTE ON FUNCTION _notification_subject_phone_hash(text, uuid) FROM PUBLIC, anon, authenticated;
 
--- md5 of the calling client's IP (PostgREST request.headers), IPv6 grouped by /64. NULL outside a client request
+-- md5 of the calling client's IP (PostgREST request.headers), IPv6 grouped by /48. NULL outside a client request
 -- (cron, SQL editor) or when no usable header is present. Never raises.
 -- Only cf-connecting-ip is trusted: Cloudflare (in front of every Supabase project) sets it and overwrites any value
 -- the client sent. x-forwarded-for is NOT used: its left-most entry is whatever the client wrote, so an attacker could
@@ -337,7 +337,8 @@ BEGIN
   BEGIN
     v_inet := v_ip::inet;
     IF family(v_inet) = 6 THEN
-      v_inet := set_masklen(v_inet, 64);
+      -- /48: the usual allocation to one customer site, so rotating addresses (or /64s) inside it is one source (N3).
+      v_inet := set_masklen(v_inet, 48);
     ELSE
       v_inet := set_masklen(v_inet, 32);
     END IF;
@@ -361,6 +362,27 @@ AS $$
   SELECT coalesce(auth.jwt() ->> 'role', '') IN ('anon', 'authenticated') AND NOT coalesce(is_admin(), false);
 $$;
 REVOKE EXECUTE ON FUNCTION _notification_is_client_request() FROM PUBLIC, anon, authenticated;
+
+-- TRUE when this email is caused by an automatic SYSTEM job rather than a person (N1, S1 re-test). Today the only such
+-- customer email outside payments is the order expiry cancellation: expire_unconfirmed_orders (pg_cron) writes an
+-- order_status_history row with kind 'status' and actor_role 'system' in the SAME transaction, just before the trigger
+-- enqueues the order_status email. created_at defaults to now() (the transaction start), so ">= now()" matches only
+-- rows written by this transaction. Clients cannot write history rows (no INSERT policy); admin RPCs write 'admin';
+-- payment rows are kind 'payment' and payment events are excluded by the event check. Independent of how the job
+-- connects (pg_cron as postgres, or service_role).
+CREATE OR REPLACE FUNCTION _notification_system_triggered(p_event text, p_subject_ref uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT p_event = 'order_status' AND p_subject_ref IS NOT NULL AND EXISTS (
+    SELECT 1 FROM order_status_history h
+    WHERE h.order_id = p_subject_ref AND h.kind = 'status' AND h.actor_role = 'system' AND h.created_at >= now()
+  );
+$$;
+REVOKE EXECUTE ON FUNCTION _notification_system_triggered(text, uuid) FROM PUBLIC, anon, authenticated;
 
 -- claim_guest_orders v2 - CREATE OR REPLACE from phase-02/002 (same name, signature, return value and grants; the
 -- grants are kept by CREATE OR REPLACE). Unchanged: only a confirmed account claims, only unowned rows with its
@@ -477,16 +499,18 @@ BEGIN
         v_status := 'skipped';
         v_reason := 'blocked_recipient';
 
-      ELSIF _notification_is_client_request() AND p_subject_ref IS NOT NULL AND EXISTS (
+      ELSIF (_notification_is_client_request() OR _notification_system_triggered(p_event, p_subject_ref))
+        AND p_subject_ref IS NOT NULL AND EXISTS (
         SELECT 1 FROM notification_outbox o
         WHERE o.subject_ref = p_subject_ref AND o.audience = 'customer'
           AND o.status = 'skipped'
           AND o.skip_reason IN ('blocked_recipient', 'guest_recipient_limit', 'guest_phone_limit', 'guest_source_limit')
       ) THEN
-        -- A client-triggered follow-up about a subject whose first guest email was held back as targeted abuse
-        -- (blocked address or a per-recipient / phone / source limit) stays suppressed, so the limits cannot be
-        -- bypassed with client follow-ups (e.g. a guest reschedule). Never because of the global cap (that would let
-        -- a distributed flood silence other guests' later emails), and never for admin/cron/service_role emails.
+        -- A client-triggered or SYSTEM-triggered (cron expiry, N1) follow-up about a subject whose first guest email
+        -- was held back as targeted abuse (blocked address or a per-recipient / phone / source limit), i.e. that
+        -- address was never sent a confirmation, stays suppressed: otherwise decoy orders would each produce an
+        -- expiry email 24 h later. Never because of the global cap (that would let a distributed flood silence other
+        -- guests' later emails), and never for ADMIN-triggered or service_role PAYMENT emails (F2-F4).
         v_status := 'skipped';
         v_reason := 'guest_subject_suppressed';
 
@@ -598,7 +622,7 @@ REVOKE EXECUTE ON FUNCTION _notify_enqueue(text, text, text, uuid, jsonb, text) 
 --    ALTER TABLE notification_outbox DROP CONSTRAINT IF EXISTS notification_outbox_skip_reason_check;
 --    ALTER TABLE notification_outbox ADD CONSTRAINT notification_outbox_skip_reason_check
 --      CHECK (skip_reason IS NULL OR skip_reason IN ('no_recipient', 'invalid_recipient', 'throttled'));
--- 3. DROP FUNCTION IF EXISTS _notification_is_client_request(), _notification_request_source_hash(),
+-- 3. DROP FUNCTION IF EXISTS _notification_system_triggered(text, uuid), _notification_is_client_request(), _notification_request_source_hash(),
 --      _notification_subject_phone_hash(text, uuid), _notification_fixed_payload(text, uuid, jsonb),
 --      _notification_recipient_trusted(text, uuid, text), _notification_subject_owner(text, uuid),
 --      _notification_recipient_blocked(text), _notification_email_valid(text);
