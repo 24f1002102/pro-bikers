@@ -172,7 +172,8 @@ function failRunOnExit() {
  * is the normal Puppeteer `Browser`; only `close()` is wrapped, so it also removes the profile and tolerates
  * Windows' EBUSY/EPERM while doing so.
  *
- * If Chrome disconnects WITHOUT `close()` having been called (a crash), this prints a `BROWSER-CRASH` line and forces
+ * If the DevTools connection drops WITHOUT `close()` having been called (Chrome crashed, or the connection was lost while
+ * Chrome kept running), this prints a `BROWSER-CRASH` line and forces
  * the process to exit non-zero. The checks that were still running fail with "Connection closed" and keep counting as
  * failures. Nothing is relaunched or retried, so a crash is never hidden.
  */
@@ -180,8 +181,16 @@ export async function launch() {
   const userDataDir = makeProfileDir();
   let browser;
   try {
-    // E2E_CHROME_STDERR=1 pipes Chrome's own stderr into the test output (diagnosing BROWSER-CRASH); off by default.
-    browser = await puppeteer.launch({ headless: true, userDataDir, dumpio: process.env.E2E_CHROME_STDERR === "1" });
+    // Opt-in diagnostics, both off by default:
+    //   E2E_CHROME_STDERR=1  pipes Chrome's own stderr into the test output;
+    //   E2E_CHROME_PIPE=1    talks to Chrome over stdio pipes instead of a localhost WebSocket (candidate mitigation for
+    //                        the DevTools connection dropping while Chrome is still alive, seen on a loaded Windows machine).
+    browser = await puppeteer.launch({
+      headless: true,
+      userDataDir,
+      dumpio: process.env.E2E_CHROME_STDERR === "1",
+      pipe: process.env.E2E_CHROME_PIPE === "1",
+    });
   } catch (e) {
     await removeProfileDir(userDataDir).catch(() => {});
     throw e;
@@ -191,9 +200,14 @@ export async function launch() {
   browser.on("disconnected", () => {
     if (closing) return;
     failRunOnExit();
-    console.error(`BROWSER-CRASH  ${new Date().toISOString()} Chrome (pid ${proc?.pid}) disconnected unexpectedly; the remaining checks will error and this suite exits non-zero`);
+    // The gap between this line and the "process exited" line tells the cases apart: Chrome dying exits within about a
+    // second, while a lost connection to a still-running Chrome only ends when Puppeteer stops it (on Windows with
+    // `taskkill /F`, which reports exit code 1, so the exit code alone says nothing).
+    const lostAt = Date.now();
+    console.error(`BROWSER-CRASH  ${new Date(lostAt).toISOString()} DevTools connection to Chrome (pid ${proc?.pid}) lost unexpectedly; the remaining checks will error and this suite exits non-zero`);
     proc?.once("exit", (code, signal) => {
-      console.error(`BROWSER-CRASH  ${new Date().toISOString()} Chrome process exited (code=${code}, signal=${signal}) (code 1 with no signal is what an external taskkill /F produces; a native crash usually reports an NTSTATUS code such as 3221225477)`);
+      const secs = ((Date.now() - lostAt) / 1000).toFixed(1);
+      console.error(`BROWSER-CRASH  ${new Date().toISOString()} Chrome process exited ${secs}s after the connection was lost (code=${code}, signal=${signal})${Number(secs) > 5 ? "; Chrome outlived the connection, so this was a lost DevTools connection, not a Chrome crash" : ""}`);
       removeProfileDir(userDataDir, { warn: () => {} }).catch(() => {}); // best effort; a later close() also tries
     });
   });
