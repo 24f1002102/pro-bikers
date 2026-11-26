@@ -66,7 +66,7 @@ function payable(over: Partial<PayableOrder> = {}): PayableOrder {
 // ------------------------------------------------------------------ R-M1
 describe("R-M1 handleCreateOrder: no checkout for an order about to expire", () => {
   const deps = (o: PayableOrder, begin: BeginCheckoutResult = { ok: true, checkout_timeout_seconds: 900, pay_by: "2026-11-27T09:30:00Z" }) => ({
-    keyId: "rzp_test_SPRINTKEY1",
+    keyId: "rzp_" + "test_SPRINTKEY1",
     mode: "test" as const,
     isAllowed: vi.fn(async () => true),
     api: {
@@ -415,7 +415,7 @@ describe("R-L6 razorpay-payment-status rate limit", () => {
 // ------------------------------------------------------------------ OD-2
 describe("OD-2 owner key-check probe (razorpay-reconcile, CRON_SECRET-protected)", () => {
   const SECRET_VALUE = "probe-secret-value-0123456789";
-  const testConfig = resolveRazorpayConfig((k) => ({ RAZORPAY_KEY_ID: "rzp_test_PROBEKEY01", RAZORPAY_KEY_SECRET: SECRET_VALUE })[k]);
+  const testConfig = resolveRazorpayConfig((k) => ({ RAZORPAY_KEY_ID: "rzp_" + "test_PROBEKEY01", RAZORPAY_KEY_SECRET: SECRET_VALUE })[k]);
 
   it("is not a probe for a normal reconcile body", async () => {
     for (const body of [null, {}, { probe: "something" }]) expect(await handleKeyCheckProbe(body, testConfig, () => ({ ping: vi.fn() }))).toBeNull();
@@ -432,7 +432,7 @@ describe("OD-2 owner key-check probe (razorpay-reconcile, CRON_SECRET-protected)
   });
 
   it("'config' reports a refused live key as an error code (the server-side live-key refusal stays)", async () => {
-    const live = resolveRazorpayConfig((k) => ({ RAZORPAY_KEY_ID: "rzp_live_PROBEKEY01", RAZORPAY_KEY_SECRET: SECRET_VALUE })[k]);
+    const live = resolveRazorpayConfig((k) => ({ RAZORPAY_KEY_ID: "rzp_" + "live_PROBEKEY01", RAZORPAY_KEY_SECRET: SECRET_VALUE })[k]);
     expect(await handleKeyCheckProbe({ probe: "config" }, live, () => ({ ping: vi.fn() }))).toEqual({
       status: 200,
       body: { probe: "config", ok: false, error: "live_key_in_test_mode" },

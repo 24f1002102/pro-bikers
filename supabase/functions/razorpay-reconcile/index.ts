@@ -6,7 +6,8 @@
 //   - paid online orders (paid in the last 48 h, or cancelled/returned within 60 days): a second captured payment is
 //     flagged for a refund (M3), and refunds made in the Razorpay Dashboard are synced (R-M2, phase-10/006).
 // Also answers the owner's read-only key-check probe (OD-2, docs/deployment/RAZORPAY_TEST_KEY_CHECK.md):
-//   body {"probe":"config"} or {"probe":"api"} -> mode only, never a key; nothing is created or changed.
+//   header x-probe-auth: <CRON_SECRET> (no Authorization header) + body {"probe":"config"|"api"} -> mode only, never a
+//   key; nothing is created or changed, the database is not touched.
 //
 // Deploy: supabase functions deploy razorpay-reconcile --no-verify-jwt
 //   (--no-verify-jwt is REQUIRED: the cron job authenticates with CRON_SECRET, not a Supabase JWT. Every request

@@ -270,6 +270,9 @@ export const RECONCILE = {
   refundDueScanDays: 60,
 } as const;
 
+/** OD-2 key-check probe authentication header (value = CRON_SECRET). See docs/deployment/RAZORPAY_TEST_KEY_CHECK.md. */
+export const PROBE_AUTH_HEADER = "x-probe-auth";
+
 /** Constant-time string comparison for the bearer secret. */
 function safeEqual(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
@@ -282,15 +285,22 @@ export function makeReconcileHandler(rt: EntryRuntime): Handler {
   return async (req) => {
     const log = rt.logger ?? console;
     const cronSecret = rt.env("CRON_SECRET");
+    const config = resolveRazorpayConfig(rt.env);
+
+    // OD-2: the owner's key check authenticates with its OWN header (x-probe-auth: <CRON_SECRET>) and no Authorization
+    // header. A razorpay-reconcile deployed before this change ignores that header and answers 401, so the probe can
+    // never start a reconcile run by mistake. A probe request never touches the database.
+    const probeAuth = req.headers.get(PROBE_AUTH_HEADER);
+    if (probeAuth !== null) {
+      if (!cronSecret || !safeEqual(probeAuth, cronSecret)) return json(401, { error: "unauthorized" }, false);
+      const body = req.method === "POST" ? await req.json().catch(() => null) : null;
+      const probe = await handleKeyCheckProbe(body, config, (keyId, keySecret) => createRazorpayApi(keyId, keySecret, rt.fetch));
+      return probe ? toResponse(probe, false) : json(400, { error: "invalid_probe" }, false);
+    }
+
     if (!cronSecret || !safeEqual(req.headers.get("Authorization") ?? "", `Bearer ${cronSecret}`)) {
       return json(401, { error: "unauthorized" }, false);
     }
-    const config = resolveRazorpayConfig(rt.env);
-
-    // OD-2: owner-run key check. Answered before anything else is touched (no database, no orders).
-    const body = req.method === "POST" ? await req.json().catch(() => null) : null;
-    const probe = await handleKeyCheckProbe(body, config, (keyId, keySecret) => createRazorpayApi(keyId, keySecret, rt.fetch));
-    if (probe) return toResponse(probe, false);
 
     const supabase = serviceClient(rt);
     if (!supabase) return json(500, { error: "missing_configuration" }, false);

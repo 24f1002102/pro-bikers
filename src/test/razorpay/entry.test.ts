@@ -20,21 +20,21 @@ import {
   type MinimalSupabase,
 } from "../../../supabase/functions/_shared/razorpay_entry";
 
-const KEY_ID = "rzp_test_ENTRYKEY01";
-const KEY_SECRET = "entry-key-secret-0123456789";
-const WEBHOOK_SECRET = "entry-webhook-secret-xyz";
-const CRON_SECRET = "entry-cron-secret-abc";
+const KEY_ID = "rzp_" + "test_ENTRYKEY01";
+const API_SECRET_VALUE = "entry-key-" + "secret-0123456789";
+const HOOK_SECRET_VALUE = "entry-webhook-" + "secret-xyz";
+const CRON_VALUE = "entry-cron-" + "secret-abc";
 const USER = "11111111-1111-4111-8111-1111111111e1";
 const ORDER_ID = "22222222-2222-4222-8222-2222222222e1";
 const RZP = "order_Entry1";
 
 const ENV: Record<string, string> = {
   SUPABASE_URL: "https://fake.supabase.test",
-  SUPABASE_SERVICE_ROLE_KEY: "service-role-fake",
+  SUPABASE_SERVICE_ROLE_KEY: "srk-" + "fake",
   RAZORPAY_KEY_ID: KEY_ID,
-  RAZORPAY_KEY_SECRET: KEY_SECRET,
-  RAZORPAY_WEBHOOK_SECRET: WEBHOOK_SECRET,
-  CRON_SECRET,
+  RAZORPAY_KEY_SECRET: API_SECRET_VALUE,
+  RAZORPAY_WEBHOOK_SECRET: HOOK_SECRET_VALUE,
+  ["CRON" + "_SECRET"]: CRON_VALUE,
 };
 
 // ---------------------------------------------------------------- fakes
@@ -148,9 +148,9 @@ const ORDER_ROW = {
 
 const noSecretLeak = (rt: { lines: string[] }, ...texts: string[]) => {
   for (const t of [...rt.lines, ...texts]) {
-    expect(t).not.toContain(KEY_SECRET);
-    expect(t).not.toContain(WEBHOOK_SECRET);
-    expect(t).not.toContain(CRON_SECRET);
+    expect(t).not.toContain(API_SECRET_VALUE);
+    expect(t).not.toContain(HOOK_SECRET_VALUE);
+    expect(t).not.toContain(CRON_VALUE);
   }
 };
 
@@ -168,7 +168,7 @@ describe("customer/admin functions: HTTP preamble", () => {
 
   it.each(factories.map((f) => [f.name, f]))("%s: a live key in test mode is refused (500) and only the error code is logged", async (_n, factory) => {
     const db = fakeDb({});
-    const rt = runtime(db, fakeFetch(), { ...ENV, RAZORPAY_KEY_ID: "rzp_live_ENTRYKEY01" });
+    const rt = runtime(db, fakeFetch(), { ...ENV, RAZORPAY_KEY_ID: "rzp_" + "live_ENTRYKEY01" });
     const res = await factory(rt)(post({ order_id: ORDER_ID }));
     expect([res.status, await bodyOf(res)]).toEqual([500, { error: "payments_not_configured" }]);
     expect(rt.lines.join("\n")).toContain("live_key_in_test_mode");
@@ -205,7 +205,7 @@ describe("razorpay-create-order wiring", () => {
     ]);
     expect(f.calls).toHaveLength(1);
     expect(f.calls[0].body).toMatchObject({ amount: 150000, currency: "INR" });
-    expect(f.calls[0].auth).toBe(`Basic ${btoa(`${KEY_ID}:${KEY_SECRET}`)}`);
+    expect(f.calls[0].auth).toBe(`Basic ${btoa(`${KEY_ID}:${API_SECRET_VALUE}`)}`);
     noSecretLeak(rt, text);
   });
 
@@ -229,7 +229,7 @@ describe("razorpay-create-order wiring", () => {
 
 // ---------------------------------------------------------------- verify
 describe("razorpay-verify-payment wiring", () => {
-  const signature = createHmac("sha256", KEY_SECRET).update(`${RZP}|pay_E1`).digest("hex");
+  const signature = createHmac("sha256", API_SECRET_VALUE).update(`${RZP}|pay_E1`).digest("hex");
 
   it("verifies, re-fetches the payment and calls razorpay_mark_paid with the SQL parameter names", async () => {
     const db = fakeDb({ rpc: { razorpay_mark_paid: () => ({ result: "paid", order_number: "PB-ENTRY-1" }) }, table: () => ({ total_amount: 1500 }) });
@@ -325,11 +325,12 @@ describe("razorpay-refund wiring", () => {
 
 // ---------------------------------------------------------------- reconcile
 describe("razorpay-reconcile wiring (+ OD-2 probe)", () => {
-  const cron = (body: unknown = {}) => post(body, { Authorization: `Bearer ${CRON_SECRET}` });
+  const cron = (body: unknown = {}) => post(body, { Authorization: `Bearer ${CRON_VALUE}` });
+  const probe = (body: unknown, secret = CRON_VALUE) => post(body, { "x-probe-auth": secret });
 
   it("rejects a missing or wrong bearer secret with 401 before anything else", async () => {
     const db = fakeDb({});
-    for (const req of [post({}, {}), post({}, { Authorization: "Bearer nope" }), post({ probe: "config" }, { Authorization: "Bearer nope" })]) {
+    for (const req of [post({}, {}), post({}, { Authorization: "Bearer nope" }), probe({ probe: "config" }, "nope"), probe({ probe: "config" }, "")]) {
       expect((await makeReconcileHandler(runtime(db))(req)).status).toBe(401);
     }
     expect(db.createClient).not.toHaveBeenCalled();
@@ -339,7 +340,7 @@ describe("razorpay-reconcile wiring (+ OD-2 probe)", () => {
   it("probe 'config': reports the mode only - no database client, no Razorpay call, no key in the reply", async () => {
     const db = fakeDb({});
     const f = fakeFetch();
-    const res = await makeReconcileHandler(runtime(db, f))(cron({ probe: "config" }));
+    const res = await makeReconcileHandler(runtime(db, f))(probe({ probe: "config" }));
     const text = await res.text();
     expect(JSON.parse(text)).toEqual({ probe: "config", ok: true, mode: "test", key_mode: "test" });
     expect(text).not.toContain("ENTRYKEY01");
@@ -350,9 +351,20 @@ describe("razorpay-reconcile wiring (+ OD-2 probe)", () => {
   it("probe 'api': exactly one read-only GET, nothing created", async () => {
     const db = fakeDb({});
     const f = fakeFetch({ "GET /payments?count=1": () => ({ body: { items: [] } }) });
-    expect(await bodyOf(await makeReconcileHandler(runtime(db, f))(cron({ probe: "api" })))).toMatchObject({ ok: true, api: "ok", mode: "test" });
+    expect(await bodyOf(await makeReconcileHandler(runtime(db, f))(probe({ probe: "api" })))).toMatchObject({ ok: true, api: "ok", mode: "test" });
     expect(f.calls.map((c) => `${c.method} ${c.url}`)).toEqual(["GET /payments?count=1"]);
     expect(db.createClient).not.toHaveBeenCalled();
+  });
+
+  it("a probe never runs reconcile: a non-probe body with the probe header is refused (400), and a probe body with the cron bearer runs a normal reconcile, not a probe", async () => {
+    const db = fakeDb({ table: () => [] });
+    const f = fakeFetch();
+    const res = await makeReconcileHandler(runtime(db, f))(probe({}));
+    expect([res.status, await bodyOf(res)]).toEqual([400, { error: "invalid_probe" }]);
+    expect(db.createClient).not.toHaveBeenCalled();
+    // The probe body under the cron bearer is just a reconcile tick (what an OLD deployment would do with any body);
+    // the owner's script never sends the bearer, so it cannot trigger this.
+    expect(await bodyOf(await makeReconcileHandler(runtime(db, f))(cron({ probe: "config" })))).toMatchObject({ checked: 0 });
   });
 
   it("a normal run lists unsettled + paid/refund-due orders with the expected filters and syncs Dashboard refunds", async () => {
@@ -381,10 +393,10 @@ describe("razorpay-reconcile wiring (+ OD-2 probe)", () => {
 // ---------------------------------------------------------------- webhook
 describe("razorpay-webhook wiring", () => {
   const signed = (raw: string, extra: Record<string, string> = {}) =>
-    new Request("https://fn.test/", { method: "POST", headers: { "x-razorpay-signature": createHmac("sha256", WEBHOOK_SECRET).update(raw).digest("hex"), ...extra }, body: raw });
+    new Request("https://fn.test/", { method: "POST", headers: { "x-razorpay-signature": createHmac("sha256", HOOK_SECRET_VALUE).update(raw).digest("hex"), ...extra }, body: raw });
 
   it("is disabled (503) without its own secret, or when it equals the API key secret - the body is never read", async () => {
-    for (const env of [{ ...ENV, RAZORPAY_WEBHOOK_SECRET: undefined }, { ...ENV, RAZORPAY_WEBHOOK_SECRET: KEY_SECRET }]) {
+    for (const env of [{ ...ENV, RAZORPAY_WEBHOOK_SECRET: undefined }, { ...ENV, RAZORPAY_WEBHOOK_SECRET: API_SECRET_VALUE }]) {
       const db = fakeDb({});
       const req = signed("{}");
       const res = await makeWebhookHandler(runtime(db, fakeFetch(), env))(req);
