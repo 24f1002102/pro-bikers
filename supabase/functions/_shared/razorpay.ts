@@ -321,7 +321,8 @@ export async function handleCreateOrder(input: unknown, userId: string | null, d
   // order was cancelled and its stock released. Checked before a Razorpay order is created.
   const checkout = await deps.beginCheckout(order.id);
   if (!checkout || checkout.ok !== true) {
-    const code = checkout && typeof checkout.error === "string" && checkout.error in BEGIN_CHECKOUT_REFUSALS ? checkout.error : "order_not_payable";
+    const refused = (checkout ?? {}) as { error?: unknown };
+    const code = typeof refused.error === "string" && refused.error in BEGIN_CHECKOUT_REFUSALS ? refused.error : "order_not_payable";
     return { status: BEGIN_CHECKOUT_REFUSALS[code], body: { error: code } };
   }
   const timeoutSeconds =
@@ -1027,7 +1028,7 @@ export async function handleKeyCheckProbe(
 ): Promise<HandlerResult | null> {
   const probe = (input as { probe?: unknown } | null)?.probe;
   if (probe !== "config" && probe !== "api") return null;
-  if (!config.ok) return { status: 200, body: { probe, ok: false, error: config.error } };
+  if (config.ok === false) return { status: 200, body: { probe, ok: false, error: config.error } };
   const keyMode: RazorpayMode = config.keyId.startsWith("rzp_test_") ? "test" : "live";
   const base = { probe, ok: true, mode: config.mode, key_mode: keyMode };
   if (probe === "config") return { status: 200, body: base };
