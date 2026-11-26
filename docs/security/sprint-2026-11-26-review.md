@@ -70,12 +70,27 @@ Severity: High = an outsider can abuse it today; Medium = abuse needs effort or 
 Residual risk (accepted, documented): a distributed attacker with many IPs, phones and addresses can still cause up to
 30 fixed-content confirmations per hour. Each one only says "your service is booked, reference SR-..., package, date,
 price" from the store's own domain, with no attacker text or link. If that is too much, lower
-`guest_email_hourly_limit` or add a CAPTCHA (SW-4). The client IP is taken from PostgREST's `request.headers`
-(`cf-connecting-ip`, then the first `x-forwarded-for` hop, then `x-real-ip`). **[Pending verification]** which of these the
-live gateway sets; if none is set, the per-IP layer is inactive and the per-recipient, per-phone and global layers still apply.
-Owner check after applying 001 (owner's choice; it creates one real booking, cancel it afterwards in Admin): make one
-guest test booking on the site, then run (read-only)
-`SELECT guest_source_hash IS NOT NULL AS ip_seen FROM notification_outbox WHERE guest_limited ORDER BY created_at DESC LIMIT 1;`.
+`guest_email_hourly_limit` or add a CAPTCHA (SW-4). The client IP is taken **only** from the `cf-connecting-ip` request
+header (PostgREST `request.headers`), which Cloudflare sets and overwrites. `x-forwarded-for` and `x-real-ip` are
+deliberately ignored (ORCH review 1, D-5): the left-most XFF entry is written by the client and could be rotated per
+request to bypass the per-IP limit, and the right-most entry is a shared proxy address. A missing, multi-valued or
+malformed `cf-connecting-ip` gives no source: the per-IP layer is then inactive and the per-recipient, per-phone and
+global layers still apply. **[Pending verification]** that `cf-connecting-ip` reaches Postgres on the live project.
+
+Owner check (read-only SELECT, after 001 is applied and at least one guest has booked a service or placed an order
+without signing in; a test booking by the owner also works, cancel it afterwards in Admin):
+
+```sql
+SELECT created_at, event, guest_source_hash IS NOT NULL AS cf_connecting_ip_seen
+FROM notification_outbox
+WHERE guest_limited AND audience = 'customer'
+ORDER BY created_at DESC
+LIMIT 5;
+```
+
+`cf_connecting_ip_seen = true` means the header reaches Postgres and the per-IP layer is active. `false` on rows created
+by real browser requests means the gateway does not forward it: the layer is inactive (report to ORCH; nothing breaks).
+The SQL editor itself sends no request headers, so a row created from the editor always shows `false`.
 
 Settings (SQL editor, owner): `guest_email_recipient_daily_limit`, `guest_email_phone_daily_limit`,
 `guest_email_source_hourly_limit`, `guest_email_hourly_limit`, `store_email_hourly_limit`, `blocked_email_domains`

@@ -38,7 +38,8 @@
 --        - per phone:       guest_email_phone_daily_limit (default 3 / 24 h; normalised phone of the order/booking,
 --                           stored only as an md5)                                             -> 'guest_phone_limit'
 --        - per source:      guest_email_source_hourly_limit (default 5 / h; client IP from the PostgREST request
---                           headers - cf-connecting-ip, else the first x-forwarded-for hop, else x-real-ip; IPv6 is
+--                           header cf-connecting-ip ONLY, which Cloudflare overwrites; x-forwarded-for / x-real-ip
+--                           are client-controllable and ignored; no usable header -> layer inactive; IPv6 is
 --                           grouped by /64; stored only as an md5)                              -> 'guest_source_limit'
 --        - global backstop: the existing guest_email_hourly_limit (default 30 / h)               -> 'guest_global_limit'
 --      Skipped rows never count toward any limit, and the per-source limit is checked BEFORE the global one, so a
@@ -287,6 +288,12 @@ REVOKE EXECUTE ON FUNCTION _notification_subject_phone_hash(text, uuid) FROM PUB
 
 -- md5 of the calling client's IP (PostgREST request.headers), IPv6 grouped by /64. NULL outside a client request
 -- (cron, SQL editor) or when no usable header is present. Never raises.
+-- Only cf-connecting-ip is trusted: Cloudflare (in front of every Supabase project) sets it and overwrites any value
+-- the client sent. x-forwarded-for is NOT used: its left-most entry is whatever the client wrote, so an attacker could
+-- rotate it to bypass this limit (ORCH review 1, D-5); its right-most entry is a proxy address shared by many users,
+-- which would let one attacker exhaust other guests' allowance. x-real-ip is not used for the same reason. A missing,
+-- multi-valued or unparseable value returns NULL: the per-source layer is then inactive and the per-recipient,
+-- per-phone and global layers still apply.
 CREATE OR REPLACE FUNCTION _notification_request_source_hash()
 RETURNS text
 LANGUAGE plpgsql
@@ -306,16 +313,15 @@ BEGIN
   IF v_headers IS NULL OR jsonb_typeof(v_headers) <> 'object' THEN
     RETURN NULL;
   END IF;
-  v_ip := coalesce(
-    nullif(btrim(v_headers ->> 'cf-connecting-ip'), ''),
-    nullif(btrim(split_part(coalesce(v_headers ->> 'x-forwarded-for', ''), ',', 1)), ''),
-    nullif(btrim(v_headers ->> 'x-real-ip'), '')
-  );
-  IF v_ip IS NULL THEN
+  IF jsonb_typeof(v_headers -> 'cf-connecting-ip') IS DISTINCT FROM 'string' THEN
+    RETURN NULL;
+  END IF;
+  v_ip := nullif(btrim(v_headers ->> 'cf-connecting-ip'), '');
+  IF v_ip IS NULL OR length(v_ip) > 64 OR v_ip ~ '[,[:space:]/]' THEN
     RETURN NULL;
   END IF;
   BEGIN
-    v_inet := left(v_ip, 64)::inet;
+    v_inet := v_ip::inet;
     IF family(v_inet) = 6 THEN
       v_inet := set_masklen(v_inet, 64);
     ELSE
@@ -323,7 +329,7 @@ BEGIN
     END IF;
     RETURN md5('src:' || host(network(v_inet)));
   EXCEPTION WHEN OTHERS THEN
-    RETURN md5('src:' || lower(left(v_ip, 64)));
+    RETURN NULL;
   END;
 END;
 $$;

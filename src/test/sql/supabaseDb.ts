@@ -11,7 +11,9 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 
 const ROOT = path.resolve(__dirname, "../../..");
-export const readSql = (rel: string) => readFileSync(path.join(ROOT, rel), "utf8");
+/** File text with CRLF normalised to LF, so a Windows (core.autocrlf=true) checkout behaves like an LF one. Postgres
+ * accepts either; the drift md5s already ignore CR. */
+export const readSql = (rel: string) => readFileSync(path.join(ROOT, rel), "utf8").replace(/\r\n/g, "\n");
 
 const SUPABASE_STUB = `
 CREATE ROLE anon NOLOGIN;

@@ -386,6 +386,54 @@ describe("phase 11: guest email hardening + release review", () => {
       expect(c).toMatchObject({ status: "pending", guest_limited: true, guest_source_hash: null });
     });
 
+    describe("D-5: only the proxy-set cf-connecting-ip identifies the source", () => {
+      // The helper is internal (no anon EXECUTE); evaluate it with the given request headers in one transaction.
+      const srcHash = (headers?: Record<string, unknown>) =>
+        sb.db.transaction(async (tx) => {
+          if (headers) await tx.query("SELECT set_config('request.headers', $1, true)", [JSON.stringify(headers)]);
+          return (await tx.query<{ h: string | null }>("SELECT _notification_request_source_hash() AS h")).rows[0].h;
+        });
+
+      it("a spoofed x-forwarded-for (rotated per request) does not bypass the per-source limit", async () => {
+        await resetGuestWindows();
+        const out: string[] = [];
+        for (let i = 0; i < 7; i++) {
+          const who: Who = { role: "anon", headers: { "cf-connecting-ip": "192.0.2.77", "x-forwarded-for": `10.9.${i}.1, 192.0.2.77`, "x-real-ip": `10.8.${i}.1` } };
+          const r = await book(who, { customer_email: `xff${i}-11@example.com` });
+          const c = await customerRow(r.id);
+          out.push(c.skip_reason ?? c.status);
+        }
+        expect(out).toEqual(["pending", "pending", "pending", "pending", "pending", "guest_source_limit", "guest_source_limit"]);
+      });
+
+      it("x-forwarded-for / x-real-ip alone are ignored (source NULL: layer inactive, other layers apply)", async () => {
+        await resetGuestWindows();
+        const r = await book({ role: "anon", headers: { "x-forwarded-for": "203.0.113.200", "x-real-ip": "203.0.113.200" } },
+          { customer_email: "xffonly11@example.com" });
+        expect(await customerRow(r.id)).toMatchObject({ status: "pending", guest_limited: true, guest_source_hash: null });
+        expect(await srcHash({ "x-forwarded-for": "203.0.113.200" })).toBeNull();
+        expect(await srcHash({ "x-real-ip": "203.0.113.200" })).toBeNull();
+      });
+
+      it("cf-connecting-ip present: hashed; same IP with different XFF gives the same hash", async () => {
+        const a = await srcHash({ "cf-connecting-ip": "198.51.100.9" });
+        const b = await srcHash({ "cf-connecting-ip": " 198.51.100.9 ", "x-forwarded-for": "1.2.3.4" });
+        expect(a).toMatch(/^[0-9a-f]{32}$/);
+        expect(b).toBe(a);
+        expect(await srcHash({ "cf-connecting-ip": "198.51.100.10" })).not.toBe(a);
+      });
+
+      it("no headers, multi-valued, malformed or non-string cf-connecting-ip -> NULL", async () => {
+        expect(await srcHash()).toBeNull();
+        expect(await srcHash({})).toBeNull();
+        expect(await srcHash({ "cf-connecting-ip": "" })).toBeNull();
+        expect(await srcHash({ "cf-connecting-ip": "198.51.100.9, 10.0.0.1" })).toBeNull();
+        expect(await srcHash({ "cf-connecting-ip": "not-an-ip" })).toBeNull();
+        expect(await srcHash({ "cf-connecting-ip": "10.0.0.0/8" })).toBeNull();
+        expect(await srcHash({ "cf-connecting-ip": ["198.51.100.9"] })).toBeNull();
+      });
+    });
+
     it("an enquiry flood fills only the inbound store window: the store copy of a real booking still goes out", async () => {
       await resetGuestWindows();
       await setSetting("store_email_hourly_limit", "3");

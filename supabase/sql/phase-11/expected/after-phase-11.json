@@ -68,8 +68,8 @@
  {
   "section": "function",
   "object": "public._notification_request_source_hash()",
-  "md5": "733e76b07c61da8b2fe32af5f76f711c",
-  "detail": "security_invoker search_path=public src=c2ccca1bcd2a8b3d13e50402384162ef"
+  "md5": "2c0584dcbe401d77d75c05ac78025141",
+  "detail": "security_invoker search_path=public src=b6833bd510d1bc89967a10937825e5df"
  },
  {
   "section": "function",

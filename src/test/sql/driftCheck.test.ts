@@ -12,7 +12,8 @@
  *   WRITE_DRIFT_EXPECTED=1 npx vitest run src/test/sql/driftCheck.test.ts
  */
 import { describe, it, expect, beforeAll } from "vitest";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { createLiveDb, readSql, PHASE_11, type SupabaseDb } from "./supabaseDb";
 
@@ -114,15 +115,43 @@ describe("S-DR drift check (000_preflight_readonly.sql)", () => {
     }
   }, 240_000);
 
-  it("the preflight file is a single read-only SELECT", () => {
-    const code = readSql(PREFLIGHT)
-      .split("\n")
+  /** Strips comments and string literals, then checks: one statement, a WITH...SELECT, no write keyword. */
+  const expectReadOnlySingleSelect = (sql: string) => {
+    const code = sql
+      .split(/\r?\n/) // tolerate CRLF even when the caller did not normalise (ORCH review 1, D-1)
       .map((l) => l.replace(/--.*$/, ""))
       .join("\n")
       .replace(/'(?:[^']|'')*'/g, "''"); // string literals ('UPDATE' privilege names) are data, not statements
     expect(code.trim().startsWith("WITH")).toBe(true);
     expect(code.split(";").filter((s) => s.trim()).length).toBe(1);
     expect(code).not.toMatch(/\b(INSERT|UPDATE|DELETE|ALTER|CREATE|DROP|GRANT|REVOKE|TRUNCATE|COPY|SET\s+ROLE|DO\s+\$)/i);
+  };
+
+  it("the preflight file is a single read-only SELECT", () => {
+    expectReadOnlySingleSelect(readSql(PREFLIGHT));
+  });
+
+  it("D-1: a CRLF copy (Windows checkout, core.autocrlf=true) passes too, raw and through readSql", () => {
+    const lf = readFileSync(path.join(ROOT, PREFLIGHT), "utf8").replace(/\r\n/g, "\n");
+    const dir = mkdtempSync(path.join(tmpdir(), "drift-crlf-"));
+    try {
+      const file = path.join(dir, "000_preflight_readonly.sql");
+      writeFileSync(file, lf.replace(/\n/g, "\r\n"));
+      const raw = readFileSync(file, "utf8");
+      expect(raw).toContain("\r\n");
+      expectReadOnlySingleSelect(raw);
+      const viaReadSql = readSql(path.relative(ROOT, file));
+      expect(viaReadSql).toBe(lf);
+      expectReadOnlySingleSelect(viaReadSql);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("D-1: CRLF and LF text of the preflight return identical drift rows", async () => {
+    const lf = readSql(PREFLIGHT);
+    const crlfRows = (await sb.db.query<DriftRow>(lf.replace(/\n/g, "\r\n"))).rows;
+    expect(crlfRows).toEqual((await sb.db.query<DriftRow>(lf)).rows);
   });
 
   it("covers every section and every repo function", () => {
