@@ -3,7 +3,14 @@ import { supabase } from "@/lib/supabase";
 import { useCart } from "@/contexts/CartContext";
 import { useAuth } from "@/contexts/AuthContext";
 import type { CartItem } from "@/contexts/CartContext";
-import { buildOrderPayload, hasBlockingIssues as cartHasBlockingIssues, parseRpcError } from "@/lib/cart";
+import {
+  buildOrderPayload,
+  checkoutAttemptKey,
+  clearCheckoutAttempt,
+  hasBlockingIssues as cartHasBlockingIssues,
+  isDefinitiveRpcRejection,
+  parseRpcError,
+} from "@/lib/cart";
 import { CHECKOUT_REDIRECT, rememberCheckoutReturn } from "@/lib/checkoutReturn";
 import { getOnlinePaymentsStatus, payForOrder, type OnlinePaymentsStatus, type PaymentOutcome } from "@/lib/razorpay";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -52,7 +59,6 @@ const CheckoutModal = ({ open, onClose, onBackToCart }: Props) => {
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
   const [orderNumber, setOrderNumber] = useState<string | null>(null);
-  const [idempotencyKey, setIdempotencyKey] = useState<string | null>(null);
   // Online payment (Razorpay): the order is created first (create_order reserves stock and fixes the total),
   // then paid. These survive clearCart() so the success screen can offer a retry.
   const [placedOrderId, setPlacedOrderId] = useState<string | null>(null);
@@ -60,6 +66,8 @@ const CheckoutModal = ({ open, onClose, onBackToCart }: Props) => {
   const [paying, setPaying] = useState(false);
   const [paymentResult, setPaymentResult] = useState<PaymentOutcome["status"] | null>(null);
   const payingRef = useRef(false);
+  // U4 (a11y): the payment result is announced (role=status) and focus moves to its heading when it changes.
+  const resultHeadingRef = useRef<HTMLHeadingElement | null>(null);
   // Phase 10/004: "Pay Online" is offered only when the server says this user may pay online (off by default;
   // admins/testers only in test mode). create_order enforces the same rule, so this is presentation only.
   const [onlinePay, setOnlinePay] = useState<OnlinePaymentsStatus>({ available: false, mode: "off" });
@@ -83,11 +91,11 @@ const CheckoutModal = ({ open, onClose, onBackToCart }: Props) => {
     if (!onlinePay.available && payment === "razorpay" && !success) setPayment("cod");
   }, [onlinePay.available, payment, success]);
 
-  // Every checkout attempt gets one idempotency key, generated when the modal opens and reused on retry so a
-  // flaky connection or a double click can never create two orders.
+  // Every checkout attempt gets one idempotency key (checkoutAttemptKey, src/lib/cart.ts). It is kept in
+  // sessionStorage and reused for the same cart / payment method / account / phone for 30 minutes, so a retry, a double
+  // click or a refresh after a lost response can never create two orders (U3).
   useEffect(() => {
     if (open) {
-      setIdempotencyKey(crypto.randomUUID());
       void revalidate();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -125,12 +133,19 @@ const CheckoutModal = ({ open, onClose, onBackToCart }: Props) => {
     setPayment("cod");
     setSuccess(false);
     setOrderNumber(null);
-    setIdempotencyKey(null);
     setPlacedOrderId(null);
     setPlacedTotal(0);
     setPaying(false);
     setPaymentResult(null);
   };
+
+  // U4: when the payment step or its result changes, move focus to the new heading so screen readers and keyboard users
+  // land on it (the Razorpay window otherwise leaves focus on <body>).
+  useEffect(() => {
+    if (!success) return;
+    const id = window.requestAnimationFrame(() => resultHeadingRef.current?.focus());
+    return () => window.cancelAnimationFrame(id);
+  }, [success, payment, paying, paymentResult]);
 
   const startPayment = async (orderId: string) => {
     setPaying(true);
@@ -195,8 +210,8 @@ const CheckoutModal = ({ open, onClose, onBackToCart }: Props) => {
       return;
     }
 
-    const key = idempotencyKey ?? crypto.randomUUID();
-    if (!idempotencyKey) setIdempotencyKey(key);
+    // Persisted BEFORE create_order is sent (U3).
+    const key = checkoutAttemptKey({ items, paymentMethod: payment, userId: user?.id, phone: trimmedPhone });
 
     setSubmitting(true);
     try {
@@ -218,6 +233,9 @@ const CheckoutModal = ({ open, onClose, onBackToCart }: Props) => {
       });
 
       if (error) {
+        // A definitive refusal (the database answered with a SQLSTATE) created nothing: start a new attempt next time.
+        // A network error / timeout / 5xx keeps the key: the order may exist, and the retry must replay it.
+        if (isDefinitiveRpcRejection(error)) clearCheckoutAttempt();
         toast.error(parseRpcError(error.message));
         const code = (error.message || "").split(":")[0];
         if (REVALIDATE_ON_CODES.has(code)) {
@@ -227,6 +245,7 @@ const CheckoutModal = ({ open, onClose, onBackToCart }: Props) => {
       }
 
       const placed = data as { order_id?: string; order_number?: string } | null;
+      clearCheckoutAttempt();
       setOrderNumber(placed?.order_number ?? null);
       setSuccess(true);
       clearCart();
@@ -279,11 +298,11 @@ const CheckoutModal = ({ open, onClose, onBackToCart }: Props) => {
             <div className="overflow-y-auto flex-1 overscroll-contain">
               {/* Success State */}
               {success && payment === "razorpay" && paymentResult !== "paid" ? (
-                <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
+                <div role="status" aria-live="polite" className="flex flex-col items-center justify-center px-6 py-12 text-center">
                   {paying ? (
                     <>
                       <Loader2 className="w-10 h-10 text-gray-400 animate-spin mb-4" />
-                      <h3 className="text-xl font-bold text-gray-900 mb-2">Complete your payment</h3>
+                      <h3 ref={resultHeadingRef} tabIndex={-1} className="text-xl font-bold text-gray-900 mb-2 outline-none">Complete your payment</h3>
                       <p className="text-gray-500 text-sm">Finish paying in the Razorpay window.</p>
                     </>
                   ) : paymentResult === "pending" ? (
@@ -291,7 +310,7 @@ const CheckoutModal = ({ open, onClose, onBackToCart }: Props) => {
                       <div className="w-16 h-16 rounded-full bg-amber-100 flex items-center justify-center mb-4">
                         <Clock className="w-9 h-9 text-amber-600" />
                       </div>
-                      <h3 className="text-xl font-bold text-gray-900 mb-2">Payment processing</h3>
+                      <h3 ref={resultHeadingRef} tabIndex={-1} className="text-xl font-bold text-gray-900 mb-2 outline-none">Payment processing</h3>
                       <p className="text-gray-500 text-sm mb-1">
                         We're confirming your payment with the bank. Your order will show as paid in My Orders within a few minutes.
                       </p>
@@ -307,7 +326,7 @@ const CheckoutModal = ({ open, onClose, onBackToCart }: Props) => {
                       <div className="w-16 h-16 rounded-full bg-amber-100 flex items-center justify-center mb-4">
                         <AlertTriangle className="w-9 h-9 text-amber-600" />
                       </div>
-                      <h3 className="text-xl font-bold text-gray-900 mb-2">Payment not completed</h3>
+                      <h3 ref={resultHeadingRef} tabIndex={-1} className="text-xl font-bold text-gray-900 mb-2 outline-none">Payment not completed</h3>
                       <p className="text-gray-500 text-sm mb-1">
                         {paymentResult === "timed_out" ? "The payment window timed out. " : null}
                         Your order is reserved{orderNumber ? <> as <span className="font-mono font-semibold text-gray-700">{orderNumber}</span></> : null}, but we haven't received the payment.
@@ -327,11 +346,11 @@ const CheckoutModal = ({ open, onClose, onBackToCart }: Props) => {
                   )}
                 </div>
               ) : success ? (
-                <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
+                <div role="status" aria-live="polite" className="flex flex-col items-center justify-center px-6 py-12 text-center">
                   <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mb-4">
                     <CheckCircle2 className="w-9 h-9 text-green-600" />
                   </div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-2">Thank you, {name}!</h3>
+                  <h3 ref={resultHeadingRef} tabIndex={-1} className="text-xl font-bold text-gray-900 mb-2 outline-none">Thank you, {name}!</h3>
                   <p className="text-gray-500 text-sm mb-1">
                     {payment === "razorpay" ? "Payment received. Your order has been placed." : "Your order has been placed successfully."}
                   </p>
@@ -557,6 +576,12 @@ const CheckoutModal = ({ open, onClose, onBackToCart }: Props) => {
                     )}
                   </div>
 
+                  {onlinePay.unavailable && (
+                    <p role="status" className="mt-3 flex items-start gap-2 bg-gray-50 border border-gray-200 rounded-xl p-3 text-xs text-gray-600">
+                      <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-px" />
+                      <span>Online payment is temporarily unavailable. You can still order with Cash on Delivery.</span>
+                    </p>
+                  )}
                   {payment === "razorpay" && (
                     <p className="mt-3 flex items-start gap-2 bg-gray-50 border border-gray-200 rounded-xl p-3 text-xs text-gray-600">
                       <ShieldCheck className="w-4 h-4 text-green-600 shrink-0 mt-px" />

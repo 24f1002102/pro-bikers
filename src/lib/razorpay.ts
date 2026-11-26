@@ -111,24 +111,44 @@ const defaultDeps: RazorpayDeps = {
 export interface OnlinePaymentsStatus {
   available: boolean;
   mode: "off" | "test" | "live";
+  /**
+   * U1: true only when the status could NOT be read (error, throw, malformed reply or a timeout). The checkout then
+   * says "temporarily unavailable"; a deliberate 'off' (normal customers in test mode) stays silent.
+   */
+  unavailable?: boolean;
 }
 
 const OFF: OnlinePaymentsStatus = { available: false, mode: "off" };
+const UNAVAILABLE: OnlinePaymentsStatus = { available: false, mode: "off", unavailable: true };
+
+/** U1: how long the checkout waits for online_payments_status() before treating it as unavailable. */
+export const ONLINE_STATUS_TIMEOUT_MS = 8000;
 
 /**
  * Asks the database whether "Pay Online" may be offered to the current user. Fails CLOSED: any error (including
  * phase-10/004 not applied yet) means Cash on Delivery only. The database enforces the same rule on create_order.
  */
 export async function getOnlinePaymentsStatus(
-  rpc: (fn: string) => PromiseLike<{ data: unknown; error: unknown }> = (fn) => supabase.rpc(fn)
+  rpc: (fn: string) => PromiseLike<{ data: unknown; error: unknown }> = (fn) => supabase.rpc(fn),
+  timeoutMs: number = ONLINE_STATUS_TIMEOUT_MS
 ): Promise<OnlinePaymentsStatus> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    const { data, error } = await rpc("online_payments_status");
+    const timeout = new Promise<"timeout">((resolve) => {
+      timer = setTimeout(() => resolve("timeout"), timeoutMs);
+    });
+    const res = await Promise.race([Promise.resolve(rpc("online_payments_status")), timeout]);
+    if (res === "timeout") return UNAVAILABLE;
+    const { data, error } = res;
+    if (error) return UNAVAILABLE;
     const body = (typeof data === "string" ? JSON.parse(data) : data) as Partial<OnlinePaymentsStatus> | null;
-    if (error || !body || body.available !== true) return OFF;
+    if (!body || typeof body !== "object" || typeof body.available !== "boolean") return UNAVAILABLE;
+    if (body.available !== true) return OFF; // deliberately off for this user: silent
     return { available: true, mode: body.mode === "live" ? "live" : "test" };
   } catch {
-    return OFF;
+    return UNAVAILABLE;
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
   }
 }
 
@@ -258,7 +278,22 @@ async function errorCodeOf(error: { message: string; context?: unknown }): Promi
  * Opens Razorpay checkout for one of the signed-in customer's orders and resolves once the customer has paid,
  * closed the window, or something failed. Never rejects.
  */
-export async function payForOrder(orderId: string, deps: RazorpayDeps = defaultDeps): Promise<PaymentOutcome> {
+/**
+ * U2: one payment flow per order at a time. A second call for the same order while the first is still running (two
+ * clicks landing in the same task, a double-tap) gets the SAME promise: exactly one razorpay-create-order call and one
+ * checkout window.
+ */
+const paymentsInFlight = new Map<string, Promise<PaymentOutcome>>();
+
+export function payForOrder(orderId: string, deps: RazorpayDeps = defaultDeps): Promise<PaymentOutcome> {
+  const running = paymentsInFlight.get(orderId);
+  if (running) return running;
+  const flow = runPaymentFlow(orderId, deps).finally(() => paymentsInFlight.delete(orderId));
+  paymentsInFlight.set(orderId, flow);
+  return flow;
+}
+
+async function runPaymentFlow(orderId: string, deps: RazorpayDeps): Promise<PaymentOutcome> {
   const Razorpay = await deps.loadCheckout();
   if (!Razorpay) {
     return { status: "error", message: "Couldn't load the payment window. Check your connection (or disable ad blockers) and try again." };

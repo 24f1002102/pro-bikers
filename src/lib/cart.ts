@@ -452,3 +452,140 @@ export function parseRpcError(message: string | null | undefined): string {
       return "Something went wrong. Please try again.";
   }
 }
+
+// ------------------------------------------------------------------
+// Checkout attempt key (ORCH review U3, sprint 2026-11-26)
+// ------------------------------------------------------------------
+//
+// create_order is idempotent on p_idempotency_key: a replayed key returns the order it created, but only to the same
+// caller (same auth.uid() and the same normalised phone; anyone else gets 'idempotency_conflict' - phase-09/004 P9-08,
+// kept in phase-10/001). The key used to live only in component state, so if create_order committed but its response
+// was lost and the customer REFRESHED (the cart is still in localStorage), the next submit sent a new key and created a
+// second order (double stock reservation). The key is now kept in sessionStorage per attempt and reused while the
+// attempt is the same (same cart, payment method, account and phone) and under 30 minutes old.
+
+export const CHECKOUT_ATTEMPT_STORAGE_KEY = "pb_checkout_attempt_v1";
+export const CHECKOUT_ATTEMPT_TTL_MS = 30 * 60 * 1000;
+
+export interface CheckoutAttempt {
+  key: string;
+  /** Hash of what makes it "the same attempt": cart lines, payment method, account, phone. */
+  cartHash: string;
+  paymentMethod: string;
+  createdAt: number;
+}
+
+export interface CheckoutAttemptInput {
+  items: Pick<CartItem, "productId" | "variantKey" | "quantity">[];
+  paymentMethod: string;
+  userId: string | null | undefined;
+  phone: string;
+}
+
+type KeyValueStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+
+/** sessionStorage, or null when it is unavailable (SSR, private mode, disabled storage). Never throws. */
+function sessionStore(): KeyValueStorage | null {
+  try {
+    return typeof window !== "undefined" && window.sessionStorage ? window.sessionStorage : null;
+  } catch {
+    return null;
+  }
+}
+
+/** FNV-1a (32-bit): a stable, short fingerprint. Not a security hash; it only keeps the phone out of storage. */
+function fnv1a(text: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(16).padStart(8, "0");
+}
+
+/** The fingerprint of one checkout attempt. Line order does not matter; quantities, method, account and phone do. */
+export function checkoutAttemptHash(input: CheckoutAttemptInput): string {
+  const lines = input.items
+    .map((i) => `${i.productId}|${i.variantKey ?? ""}|${i.quantity}`)
+    .sort()
+    .join(";");
+  const phone = (input.phone || "").replace(/\D/g, "").slice(-10); // like normalize_phone, for the replay check
+  return fnv1a([lines, input.paymentMethod, input.userId ?? "guest", phone].join("#"));
+}
+
+function readAttempt(storage: KeyValueStorage | null): CheckoutAttempt | null {
+  if (!storage) return null;
+  try {
+    const parsed = JSON.parse(storage.getItem(CHECKOUT_ATTEMPT_STORAGE_KEY) ?? "null") as Partial<CheckoutAttempt> | null;
+    if (
+      !parsed ||
+      typeof parsed.key !== "string" ||
+      !isUuid(parsed.key) ||
+      typeof parsed.cartHash !== "string" ||
+      typeof parsed.paymentMethod !== "string" ||
+      typeof parsed.createdAt !== "number"
+    ) {
+      return null;
+    }
+    return parsed as CheckoutAttempt;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The idempotency key for this checkout attempt, persisted BEFORE create_order is sent. Reuses the stored key when the
+ * cart hash and payment method match and it is under 30 minutes old; otherwise starts a new attempt. When storage is
+ * unavailable it still returns a key (in-memory behaviour, as before).
+ */
+export function checkoutAttemptKey(
+  input: CheckoutAttemptInput,
+  deps: { storage?: KeyValueStorage | null; now?: () => number; newKey?: () => string } = {}
+): string {
+  const storage = deps.storage === undefined ? sessionStore() : deps.storage;
+  const now = (deps.now ?? Date.now)();
+  const cartHash = checkoutAttemptHash(input);
+  const existing = readAttempt(storage);
+  if (
+    existing &&
+    existing.cartHash === cartHash &&
+    existing.paymentMethod === input.paymentMethod &&
+    now - existing.createdAt >= 0 &&
+    now - existing.createdAt < CHECKOUT_ATTEMPT_TTL_MS
+  ) {
+    return existing.key;
+  }
+  const attempt: CheckoutAttempt = {
+    key: (deps.newKey ?? (() => crypto.randomUUID()))(),
+    cartHash,
+    paymentMethod: input.paymentMethod,
+    createdAt: now,
+  };
+  try {
+    storage?.setItem(CHECKOUT_ATTEMPT_STORAGE_KEY, JSON.stringify(attempt));
+  } catch {
+    /* quota / private mode: the key still works for this page */
+  }
+  return attempt.key;
+}
+
+/** Forget the stored attempt: after success, or after a definitive server rejection. Never throws. */
+export function clearCheckoutAttempt(storage: KeyValueStorage | null = sessionStore()): void {
+  try {
+    storage?.removeItem(CHECKOUT_ATTEMPT_STORAGE_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+/**
+ * True when create_order definitely did NOT create an order: the database answered with a SQLSTATE (a business
+ * refusal such as insufficient_stock / invalid_customer, or a permission error). A network error, timeout, 5xx or
+ * connection-class code is NOT definitive: the order may exist, so the key must be kept and reused.
+ */
+export function isDefinitiveRpcRejection(error: { code?: string | null; message?: string | null } | null | undefined): boolean {
+  const code = error?.code ?? "";
+  if (!/^[0-9A-Z]{5}$/.test(code)) return false;
+  // 08 connection exception, 53 insufficient resources, 57 operator intervention (incl. statement timeout), 58 system.
+  return !/^(08|53|57|58)/.test(code);
+}
