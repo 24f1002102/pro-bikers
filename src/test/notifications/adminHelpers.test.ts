@@ -30,6 +30,19 @@ describe("admin notification helpers", () => {
     expect(notificationErrorMessage("something_else")).toBeNull();
   });
 
+  it("phase-11: guest-limit skips are retriable; blocked addresses are not; stale refusals are explained", () => {
+    for (const reason of ["guest_recipient_limit", "guest_phone_limit", "guest_source_limit", "guest_global_limit", "guest_subject_suppressed"]) {
+      expect(isRetriable({ ...base, status: "skipped", skip_reason: reason }), reason).toBe(true);
+      expect(reasonFor({ ...base, status: "skipped", skip_reason: reason })).not.toBe(reason);
+    }
+    expect(isRetriable({ ...base, status: "skipped", skip_reason: "blocked_recipient" })).toBe(false);
+    expect(isRetriable({ ...base, status: "skipped", skip_reason: "blocked_recipient", last_error: "rate_limited" })).toBe(false);
+    expect(reasonFor({ ...base, status: "skipped", skip_reason: "blocked_recipient" })).toMatch(/Blocked address/);
+    expect(notificationErrorMessage("stale_notification:older_than_72h,payment_status_changed")).toBe(
+      "This email is out of date and was not resent (it is more than 72 hours old; the payment status has changed since)."
+    );
+  });
+
   it("a test-mode send never reads as delivered to the customer", () => {
     expect(statusLabel({ status: "sent", sent_mode: "test" })).toBe("sent (test inbox)");
     expect(statusLabel({ status: "sent", sent_mode: "production" })).toBe("sent");

@@ -8,9 +8,13 @@
 import { createClient } from "@supabase/supabase-js";
 
 const SUPABASE_URL = "https://yeejxvxyabrmnpdnziek.supabase.co";
-const SUPABASE_ANON_KEY =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InllZWp4dnh5YWJybW5wZG56aWVrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyMDcwNjcsImV4cCI6MjA5Nzc4MzA2N30.3GdoadfMVfDVpa3YQkYRd6zAxbdBoY1BnEk-ejFQOeM";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_1E9mcW9ucMGAiR4Zl6VcWQ_jT8CndNP";
+// S-L5 (sprint 2026-11-26): the key is no longer committed. Set it in your shell before running (names in .env.example).
+const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
+if (!SUPABASE_ANON_KEY) {
+  console.error('Missing SUPABASE_ANON_KEY (or VITE_SUPABASE_ANON_KEY) in the environment. Keys are not stored in this repository.');
+  process.exit(1);
+}
+const SUPABASE_PUBLISHABLE_KEY = process.env.VITE_SUPABASE_PUBLISHABLE_KEY; // S-L5: not committed
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 

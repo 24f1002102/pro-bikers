@@ -74,3 +74,18 @@ A 401/403 or quota error never fails rows, so it must be noticed from the logs o
 - `email_webhook_events`: purged daily at 21:30 UTC for rows older than 30 days (`005`, live). These rows hold no address or
   content, and replays happen within about a day.
 - `notification_admin_log`: kept (it is the audit trail; small).
+
+## Guest emails and abuse limits (phase-11/001, proposed 2026-11-26)
+
+Applies once `supabase/sql/phase-11/001_guest_email_hardening.sql` is applied. Full design: `docs/security/sprint-2026-11-26-review.md` §2.
+
+- A customer email is **full** only when it goes to the confirmed email of the account that owns the order/booking. Every other
+  customer email (guest bookings and orders, someone else's address, replies to product questions and reviews) carries **fixed
+  content**: reference, package, date, slot, price, status and a neutral greeting. The store copy always has every detail.
+- Skip reasons in Admin -> Notifications: `blocked_recipient` (system mailbox or disposable domain; final), `guest_recipient_limit`,
+  `guest_phone_limit`, `guest_source_limit`, `guest_global_limit`, `guest_subject_suppressed` (all retriable by an admin when the
+  booking looks genuine). The booking itself is never refused because of email.
+- Retry refuses stale rows (`stale_notification:...`): older than 72 h, order gone or moved on, payment status changed (phase-11/002).
+- Tuning (SQL editor): `UPDATE app_settings SET value = '<n>' WHERE key = '<key>';` with `guest_email_recipient_daily_limit` (3),
+  `guest_email_phone_daily_limit` (3), `guest_email_source_hourly_limit` (5), `guest_email_hourly_limit` (30),
+  `store_email_hourly_limit` (60, now per family: inbound messages vs. orders/bookings), `blocked_email_domains` (comma list).
