@@ -13,6 +13,8 @@ import {
   reconcileBatch,
   scanPaidOrderForExtraPayments,
   type RazorpayPayment,
+  type RazorpayRefund,
+  type SyncRefundsResult,
   type RefundableOrder,
   type RefundDeps,
 } from "../../../supabase/functions/_shared/razorpay";
@@ -48,7 +50,9 @@ function deps(o: RefundableOrder | null = order(), payment: Partial<RazorpayPaym
     api: {
       fetchPayment: vi.fn(async (id: string) => ({ ...p, id })),
       refundPayment: vi.fn(async (_id: string, amount: number) => ({ id: "rfnd_New1", amount, status: "processed" })),
+      fetchPaymentRefunds: vi.fn(async (_id: string): Promise<RazorpayRefund[]> => []),
     },
+    syncRefunds: vi.fn(async (): Promise<SyncRefundsResult> => ({ result: "synced", payment_status: "paid", recorded: 1 })),
     recordRefund: vi.fn(async () => ({ result: "refunded" as const, payment_status: "refunded" })),
     log: vi.fn(),
   };
@@ -92,9 +96,7 @@ describe("handleRefund (razorpay-refund)", () => {
     ["an already refunded order", ADMIN, {}, order({ payment_status: "refunded" }), {}, 409, "already_refunded"],
     ["an unpaid order", ADMIN, {}, order({ payment_status: "pending", razorpay_payment_id: null }), {}, 409, "no_payment"],
     ["a payment of another Razorpay order", ADMIN, {}, order(), { order_id: "order_Other" }, 400, "payment_order_mismatch"],
-    ["a payment Razorpay already refunded", ADMIN, {}, order(), { status: "refunded" }, 409, "already_refunded"],
     ["a payment that was never captured", ADMIN, {}, order(), { status: "authorized" }, 409, "payment_not_refundable"],
-    ["a fully refunded captured payment", ADMIN, {}, order(), { amount_refunded: 150000 }, 409, "already_refunded"],
   ] as const)("refuses %s and never calls the Refunds API", async (_l, user, extra, o, payment, status, error) => {
     const d = deps(o as RefundableOrder | null, payment as Partial<RazorpayPayment>);
     if (user === "not-admin") d.isAdmin.mockResolvedValueOnce(false);

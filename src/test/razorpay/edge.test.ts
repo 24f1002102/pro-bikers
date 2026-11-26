@@ -14,6 +14,7 @@ import {
   toPaise,
   verifyPaymentSignature,
   verifyWebhookSignature,
+  type BeginCheckoutResult,
   type PayableOrder,
   type RazorpayApi,
   type RazorpayPayment,
@@ -85,6 +86,7 @@ describe("handleCreateOrder", () => {
     api,
     loadOrder: vi.fn(async () => o),
     attach: vi.fn(async (_id: string, rzp: string) => rzp),
+    beginCheckout: vi.fn(async (): Promise<BeginCheckoutResult> => ({ ok: true, checkout_timeout_seconds: 900, pay_by: "2026-11-27T09:30:00Z" })),
   });
 
   it("creates a Razorpay order for the server-side total in paise and returns checkout options", async () => {
@@ -232,12 +234,13 @@ describe("handleWebhook", () => {
     webhookSecret: WEBHOOK_SECRET,
     markPaid: vi.fn(async () => ({ result: "paid" as const })),
     markFailed: vi.fn(async () => ({ result: "failed" })),
+    syncRefunds: vi.fn(async () => ({ result: "synced" as const, payment_status: "refunded" })),
     recordEvent: vi.fn(async () => true),
     log: vi.fn(),
   });
 
   it("handles exactly the events the Dashboard registration must tick", () => {
-    expect([...HANDLED_WEBHOOK_EVENTS].sort()).toEqual(["order.paid", "payment.captured", "payment.failed"]);
+    expect([...HANDLED_WEBHOOK_EVENTS].sort()).toEqual(["order.paid", "payment.captured", "payment.failed", "refund.failed", "refund.processed"]);
   });
 
   it("rejects a bad signature with 400 and touches nothing", async () => {

@@ -201,6 +201,7 @@ describe("handleCreateOrder with reconcile", () => {
     isAllowed: async () => true,
     api: { createOrder: vi.fn(), fetchPayment: vi.fn(), capturePayment: vi.fn() },
     attach: vi.fn(async (_o: string, r: string) => r),
+    beginCheckout: vi.fn(async () => ({ ok: true as const, checkout_timeout_seconds: 900 })),
   };
 
   it("never reopens checkout when Razorpay already captured an earlier attempt", async () => {
@@ -250,7 +251,7 @@ describe("handleWebhook without a webhook secret", () => {
     const recordEvent = vi.fn();
     const body = JSON.stringify({ event: "payment.captured", payload: { payment: { entity: pay({}) } } });
     for (const secret of ["", "   ".trim()]) {
-      const res = await handleWebhook(body, "anything", "evt_1", { webhookSecret: secret, markPaid, markFailed, recordEvent });
+      const res = await handleWebhook(body, "anything", "evt_1", { webhookSecret: secret, markPaid, markFailed, recordEvent, syncRefunds: vi.fn() });
       expect(res).toEqual({ status: 400, body: { error: "invalid_signature" } });
     }
     expect(markPaid).not.toHaveBeenCalled();
