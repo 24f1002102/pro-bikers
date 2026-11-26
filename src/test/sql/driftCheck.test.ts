@@ -5,7 +5,8 @@
  * RLS flag, policy and trigger. The owner runs the same read-only file on the live project and diffs the two:
  *
  *   DRIFT_LIVE_FILE=C:\tmp\live-drift.csv npx vitest run src/test/sql/driftCheck.test.ts            (before phase 11)
- *   DRIFT_LIVE_FILE=... DRIFT_EXPECTED=after npx vitest run src/test/sql/driftCheck.test.ts           (after phase 11)
+ *   DRIFT_LIVE_FILE=... DRIFT_EXPECTED=phase10 npx vitest run src/test/sql/driftCheck.test.ts         (after phase-10/005-007)
+ *   DRIFT_LIVE_FILE=... DRIFT_EXPECTED=after npx vitest run src/test/sql/driftCheck.test.ts           (after phase-11/001-002)
  *
  * The export may be the SQL editor's CSV (header section,object,md5,detail) or a JSON array of those objects.
  * Regenerate the committed expectations after changing any SQL in the chain:
@@ -15,7 +16,7 @@ import { describe, it, expect, beforeAll } from "vitest";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { createLiveDb, readSql, PHASE_11, type SupabaseDb } from "./supabaseDb";
+import { createLiveDb, readSql, PHASE_10_SPRINT, PHASE_11, type SupabaseDb } from "./supabaseDb";
 
 export interface DriftRow {
   section: string;
@@ -27,7 +28,13 @@ export interface DriftRow {
 const ROOT = path.resolve(__dirname, "../../..");
 const PREFLIGHT = "supabase/sql/phase-11/000_preflight_readonly.sql";
 const EXPECTED_DIR = path.join(ROOT, "supabase/sql/phase-11/expected");
-const EXPECTED = { before: path.join(EXPECTED_DIR, "live-chain.json"), after: path.join(EXPECTED_DIR, "after-phase-11.json") };
+/** Three states, one per owner diff (orch-review-1 s6 apply order; ORCH review 1, D-2):
+ *  before = today's live chain; mid = + phase-10/005-007 (S1); after = + phase-11/001-002 (the full sprint apply). */
+const EXPECTED = {
+  before: path.join(EXPECTED_DIR, "live-chain.json"),
+  mid: path.join(EXPECTED_DIR, "after-phase-10-005-007.json"),
+  after: path.join(EXPECTED_DIR, "after-phase-11.json"),
+};
 /** Sections PGlite cannot reproduce faithfully (no pg_cron; storage buckets are seeded by phase-02 only). */
 const NOT_COMPARED = new Set(["cron_job"]);
 
@@ -99,6 +106,7 @@ export function diffDrift(expected: DriftRow[], live: DriftRow[]) {
 describe("S-DR drift check (000_preflight_readonly.sql)", () => {
   let sb: SupabaseDb;
   let before: DriftRow[];
+  let mid: DriftRow[];
   let after: DriftRow[];
 
   const run = async () => (await sb.db.query<DriftRow>(readSql(PREFLIGHT))).rows;
@@ -106,11 +114,14 @@ describe("S-DR drift check (000_preflight_readonly.sql)", () => {
   beforeAll(async () => {
     sb = await createLiveDb();
     before = await run();
+    for (const f of PHASE_10_SPRINT) await sb.script(readSql(f));
+    mid = await run();
     for (const f of PHASE_11) await sb.script(readSql(f));
     after = await run();
     if (process.env.WRITE_DRIFT_EXPECTED === "1") {
       if (!existsSync(EXPECTED_DIR)) mkdirSync(EXPECTED_DIR, { recursive: true });
       writeFileSync(EXPECTED.before, `${JSON.stringify(before, null, 1)}\n`);
+      writeFileSync(EXPECTED.mid, `${JSON.stringify(mid, null, 1)}\n`);
       writeFileSync(EXPECTED.after, `${JSON.stringify(after, null, 1)}\n`);
     }
   }, 240_000);
@@ -166,11 +177,35 @@ describe("S-DR drift check (000_preflight_readonly.sql)", () => {
 
   it("the committed expectations are current (regenerate with WRITE_DRIFT_EXPECTED=1)", () => {
     expect(JSON.parse(readFileSync(EXPECTED.before, "utf8"))).toEqual(before);
+    expect(JSON.parse(readFileSync(EXPECTED.mid, "utf8"))).toEqual(mid);
     expect(JSON.parse(readFileSync(EXPECTED.after, "utf8"))).toEqual(after);
   });
 
-  it("phase 11 changes exactly the functions it says it changes", () => {
-    const d = diffDrift(before, after);
+  it("phase-10/005-007 changes exactly what S1's headers say (and none of S2's functions)", () => {
+    const d = diffDrift(before, mid);
+    const fnName = (o: string) => o.replace(/\(.*/, "");
+    expect(d.changed.filter((c) => c.expected.section === "function").map((c) => fnName(c.expected.object)).sort()).toEqual([
+      "public.expire_unconfirmed_orders", "public.notify_online_payment_fn", "public.orders_guard_payment_columns_fn",
+      "public.razorpay_record_refund",
+    ]);
+    expect(d.onlyLive.filter((r) => r.section === "function").map((r) => fnName(r.object)).sort()).toEqual([
+      "public.razorpay_begin_checkout", "public.razorpay_rate_limit_hit", "public.razorpay_sync_refunds",
+    ]);
+    expect(d.missing).toEqual([]);
+    expect(d.changed.filter((c) => c.expected.section !== "function")).toEqual([]);
+    // New: the razorpay_rate_limits table (RLS on, no client privileges, no policy); new functions are service_role only.
+    expect(d.onlyLive.filter((r) => r.section === "table_rls").map((r) => `${r.object} ${r.detail}`)).toEqual([
+      "public.razorpay_rate_limits kind=r,rls=true,force=false",
+    ]);
+    expect(d.onlyLive.filter((r) => r.section === "table_grant").map((r) => `${r.object} ${r.detail}`)).toEqual([
+      "public.razorpay_rate_limits anon:,authenticated:",
+    ]);
+    expect(d.onlyLive.filter((r) => ["policy", "trigger"].includes(r.section))).toEqual([]);
+    expect(d.onlyLive.filter((r) => r.section === "function_grant").every((r) => r.detail === "anon=false,authenticated=false,service_role=true")).toBe(true);
+  });
+
+  it("phase 11 (applied after phase-10/005-007) changes exactly the functions it says it changes", () => {
+    const d = diffDrift(mid, after);
     const changedFns = d.changed.filter((c) => c.expected.section === "function").map((c) => c.expected.object.replace(/\(.*/, "")).sort();
     expect(changedFns).toEqual(["public._notification_release_review", "public._notify_enqueue", "public.admin_retry_notification"]);
     const newFns = d.onlyLive.filter((r) => r.section === "function").map((r) => r.object.replace(/\(.*/, "")).sort();
@@ -204,7 +239,8 @@ describe("S-DR drift check (000_preflight_readonly.sql)", () => {
 
   it.runIf(!!process.env.DRIFT_LIVE_FILE)("LIVE export matches the repository", () => {
     const live = parseExport(readFileSync(process.env.DRIFT_LIVE_FILE!, "utf8"));
-    const which = process.env.DRIFT_EXPECTED === "after" ? after : before;
+    // DRIFT_EXPECTED: unset = today's live chain; "phase10" = after phase-10/005-007; "after" = full sprint apply.
+    const which = process.env.DRIFT_EXPECTED === "after" ? after : process.env.DRIFT_EXPECTED === "phase10" ? mid : before;
     const d = diffDrift(which, live);
     const report = [
       `missing on live (${d.missing.length}):`, ...d.missing.map((r) => `  ${r.section} ${r.object}`),

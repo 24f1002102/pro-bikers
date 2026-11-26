@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
- * Phase 11 (sprint 2026-11-26, S2) on the LIVE chain (phase-02..10/004, email-delivery/001-006) in PGlite, each file
- * applied twice.
+ * Phase 11 (sprint 2026-11-26, S2) on the LIVE chain (phase-02..10/004, email-delivery/001-006) plus S1's
+ * phase-10/005-007, i.e. the owner's apply order (orch-review-1 s6), in PGlite; each phase-11 file applied twice.
  *   001 E-G1  guest bookings stay open (OD-1), but no outsider can make the store email arbitrary text to an arbitrary
  *             address: fixed content for untrusted recipients, strict recipient validation, blocked role/disposable
  *             addresses, per-recipient / per-phone / per-source limits that run BEFORE the global backstop, follow-up
@@ -12,7 +12,7 @@
  */
 import { randomUUID } from "node:crypto";
 import { describe, it, expect, beforeAll } from "vitest";
-import { createLiveDb, readSql, PHASE_11, type SupabaseDb, type Who } from "./supabaseDb";
+import { createLiveDb, readSql, PHASE_10_SPRINT, PHASE_11, type SupabaseDb, type Who } from "./supabaseDb";
 
 const ADMIN: Who = { role: "authenticated", sub: "11000000-0000-4000-8000-0000000000a1", email: "admin11@example.com" };
 const ALICE: Who = { role: "authenticated", sub: "11000000-0000-4000-8000-0000000000a2", email: "alice11@example.com" };
@@ -98,6 +98,7 @@ describe("phase 11: guest email hardening + release review", () => {
     `);
     heldBefore = (await sb.db.query(`SELECT id, event, recipient, audience, subject_ref, payload, dedupe_key, status, skip_reason, attempts, next_attempt_at, last_error, created_at FROM notification_outbox WHERE dedupe_key LIKE 'hist11-%' ORDER BY dedupe_key`)).rows;
 
+    for (const file of PHASE_10_SPRINT) await sb.script(readSql(file)); // owner order: S1's 005-007 first
     for (const file of PHASE_11) {
       await sb.script(readSql(file));
       await sb.script(readSql(file)); // idempotent

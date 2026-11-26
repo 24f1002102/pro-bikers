@@ -101,9 +101,17 @@ Settings (SQL editor, owner): `guest_email_recipient_daily_limit`, `guest_email_
 1. SQL editor -> paste `supabase/sql/phase-11/000_preflight_readonly.sql` -> Run -> export the result as CSV. It is one
    SELECT over catalog views and contains definitions/grants only (no customer data; cron commands are hashed, not shown).
 2. Save it outside the repo, e.g. `C:\tmp\live-drift.csv`.
-3. `DRIFT_LIVE_FILE=C:\tmp\live-drift.csv npx vitest run src/test/sql/driftCheck.test.ts` (before phase 11), or with
-   `DRIFT_EXPECTED=after` once 001/002 are applied. It prints missing / different / format-only / live-only objects and
-   fails on any missing or different one.
+3. Diff it with `DRIFT_LIVE_FILE=C:\tmp\live-drift.csv npx vitest run src/test/sql/driftCheck.test.ts`, choosing the
+   expectation for the step you are at (sprint apply order, orch-review-1 §6; ORCH review 1 D-2):
+
+   | Step | Live state | `DRIFT_EXPECTED` | Expectation file | A clean diff means |
+   |---|---|---|---|---|
+   | 1 | today, before anything | (unset) | `phase-11/expected/live-chain.json` | live = repo's live chain; safe to start |
+   | 2 | after `phase-10/005 → 006 → 007` (optional check) | `phase10` | `after-phase-10-005-007.json` | S1's three files landed exactly; expected change: 4 functions replaced (`expire_unconfirmed_orders`, `notify_online_payment_fn`, `orders_guard_payment_columns_fn`, `razorpay_record_refund`), 3 new service_role functions, table `razorpay_rate_limits` (RLS on, no client grants) |
+   | 3 | after `phase-11/001 → 002` (the full sprint apply) | `after` | `after-phase-11.json` | everything landed; expected change from step 2: `_notify_enqueue`, `_notification_release_review`, `admin_retry_notification` replaced, 8 new internal `_notification_*` helpers, no grant/policy/RLS/trigger change |
+
+   It prints missing / different / format-only / live-only objects and fails on any missing or different one. A
+   difference at step 1 must be investigated before applying anything.
 4. Expected live-only objects: Supabase-managed functions/tables in `public`, if any. Expected cron jobs (compare by eye):
    `send-notifications` `* * * * *`, `purge-notification-outbox` `0 21 * * *`, `expire-unconfirmed-orders` `0 * * * *`,
    `purge-email-webhook-events` `30 21 * * *`, `razorpay-reconcile` `*/10 * * * *`.
