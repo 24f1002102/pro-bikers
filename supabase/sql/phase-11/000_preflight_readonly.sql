@@ -23,6 +23,9 @@
 --   cron_job section, which PGlite cannot produce (compare those four job names/schedules by eye; expected list in
 --   the review doc).
 --
+--   Line endings: function bodies are hashed with CR removed, so a file applied from a CRLF (Windows) checkout and
+--   the same file from an LF checkout give the same md5.
+--
 -- Requires: nothing. Rollback: nothing to roll back.
 -- ============================================================
 
@@ -38,10 +41,10 @@ fn AS (
 rows_fn AS (
   SELECT 'function'::text AS section,
          format('public.%s(%s)', proname, args) AS object,
-         md5(pg_get_functiondef(oid)) AS md5,
+         md5(replace(pg_get_functiondef(oid), chr(13), '')) AS md5,
          concat_ws(' ', CASE WHEN prosecdef THEN 'security_definer' ELSE 'security_invoker' END,
                    coalesce(array_to_string(proconfig, ','), 'NO_CONFIG'),
-                   'src=' || md5(prosrc)) AS detail
+                   'src=' || md5(replace(prosrc, chr(13), ''))) AS detail
   FROM fn
 ),
 rows_fn_grant AS (
