@@ -13,6 +13,11 @@
  *     webhook signature verifies with the webhook secret. razorpay_mark_paid() then re-checks the amount
  *     against the order total in the database.
  *   - The webhook is the source of truth; the browser verify call is a fast path that may never happen.
+ *   - Refunds (sprint 2026-11-26, R-M2): whatever Razorpay reports (GET /payments/:id/refunds, refund.* webhooks,
+ *     reconcile) is synced into the razorpay_refunds ledger by razorpay_sync_refunds (phase-10/006), which decides
+ *     "fully refunded" from the SUM of the order's non-failed refunds.
+ *   - Late payments (R-M1): razorpay_begin_checkout (phase-10/005) refuses a checkout session in the last 30 min
+ *     before the order expires, and the browser closes checkout after checkout_timeout_seconds (900 s).
  */
 
 // ------------------------------------------------------------------
@@ -135,6 +140,8 @@ export interface RazorpayPayment {
   error_description?: string | null;
   /** Paise already refunded (partial refunds leave status 'captured'). */
   amount_refunded?: number | null;
+  /** 'partial' | 'full' | null, as reported by Razorpay. */
+  refund_status?: string | null;
 }
 
 export interface RazorpayRefund {
@@ -160,6 +167,16 @@ export interface RazorpayOrderPaymentsApi {
   fetchOrderPayments(razorpayOrderId: string): Promise<RazorpayPayment[]>;
 }
 
+/** GET /v1/payments/:id/refunds - every refund of one payment, wherever it was made (app, Dashboard, API). */
+export interface RazorpayPaymentRefundsApi {
+  fetchPaymentRefunds(paymentId: string): Promise<RazorpayRefund[]>;
+}
+
+/** GET /v1/payments?count=1 - a read-only authenticated call, used only by the owner's key-check probe (OD-2). */
+export interface RazorpayPingApi {
+  ping(): Promise<void>;
+}
+
 export class RazorpayApiError extends Error {
   constructor(public status: number, message: string) {
     super(message);
@@ -172,7 +189,7 @@ export function createRazorpayApi(
   fetchImpl: typeof fetch = fetch,
   baseUrl = "https://api.razorpay.com/v1",
   timeoutMs = RAZORPAY_TIMEOUT_MS
-): RazorpayApi & RazorpayOrderPaymentsApi & RazorpayRefundApi {
+): RazorpayApi & RazorpayOrderPaymentsApi & RazorpayRefundApi & RazorpayPaymentRefundsApi & RazorpayPingApi {
   const auth = `Basic ${btoa(`${keyId}:${keySecret}`)}`;
   const call = async <T>(method: "GET" | "POST", path: string, body?: unknown): Promise<T> => {
     let resp: Response;
@@ -204,6 +221,13 @@ export function createRazorpayApi(
       const res = await call<{ items?: RazorpayPayment[] }>("GET", `/orders/${encodeURIComponent(id)}/payments`);
       return Array.isArray(res.items) ? res.items : [];
     },
+    fetchPaymentRefunds: async (id) => {
+      const res = await call<{ items?: RazorpayRefund[] }>("GET", `/payments/${encodeURIComponent(id)}/refunds?count=100`);
+      return Array.isArray(res.items) ? res.items : [];
+    },
+    ping: async () => {
+      await call<unknown>("GET", "/payments?count=1");
+    },
   };
 }
 
@@ -228,6 +252,22 @@ export interface PayableOrder {
   customer_phone: string | null;
 }
 
+/** razorpay_begin_checkout RPC (phase-10/005). */
+export type BeginCheckoutResult =
+  | { ok: true; expires_at?: string; pay_by?: string; checkout_timeout_seconds?: number }
+  | { ok: false; error: string; expires_at?: string; pay_by?: string };
+
+/** Razorpay checkout `timeout` (seconds) when the database does not say otherwise (R-M1(b)). */
+export const CHECKOUT_TIMEOUT_SECONDS = 900;
+
+const BEGIN_CHECKOUT_REFUSALS: Record<string, number> = {
+  order_expiring: 409,
+  order_not_payable: 409,
+  already_paid: 409,
+  not_an_online_order: 400,
+  order_not_found: 404,
+};
+
 export interface CreateOrderDeps {
   keyId: string;
   /** The mode of the configured keys (resolveRazorpayConfig). Must match the order's payment_mode. */
@@ -243,6 +283,12 @@ export interface CreateOrderDeps {
    * never confirmed) before opening checkout again, so a retry can never charge the customer twice.
    */
   reconcile?: (razorpayOrderId: string, expectedPaise: number) => Promise<ReconcileOutcome>;
+  /**
+   * razorpay_begin_checkout RPC (phase-10/005, R-M1): re-checks the order under a row lock with the DATABASE clock and
+   * the live TTL setting, refuses 'order_expiring' in the last 30 min before auto-expiry, and stamps the checkout
+   * time (expire_unconfirmed_orders keeps an order whose checkout was opened in the last 30 min).
+   */
+  beginCheckout: (orderId: string) => Promise<BeginCheckoutResult>;
 }
 
 export async function handleCreateOrder(input: unknown, userId: string | null, deps: CreateOrderDeps): Promise<HandlerResult> {
@@ -271,6 +317,18 @@ export async function handleCreateOrder(input: unknown, userId: string | null, d
       return { status: 409, body: { error: "already_paid" } };
     }
   }
+  // R-M1(a): never open (or reopen) checkout for an order about to auto-expire - a payment could land after the
+  // order was cancelled and its stock released. Checked before a Razorpay order is created.
+  const checkout = await deps.beginCheckout(order.id);
+  if (!checkout || checkout.ok !== true) {
+    const refused = (checkout ?? {}) as { error?: unknown };
+    const code = typeof refused.error === "string" && refused.error in BEGIN_CHECKOUT_REFUSALS ? refused.error : "order_not_payable";
+    return { status: BEGIN_CHECKOUT_REFUSALS[code], body: { error: code } };
+  }
+  const timeoutSeconds =
+    Number.isInteger(checkout.checkout_timeout_seconds) && checkout.checkout_timeout_seconds! >= 60 && checkout.checkout_timeout_seconds! <= CHECKOUT_TIMEOUT_SECONDS
+      ? checkout.checkout_timeout_seconds!
+      : CHECKOUT_TIMEOUT_SECONDS;
   if (!razorpayOrderId) {
     const created = await deps.api.createOrder({
       amount,
@@ -290,6 +348,8 @@ export async function handleCreateOrder(input: unknown, userId: string | null, d
       amount,
       currency: "INR",
       order_number: order.order_number,
+      checkout_timeout_seconds: timeoutSeconds,
+      pay_by: checkout.pay_by ?? null,
       prefill: {
         name: order.customer_name ?? "",
         email: order.customer_email ?? "",
@@ -432,7 +492,15 @@ export async function reconcileRazorpayOrder(razorpayOrderId: string, expectedPa
 export interface PaymentStatusDeps {
   loadOrder: (orderId: string) => Promise<PayableOrder | null>;
   reconcile: (razorpayOrderId: string, expectedPaise: number) => Promise<ReconcileOutcome>;
+  /**
+   * R-L6: may this user trigger another Razorpay lookup now? (razorpay_rate_limit_hit, phase-10/007). When it says
+   * no, the answer comes from our database only and Razorpay is not called; razorpay-reconcile still settles the order.
+   */
+  allowLookup?: (userId: string) => Promise<boolean>;
 }
+
+/** R-L6: Razorpay lookups allowed per user per window in razorpay-payment-status. */
+export const PAYMENT_STATUS_RATE_LIMIT = { bucket: "payment_status", max: 20, windowSeconds: 300 } as const;
 
 export type CustomerPaymentStatus = "paid" | "pending" | "failed" | "not_started" | "refunded";
 
@@ -450,6 +518,9 @@ export async function handlePaymentStatus(input: unknown, userId: string | null,
   if (order.payment_status === "paid") return reply("paid");
   if (order.payment_status === "refunded") return reply("refunded");
   if (!order.razorpay_order_id) return reply("not_started");
+  if (deps.allowLookup && !(await deps.allowLookup(userId))) {
+    return { status: 200, body: { status: order.payment_status === "failed" ? "failed" : "pending", order_number: order.order_number, limited: true } };
+  }
 
   switch (await deps.reconcile(order.razorpay_order_id, toPaise(order.total_amount))) {
     case "paid":
@@ -483,27 +554,104 @@ export interface PaidOrder {
   razorpay_payment_id: string | null;
 }
 
+// ------------------------------------------------------------------
+// Refund sync (R-M2; phase-10/006 razorpay_sync_refunds)
+// ------------------------------------------------------------------
+
+const RZP_REFUND_ID = /^rfnd_[A-Za-z0-9]+$/;
+
+/** One refund as razorpay_sync_refunds expects it. */
+export interface SyncableRefund {
+  id: string;
+  payment_id: string;
+  amount: number;
+  status: string;
+}
+
+export type SyncRefundsResult = {
+  result: "synced" | "not_found";
+  payment_status?: string;
+  recorded?: number;
+  unchanged?: number;
+  skipped?: number;
+};
+
+/** razorpay_sync_refunds RPC: records what Razorpay reports; "fully refunded" = SUM of non-failed refunds. */
+export type SyncRefunds = (razorpayOrderId: string, refunds: SyncableRefund[]) => Promise<SyncRefundsResult>;
+
+/** Did Razorpay refund any of this payment (fully, or partially - partial refunds leave status 'captured')? */
+export function hasRefunds(p: Pick<RazorpayPayment, "status" | "amount_refunded">): boolean {
+  return p.status === "refunded" || Number(p.amount_refunded ?? 0) > 0;
+}
+
+/** Keeps only well-formed refunds of THIS payment (a refund of another payment is never attributed to it). */
+export function refundsOfPayment(refunds: RazorpayRefund[], paymentId: string): SyncableRefund[] {
+  return (Array.isArray(refunds) ? refunds : [])
+    .filter(
+      (r) =>
+        r &&
+        typeof r.id === "string" &&
+        RZP_REFUND_ID.test(r.id) &&
+        (r.payment_id === undefined || r.payment_id === paymentId) &&
+        Number.isInteger(Number(r.amount)) &&
+        Number(r.amount) > 0
+    )
+    .map((r) => ({ id: r.id, payment_id: paymentId, amount: Number(r.amount), status: String(r.status ?? "pending") }));
+}
+
+/** Fetches every refund of one payment from Razorpay and records it (idempotent). */
+export async function syncPaymentRefunds(
+  razorpayOrderId: string,
+  paymentId: string,
+  deps: { api: RazorpayPaymentRefundsApi; syncRefunds: SyncRefunds }
+): Promise<SyncRefundsResult> {
+  if (!RZP_ORDER_ID.test(razorpayOrderId) || !RZP_PAYMENT_ID.test(paymentId)) return { result: "not_found" };
+  const refunds = refundsOfPayment(await deps.api.fetchPaymentRefunds(paymentId), paymentId);
+  return deps.syncRefunds(razorpayOrderId, refunds);
+}
+
+export interface PaidOrderScan {
+  /** Captured payments other than the recorded one (reported to razorpay_mark_paid for a refund). */
+  extra: number;
+  /** Payments whose refunds were synced from Razorpay (Dashboard refunds included). */
+  refundSyncs: number;
+}
+
 /**
- * Looks for captured payments on a PAID order's Razorpay order other than the one recorded, and reports each to
- * razorpay_mark_paid (which notes it once for a refund and emails the store). Without the webhook this is the
- * only way a double charge is ever noticed. Returns how many extra payments were found.
+ * One Razorpay lookup per PAID order (GET /orders/:id/payments), two checks:
+ *   - M3: captured payments other than the recorded one -> razorpay_mark_paid (noted once for a refund + store email).
+ *     Without the webhook this is the only way a double charge is ever noticed.
+ *   - R-M2: any payment Razorpay reports as (partially) refunded -> its refunds are fetched and synced, so a refund
+ *     made in the Razorpay Dashboard reaches the order (paid -> refunded once the SUM covers the total).
  */
+export async function scanPaidOrder(
+  order: PaidOrder,
+  deps: { api: RazorpayOrderPaymentsApi & Partial<RazorpayPaymentRefundsApi>; markPaid: VerifyDeps["markPaid"]; syncRefunds?: SyncRefunds }
+): Promise<PaidOrderScan> {
+  if (!RZP_ORDER_ID.test(order.razorpay_order_id)) return { extra: 0, refundSyncs: 0 };
+  const payments = (await deps.api.fetchOrderPayments(order.razorpay_order_id)).filter(
+    (p) => p && p.order_id === order.razorpay_order_id && typeof p.id === "string" && RZP_PAYMENT_ID.test(p.id)
+  );
+  const extra = payments.filter((p) => p.status === "captured" && p.id !== order.razorpay_payment_id);
+  for (const p of extra) await deps.markPaid(order.razorpay_order_id, p.id, Number(p.amount), "verify");
+
+  let refundSyncs = 0;
+  if (deps.syncRefunds && deps.api.fetchPaymentRefunds) {
+    const refundsApi = { fetchPaymentRefunds: deps.api.fetchPaymentRefunds.bind(deps.api) };
+    for (const p of payments.filter(hasRefunds)) {
+      await syncPaymentRefunds(order.razorpay_order_id, p.id, { api: refundsApi, syncRefunds: deps.syncRefunds });
+      refundSyncs++;
+    }
+  }
+  return { extra: extra.length, refundSyncs };
+}
+
+/** M3 only (kept for callers that do not sync refunds). Returns how many extra payments were found. */
 export async function scanPaidOrderForExtraPayments(
   order: PaidOrder,
   deps: { api: RazorpayOrderPaymentsApi; markPaid: VerifyDeps["markPaid"] }
 ): Promise<number> {
-  if (!RZP_ORDER_ID.test(order.razorpay_order_id)) return 0;
-  const extra = (await deps.api.fetchOrderPayments(order.razorpay_order_id)).filter(
-    (p) =>
-      p &&
-      p.order_id === order.razorpay_order_id &&
-      p.status === "captured" &&
-      typeof p.id === "string" &&
-      RZP_PAYMENT_ID.test(p.id) &&
-      p.id !== order.razorpay_payment_id
-  );
-  for (const p of extra) await deps.markPaid(order.razorpay_order_id, p.id, Number(p.amount), "verify");
-  return extra.length;
+  return (await scanPaidOrder(order, { api: deps.api, markPaid: deps.markPaid })).extra;
 }
 
 export interface ReconcileBatchDeps {
@@ -511,7 +659,8 @@ export interface ReconcileBatchDeps {
   reconcile: (razorpayOrderId: string, expectedPaise: number) => Promise<ReconcileOutcome>;
   /** Optional M3 pass: recently paid online orders to re-scan for extra captured payments. */
   listRecentlyPaid?: (limit: number) => Promise<PaidOrder[]>;
-  scanPaid?: (order: PaidOrder) => Promise<number>;
+  /** A number (extra payments, M3 only) or a full scan result (M3 + R-M2 refund sync). */
+  scanPaid?: (order: PaidOrder) => Promise<number | PaidOrderScan>;
   sleep?: (ms: number) => Promise<void>;
   /** Pause between two Razorpay lookups. */
   paceMs?: number;
@@ -522,7 +671,14 @@ export interface ReconcileBatchDeps {
 export async function reconcileBatch(
   limit: number,
   deps: ReconcileBatchDeps
-): Promise<{ checked: number; outcomes: Record<string, number>; errors: number; paid_scanned?: number; extra_payments?: number }> {
+): Promise<{
+  checked: number;
+  outcomes: Record<string, number>;
+  errors: number;
+  paid_scanned?: number;
+  extra_payments?: number;
+  refund_syncs?: number;
+}> {
   const orders = await deps.listUnsettled(limit);
   const outcomes: Record<string, number> = {};
   let errors = 0;
@@ -545,10 +701,13 @@ export async function reconcileBatch(
 
   const paid = await deps.listRecentlyPaid(limit);
   let extraPayments = 0;
+  let refundSyncs = 0;
   for (let i = 0; i < paid.length; i++) {
     if ((orders.length > 0 || i > 0) && (deps.paceMs ?? 0) > 0) await sleep(deps.paceMs!);
     try {
-      const n = await deps.scanPaid(paid[i]);
+      const scanned = await deps.scanPaid(paid[i]);
+      const n = typeof scanned === "number" ? scanned : scanned.extra;
+      if (typeof scanned !== "number") refundSyncs += scanned.refundSyncs;
       extraPayments += n;
       if (n > 0) deps.log?.("razorpay reconcile: extra captured payment on a paid order - refund it", { order_id: paid[i].id, count: n });
     } catch (e) {
@@ -556,19 +715,28 @@ export async function reconcileBatch(
       deps.log?.("razorpay reconcile: paid scan failed", { order_id: paid[i].id, error: (e as Error).message });
     }
   }
-  return { checked: orders.length, outcomes, errors, paid_scanned: paid.length, extra_payments: extraPayments };
+  return { checked: orders.length, outcomes, errors, paid_scanned: paid.length, extra_payments: extraPayments, refund_syncs: refundSyncs };
 }
 
 // ------------------------------------------------------------------
 // razorpay-webhook
 // ------------------------------------------------------------------
 
-export const HANDLED_WEBHOOK_EVENTS = ["payment.captured", "order.paid", "payment.failed"] as const;
+/** The events to tick in the Razorpay Dashboard webhook form (docs/deployment/RAZORPAY_WEBHOOK_SETUP.md). */
+export const HANDLED_WEBHOOK_EVENTS = ["payment.captured", "order.paid", "payment.failed", "refund.processed", "refund.failed"] as const;
+
+/** Refund events: the refund entity is synced into the ledger (R-M2). refund.created is accepted too (as 'pending'). */
+const REFUND_WEBHOOK_EVENTS = ["refund.processed", "refund.failed", "refund.created"];
+
+/** Razorpay webhook bodies are a few KB. Anything far larger is refused before the HMAC is computed. */
+export const MAX_WEBHOOK_BODY_CHARS = 512 * 1024;
 
 export interface WebhookDeps {
   webhookSecret: string;
   markPaid: VerifyDeps["markPaid"];
   markFailed: (razorpayOrderId: string, paymentId: string, reason: string | null) => Promise<{ result: string }>;
+  /** razorpay_sync_refunds RPC (phase-10/006): refund.processed / refund.failed. */
+  syncRefunds: SyncRefunds;
   /** razorpay_record_webhook_event RPC (audit + redelivery detection). */
   recordEvent: (eventId: string, eventType: string, payload: unknown) => Promise<boolean>;
   log?: (msg: string, extra?: Record<string, unknown>) => void;
@@ -576,7 +744,7 @@ export interface WebhookDeps {
 
 interface WebhookEvent {
   event?: string;
-  payload?: { payment?: { entity?: Partial<RazorpayPayment> } };
+  payload?: { payment?: { entity?: Partial<RazorpayPayment> }; refund?: { entity?: Partial<RazorpayRefund> } };
 }
 
 /**
@@ -587,6 +755,7 @@ interface WebhookEvent {
  */
 export async function handleWebhook(rawBody: string, signature: string, eventIdHeader: string | null, deps: WebhookDeps): Promise<HandlerResult> {
   const log = deps.log ?? (() => {});
+  if (rawBody.length > MAX_WEBHOOK_BODY_CHARS) return { status: 413, body: { error: "payload_too_large" } };
   if (!(await verifyWebhookSignature(deps.webhookSecret, rawBody, signature))) {
     return { status: 400, body: { error: "invalid_signature" } };
   }
@@ -598,9 +767,32 @@ export async function handleWebhook(rawBody: string, signature: string, eventIdH
     return { status: 400, body: { error: "invalid_json" } };
   }
 
-  const type = event.event ?? "";
-  const payment = event.payload?.payment?.entity;
-  const eventId = eventIdHeader || `${type}:${payment?.id ?? "unknown"}`;
+  const type = typeof event?.event === "string" ? event.event : "";
+  const payment = event?.payload?.payment?.entity;
+  const refund = event?.payload?.refund?.entity;
+  // x-razorpay-event-id is unique per event and repeated on redelivery. Without it, the entity id stands in.
+  const eventId =
+    (eventIdHeader && eventIdHeader.length <= 100 ? eventIdHeader : null) ||
+    `${type}:${(REFUND_WEBHOOK_EVENTS.includes(type) ? refund?.id : payment?.id) ?? "unknown"}`.slice(0, 100);
+
+  if (REFUND_WEBHOOK_EVENTS.includes(type)) {
+    // R-M2: a refund made anywhere (the app, the Razorpay Dashboard, the API). Recorded idempotently; the database
+    // decides "fully refunded" from the sum of the order's refunds. A refund of a payment that is not one of ours
+    // (no Razorpay order, or an unknown one) is acknowledged and ignored.
+    const orderId = payment?.order_id;
+    const paymentId = refund?.payment_id ?? payment?.id;
+    if (!refund?.id || !paymentId || !orderId || !RZP_ORDER_ID.test(orderId) || !RZP_PAYMENT_ID.test(paymentId)) {
+      return { status: 200, body: { received: true, ignored: "no_order" } };
+    }
+    const refunds = refundsOfPayment([{ ...refund, payment_id: paymentId } as RazorpayRefund], paymentId).map((r) =>
+      type === "refund.failed" ? { ...r, status: "failed" } : type === "refund.processed" ? { ...r, status: "processed" } : r
+    );
+    if (refunds.length === 0) return { status: 200, body: { received: true, ignored: "invalid_refund" } };
+    const synced = await deps.syncRefunds(orderId, refunds);
+    if (type === "refund.failed") log("razorpay webhook: refund failed - refund it again", { order_id: orderId, refund_id: refund.id });
+    await deps.recordEvent(eventId, type, event);
+    return { status: 200, body: { received: true, result: synced.result, payment_status: synced.payment_status ?? null } };
+  }
 
   if (!(HANDLED_WEBHOOK_EVENTS as readonly string[]).includes(type)) {
     return { status: 200, body: { received: true, ignored: "unhandled_event" } };
@@ -652,7 +844,9 @@ export interface RefundDeps {
   /** Is this user an admin (user_roles)? Checked server-side with service_role, never trusted from the browser. */
   isAdmin: (userId: string) => Promise<boolean>;
   loadOrder: (orderId: string) => Promise<RefundableOrder | null>;
-  api: Pick<RazorpayApi, "fetchPayment"> & RazorpayRefundApi;
+  api: Pick<RazorpayApi, "fetchPayment"> & RazorpayRefundApi & RazorpayPaymentRefundsApi;
+  /** razorpay_sync_refunds RPC (phase-10/006): records refunds made elsewhere (Razorpay Dashboard) first. */
+  syncRefunds: SyncRefunds;
   recordRefund: (input: {
     orderId: string;
     paymentId: string;
@@ -672,6 +866,11 @@ export interface RefundDeps {
  *   - payment_id given   -> any other captured payment of the same Razorpay order (a duplicate or an amount
  *     mismatch); it is refunded and added to the ledger without touching the order's payment status.
  * The amount is always what Razorpay says is still refundable on that payment, never a browser value.
+ *
+ * R-M2: when Razorpay reports the payment as (partially) refunded already - e.g. a refund made in the Razorpay
+ * Dashboard - those refunds are synced into the ledger FIRST. A fully refunded payment then answers
+ * {status:'synced'} (nothing new is refunded); a partially refunded one is topped up with only the remainder, and
+ * the database marks the order refunded once the SUM of its refunds covers the total.
  */
 export async function handleRefund(input: unknown, userId: string | null, deps: RefundDeps): Promise<HandlerResult> {
   if (!userId) return { status: 401, body: { error: "not_signed_in" } };
@@ -692,19 +891,32 @@ export async function handleRefund(input: unknown, userId: string | null, deps: 
 
   const paymentId = (typeof rawPaymentId === "string" && rawPaymentId) || order.razorpay_payment_id;
   if (!paymentId) return { status: 409, body: { error: "no_payment" } };
-  if (paymentId === order.razorpay_payment_id) {
+  const own = paymentId === order.razorpay_payment_id;
+  if (own) {
     if (order.payment_status === "refunded") return { status: 409, body: { error: "already_refunded" } };
     if (order.payment_status !== "paid") return { status: 409, body: { error: "no_payment" } };
-    if (!(REFUNDABLE_ORDER_STATUSES as readonly string[]).includes(order.order_status)) {
-      return { status: 409, body: { error: "cancel_before_refund" } };
-    }
   }
 
   const payment = await deps.api.fetchPayment(paymentId);
   if (payment.order_id !== order.razorpay_order_id) return { status: 400, body: { error: "payment_order_mismatch" } };
-  if (payment.status === "refunded") return { status: 409, body: { error: "already_refunded" } };
-  if (payment.status !== "captured") return { status: 409, body: { error: "payment_not_refundable" } };
+
+  // R-M2: record refunds made outside the app before deciding anything.
+  let synced: SyncRefundsResult | null = null;
+  if (hasRefunds(payment)) {
+    synced = await syncPaymentRefunds(order.razorpay_order_id, paymentId, deps);
+    deps.log?.("razorpay refund: synced refunds made outside the app", { order_id: order.id, payment_id: paymentId, result: synced.result, payment_status: synced.payment_status });
+  }
   const amount = Number(payment.amount) - Number(payment.amount_refunded ?? 0);
+  if (payment.status === "refunded" || (hasRefunds(payment) && amount <= 0)) {
+    return {
+      status: 200,
+      body: { status: "synced", payment_status: synced?.payment_status ?? null, refunded_paise: Number(payment.amount_refunded ?? payment.amount) },
+    };
+  }
+  if (own && !(REFUNDABLE_ORDER_STATUSES as readonly string[]).includes(order.order_status)) {
+    return { status: 409, body: { error: "cancel_before_refund", ...(synced ? { synced: true } : {}) } };
+  }
+  if (payment.status !== "captured") return { status: 409, body: { error: "payment_not_refundable" } };
   if (!Number.isInteger(amount) || amount <= 0) return { status: 409, body: { error: "already_refunded" } };
 
   const refund = await deps.api.refundPayment(paymentId, amount, { order_id: order.id, order_number: order.order_number ?? "" });
@@ -760,4 +972,448 @@ export const rpcMarkFailed =
 export function makeReconciler(api: ReconcileDeps["api"], rpc: RpcCall) {
   const deps: ReconcileDeps = { api, markPaid: rpcMarkPaid(rpc), markFailed: rpcMarkFailed(rpc) };
   return (razorpayOrderId: string, expectedPaise: number) => reconcileRazorpayOrder(razorpayOrderId, expectedPaise, deps);
+}
+
+/** razorpay_sync_refunds (phase-10/006). */
+export const rpcSyncRefunds =
+  (rpc: RpcCall): SyncRefunds =>
+  async (razorpayOrderId, refunds) =>
+    (await rpc("razorpay_sync_refunds", { p_razorpay_order_id: razorpayOrderId, p_refunds: refunds })) as SyncRefundsResult;
+
+/** razorpay_begin_checkout (phase-10/005). */
+export const rpcBeginCheckout =
+  (rpc: RpcCall): CreateOrderDeps["beginCheckout"] =>
+  async (orderId) =>
+    (await rpc("razorpay_begin_checkout", { p_order_id: orderId })) as BeginCheckoutResult;
+
+/**
+ * razorpay_rate_limit_hit (phase-10/007) for razorpay-payment-status. Fails OPEN (allows, and logs) when the limiter
+ * itself errors - e.g. 007 not applied yet - so the limiter can never block a customer's payment confirmation.
+ */
+export const rpcAllowStatusLookup =
+  (rpc: RpcCall, log?: (msg: string, extra?: Record<string, unknown>) => void) =>
+  async (userId: string): Promise<boolean> => {
+    try {
+      const allowed = await rpc("razorpay_rate_limit_hit", {
+        p_user: userId,
+        p_bucket: PAYMENT_STATUS_RATE_LIMIT.bucket,
+        p_max: PAYMENT_STATUS_RATE_LIMIT.max,
+        p_window_seconds: PAYMENT_STATUS_RATE_LIMIT.windowSeconds,
+      });
+      return allowed !== false;
+    } catch (e) {
+      log?.("razorpay-payment-status: rate limiter unavailable - allowing", { error: (e as Error).message });
+      return true;
+    }
+  };
+
+// ------------------------------------------------------------------
+// Owner-run test-key check (OD-2; docs/deployment/RAZORPAY_TEST_KEY_CHECK.md)
+// ------------------------------------------------------------------
+
+export type KeyCheckProbe = "config" | "api";
+
+/**
+ * Answers the owner's key-check probe on razorpay-reconcile (which already requires the CRON_SECRET bearer).
+ *   probe 'config': which mode the DEPLOYED secrets resolve to - no Razorpay call at all.
+ *   probe 'api'   : additionally one read-only GET /v1/payments?count=1 with the deployed key ("does the key work?").
+ * The reply carries ONLY: probe, ok, mode, key_mode ('test'|'live', from the key-id prefix), api ('ok'|'auth_failed'|
+ * 'error'), http_status, or a config error code. Never a key, a secret, a prefix beyond test/live, or Razorpay data.
+ * It creates no order, payment, refund or secret. Returns null when the body is not a probe (normal reconcile run).
+ */
+export async function handleKeyCheckProbe(
+  input: unknown,
+  config: RazorpayConfigResult,
+  makeApi: (keyId: string, keySecret: string) => RazorpayPingApi
+): Promise<HandlerResult | null> {
+  const probe = (input as { probe?: unknown } | null)?.probe;
+  if (probe !== "config" && probe !== "api") return null;
+  if (config.ok === false) return { status: 200, body: { probe, ok: false, error: config.error } };
+  const keyMode: RazorpayMode = config.keyId.startsWith("rzp_test_") ? "test" : "live";
+  const base = { probe, ok: true, mode: config.mode, key_mode: keyMode };
+  if (probe === "config") return { status: 200, body: base };
+  try {
+    await makeApi(config.keyId, config.keySecret).ping();
+    return { status: 200, body: { ...base, api: "ok" } };
+  } catch (e) {
+    const httpStatus = e instanceof RazorpayApiError ? e.status : 0;
+    return { status: 200, body: { ...base, ok: false, api: httpStatus === 401 ? "auth_failed" : "error", http_status: httpStatus } };
+  }
+}
+
+// ==================================================================
+// Edge Function HTTP wiring (sprint 2026-11-26, R-L4)
+// ==================================================================
+// Each razorpay-*/index.ts is one line: Deno.serve(makeXxxHandler({ env: (k) => Deno.env.get(k), createClient })).
+// Everything that used to live in index.ts - method checks, secret checks, the caller's JWT, the admin lookup, the exact
+// RPC names and parameter names, the PostgREST queries - lives below, with the Supabase client and `fetch` injected, so
+// src/test/razorpay/entry.test.ts runs it in Node with a recording fake client and a mocked fetch (no network). The
+// client is described structurally (MinimalSupabase), which the real supabase-js client satisfies.
+
+// ------------------------------------------------------------------
+// Structural Supabase client (the subset these functions use)
+// ------------------------------------------------------------------
+
+export type DbResult<T = unknown> = { data: T | null; error: { message: string } | null };
+
+export interface DbQuery extends PromiseLike<DbResult> {
+  select(columns: string): DbQuery;
+  eq(column: string, value: unknown): DbQuery;
+  in(column: string, values: unknown[]): DbQuery;
+  not(column: string, operator: string, value: unknown): DbQuery;
+  gte(column: string, value: unknown): DbQuery;
+  or(filters: string): DbQuery;
+  order(column: string, options?: { ascending?: boolean }): DbQuery;
+  limit(count: number): DbQuery;
+  maybeSingle(): PromiseLike<DbResult>;
+}
+
+export interface MinimalSupabase {
+  auth: { getUser(token: string): PromiseLike<{ data: { user: { id: string } | null } | null; error?: unknown }> };
+  rpc(fn: string, args?: Record<string, unknown>): PromiseLike<DbResult>;
+  from(table: string): DbQuery;
+}
+
+export type CreateClientFn = (url: string, key: string, options: { auth: { persistSession: boolean } }) => MinimalSupabase;
+
+export interface EntryRuntime {
+  env: (key: string) => string | undefined;
+  createClient: CreateClientFn;
+  /** Injected in tests; defaults to the global fetch (Deno). */
+  fetch?: typeof fetch;
+  /** Defaults to console. Log lines carry error codes and Razorpay ids only, never a key or secret. */
+  logger?: Pick<Console, "error" | "warn" | "log">;
+  /** Injected in tests so reconcile does not pause between Razorpay lookups. */
+  sleep?: (ms: number) => Promise<void>;
+  /** Injected in tests for deterministic look-back windows. */
+  now?: () => number;
+}
+
+export type Handler = (req: Request) => Promise<Response>;
+
+/** Columns every customer/admin handler loads (service_role). */
+export const ORDER_COLUMNS =
+  "id, user_id, order_number, total_amount, payment_method, payment_status, order_status, razorpay_order_id, payment_mode, customer_name, customer_email, customer_phone";
+
+const json = (status: number, body: Record<string, unknown>, cors = true) => toResponse({ status, body }, cors);
+
+function serviceClient(rt: EntryRuntime): MinimalSupabase | null {
+  const url = rt.env("SUPABASE_URL");
+  const key = rt.env("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !key) return null;
+  return rt.createClient(url, key, { auth: { persistSession: false } });
+}
+
+function rpcOf(supabase: MinimalSupabase): RpcCall {
+  return async (fn, args) => {
+    const { data, error } = await supabase.rpc(fn, args);
+    if (error) throw new Error(error.message);
+    return data;
+  };
+}
+
+/** The caller's user id from their Supabase JWT (null when signed out or the token is invalid). */
+async function callerId(supabase: MinimalSupabase, req: Request): Promise<string | null> {
+  const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+  if (!token) return null;
+  const { data } = await supabase.auth.getUser(token);
+  return data?.user?.id ?? null;
+}
+
+async function loadOrderRow<T>(supabase: MinimalSupabase, orderId: string, columns = ORDER_COLUMNS): Promise<T | null> {
+  const { data, error } = await supabase.from("orders").select(columns).eq("id", orderId).maybeSingle();
+  if (error) throw new Error(error.message);
+  return (data as T | null) ?? null;
+}
+
+/** Shared preamble of the four customer/admin functions: CORS, POST only, Supabase + Razorpay configuration. */
+function customerPreamble(rt: EntryRuntime, req: Request) {
+  const log = rt.logger ?? console;
+  if (req.method === "OPTIONS") return { response: new Response("ok", { headers: CORS_HEADERS }) } as const;
+  if (req.method !== "POST") return { response: json(405, { error: "method_not_allowed" }) } as const;
+  const supabase = serviceClient(rt);
+  if (!supabase) return { response: json(500, { error: "payments_not_configured" }) } as const;
+  // Keys come ONLY from the Function secrets. A live key is refused unless RAZORPAY_MODE=live.
+  const config = resolveRazorpayConfig(rt.env);
+  if (config.ok === false) {
+    log.error(JSON.stringify({ evt: "razorpay_config_error", error: config.error }));
+    return { response: json(500, { error: "payments_not_configured" }) } as const;
+  }
+  return { supabase, config, log } as const;
+}
+
+// ------------------------------------------------------------------
+// razorpay-create-order (JWT on; the order must be the caller's)
+// ------------------------------------------------------------------
+export function makeCreateOrderHandler(rt: EntryRuntime): Handler {
+  return async (req) => {
+    const pre = customerPreamble(rt, req);
+    if ("response" in pre) return pre.response;
+    const { supabase, config, log } = pre;
+    const userId = await callerId(supabase, req);
+    const rpc = rpcOf(supabase);
+    const api = createRazorpayApi(config.keyId, config.keySecret, rt.fetch);
+    try {
+      const result = await handleCreateOrder(await req.json().catch(() => null), userId, {
+        keyId: config.keyId,
+        mode: config.mode,
+        api,
+        isAllowed: async (uid) => (await rpc("online_payments_allowed_for", { p_user: uid })) === true,
+        reconcile: makeReconciler(api, rpc),
+        loadOrder: (orderId) => loadOrderRow<PayableOrder>(supabase, orderId),
+        attach: async (orderId, razorpayOrderId) =>
+          ((await rpc("razorpay_attach_order", { p_order_id: orderId, p_razorpay_order_id: razorpayOrderId })) as { razorpay_order_id: string })
+            .razorpay_order_id,
+        beginCheckout: rpcBeginCheckout(rpc),
+      });
+      return toResponse(result);
+    } catch (e) {
+      log.error("razorpay-create-order failed", (e as Error).message);
+      return json(502, { error: "payment_setup_failed" });
+    }
+  };
+}
+
+// ------------------------------------------------------------------
+// razorpay-verify-payment (JWT on)
+// ------------------------------------------------------------------
+export function makeVerifyPaymentHandler(rt: EntryRuntime): Handler {
+  return async (req) => {
+    const pre = customerPreamble(rt, req);
+    if ("response" in pre) return pre.response;
+    const { supabase, config, log } = pre;
+    try {
+      const result = await handleVerifyPayment(await req.json().catch(() => null), {
+        keySecret: config.keySecret,
+        api: createRazorpayApi(config.keyId, config.keySecret, rt.fetch),
+        // Never capture an authorization for a different amount than our order total.
+        expectedPaise: async (razorpayOrderId) => {
+          const { data, error } = await supabase.from("orders").select("total_amount").eq("razorpay_order_id", razorpayOrderId).maybeSingle();
+          if (error) throw new Error(error.message);
+          return data ? toPaise((data as { total_amount: number }).total_amount) : null;
+        },
+        markPaid: rpcMarkPaid(rpcOf(supabase)),
+      });
+      return toResponse(result);
+    } catch (e) {
+      log.error("razorpay-verify-payment failed", (e as Error).message);
+      // The customer may well have paid; reconcile / the webhook will settle it. "pending", never "failed".
+      return json(202, { status: "pending" });
+    }
+  };
+}
+
+// ------------------------------------------------------------------
+// razorpay-payment-status (JWT on; the order must be the caller's; per-user rate limit, R-L6)
+// ------------------------------------------------------------------
+export function makePaymentStatusHandler(rt: EntryRuntime): Handler {
+  return async (req) => {
+    const pre = customerPreamble(rt, req);
+    if ("response" in pre) return pre.response;
+    const { supabase, config, log } = pre;
+    const userId = await callerId(supabase, req);
+    const rpc = rpcOf(supabase);
+    try {
+      const result = await handlePaymentStatus(await req.json().catch(() => null), userId, {
+        loadOrder: (orderId) => loadOrderRow<PayableOrder>(supabase, orderId),
+        reconcile: makeReconciler(createRazorpayApi(config.keyId, config.keySecret, rt.fetch), rpc),
+        allowLookup: rpcAllowStatusLookup(rpc, (msg, extra) => log.error(msg, JSON.stringify(extra ?? {}))),
+      });
+      return toResponse(result);
+    } catch (e) {
+      log.error("razorpay-payment-status failed", (e as Error).message);
+      // Could not reach Razorpay or the database: say "pending", never "failed" - the customer may have paid.
+      return json(200, { status: "pending" });
+    }
+  };
+}
+
+// ------------------------------------------------------------------
+// razorpay-refund (JWT on; ADMIN only, checked here against user_roles with service_role)
+// ------------------------------------------------------------------
+export function makeRefundHandler(rt: EntryRuntime): Handler {
+  return async (req) => {
+    const pre = customerPreamble(rt, req);
+    if ("response" in pre) return pre.response;
+    const { supabase, config, log } = pre;
+    const userId = await callerId(supabase, req);
+    const rpc = rpcOf(supabase);
+    try {
+      const result = await handleRefund(await req.json().catch(() => null), userId, {
+        isAdmin: async (uid) => {
+          const { data, error } = await supabase.from("user_roles").select("user_id").eq("user_id", uid).eq("role", "admin").maybeSingle();
+          if (error) throw new Error(error.message);
+          return !!data;
+        },
+        loadOrder: (orderId) => loadOrderRow<RefundableOrder>(supabase, orderId, `${ORDER_COLUMNS}, razorpay_payment_id`),
+        api: createRazorpayApi(config.keyId, config.keySecret, rt.fetch),
+        syncRefunds: rpcSyncRefunds(rpc),
+        recordRefund: async (r) =>
+          (await rpc("razorpay_record_refund", {
+            p_order_id: r.orderId,
+            p_payment_id: r.paymentId,
+            p_refund_id: r.refundId,
+            p_amount_paise: r.amountPaise,
+            p_status: r.status,
+            p_actor: r.actor,
+            p_reason: r.reason,
+          })) as RecordRefundResult,
+        log: (msg, extra) => log.error(msg, JSON.stringify(extra ?? {})),
+      });
+      return toResponse(result);
+    } catch (e) {
+      // Razorpay refused (e.g. already fully refunded) or a lookup failed before any refund was requested.
+      const message = (e as Error).message ?? "";
+      log.error("razorpay-refund failed", message);
+      return json(502, { error: "refund_failed", detail: message.slice(0, 200) });
+    }
+  };
+}
+
+// ------------------------------------------------------------------
+// razorpay-reconcile (--no-verify-jwt; CRON_SECRET bearer; also the owner's key-check probe, OD-2)
+// ------------------------------------------------------------------
+export const RECONCILE = {
+  batchSize: 50,
+  paceMs: 300,
+  /** Unsettled online orders are re-checked for this long (cancelled ones included: a late payment is flagged). */
+  lookbackDays: 7,
+  /** Paid orders are re-scanned for a second captured payment (M3) and for refunds (R-M2) for this long. */
+  paidScanHours: 48,
+  /** Paid orders that were cancelled/returned ("Refund due") are re-scanned for Dashboard refunds for this long. */
+  refundDueScanDays: 60,
+} as const;
+
+/** OD-2 key-check probe authentication header (value = CRON_SECRET). See docs/deployment/RAZORPAY_TEST_KEY_CHECK.md. */
+export const PROBE_AUTH_HEADER = "x-probe-auth";
+
+/** Constant-time string comparison for the bearer secret. */
+function safeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+export function makeReconcileHandler(rt: EntryRuntime): Handler {
+  return async (req) => {
+    const log = rt.logger ?? console;
+    const cronSecret = rt.env("CRON_SECRET");
+    const config = resolveRazorpayConfig(rt.env);
+
+    // OD-2: the owner's key check authenticates with its OWN header (x-probe-auth: <CRON_SECRET>) and no Authorization
+    // header. A razorpay-reconcile deployed before this change ignores that header and answers 401, so the probe can
+    // never start a reconcile run by mistake. A probe request never touches the database.
+    const probeAuth = req.headers.get(PROBE_AUTH_HEADER);
+    if (probeAuth !== null) {
+      if (!cronSecret || !safeEqual(probeAuth, cronSecret)) return json(401, { error: "unauthorized" }, false);
+      const body = req.method === "POST" ? await req.json().catch(() => null) : null;
+      const probe = await handleKeyCheckProbe(body, config, (keyId, keySecret) => createRazorpayApi(keyId, keySecret, rt.fetch));
+      return probe ? toResponse(probe, false) : json(400, { error: "invalid_probe" }, false);
+    }
+
+    if (!cronSecret || !safeEqual(req.headers.get("Authorization") ?? "", `Bearer ${cronSecret}`)) {
+      return json(401, { error: "unauthorized" }, false);
+    }
+
+    const supabase = serviceClient(rt);
+    if (!supabase) return json(500, { error: "missing_configuration" }, false);
+    if (config.ok === false) {
+      log.error(JSON.stringify({ evt: "razorpay_config_error", error: config.error }));
+      return json(500, { error: "payments_not_configured" }, false);
+    }
+    const rpc = rpcOf(supabase);
+    const api = createRazorpayApi(config.keyId, config.keySecret, rt.fetch);
+    const now = rt.now ?? Date.now;
+    const syncRefunds = rpcSyncRefunds(rpc);
+    try {
+      const summary = await reconcileBatch(RECONCILE.batchSize, {
+        listUnsettled: async (limit) => {
+          const since = new Date(now() - RECONCILE.lookbackDays * 24 * 3600 * 1000).toISOString();
+          const { data, error } = await supabase
+            .from("orders")
+            .select("id, razorpay_order_id, total_amount")
+            .eq("payment_method", "razorpay")
+            .in("payment_status", ["pending", "failed"])
+            .not("razorpay_order_id", "is", null)
+            .gte("created_at", since)
+            .order("created_at", { ascending: false }) // newest first: a fresh delayed payment is never starved
+            .limit(limit);
+          if (error) throw new Error(error.message);
+          return (data ?? []) as UnsettledOrder[];
+        },
+        reconcile: makeReconciler(api, rpc),
+        listRecentlyPaid: async (limit) => {
+          const recent = new Date(now() - RECONCILE.paidScanHours * 3600 * 1000).toISOString();
+          const refundDue = new Date(now() - RECONCILE.refundDueScanDays * 24 * 3600 * 1000).toISOString();
+          const { data, error } = await supabase
+            .from("orders")
+            .select("id, razorpay_order_id, razorpay_payment_id")
+            .eq("payment_method", "razorpay")
+            .eq("payment_status", "paid")
+            .not("razorpay_order_id", "is", null)
+            .gte("paid_at", refundDue)
+            // Paid in the last 48 h (double charges, early refunds), or "Refund due" (cancelled/returned) within 60 days.
+            .or(`paid_at.gte."${recent}",order_status.in.(cancelled,returned)`)
+            .order("paid_at", { ascending: false })
+            .limit(limit);
+          if (error) throw new Error(error.message);
+          return (data ?? []) as PaidOrder[];
+        },
+        scanPaid: (order) => scanPaidOrder(order, { api, markPaid: rpcMarkPaid(rpc), syncRefunds }),
+        paceMs: RECONCILE.paceMs,
+        sleep: rt.sleep,
+        log: (msg, extra) => log.error(msg, JSON.stringify(extra ?? {})),
+      });
+      log.log(JSON.stringify({ evt: "razorpay_reconcile", ...summary }));
+      return json(200, summary, false);
+    } catch (e) {
+      log.error("razorpay-reconcile failed", (e as Error).message);
+      return json(500, { error: "reconcile_failed" }, false);
+    }
+  };
+}
+
+// ------------------------------------------------------------------
+// razorpay-webhook (--no-verify-jwt; x-razorpay-signature HMAC with RAZORPAY_WEBHOOK_SECRET)
+// ------------------------------------------------------------------
+export function makeWebhookHandler(rt: EntryRuntime): Handler {
+  return async (req) => {
+    const log = rt.logger ?? console;
+    if (req.method !== "POST") return json(405, { error: "method_not_allowed" }, false);
+
+    const webhookSecret = rt.env("RAZORPAY_WEBHOOK_SECRET")?.trim();
+    // DISABLED until the owner sets its OWN secret (never the API key secret). Without it no request can be verified,
+    // so none is processed: answered before the body is even read. Signature verification is never skipped.
+    if (!webhookSecret) {
+      log.warn(JSON.stringify({ evt: "razorpay_webhook_disabled", reason: "RAZORPAY_WEBHOOK_SECRET not set" }));
+      return json(503, { error: "webhook_disabled" }, false);
+    }
+    if (webhookSecret === rt.env("RAZORPAY_KEY_SECRET")?.trim()) {
+      log.error(JSON.stringify({ evt: "razorpay_webhook_disabled", reason: "webhook secret equals the API key secret" }));
+      return json(503, { error: "webhook_disabled" }, false);
+    }
+    const supabase = serviceClient(rt);
+    if (!supabase) return json(500, { error: "webhook_not_configured" }, false);
+    const rpc = rpcOf(supabase);
+
+    // RAW body: the signature is over these exact bytes. Parsed only after verifying.
+    const rawBody = await req.text();
+    try {
+      const result = await handleWebhook(rawBody, req.headers.get("x-razorpay-signature") ?? "", req.headers.get("x-razorpay-event-id"), {
+        webhookSecret,
+        log: (msg, extra) => log.error(msg, JSON.stringify(extra ?? {})),
+        markPaid: rpcMarkPaid(rpc),
+        markFailed: rpcMarkFailed(rpc),
+        syncRefunds: rpcSyncRefunds(rpc),
+        recordEvent: async (eventId, eventType, payload) =>
+          (await rpc("razorpay_record_webhook_event", { p_event_id: eventId, p_event_type: eventType, p_payload: payload })) === true,
+      });
+      return toResponse(result, false);
+    } catch (e) {
+      // A database error we expect to recover from: non-2xx so Razorpay retries (the RPCs are idempotent).
+      log.error("razorpay-webhook failed", (e as Error).message);
+      return json(500, { error: "temporary_failure" }, false);
+    }
+  };
 }

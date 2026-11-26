@@ -3,7 +3,7 @@
  * Edge Function invoker. Asserts the browser never sends an amount, and maps every ending to an outcome.
  */
 import { describe, it, expect, vi } from "vitest";
-import { payForOrder, type RazorpayConstructor, type RazorpayDeps } from "@/lib/razorpay";
+import { checkoutTimeoutSeconds, payForOrder, refundOnlinePayment, type RazorpayConstructor, type RazorpayDeps } from "@/lib/razorpay";
 
 vi.mock("@/lib/supabase", () => ({ supabase: { functions: { invoke: vi.fn() } } }));
 
@@ -38,7 +38,7 @@ function deps(Ctor: RazorpayConstructor | null, invokeImpl?: RazorpayDeps["invok
       (async (fn: string) =>
         fn === "razorpay-create-order" ? { data: SESSION, error: null } : { data: { status: "paid", order_number: "PB-1" }, error: null })
   );
-  return { invoke, loadCheckout: async () => Ctor };
+  return { invoke, loadCheckout: async () => Ctor, setTimer: () => 0 };
 }
 
 const SUCCESS = { razorpay_order_id: "order_R1", razorpay_payment_id: "pay_A1", razorpay_signature: "sig" };
@@ -127,5 +127,64 @@ describe("payForOrder", () => {
     });
     // verify resolves on a later tick than the dismiss; the success must still win.
     await expect(payForOrder(ORDER_ID, deps(Ctor))).resolves.toEqual({ status: "paid", orderNumber: "PB-1" });
+  });
+});
+
+describe("R-M1(b): checkout timeout (sprint 2026-11-26)", () => {
+  it("passes Razorpay checkout `timeout` = 900 s by default, or the server's checkout_timeout_seconds", async () => {
+    const { Ctor, seen } = fakeRazorpay((o) => void o.handler(SUCCESS));
+    await payForOrder(ORDER_ID, deps(Ctor));
+    expect(seen[0].timeout).toBe(900);
+    const custom = deps(Ctor, async (fn: string) =>
+      fn === "razorpay-create-order" ? { data: { ...SESSION, checkout_timeout_seconds: 600 }, error: null } : { data: { status: "paid" }, error: null }
+    );
+    await payForOrder(ORDER_ID, custom);
+    expect(seen[1].timeout).toBe(600);
+  });
+
+  it("checkoutTimeoutSeconds never exceeds 900 s and ignores nonsense", () => {
+    expect(checkoutTimeoutSeconds({ checkout_timeout_seconds: 120 })).toBe(120);
+    for (const v of [undefined, null, 0, 59, 901, 86400, 1.5, "900"]) expect(checkoutTimeoutSeconds({ checkout_timeout_seconds: v })).toBe(900);
+  });
+
+  it("a dismiss fired by the timeout resolves 'timed_out'; an early close is still 'dismissed'", async () => {
+    let clock = 1_000_000;
+    const timedOut = fakeRazorpay((o) => {
+      clock += 900_000;
+      o.modal.ondismiss();
+    });
+    await expect(payForOrder(ORDER_ID, { ...deps(timedOut.Ctor), now: () => clock })).resolves.toEqual({ status: "timed_out" });
+    const early = fakeRazorpay((o) => {
+      clock += 30_000;
+      o.modal.ondismiss();
+    });
+    await expect(payForOrder(ORDER_ID, { ...deps(early.Ctor), now: () => clock })).resolves.toEqual({ status: "dismissed" });
+  });
+
+  it("safety net: if checkout.js never reports the timeout, resolves 'timed_out' after timeout + 30 s", async () => {
+    const timers: Array<{ cb: () => void; ms: number }> = [];
+    const silent = fakeRazorpay(() => {});
+    const pending = payForOrder(ORDER_ID, { ...deps(silent.Ctor), setTimer: (cb, ms) => timers.push({ cb, ms }) });
+    await vi.waitFor(() => expect(timers).toHaveLength(1));
+    expect(timers[0].ms).toBe(930_000);
+    timers[0].cb();
+    await expect(pending).resolves.toEqual({ status: "timed_out" });
+  });
+
+  it("maps order_expiring (R-M1(a)) to a clear message and never opens checkout", async () => {
+    const { Ctor, seen } = fakeRazorpay(() => {});
+    const res = await payForOrder(
+      ORDER_ID,
+      deps(Ctor, async () => ({ data: null, error: { message: "409", context: { json: async () => ({ error: "order_expiring" }) } } }))
+    );
+    expect(res).toEqual({ status: "error", message: expect.stringMatching(/about to expire/) });
+    expect(seen).toHaveLength(0);
+  });
+});
+
+describe("R-M2: refundOnlinePayment reports a synced Dashboard refund", () => {
+  it("maps {status:'synced'} to an ok outcome with the payment status", async () => {
+    const invoke = vi.fn(async () => ({ data: { status: "synced", payment_status: "refunded", refunded_paise: 150000 }, error: null }));
+    expect(await refundOnlinePayment({ orderId: ORDER_ID }, { invoke })).toEqual({ ok: true, status: "synced", paymentStatus: "refunded", amountPaise: 150000 });
   });
 });

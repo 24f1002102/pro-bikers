@@ -42,6 +42,13 @@ handler → razorpay-verify-payment ─► HMAC(key_secret, order|payment) ok?
   order's payment to paid/refunded by hand. Cases that need a refund are written to the order history with a note
   ending "refund it" and emailed to the store once per payment: a second payment on an already-paid order, a
   payment that arrived after cancellation, or an amount that did not match the order total.
+- **Refunds made outside the app (006, sprint 2026-11-26):** a refund made in the Razorpay Dashboard is recorded from
+  what Razorpay reports: the `refund.processed` / `refund.failed` webhook, the reconcile re-scan, or the admin's
+  **Refund via Razorpay** click, which syncs first and refunds only the remainder. The order becomes *refunded* once the
+  **sum** of its own payment's non-failed refunds covers the total. The customer "refund issued" email fires once.
+- **No payment after expiry (005, sprint 2026-11-26):** checkout is refused in the last 30 min before an unpaid
+  order auto-expires (`order_expiring`), checkout.js closes itself after 15 min, and expiry waits for a checkout opened in
+  the last 30 min.
 
 ## Running without the webhook (current stage)
 
@@ -52,11 +59,13 @@ Only `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` are configured. That is enough 
 | Customer pays | `razorpay-verify-payment` checks the checkout signature with the key secret, **fetches the payment from Razorpay**, captures it if only authorized, and `razorpay_mark_paid` re-checks the amount against the order total. Only then is the order *paid*. |
 | Delayed payment (bank still processing) | Verify answers *pending*. The browser asks `razorpay-payment-status` again after 2, 4 and 8 s; it asks Razorpay (`GET /orders/:id/payments`) and records the payment once captured. My Orders re-checks recent unpaid online orders when it loads. `razorpay-reconcile` (every 10 min, once scheduled) catches anything left. |
 | Failed payment | Razorpay keeps its window open for a retry. If every attempt failed, a status check / reconcile marks the payment *failed*; the customer can retry from **My Orders → Pay now** (the same Razorpay order is reused). A failed attempt never overrides *paid*. |
-| Abandoned checkout | Nothing changes; the order stays *pending* with a "Pay now" button and is auto-cancelled after `unconfirmed_order_ttl_hours` (24 h). Money that still arrives later is recorded as paid with a "refund it" note and a store email (002). |
+| Abandoned checkout | Nothing changes; the order stays *pending* with a "Pay now" button and is auto-cancelled after `unconfirmed_order_ttl_hours` (24 h). From 005, "Pay now" is refused in the last 30 min before that (`order_expiring`). Money that still arrives later is recorded as paid with a "refund it" note and a store email (002). |
+| Refund made in the Razorpay Dashboard (006) | Reconcile syncs it for orders paid in the last 48 h and for "Refund due" orders within 60 days; **Refund via Razorpay** syncs it for any order. Any other order needs the webhook (`refund.processed`). |
 | Retry after a delayed payment | `razorpay-create-order` first asks Razorpay whether the existing Razorpay order was already paid; if so it records it and refuses to open checkout again, so a customer is never charged twice. |
 
 **Needs `RAZORPAY_WEBHOOK_SECRET` (currently disabled):**
-- `razorpay-webhook` (instant push of `payment.captured`, `order.paid`, `payment.failed`). Until its own secret is
+- `razorpay-webhook` (instant push of `payment.captured`, `order.paid`, `payment.failed`, and from 006
+  `refund.processed`, `refund.failed`; setup: `docs/deployment/RAZORPAY_WEBHOOK_SETUP.md`). Until its own secret is
   set it answers `503 webhook_disabled` without reading the body; it is also disabled if the secret equals the API
   key secret. Signature verification is mandatory and is never skipped.
 - What the webhook would add over the API-key path: instant confirmation even if the customer never returns to the
@@ -115,52 +124,102 @@ Additive; nothing from 001 or earlier phases is redefined.
   recognises `order_placed`/`order_status` as order emails, so a held `payment_*` email gets no "order changed"
   staleness hint. Check the order before releasing a held payment email.
 
-## Setup, in this order (owner only; nothing here has been applied or deployed)
+## Setup of 001–004, in the corrected order (owner only; record of the 2026-11-25 rollout)
 
-**Deploy from `integration/razorpay-email`, never from `feature/razorpay-checkout` alone**: the integration branch
-contains both this work and the live `email-automation` send-notifications (EMAIL_MODE test redirect). Deploying
+> **Status (sprint README §2, 2026-11-26):** `001`–`004` are applied live and the six `razorpay-*` functions are
+> deployed, with `online_payments = 'test'` (admins/testers only) and the webhook disabled (no secret). These files are
+> **immutable**. Changes go in new files only (`005`+, below). This section keeps the corrected order for the record
+> and for any rebuild. It replaces an earlier list that applied `002` *before* deploying `send-notifications` (audit L-1).
+
+**Deploy from the integrated branch** (`integration/razorpay-email` then; `sprint/integration` after this sprint). It
+contains both this work and the live `email-automation` `send-notifications` (the `EMAIL_MODE` test redirect). Deploying
 `send-notifications` from a branch without `email-automation` would remove that safety.
 
 1. **Back up the database.** Confirm the live `create_order` / `expire_unconfirmed_orders` are the phase-09/004
-   versions (001 replaces them with a one-line / one-condition change each), e.g.
-   `SELECT pg_get_functiondef('create_order(jsonb,jsonb,text,uuid,numeric)'::regprocedure);`
-2. **Apply SQL in the SQL editor, in order:** `001_razorpay_payments.sql` → `002_payment_safeguards.sql` →
-   `004_payment_hardening.sql`. All are idempotent; rollbacks are at the bottom of each file (undo 004 → 002 → 001).
-   After 004, `online_payments` is **off**: checkout keeps offering Cash on Delivery only, so applying it changes
-   nothing a customer can see.
-3. **Razorpay Dashboard (Test Mode)** → Account & Settings → API Keys → generate a `rzp_test_` key pair. Leave
+   versions, e.g. `SELECT pg_get_functiondef('create_order(jsonb,jsonb,text,uuid,numeric)'::regprocedure);`
+2. **Deploy `send-notifications` FIRST** (it knows the payment templates). `002` requires this. An older function marks
+   the unknown `payment_*` events as permanently failed (`002` header, lines 32–34).
+3. **Apply in one sitting:** `001_razorpay_payments.sql` → `002_payment_safeguards.sql` → `004_payment_hardening.sql`.
+   Applying them together closes the brief ungated window between 001 and 004 (audit L-3). After 004,
+   `SELECT value FROM app_settings WHERE key = 'online_payments';` must return `off`.
+4. **Razorpay Dashboard (Test Mode)** → Account & Settings → API Keys → generate a `rzp_test_` key pair. Leave
    automatic capture on.
-4. **Set the Edge Function secrets yourself** (Dashboard → Edge Functions → Secrets, or your own terminal; never in
-   a chat, file or commit): `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` (leave `RAZORPAY_MODE` unset = test).
-   `CRON_SECRET` is already set. `RAZORPAY_WEBHOOK_SECRET` only when you enable the webhook (step 9).
-5. **Deploy the functions** (from `integration/razorpay-email`):
+5. **Set the Edge Function secrets yourself** (Dashboard → Edge Functions → Secrets; never in a chat, file or commit):
+   `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`. Leave `RAZORPAY_MODE` unset (= test). `CRON_SECRET` is already set.
+   `RAZORPAY_WEBHOOK_SECRET` is set only when you enable the webhook (`docs/deployment/RAZORPAY_WEBHOOK_SETUP.md`).
+6. **Deploy the payment functions:**
    ```sh
-   supabase functions deploy send-notifications          # payment templates + email-automation, together
    supabase functions deploy razorpay-create-order
    supabase functions deploy razorpay-verify-payment
    supabase functions deploy razorpay-payment-status
    supabase functions deploy razorpay-refund
    supabase functions deploy razorpay-reconcile --no-verify-jwt
-   supabase functions deploy razorpay-webhook --no-verify-jwt
+   supabase functions deploy razorpay-webhook --no-verify-jwt   # 503 until its own secret is set
    ```
-6. **Schedule reconcile:** apply `003_reconcile_schedule.sql` with your project ref filled in locally.
-7. **Deploy the site** (the `vercel.json` CSP allows `checkout.razorpay.com` / `api.razorpay.com`). Still no change
-   for customers: online payments are off.
-8. **Test-mode run, testers only:**
+7. **Schedule reconcile:** apply `003_reconcile_schedule.sql` with your project ref filled in locally.
+8. **Deploy the site** (the `vercel.json` CSP allows `checkout.razorpay.com` / `api.razorpay.com`). Customers see no
+   change while online payments are off.
+9. **Test-mode run, testers only:**
    ```sql
    INSERT INTO payment_testers (user_id, note) SELECT id, 'QA' FROM auth.users WHERE email = '<tester email>';
    UPDATE app_settings SET value = 'test', updated_at = now() WHERE key = 'online_payments';
    ```
-   Admins and listed testers now see **Pay Online** with a "Test mode: no real money" note; every other customer
-   still sees Cash on Delivery only (and create_order refuses them server-side). Run: success (test card or
-   `success@razorpay`), a failure (`failure@razorpay`), close the window and pay later from My Orders, a delayed
-   payment, cancel a paid order and **Refund via Razorpay**. Expect: My Orders *Paid online*; admin `razorpay · paid`
-   + **Test payment** badge + `pay_…` id; `[TEST - no real money]` emails (redirected by EMAIL_MODE=test).
-   Kill switch at any time: `UPDATE app_settings SET value = 'off' WHERE key = 'online_payments';`
-9. **Webhook (recommended before live):** set `RAZORPAY_WEBHOOK_SECRET`, then Razorpay Dashboard → Webhooks → add
-   `https://<project-ref>.supabase.co/functions/v1/razorpay-webhook` with events **payment.captured, order.paid,
-   payment.failed**. Never register it before the function and secret exist (Razorpay disables failing webhooks).
-10. **Go live:** complete KYC, generate **live** keys, set `RAZORPAY_KEY_ID`/`RAZORPAY_KEY_SECRET` **and
-    `RAZORPAY_MODE=live`**, create a Live-mode webhook with its own secret, then
-    `UPDATE app_settings SET value = 'live' WHERE key = 'online_payments';`. Orders created in test mode can never be
-    paid with live keys (`payment_mode_mismatch`); cancel any leftover test orders.
+   Admins and listed testers see **Pay Online** with a "Test mode: no real money" note. Every other customer still sees
+   Cash on Delivery only, and create_order refuses them server-side. Kill switch at any time:
+   `UPDATE app_settings SET value = 'off' WHERE key = 'online_payments';`
+10. **Webhook (recommended):** follow `docs/deployment/RAZORPAY_WEBHOOK_SETUP.md`. Tick the five events listed there.
+    Never register it before the function and its secret exist (Razorpay disables failing webhooks).
+
+Live mode is **out of scope** for this sprint (owner decision OD-2). It is not documented here. To prove the deployed
+key is a test key, use `docs/deployment/RAZORPAY_TEST_KEY_CHECK.md` (owner-run, read-only).
+
+## Sprint 2026-11-26: apply 005, 006, 007 (owner only; NOT applied anywhere yet)
+
+| File | Fixes | What it adds or replaces |
+|---|---|---|
+| `005_late_payment_guard.sql` | R-M1 / audit M-1: a payment arriving after the order auto-expired | column `orders.razorpay_checkout_at`; `razorpay_begin_checkout(uuid)` (service_role) refuses checkout in the last 30 min before expiry; `expire_unconfirmed_orders()` **v3** skips an online order whose checkout opened in the last 30 min; `orders_guard_payment_columns_fn()` **v2** guards the new column |
+| `006_refund_sync.sql` | R-M2 / audit M-2: Dashboard refunds, partial refunds | `razorpay_refunds.source`, `.updated_at`; `razorpay_record_refund(...)` **v2** (same signature; "fully refunded" = SUM of non-failed refunds; pending→processed/failed; a failed refund reverts *refunded*→*paid* with a "refund it" note); `razorpay_sync_refunds(text, jsonb)` (service_role); `notify_online_payment_fn()` **v3** (refund_reason `refund_failed`) |
+| `007_status_rate_limit.sql` | R-L6: no rate limit on `razorpay-payment-status` | table `razorpay_rate_limits`; `razorpay_rate_limit_hit(uuid, text, int, int)` (service_role) |
+
+All three files are idempotent and add **no** anon/authenticated-callable function. Each states `Requires:`, its data
+impact and its ROLLBACK. Each was applied twice in PGlite on top of the live chain
+(`src/test/sql/phase10LatePayment.test.ts`, `phase10RefundSync.test.ts`). No existing row is modified by applying them.
+
+**Order (one sitting, in the SQL editor), then redeploy the functions:**
+
+1. Back up. Pre-check that the live versions are the ones these files replace:
+   `SELECT pg_get_functiondef('expire_unconfirmed_orders()'::regprocedure);` (001 §5, with `payment_status <> 'paid'`) and
+   `SELECT pg_get_functiondef('razorpay_record_refund(uuid,text,text,bigint,text,uuid,text)'::regprocedure);` (004 §5).
+2. Apply `005_late_payment_guard.sql` → `006_refund_sync.sql` → `007_status_rate_limit.sql`.
+3. Verify (read-only):
+   ```sql
+   SELECT proname FROM pg_proc WHERE proname IN ('razorpay_begin_checkout','razorpay_sync_refunds','razorpay_rate_limit_hit'); -- 3 rows
+   SELECT column_name FROM information_schema.columns WHERE table_name = 'orders' AND column_name = 'razorpay_checkout_at'; -- 1 row
+   SELECT has_function_privilege('anon', 'razorpay_sync_refunds(text,jsonb)', 'EXECUTE');           -- false
+   SELECT has_function_privilege('authenticated', 'razorpay_begin_checkout(uuid)', 'EXECUTE');      -- false
+   ```
+4. **Redeploy from the integrated sprint branch** (the functions call the new RPCs, so the SQL goes first):
+   ```sh
+   supabase functions deploy razorpay-create-order            # needs 005
+   supabase functions deploy razorpay-refund                  # needs 006
+   supabase functions deploy razorpay-reconcile --no-verify-jwt   # needs 006; also the OD-2 key-check probe
+   supabase functions deploy razorpay-webhook --no-verify-jwt     # needs 006 for refund.* events
+   supabase functions deploy razorpay-payment-status          # uses 007 (fails open without it)
+   supabase functions deploy razorpay-verify-payment          # wiring refactor only (R-L4)
+   ```
+   `send-notifications` does not need redeploying for these files. `refund_reason = 'refund_failed'` renders as the raw
+   code until S2 adds a label (requested in the S1 handoff).
+5. Deploy the frontend from the integrated branch (checkout `timeout`, "Pay now" hidden while online payments are off,
+   synced-refund message in the admin panel). The old frontend keeps working against the new functions. Without a
+   `timeout` it only lacks the 15-minute window (the 30-minute server cut-off still applies).
+
+**Rollback (reverse order; each file's bottom section has the exact statements).** Roll the functions back first,
+because they call the new RPCs:
+1. Redeploy the six `razorpay-*` functions from the pre-sprint integration commit `15bc418`.
+2. `007`: drop `razorpay_rate_limit_hit` and `razorpay_rate_limits`.
+3. `006`: drop `razorpay_sync_refunds`. Re-run **only** the `razorpay_record_refund` (004 §5) and
+   `notify_online_payment_fn` (004 §7) blocks from `004`. Optionally drop the two ledger columns (export first).
+4. `005`: re-run **only** the `expire_unconfirmed_orders` (001 §5) and `orders_guard_payment_columns_fn` (004 §3) blocks.
+   Drop `razorpay_begin_checkout`, then the `razorpay_checkout_at` column.
+
+Never re-run 001 or 004 whole as a rollback: they would also reset other functions to older versions.

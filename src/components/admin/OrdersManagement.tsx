@@ -234,6 +234,19 @@ const OrdersManagement = () => {
       reason: refundReason.trim() || null,
     });
     setRefundSubmitting(false);
+    if (outcome.ok === true && outcome.status === "synced") {
+      // R-M2: Razorpay had already refunded this payment (e.g. in the Razorpay Dashboard). Nothing new was refunded;
+      // the existing refunds were recorded and the order updated from their total.
+      const rupees = (outcome.amountPaise / 100).toLocaleString("en-IN");
+      toast.success(`Already refunded in Razorpay (Rs ${rupees}). The refund has been recorded on this order.`);
+      await logAdminActivity("SYNC_ORDER_REFUND", `Recorded an existing Razorpay refund of Rs ${rupees} for customer "${target.customer_name}"`);
+      if (outcome.paymentStatus === "refunded") {
+        setOrders((prev) => prev.map((o) => (o.id === target.id ? { ...o, payment_status: "refunded" } : o)));
+      }
+      if (historyByOrder[target.id!]) fetchHistory(target.id!);
+      setRefundTarget(null);
+      return;
+    }
     if (!("refundId" in outcome) || outcome.ok !== true) {
       toast.error((outcome as { message?: string }).message ?? "Couldn't refund the payment.");
       return;

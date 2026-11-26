@@ -7,11 +7,12 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase, Enquiry, Order, ServiceRequest, ServiceEstimate, Profile } from "@/lib/supabase";
 import { parseRpcError } from "@/lib/cart";
-import { payForOrder, checkPaymentStatus } from "@/lib/razorpay";
+import { payForOrder, checkPaymentStatus, getOnlinePaymentsStatus } from "@/lib/razorpay";
 import {
     ORDER_STATUS_LABELS,
     normalizeOrderStatus,
     canCustomerCancel,
+    canPayOrderOnline,
     type OrderStatus,
 } from "@/lib/orderStatus";
 import {
@@ -138,11 +139,6 @@ async function refreshDelayedPayments(list: Order[], setOrders: React.Dispatch<R
     }
 }
 
-/** An online (Razorpay) order the customer can still pay for: not paid yet and still awaiting confirmation. */
-const canPayOnline = (order: Order) =>
-    order.payment_method === "razorpay" &&
-    (order.payment_status === "pending" || order.payment_status === "failed") &&
-    normalizeOrderStatus(order.order_status) === "placed";
 
 const paymentLabel = (order: Order): string => {
     if (order.payment_method === "cod") return "Cash on Delivery";
@@ -252,6 +248,8 @@ const UserDashboard = () => {
     const [cancelReason, setCancelReason] = useState("");
     const [cancelSubmitting, setCancelSubmitting] = useState(false);
     const [payingOrderId, setPayingOrderId] = useState<string | null>(null);
+    // R-L6: "Pay now" only while online payments are switched on for this customer (fails closed: hidden on error).
+    const [onlinePayAvailable, setOnlinePayAvailable] = useState(false);
 
     // --- Phase 6 (service management) state: the pending estimate per request, slot start times (for the 24h
     // rule), and the cancel/reschedule dialogs. Named distinctly from the orders state above (Agent4 owns the
@@ -283,6 +281,17 @@ const UserDashboard = () => {
             fetchProfile(user.id);
         }
     }, [user, authLoading, navigate]);
+
+    useEffect(() => {
+        if (!user) return;
+        let active = true;
+        getOnlinePaymentsStatus().then((s) => {
+            if (active) setOnlinePayAvailable(s.available);
+        });
+        return () => {
+            active = false;
+        };
+    }, [user]);
 
     const fetchProfile = async (userId: string) => {
         setProfileLoading(true);
@@ -470,6 +479,8 @@ const UserDashboard = () => {
             toast.success("Payment received. Thank you!");
         } else if (outcome.status === "pending") {
             toast.info("We're confirming your payment. This page will show it as paid within a few minutes.");
+        } else if (outcome.status === "timed_out") {
+            toast.info("The payment window timed out. You can try again with Pay now.");
         } else if (outcome.status === "error") {
             toast.error(outcome.message);
         }
@@ -654,7 +665,7 @@ const UserDashboard = () => {
                                                             </span>
                                                         );
                                                     })()}
-                                                    {canPayOnline(order) && (
+                                                    {canPayOrderOnline(order, onlinePayAvailable) && (
                                                         <Button
                                                             size="sm"
                                                             onClick={(e) => handlePayNow(order, e)}

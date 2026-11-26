@@ -168,6 +168,20 @@ export function canRefundOnline(order: OrderPaymentInfo & { razorpay_order_id?: 
   return order.payment_method === "razorpay" && !!order.razorpay_order_id && order.payment_status !== "refunded";
 }
 
+/**
+ * "Pay now" on My Orders (R-L6): an unpaid online order still awaiting confirmation, AND online payments are switched on
+ * for this customer right now (online_payments_status(), phase-10/004). The server refuses otherwise anyway; this keeps
+ * the button from promising something it can't do when online payments are off.
+ */
+export function canPayOrderOnline(order: OrderPaymentInfo, onlinePaymentsAvailable: boolean): boolean {
+  return (
+    onlinePaymentsAvailable &&
+    order.payment_method === "razorpay" &&
+    (order.payment_status === "pending" || order.payment_status === "failed") &&
+    normalizeOrderStatus(order.order_status) === "placed"
+  );
+}
+
 /** A paid online order that was cancelled or returned: the money has to be refunded through Razorpay. */
 export function needsOnlineRefund(order: OrderPaymentInfo): boolean {
   const status = normalizeOrderStatus(order.order_status);

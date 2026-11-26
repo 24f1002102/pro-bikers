@@ -6,15 +6,21 @@
  *   - a paid online order can be confirmed (button enabled) and shows its Razorpay payment id;
  *   - a paid online order that was cancelled shows "Refund due";
  *   - a COD order is unaffected;
- *   - no horizontal overflow at 390px and 1440px (screenshots in docs/testing/razorpay-checkout/).
+ *   - no horizontal overflow at 390px and 1440px (screenshots in docs/testing/razorpay-checkout/);
+ *   - R-M2 (sprint 2026-11-26): "Refund via Razorpay" on a payment that was already refunded in the Razorpay Dashboard
+ *     reports it as recorded ({status:'synced'}), the order flips to refunded and "Refund due" disappears (390/1440;
+ *     screenshots in tests/e2e/lib/tmp/).
  *
  *   TEST_BASE_URL=http://localhost:8137 node tests/e2e/razorpay-admin.e2e.mjs
  */
 import fs from "node:fs";
+import { fileURLToPath } from "node:url";
 import { launch, openPage, ensureServer, clickText, sleep, BASE } from "./lib/harness.mjs";
 
 const SHOTS = "docs/testing/razorpay-checkout";
 fs.mkdirSync(SHOTS, { recursive: true });
+const TMP = new URL("./lib/tmp/", import.meta.url);
+fs.mkdirSync(TMP, { recursive: true });
 
 const sub = "00000000-0000-4000-8000-0000000000a9";
 const email = "rzp-admin@example.com";
@@ -115,6 +121,49 @@ try {
     check(`@${width}px COD order is unaffected`, facts.cod.confirmDisabled === false && !facts.cod.text.includes("Awaiting online payment"));
     check(`@${width}px no horizontal overflow`, !facts.pageOverflow);
     await page.screenshot({ path: `${SHOTS}/razorpay-admin-orders-${width}.png`, fullPage: true });
+    await page.close();
+  }
+
+  // ---- R-M2: a refund already made in the Razorpay Dashboard is synced, not refused ----
+  for (const width of [390, 1440]) {
+    const refundCalls = [];
+    const { page, stats } = await openPage(browser, {
+      width,
+      height: 900,
+      rpcHandlers: { is_admin: () => ({ status: 200, body: true }) },
+      restHandlers: { orders: () => ({ body: ORDERS }), order_status_history: () => ({ body: [] }), user: () => ({ body: ADMIN_SESSION.user }) },
+      functionHandlers: {
+        "razorpay-refund": (body) => {
+          refundCalls.push(body);
+          return { body: { status: "synced", payment_status: "refunded", refunded_paise: 299900 } };
+        },
+      },
+    });
+    await page.evaluateOnNewDocument((raw) => {
+      try { localStorage.setItem("sb-e2e-fake-auth-token", raw); } catch { /* ignore */ }
+    }, JSON.stringify(ADMIN_SESSION));
+    await page.goto(`${BASE}/admin/dashboard`, { waitUntil: "domcontentloaded" });
+    await sleep(800);
+    await clickText(page, "Orders");
+    await sleep(700);
+    const cardText = () =>
+      page.evaluate(() => [...document.querySelectorAll(".rounded-xl")].find((el) => el.querySelector("span.font-mono")?.textContent.trim() === "PB-REFUND-1")?.innerText ?? "");
+    await page.evaluate(() => {
+      const card = [...document.querySelectorAll(".rounded-xl")].find((el) => el.querySelector("span.font-mono")?.textContent.trim() === "PB-REFUND-1");
+      [...(card?.querySelectorAll("button") ?? [])].find((b) => b.textContent.trim() === "Refund via Razorpay")?.click();
+    });
+    await page.waitForFunction(() => [...document.querySelectorAll("button")].some((b) => b.textContent.trim() === "Issue Refund" && !b.disabled), { timeout: 5000 }).catch(() => {});
+    await page.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === "Issue Refund")?.click());
+    const toastShown = await page
+      .waitForFunction(() => /Already refunded in Razorpay/.test(document.body.innerText), { timeout: 8000 })
+      .then(() => true, () => false);
+    check(`@${width}px R-M2: a Dashboard refund is reported as recorded (not 'already refunded' error)`, toastShown);
+    check(`@${width}px R-M2: the browser sends only the order id`, JSON.stringify(refundCalls[0]) === JSON.stringify({ order_id: "00000000-0000-4000-8000-0000000000d3" }), JSON.stringify(refundCalls[0]));
+    await sleep(300);
+    const after = await cardText();
+    check(`@${width}px R-M2: the order no longer shows "Refund due" or "Refund via Razorpay"`, !after.includes("Refund due") && !after.includes("Refund via Razorpay"), after.slice(0, 120));
+    check(`@${width}px R-M2: no page errors, no horizontal overflow`, stats.pageErrors.length === 0 && (await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 2)), stats.pageErrors.join("|").slice(0, 150));
+    await page.screenshot({ path: fileURLToPath(new URL(`razorpay-admin-refund-synced-${width}.png`, TMP)) });
     await page.close();
   }
 } finally {
