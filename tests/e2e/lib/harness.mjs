@@ -8,6 +8,7 @@
 import fs from "fs";
 import { spawn } from "child_process";
 import puppeteer from "puppeteer";
+import { makeProfileDir, removeProfileDir } from "./profile.mjs";
 
 export const BASE = process.env.TEST_BASE_URL || "http://localhost:8080";
 export const FIXTURE = JSON.parse(fs.readFileSync(new URL("../../fixtures/catalogue.fixture.json", import.meta.url), "utf8"));
@@ -158,8 +159,50 @@ export async function openPage(browser, { width = 1440, height = 900, rpcHandler
   return { page, stats };
 }
 
+let unexpectedExitHooked = false;
+/** Guarantees a non-zero exit code once Chrome has died on its own, whatever the suite's own counters say. */
+function failRunOnExit() {
+  if (unexpectedExitHooked) return;
+  unexpectedExitHooked = true;
+  process.on("exit", () => { if (!process.exitCode) process.exitCode = 1; });
+}
+
+/**
+ * Launches headless Chrome with a harness-owned profile directory (see `./profile.mjs` for why). The returned object
+ * is the normal Puppeteer `Browser`; only `close()` is wrapped, so it also removes the profile and tolerates
+ * Windows' EBUSY/EPERM while doing so.
+ *
+ * If Chrome disconnects WITHOUT `close()` having been called (a crash), this prints a `BROWSER-CRASH` line and forces
+ * the process to exit non-zero. The checks that were still running fail with "Connection closed" and keep counting as
+ * failures. Nothing is relaunched or retried, so a crash is never hidden.
+ */
 export async function launch() {
-  return puppeteer.launch({ headless: true });
+  const userDataDir = makeProfileDir();
+  let browser;
+  try {
+    // E2E_CHROME_STDERR=1 pipes Chrome's own stderr into the test output (diagnosing BROWSER-CRASH); off by default.
+    browser = await puppeteer.launch({ headless: true, userDataDir, dumpio: process.env.E2E_CHROME_STDERR === "1" });
+  } catch (e) {
+    await removeProfileDir(userDataDir).catch(() => {});
+    throw e;
+  }
+  let closing = false;
+  const proc = browser.process();
+  browser.on("disconnected", () => {
+    if (closing) return;
+    failRunOnExit();
+    console.error(`BROWSER-CRASH  ${new Date().toISOString()} Chrome (pid ${proc?.pid}) disconnected unexpectedly; the remaining checks will error and this suite exits non-zero`);
+    proc?.once("exit", (code, signal) => {
+      console.error(`BROWSER-CRASH  ${new Date().toISOString()} Chrome process exited (code=${code}, signal=${signal}) (code 1 with no signal is what an external taskkill /F produces; a native crash usually reports an NTSTATUS code such as 3221225477)`);
+      removeProfileDir(userDataDir, { warn: () => {} }).catch(() => {}); // best effort; a later close() also tries
+    });
+  });
+  const close = browser.close.bind(browser);
+  browser.close = async () => {
+    closing = true;
+    try { await close(); } finally { await removeProfileDir(userDataDir); }
+  };
+  return browser;
 }
 
 /* ------------------------------------------------------------------ page helpers */
@@ -240,8 +283,12 @@ export async function reportedCount(page) {
 
 /** Clicks the visible element (inside `scope`) whose own text equals `text`. */
 export async function clickText(page, text, scope = "body") {
+  // Under load the scope (e.g. the Shop sidebar <aside>) can mount after the product grid has settled. Wait for it,
+  // so a slow render is not reported as "Cannot read properties of null". A scope that never appears still fails below.
+  await page.waitForSelector(scope, { timeout: 15000 }).catch(() => {});
   const ok = await page.evaluate((text, scope) => {
     const root = document.querySelector(scope);
+    if (!root) return "no-scope";
     const same = (e) => e.textContent.replace(/\s+/g, " ").trim() === text;
     // the deepest visible element carrying exactly this text (a button with an icon still counts)
     const el = [...root.querySelectorAll("span, button, a, label, div, p")].find((e) => same(e) && e.offsetParent !== null && ![...e.children].some(same));
@@ -249,6 +296,7 @@ export async function clickText(page, text, scope = "body") {
     el.click();
     return true;
   }, text, scope);
+  if (ok === "no-scope") throw new Error(`"${scope}" never appeared on the page (looking for "${text}")`);
   if (!ok) throw new Error(`Could not find "${text}" in ${scope}`);
   await settle(page);
 }
