@@ -142,3 +142,57 @@ working against the new functions; it shows a generic message for `order_expirin
    shape only. The first live reconcile run after deploy should be checked in the function logs (`refund_syncs`,
    `errors: 0`).
 6. Live mode is out of scope (OD-2). The server still refuses live keys unless `RAZORPAY_MODE=live`.
+
+---
+
+## Review 1 rework (ORCH `orch-review-1.md`, 2026-11-26)
+
+### D-7 CORS: accepted-low, not changed (ORCH instruction)
+`Access-Control-Allow-Origin: *` stays on the four browser-called functions (create-order, verify-payment,
+payment-status, refund). Risk is low:
+- every one of them requires a Supabase JWT bearer (an `Authorization` header a foreign page can't obtain);
+- no cookies are used, so `*` grants no ambient credentials;
+- the amount, ownership and admin role are decided server-side.
+
+Restricting the origin today could break Vercel preview testing. Revisit with the preview-origin list (ORCH SW-8).
+
+### Payment failures, cancellations and verification: coverage matrix
+New file `src/test/sql/phase10PaymentScenarios.test.ts` (11 tests) runs each scenario **end to end** through the real
+handlers in `_shared/razorpay.ts` against PGlite (live chain + 005–007). Only the Razorpay API is faked.
+
+| # | Scenario | End-to-end (new) | Also covered by |
+|---|---|---|---|
+| 1 | Checkout dismissed by the user | ✔ order stays pending, checkout stamped | `razorpayClient.test.ts` "dismissed"; e2e dismiss at 390/1440 |
+| 2 | payment.failed, then a retry that succeeds | ✔ failed → paid; a late failure never downgrades | `phase10.test.ts` "a retry can still succeed"; `reconcile.test.ts` |
+| 3 | Tampered checkout signature | ✔ 400, Razorpay not even asked, nothing paid | `edge.test.ts`, `entry.test.ts` |
+| 4 | payment_id of a different order | ✔ 400 `payment_order_mismatch`, both orders untouched | `edge.test.ts`; `refund.test.ts` |
+| 5 | Amount mismatch | ✔ verify 409 + webhook recorded, store email once, not paid | `phase10Hardening.test.ts` M2 |
+| 6 | Duplicate verify call | ✔ ×3, one history row, one `payment_received` pair | `phase10.test.ts` "exactly once" |
+| 7 | Verify and webhook in either order | ✔ both orders, paid once | — (new) |
+| 8 | Reconcile picks up a payment the browser never reported | ✔ paid with source verify; next run `already_paid` | `reconcile.test.ts` |
+| 9 | Refund on a non-cancelled order refused | ✔ 409, nothing refunded or ledgered; after cancel it succeeds | `refund.test.ts` |
+| 10 | Refund by a non-admin refused | ✔ 403 (customer) / 401 (signed out), Razorpay never called | `refund.test.ts`, `entry.test.ts` |
+
+### Owner test-mode runbook
+`docs/deployment/RAZORPAY_TEST_MODE_RUNBOOK.md`:
+- test cards and UPI handles;
+- Part A checks today's live deployment (001–004);
+- Part B checks the sprint fixes (after 005–007);
+- each step lists the expected UI and the expected DB state as read-only SELECTs (orders, history, `razorpay_refunds`,
+  `notification_outbox`, webhook events);
+- only two clearly marked, self-restoring setting toggles (kill switch, TTL);
+- includes a results sheet.
+
+### Evidence (rework commit `d50d924`, before any merge)
+`npx vitest run` on the S1 suites (`src/test/razorpay`, the three `phase10*` S1 files, `src/test/security`): **13 files,
+202/202 passed**. `tsc` pass. eslint clean on the new files. The full suite and e2e were last run on `99cd0a1`
+(1011/1011, 43/40). The changes since are test and doc additions only.
+
+### D-6: BLOCKED, waiting for the user's approval of the merge
+ORCH announced `sprint/integration = e5f5895` and asked S1 to `git merge e5f5895`, then switch
+`phase10LatePayment` / `phase10RefundSync` (and the new `phase10PaymentScenarios`) to S2's `createLiveDb()`. The merge
+into `sprint/s1-razorpay` was **refused by this session's permission system**: the user's original instruction says
+"do not merge", and a peer's request doesn't override that. Nothing was merged and no workaround was tried.
+
+D-6 is ready to do as soon as the user allows the merge: replace each file's copied chain with `createLiveDb()` plus the
+phase-10/005–007 files, then re-run everything.
