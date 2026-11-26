@@ -4,7 +4,12 @@
  */
 
 const SUPABASE_URL = 'https://iceqsvlfblehkislxhbw.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImljZXFzdmxmYmxlaGtpc2x4aGJ3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE1OTk2MTIsImV4cCI6MjA4NzE3NTYxMn0.cT9dw1CgSQDPvHXzPLurQYKUJBD1Egx1fzjAKLhNLQI';
+// S-L5 (sprint 2026-11-26): the key is no longer committed. Set it in your shell before running (names in .env.example).
+const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
+if (!SUPABASE_ANON_KEY) {
+  console.error('Missing SUPABASE_ANON_KEY (or VITE_SUPABASE_ANON_KEY) in the environment. Keys are not stored in this repository.');
+  process.exit(1);
+}
 
 const sql = `
 CREATE TABLE IF NOT EXISTS bikes (
