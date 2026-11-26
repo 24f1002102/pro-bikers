@@ -275,7 +275,7 @@ export async function payForOrder(orderId: string, deps: RazorpayDeps = defaultD
   const session = created.data as CheckoutSession;
 
   const timeoutSeconds = checkoutTimeoutSeconds(session);
-  const now = deps.now ?? Date.now;
+  const now = deps.now ?? (() => Date.now());
   const setTimer = deps.setTimer ?? ((cb: () => void, ms: number) => setTimeout(cb, ms));
 
   return new Promise<PaymentOutcome>((resolve) => {
