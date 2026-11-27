@@ -10,7 +10,6 @@ import UpcomingRides from "@/components/home/UpcomingRides";
 import StoreShowcaseSection from "@/components/home/StoreShowcaseSection";
 import WhyChoose from "@/components/home/WhyChoose";
 import CustomerTestimonials from "@/components/home/CustomerTestimonials";
-import ContactCardsSection from "@/components/home/ContactCardsSection";
 import BikeIntro from "@/components/intro/BikeIntro";
 import { motion } from "framer-motion";
 
@@ -60,11 +59,6 @@ const Index = () => {
         {/* 9. Customer Testimonials */}
         <motion.div {...revealProps}>
           <CustomerTestimonials />
-        </motion.div>
-
-        {/* 10. Contact Info Cards */}
-        <motion.div {...revealProps}>
-          <ContactCardsSection />
         </motion.div>
       </main>
       <Footer />

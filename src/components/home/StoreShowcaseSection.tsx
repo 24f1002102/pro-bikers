@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { MapPin, Navigation, Clock, Wrench, Phone, MessageCircle, Car, Train, ArrowRight } from "lucide-react";
 import storefrontImg from "@/assets/probikers_storefront.jpg";
 import { imageLoadingProps } from "@/lib/image";
-import { RouteOverlay, SearchScene, ShopOutline } from "@/components/home/store-story/StoreStoryArt";
+import { ShopOutline } from "@/components/home/store-story/StoreStoryArt";
 import { useStoreScrollStory } from "@/components/home/store-story/useStoreScrollStory";
 import { STORE } from "@/lib/storeInfo";
 
@@ -68,9 +68,6 @@ export const StoreShowcaseSection = () => {
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </a>
             </div>
-
-            {/* Scroll story: person searching for the store (decorative) */}
-            <SearchScene />
           </div>
 
           {/* Right Column: Storefront Photo */}
@@ -146,9 +143,6 @@ export const StoreShowcaseSection = () => {
             </a>
           </div>
         </div>
-
-        {/* Scroll story: route from the pin to the shop (decorative) */}
-        <RouteOverlay />
       </div>
     </section>
   );

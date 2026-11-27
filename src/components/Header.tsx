@@ -212,7 +212,7 @@ const Header = () => {
                   >
                     <Link
                       to={link.href}
-                      className={`site-nav-link relative px-1.5 py-2 text-[10.5px] min-[1600px]:px-2.5 min-[1600px]:text-[11.5px] min-[1880px]:px-3.5 min-[1880px]:text-[13px] font-body font-semibold uppercase tracking-[0.04em] min-[1600px]:tracking-[0.08em] whitespace-nowrap transition-colors duration-300 ease-out flex items-center gap-1
+                      className={`site-nav-link relative px-1.5 py-2 text-[12px] min-[1600px]:px-2.5 min-[1600px]:text-[13px] min-[1880px]:px-3.5 min-[1880px]:text-[14.5px] font-body font-semibold uppercase tracking-[0.04em] min-[1600px]:tracking-[0.08em] whitespace-nowrap transition-colors duration-300 ease-out flex items-center gap-1
                         ${isActive ? "text-primary" : link.label === "Sale" ? "text-red-500 hover:text-red-600" : "text-[#111111] hover:text-primary"}
                       `}
                     >

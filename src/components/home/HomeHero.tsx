@@ -44,11 +44,7 @@ const HomeHero = () => {
       .from(q("[data-line]"), { yPercent: 110, duration: DURATION.hero, ease: EASE.expo, stagger: 0.1 }, 0.35)
       .from(q("[data-hero-sub]"), { autoAlpha: 0, y: 20, duration: DURATION.reveal }, 0.85)
       .from(q("[data-hero-cta]"), { autoAlpha: 0, y: 20, duration: 0.7, stagger: 0.08 }, 1)
-      .from(q("[data-hero-trust]"), { autoAlpha: 0, y: 16, duration: 0.7 }, 1.2)
-      .from(q("[data-hero-scroll]"), { autoAlpha: 0, duration: 0.6 }, 1.4);
-
-    // Scroll cue bob
-    gsap.to(q("[data-hero-scroll-dot]"), { y: 14, duration: 1.1, ease: "power1.inOut", repeat: -1, yoyo: true });
+      .from(q("[data-hero-trust]"), { autoAlpha: 0, y: 16, duration: 0.7 }, 1.2);
 
     // Desktop: parallax + content drift as the hero scrolls out
     const mm = gsap.matchMedia();
@@ -137,18 +133,6 @@ const HomeHero = () => {
             </div>
           </div>
         </div>
-      </div>
-
-      {/* Scroll indicator */}
-      <div
-        data-hero-scroll
-        className="pointer-events-none absolute bottom-20 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-2 md:flex"
-        aria-hidden="true"
-      >
-        <span className="font-heading text-[10px] font-semibold uppercase tracking-[0.3em] text-white/60">Scroll</span>
-        <span className="relative flex h-10 w-6 justify-center rounded-full border border-white/30 pt-2">
-          <span data-hero-scroll-dot className="h-1.5 w-1 rounded-full bg-primary" />
-        </span>
       </div>
 
       {/* Trust strip */}
