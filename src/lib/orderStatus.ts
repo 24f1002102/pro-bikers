@@ -182,6 +182,16 @@ export function canPayOrderOnline(order: OrderPaymentInfo, onlinePaymentsAvailab
   );
 }
 
+/**
+ * Phase 12 (supabase/sql/phase-12/001_online_order_drafts.sql): an online (Razorpay / UPI) order counts as placed only
+ * once it is paid. Until then it is a checkout draft: no "order placed" email, not listed in My Orders or (by default)
+ * the admin order list, and cancelled automatically ~30 min after the last payment window opened. An unpaid online
+ * order can only be `placed` or `cancelled` (the database refuses anything else: 'payment_required').
+ */
+export function isOnlineCheckoutDraft(order: OrderPaymentInfo): boolean {
+  return order.payment_method === "razorpay" && order.payment_status !== "paid" && order.payment_status !== "refunded";
+}
+
 /** A paid online order that was cancelled or returned: the money has to be refunded through Razorpay. */
 export function needsOnlineRefund(order: OrderPaymentInfo): boolean {
   const status = normalizeOrderStatus(order.order_status);

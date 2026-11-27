@@ -237,3 +237,23 @@ describe("canPayOrderOnline (R-L6: Pay now only while online payments are on)", 
     }
   });
 });
+
+describe("isOnlineCheckoutDraft (phase 12: an online order is placed only once paid)", () => {
+  it("treats an unpaid online order as a draft, whether still open, failed or cancelled", async () => {
+    const { isOnlineCheckoutDraft } = await import("@/lib/orderStatus");
+    expect(isOnlineCheckoutDraft({ payment_method: "razorpay", payment_status: "pending", order_status: "placed" })).toBe(true);
+    expect(isOnlineCheckoutDraft({ payment_method: "razorpay", payment_status: "failed", order_status: "placed" })).toBe(true);
+    expect(isOnlineCheckoutDraft({ payment_method: "razorpay", payment_status: "pending", order_status: "cancelled" })).toBe(true);
+    expect(isOnlineCheckoutDraft({ payment_method: "razorpay", payment_status: null, order_status: "placed" })).toBe(true);
+  });
+
+  it("shows paid or refunded online orders (including a paid order cancelled later) and every COD / UPI / legacy order", async () => {
+    const { isOnlineCheckoutDraft } = await import("@/lib/orderStatus");
+    expect(isOnlineCheckoutDraft({ payment_method: "razorpay", payment_status: "paid", order_status: "placed" })).toBe(false);
+    expect(isOnlineCheckoutDraft({ payment_method: "razorpay", payment_status: "paid", order_status: "cancelled" })).toBe(false);
+    expect(isOnlineCheckoutDraft({ payment_method: "razorpay", payment_status: "refunded", order_status: "cancelled" })).toBe(false);
+    expect(isOnlineCheckoutDraft({ payment_method: "cod", payment_status: "pending", order_status: "placed" })).toBe(false);
+    expect(isOnlineCheckoutDraft({ payment_method: "upi", payment_status: "pending", order_status: "placed" })).toBe(false);
+    expect(isOnlineCheckoutDraft({ payment_method: null, payment_status: null, order_status: "placed" })).toBe(false);
+  });
+});

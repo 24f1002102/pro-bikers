@@ -60,7 +60,8 @@ const CheckoutModal = ({ open, onClose, onBackToCart }: Props) => {
   const [success, setSuccess] = useState(false);
   const [orderNumber, setOrderNumber] = useState<string | null>(null);
   // Online payment (Razorpay): the order is created first (create_order reserves stock and fixes the total),
-  // then paid. These survive clearCart() so the success screen can offer a retry.
+  // then paid. Phase 12: it only counts as placed once paid, so the cart and the checkout attempt key are kept until
+  // then (a retry reuses the same unpaid order instead of creating a second one).
   const [placedOrderId, setPlacedOrderId] = useState<string | null>(null);
   const [placedTotal, setPlacedTotal] = useState(0);
   const [paying, setPaying] = useState(false);
@@ -155,7 +156,17 @@ const CheckoutModal = ({ open, onClose, onBackToCart }: Props) => {
     setPaying(false);
     setPaymentResult(outcome.status);
     if (outcome.status === "paid" && outcome.orderNumber) setOrderNumber(outcome.orderNumber);
-    if (outcome.status === "error") toast.error(outcome.message);
+    // Phase 12: the order is placed only once the payment went through ("pending" = the bank is still confirming money
+    // that already moved). Cancelled / timed-out payments keep the cart and the attempt key, so trying again reuses
+    // this same unpaid order. An error (e.g. the unpaid order can no longer be paid) drops the key so the next attempt
+    // starts a fresh order.
+    if (outcome.status === "paid" || outcome.status === "pending") {
+      clearCheckoutAttempt();
+      clearCart();
+    } else if (outcome.status === "error") {
+      clearCheckoutAttempt();
+      toast.error(outcome.message);
+    }
   };
 
   const handleClose = () => {
@@ -245,14 +256,17 @@ const CheckoutModal = ({ open, onClose, onBackToCart }: Props) => {
       }
 
       const placed = data as { order_id?: string; order_number?: string } | null;
-      clearCheckoutAttempt();
       setOrderNumber(placed?.order_number ?? null);
-      setSuccess(true);
-      clearCart();
       if (payment === "razorpay" && placed?.order_id) {
+        // Not placed yet: the cart and the attempt key are cleared only once the payment succeeds (startPayment).
         setPlacedOrderId(placed.order_id);
         setPlacedTotal(total);
+        setSuccess(true);
         await startPayment(placed.order_id);
+      } else {
+        clearCheckoutAttempt();
+        setSuccess(true);
+        clearCart();
       }
     } catch {
       toast.error("Failed to place order. Please try again.");
@@ -329,17 +343,17 @@ const CheckoutModal = ({ open, onClose, onBackToCart }: Props) => {
                       <h3 ref={resultHeadingRef} tabIndex={-1} className="text-xl font-bold text-gray-900 mb-2 outline-none">Payment not completed</h3>
                       <p className="text-gray-500 text-sm mb-1">
                         {paymentResult === "timed_out" ? "The payment window timed out. " : null}
-                        Your order is reserved{orderNumber ? <> as <span className="font-mono font-semibold text-gray-700">{orderNumber}</span></> : null}, but we haven't received the payment.
+                        We haven't received your payment, so your order has not been placed.
                       </p>
                       <p className="text-gray-400 text-xs mb-6">
-                        You can also pay later from My Orders. Unpaid orders are cancelled automatically after 24 hours.
+                        Your cart is saved. Try the payment again, or go back and choose Cash on Delivery.
                       </p>
                       <div className="w-full space-y-2">
                         <Button onClick={() => placedOrderId && startPayment(placedOrderId)} disabled={!placedOrderId} className="w-full gap-2">
-                          <CreditCard className="w-4 h-4" /> Pay ₹{placedTotal.toLocaleString()} now
+                          <CreditCard className="w-4 h-4" /> Try again · Pay ₹{placedTotal.toLocaleString()}
                         </Button>
                         <Button variant="ghost" onClick={handleClose} className="w-full text-gray-600 hover:text-gray-900">
-                          I'll pay later
+                          Back to cart
                         </Button>
                       </div>
                     </>

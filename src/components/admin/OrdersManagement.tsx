@@ -11,6 +11,7 @@ import {
   needsOnlineRefund,
   allowedAdminPaymentTransitions,
   canRefundOnline,
+  isOnlineCheckoutDraft,
   type OrderStatus,
 } from "@/lib/orderStatus";
 import { refundOnlinePayment } from "@/lib/razorpay";
@@ -98,6 +99,8 @@ const OrdersManagement = () => {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<StatusFilter>("all");
+  // Phase 12: unpaid online (UPI / Razorpay) checkouts are not orders yet; hidden unless an admin asks to see them.
+  const [showDrafts, setShowDrafts] = useState(false);
   const [expandedOrder, setExpandedOrder] = useState<string | null>(null);
   const [historyByOrder, setHistoryByOrder] = useState<Record<string, OrderStatusHistory[]>>({});
   const [historyLoading, setHistoryLoading] = useState<Record<string, boolean>>({});
@@ -316,7 +319,10 @@ const OrdersManagement = () => {
 
   const normalizedStatus = (order: Order) => normalizeOrderStatus(order.order_status);
 
-  const filtered = orders.filter((o) => {
+  const draftCount = orders.filter((o) => isOnlineCheckoutDraft(o)).length;
+  const listed = showDrafts ? orders : orders.filter((o) => !isOnlineCheckoutDraft(o));
+
+  const filtered = listed.filter((o) => {
     if (filter === "all") return true;
     const status = normalizedStatus(o);
     if (filter === "active") return ACTIVE_STATUSES.includes(status);
@@ -324,9 +330,9 @@ const OrdersManagement = () => {
   });
 
   const countFor = (f: StatusFilter) => {
-    if (f === "all") return orders.length;
-    if (f === "active") return orders.filter((o) => ACTIVE_STATUSES.includes(normalizedStatus(o))).length;
-    return orders.filter((o) => normalizedStatus(o) === f).length;
+    if (f === "all") return listed.length;
+    if (f === "active") return listed.filter((o) => ACTIVE_STATUSES.includes(normalizedStatus(o))).length;
+    return listed.filter((o) => normalizedStatus(o) === f).length;
   };
 
   return (
@@ -334,14 +340,14 @@ const OrdersManagement = () => {
       <div>
         <h2 className="text-2xl font-bold text-gray-900">Orders</h2>
         <p className="text-sm text-gray-500 mt-0.5">
-          {orders.length} total — {countFor("active")} active, {countFor("delivered")} delivered, {countFor("cancelled")} cancelled
+          {listed.length} total — {countFor("active")} active, {countFor("delivered")} delivered, {countFor("cancelled")} cancelled
         </p>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="bg-white border border-gray-200 rounded-xl p-4 text-center">
-          <p className="text-2xl font-bold text-gray-900">{orders.length}</p>
+          <p className="text-2xl font-bold text-gray-900">{listed.length}</p>
           <p className="text-xs text-gray-500 mt-0.5 font-medium font-heading">Total Orders</p>
         </div>
         <div className="bg-blue-50 border border-blue-100 rounded-xl p-4 text-center">
@@ -373,6 +379,23 @@ const OrdersManagement = () => {
           </button>
         ))}
       </div>
+
+      {draftCount > 0 && (
+        <label className="flex items-start gap-2 text-sm text-gray-600 cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={showDrafts}
+            onChange={(e) => setShowDrafts(e.target.checked)}
+            className="mt-0.5 h-4 w-4 rounded border-gray-300"
+          />
+          <span>
+            Show unpaid online checkouts ({draftCount})
+            <span className="block text-xs text-gray-400">
+              The customer started a UPI / online payment but didn't finish it. These aren't orders yet and are cancelled automatically after about 30 minutes.
+            </span>
+          </span>
+        </label>
+      )}
 
       {/* Orders List */}
       {loading ? (
