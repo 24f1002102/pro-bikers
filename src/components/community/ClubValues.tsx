@@ -122,7 +122,7 @@ const ClubValues = () => {
                   <span className="hidden w-8 font-heading text-xs font-bold text-slate-400 lg:inline">
                     {String(i + 1).padStart(2, "0")}
                   </span>
-                  <span className="font-heading text-sm font-extrabold uppercase tracking-[0.12em] lg:text-[clamp(1.5rem,2.6vw,2.5rem)] lg:tracking-tight">
+                  <span className="font-heading text-xs font-normal uppercase tracking-[0.12em] lg:text-[clamp(1.125rem,1.8vw,1.75rem)] lg:tracking-tight">
                     {v.name}
                   </span>
                   {selected && (
