@@ -13,6 +13,7 @@ import {
     normalizeOrderStatus,
     canCustomerCancel,
     canPayOrderOnline,
+    isOnlineCheckoutDraft,
     type OrderStatus,
 } from "@/lib/orderStatus";
 import {
@@ -239,6 +240,9 @@ const UserDashboard = () => {
     const navigate = useNavigate();
     const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
     const [orders, setOrders] = useState<Order[]>([]);
+    // Phase 12: unpaid online (UPI / Razorpay) checkouts are not orders yet. They stay in `orders` so a delayed payment
+    // found by refreshDelayedPayments appears as soon as it is recorded, but are never listed while unpaid.
+    const visibleOrders = orders.filter((o) => !isOnlineCheckoutDraft(o));
     const [serviceRequests, setServiceRequests] = useState<ServiceRequest[]>([]);
     const [loading, setLoading] = useState(true);
     const [expandedOrder, setExpandedOrder] = useState<string | null>(null);
@@ -608,13 +612,13 @@ const UserDashboard = () => {
                         <h2 className="text-2xl font-heading font-bold flex items-center gap-2">
                             <Package className="w-5 h-5 text-primary" />
                             My Orders
-                            {orders.length > 0 && (
+                            {visibleOrders.length > 0 && (
                                 <span className="ml-2 bg-primary/10 text-primary text-sm font-semibold px-2.5 py-0.5 rounded-full">
-                                    {orders.length}
+                                    {visibleOrders.length}
                                 </span>
                             )}
                         </h2>
-                        {orders.length > 0 && (
+                        {visibleOrders.length > 0 && (
                             <Button
                                 variant="outline"
                                 size="sm"
@@ -629,7 +633,7 @@ const UserDashboard = () => {
                     {!ordersHidden && (
                         loading ? (
                             <div className="text-center py-10">Loading your orders...</div>
-                        ) : orders.length === 0 ? (
+                        ) : visibleOrders.length === 0 ? (
                             <div className="text-center py-12 px-4 border border-gray-200 rounded-xl bg-white">
                                 <Package className="w-10 h-10 mx-auto text-muted-foreground/40 mb-3" />
                                 <p className="text-muted-foreground font-body mb-4">You haven't placed any orders yet.</p>
@@ -637,7 +641,7 @@ const UserDashboard = () => {
                             </div>
                         ) : (
                             <div className="grid gap-4">
-                                {orders.map((order) => {
+                                {visibleOrders.map((order) => {
                                     const isExpanded = expandedOrder === order.id;
                                     const itemsArr = Array.isArray(order.items) ? order.items : [];
                                     const date = order.created_at ? new Date(order.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—";

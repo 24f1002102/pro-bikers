@@ -134,6 +134,10 @@ const fillForm = (page) =>
   });
 
 const bodyText = (page) => page.evaluate(() => document.body.innerText);
+/** Phase 12: number of lines in the saved cart (CartContext persists it to localStorage). */
+const cartLines = (page) =>
+  page.evaluate(() => { try { return JSON.parse(localStorage.getItem("pb_cart_v2") ?? "null")?.items?.length ?? 0; } catch { return -1; } });
+const attemptStored = (page) => page.evaluate(() => sessionStorage.getItem("pb_checkout_attempt_v1") !== null);
 const waitForText = (page, re, timeout = 8000) =>
   page.waitForFunction((src) => new RegExp(src).test(document.body.innerText), { timeout }, re.source).then(() => true, () => false);
 
@@ -202,12 +206,15 @@ try {
       "razorpay-verify-payment receives the payment id, order id and signature",
       h.calls.verify[0]?.razorpay_payment_id === "pay_E2E1" && h.calls.verify[0]?.razorpay_order_id === "order_E2E1" && h.calls.verify[0]?.razorpay_signature === "e2e-signature"
     );
+    await sleep(300);
+    check("Phase 12: after a successful payment the cart is emptied", (await cartLines(page)) === 0, String(await cartLines(page)));
+    check("Phase 12: after a successful payment the checkout attempt is forgotten", !(await attemptStored(page)));
     check("No page errors", stats.pageErrors.length === 0, stats.pageErrors.join("|").slice(0, 150));
     console.log(`      (other writes the app attempted, refused by the harness: ${refused.join(", ") || "none"})`);
     await page.close();
   }
 
-  // ---- Dismiss -> "Payment not completed" -> Pay now retry succeeds; screenshots at 390 and 1440 ----
+  // ---- Dismiss -> "Payment not completed" (order NOT placed, cart kept) -> Try again succeeds; 390 and 1440 ----
   for (const width of [390, 1440]) {
     const h = makeHandlers();
     const { page } = await openPage(browser, { width, height: 900, rpcHandlers: h.rpcHandlers, functionHandlers: h.functionHandlers });
@@ -224,68 +231,58 @@ try {
     await submit(page);
     const notCompleted = await waitForText(page, /Payment not completed/);
     check(`[${width}px] Closing the payment window shows 'Payment not completed'`, notCompleted);
-    check(`[${width}px] The order number is still shown`, (await bodyText(page)).includes(ORDER_NUMBER));
+    const dismissedText = await bodyText(page);
+    check(`[${width}px] Phase 12: it says the order has NOT been placed`, /your order has not been placed/i.test(dismissedText));
+    check(`[${width}px] Phase 12: no order number is shown for the unplaced order`, !dismissedText.includes(ORDER_NUMBER));
+    check(`[${width}px] Phase 12: the cart is kept after a cancelled payment`, (await cartLines(page)) === 1, String(await cartLines(page)));
+    check(`[${width}px] Phase 12: the checkout attempt is kept (a retry reuses the same unpaid order)`, await attemptStored(page));
     check(`[${width}px] 'Payment not completed' has no horizontal overflow`, await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 2));
     await page.screenshot({ path: fileURLToPath(new URL(`razorpay-not-completed-${width}.png`, TMP)) });
 
     await page.evaluate(() => localStorage.setItem("rzp_behaviour", "pay"));
-    await page.evaluate(() => [...document.querySelectorAll("button")].find((b) => /^Pay ₹[\d,.]+ now$/.test(b.textContent.trim()))?.click());
+    await page.evaluate(() => [...document.querySelectorAll("button")].find((b) => /^Try again · Pay ₹[\d,.]+$/.test(b.textContent.trim()))?.click());
     const paidAfterRetry = await waitForText(page, /Payment received/);
-    check(`[${width}px] 'Pay now' retries against the same order and succeeds`, paidAfterRetry && h.calls.rzpCreate.length === 2 && h.calls.rzpCreate.every((c) => c.order_id === ORDER_ID));
+    await sleep(300);
+    check(`[${width}px] Phase 12: the cart is emptied once the retried payment succeeds`, (await cartLines(page)) === 0, String(await cartLines(page)));
+    check(`[${width}px] 'Try again' retries against the same order and succeeds`, paidAfterRetry && h.calls.rzpCreate.length === 2 && h.calls.rzpCreate.every((c) => c.order_id === ORDER_ID));
     check(`[${width}px] create_order ran only once (the retry did not create a second order)`, h.calls.createOrder.length === 1, `calls=${h.calls.createOrder.length}`);
     await page.close();
   }
 
-  // ---- My Orders: Pay now for an unpaid online order ----
+  // ---- Phase 12: My Orders never lists an unpaid online checkout; paid online orders are listed (390 and 1440) ----
   {
-    const h = makeHandlers();
-    const unpaid = {
-      id: ORDER_ID, user_id: USER_ID, order_number: ORDER_NUMBER, customer_name: "Jamie Rider", customer_email: "rzp@example.com",
+    const base = {
+      user_id: USER_ID, customer_name: "Jamie Rider", customer_email: "rzp@example.com",
       customer_phone: "9876543210", delivery_address: "221B Baker Street", delivery_preference: "delivery",
       items: [{ id: PRODUCT.id, name: PRODUCT.name, brand: PRODUCT.brand, image: "", price: PRODUCT.price, quantity: 1 }],
-      total_amount: PRODUCT.price, payment_method: "razorpay", payment_status: "pending", order_status: "placed",
-      created_at: "2026-11-21T10:00:00Z", updated_at: "2026-11-21T10:00:00Z",
+      total_amount: PRODUCT.price, payment_method: "razorpay", created_at: "2026-11-21T10:00:00Z", updated_at: "2026-11-21T10:00:00Z",
     };
-    const { page } = await openPage(browser, {
-      width: 390,
-      rpcHandlers: h.rpcHandlers,
-      functionHandlers: h.functionHandlers,
-      restHandlers: { orders: () => ({ body: [unpaid] }) },
-    });
-    await signIn(page);
-    await installFakeRazorpay(page);
-    await page.evaluateOnNewDocument(() => localStorage.setItem("rzp_behaviour", "pay"));
-    await page.goto(`${BASE}/dashboard`, { waitUntil: "domcontentloaded" });
-    const hasPayNow = await page
-      .waitForFunction(() => [...document.querySelectorAll("button")].some((b) => b.textContent.trim() === "Pay now"), { timeout: 15000 })
-      .then(() => true, () => false);
-    check("My Orders shows 'Pay now' for an unpaid online order", hasPayNow);
-    const clipped = await page.evaluate(() => {
-      const pay = [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === "Pay now");
-      const card = pay?.closest(".rounded-xl");
-      if (!card) return ["card not found"];
-      const box = card.getBoundingClientRect();
-      return [...card.querySelectorAll("button")]
-        .filter((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && (r.right > box.right + 1 || r.left < box.left - 1); })
-        .map((b) => b.textContent.trim());
-    });
-    check("[390px] 'Pay now' and 'Cancel Order' both fit inside the order card", clipped.length === 0, clipped.join(", "));
-    // U2: two clicks landing in the SAME task (stress; a human double-click is two tasks) -> one create-order call.
-    await page.evaluate(() => localStorage.setItem("rzp_behaviour", "dismiss"));
-    await page.evaluate(() => { const b = [...document.querySelectorAll("button")].find((x) => x.textContent.trim() === "Pay now"); b?.click(); b?.click(); });
-    await sleep(1200);
-    check("U2: two 'Pay now' clicks in one task make exactly one razorpay-create-order call", h.calls.rzpCreate.length === 1, `calls=${h.calls.rzpCreate.length}`);
-    h.calls.rzpCreate.length = 0;
-    await page.evaluate(() => localStorage.setItem("rzp_behaviour", "pay"));
-    await page.screenshot({ path: fileURLToPath(new URL("razorpay-my-orders-390.png", TMP)) });
-    await page.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === "Pay now")?.click());
-    const toastShown = await waitForText(page, /Payment received/);
-    const buttonGone = await page
-      .waitForFunction(() => ![...document.querySelectorAll("button")].some((b) => b.textContent.trim() === "Pay now"), { timeout: 5000 })
-      .then(() => true, () => false);
-    check("Paying from My Orders confirms and removes the 'Pay now' button", toastShown && buttonGone);
-    check("My Orders called razorpay-create-order with only the order id", JSON.stringify(h.calls.rzpCreate[0]) === JSON.stringify({ order_id: ORDER_ID }));
-    await page.close();
+    const DRAFT_NO = "PB-261121-00071";
+    const CANCELLED_DRAFT_NO = "PB-261121-00072";
+    const PAID_NO = "PB-261121-00073";
+    const rows = [
+      { ...base, id: "33333333-3333-4333-8333-333333333371", order_number: DRAFT_NO, payment_status: "pending", order_status: "placed" },
+      { ...base, id: "33333333-3333-4333-8333-333333333372", order_number: CANCELLED_DRAFT_NO, payment_status: "pending", order_status: "cancelled" },
+      { ...base, id: "33333333-3333-4333-8333-333333333373", order_number: PAID_NO, payment_status: "paid", order_status: "placed" },
+    ];
+    for (const status of [{ available: true, mode: "test" }, { available: false, mode: "off" }]) {
+      for (const width of [390, 1440]) {
+        const h = makeHandlers(status);
+        const { page, stats } = await openPage(browser, { width, height: 900, rpcHandlers: h.rpcHandlers, functionHandlers: h.functionHandlers, restHandlers: { orders: () => ({ body: rows }) } });
+        await signIn(page);
+        await page.goto(`${BASE}/dashboard`, { waitUntil: "domcontentloaded" });
+        const paidShown = await waitForText(page, new RegExp(PAID_NO), 15000);
+        await sleep(800);
+        const text = await bodyText(page);
+        const tag = `[${width}px, online ${status.mode}]`;
+        check(`${tag} My Orders lists the paid online order`, paidShown);
+        check(`${tag} My Orders does not list the unpaid online checkout`, !text.includes(DRAFT_NO));
+        check(`${tag} My Orders does not list the cancelled unpaid checkout`, !text.includes(CANCELLED_DRAFT_NO));
+        check(`${tag} no 'Pay now' anywhere, no page errors`, !text.includes("Pay now") && stats.pageErrors.length === 0, stats.pageErrors.join("|").slice(0, 150));
+        await page.screenshot({ path: fileURLToPath(new URL(`razorpay-my-orders-${status.mode}-${width}.png`, TMP)) });
+        await page.close();
+      }
+    }
   }
   // ---- Phase 10/004: online payments switched off -> Cash on Delivery only ----
   {
@@ -338,42 +335,8 @@ try {
     await page.close();
   }
 
-  // ---- R-L6: My Orders hides "Pay now" while online payments are off; 390 and 1440 ----
-  const unpaidOrder = {
-    id: ORDER_ID, user_id: USER_ID, order_number: ORDER_NUMBER, customer_name: "Jamie Rider", customer_email: "rzp@example.com",
-    customer_phone: "9876543210", delivery_address: "221B Baker Street", delivery_preference: "delivery",
-    items: [{ id: PRODUCT.id, name: PRODUCT.name, brand: PRODUCT.brand, image: "", price: PRODUCT.price, quantity: 1 }],
-    total_amount: PRODUCT.price, payment_method: "razorpay", payment_status: "pending", order_status: "placed",
-    created_at: "2026-11-21T10:00:00Z", updated_at: "2026-11-21T10:00:00Z",
-  };
-  for (const width of [390, 1440]) {
-    const h = makeHandlers({ available: false, mode: "off" });
-    const { page, stats } = await openPage(browser, { width, height: 900, rpcHandlers: h.rpcHandlers, functionHandlers: h.functionHandlers, restHandlers: { orders: () => ({ body: [unpaidOrder] }) } });
-    await signIn(page);
-    await page.goto(`${BASE}/dashboard`, { waitUntil: "domcontentloaded" });
-    const cardShown = await waitForText(page, new RegExp(ORDER_NUMBER), 15000);
-    await sleep(800); // online_payments_status() has answered by now
-    const buttons = await page.evaluate(() => [...document.querySelectorAll("button")].map((b) => b.textContent.trim()));
-    check(`[${width}px] Online payments OFF: My Orders shows the order but no 'Pay now'`, cardShown && !buttons.includes("Pay now") && buttons.includes("Cancel Order"));
-    check(`[${width}px] Online payments OFF: no payment function called, no page errors`, h.calls.rzpCreate.length === 0 && stats.pageErrors.length === 0);
-    await page.screenshot({ path: fileURLToPath(new URL(`razorpay-my-orders-off-${width}.png`, TMP)) });
-    await page.close();
-  }
-
-  // ---- R-M1(a): an order about to expire cannot be paid; the customer is told why, checkout never opens ----
-  {
-    const h = makeHandlers(undefined, { status: 409, body: { error: "order_expiring" } });
-    const { page } = await openPage(browser, { width: 1440, rpcHandlers: h.rpcHandlers, functionHandlers: h.functionHandlers, restHandlers: { orders: () => ({ body: [unpaidOrder] }) } });
-    await signIn(page);
-    await installFakeRazorpay(page);
-    await page.goto(`${BASE}/dashboard`, { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => [...document.querySelectorAll("button")].some((b) => b.textContent.trim() === "Pay now"), { timeout: 15000 }).catch(() => {});
-    await page.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === "Pay now")?.click());
-    const told = await waitForText(page, /about to expire/);
-    check("order_expiring: My Orders explains the order is about to expire", told);
-    check("order_expiring: checkout.js was never opened", (await page.evaluate(() => window.__rzpOpened.length)) === 0);
-    await page.close();
-  }
+  // (R-L6 "Pay now hidden while online payments are off" and R-M1(a) "order_expiring from My Orders" were removed in
+  //  phase 12: an unpaid online order is never listed in My Orders, so neither path can be reached - see the block above.)
 
   // ---- U1: online_payments_status fails -> COD only, with a 'temporarily unavailable' note ----
   {
@@ -429,7 +392,7 @@ try {
       } else {
         check(`[${width}px] U3: response lost -> refresh -> resubmit sends the SAME idempotency key`, !!k1 && k1 === k2, `${k1} / ${k2}`);
         const stored = await page.evaluate(() => sessionStorage.getItem("pb_checkout_attempt_v1"));
-        check(`[${width}px] U3: the attempt is forgotten after the order is confirmed`, stored === null, String(stored).slice(0, 60));
+        check(`[${width}px] U3 + phase 12: after a cancelled payment the attempt is kept for the retry`, stored !== null, String(stored).slice(0, 60));
       }
       await page.close();
      } catch (e) {

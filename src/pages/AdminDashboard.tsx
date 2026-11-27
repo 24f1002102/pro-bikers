@@ -92,10 +92,16 @@ const AdminDashboard = () => {
         // cancelled). Using .in() with the explicit active list — rather than .neq("order_status", "delivered")
         // — also fixes the old NULL bug: `col != 'delivered'` is NULL (excluded) for a NULL order_status row,
         // silently under-counting legacy rows. See docs/orchestration/phase-03-contract.md "AdminDashboard".
-        supabase.from("orders").select("id", { count: "exact", head: true }).in(
-          "order_status",
-          ORDER_STATUSES.filter((s) => s !== "delivered" && s !== "cancelled")
-        ),
+        supabase
+          .from("orders")
+          .select("id", { count: "exact", head: true })
+          .in(
+            "order_status",
+            ORDER_STATUSES.filter((s) => s !== "delivered" && s !== "cancelled")
+          )
+          // Phase 12: an unpaid online (UPI / Razorpay) checkout is not an order yet - same rule as
+          // isOnlineCheckoutDraft (src/lib/orderStatus.ts). `is.null` keeps legacy rows without a payment method.
+          .or("payment_method.is.null,payment_method.neq.razorpay,payment_status.in.(paid,refunded)"),
         supabase.from("product_queries").select("id", { count: "exact", head: true }).eq("status", "pending"),
         supabase.from("service_requests").select("id", { count: "exact", head: true }).neq("status", "delivered"),
       ]);
