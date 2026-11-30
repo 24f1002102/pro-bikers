@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useCallback, useEffect, useRef, type ReactNode } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
+import { playAddToCartSound } from "@/lib/sound";
 import {
   type CartItem,
   addLine,
@@ -99,6 +100,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
         quantity
       )
     );
+    playAddToCartSound();
     setIsOpen(true);
   }, []);
 
