@@ -63,11 +63,13 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [revalidating, setRevalidating] = useState(false);
   const itemsRef = useRef<CartItem[]>(items);
+  // Keep itemsRef synchronized during render so child effects (e.g. CartDrawer opening on the same commit
+  // as addItem) never read a stale pre-click cart snapshot.
+  itemsRef.current = items;
 
   // Persist on every change. Every localStorage access is wrapped: private browsing, quota limits or a
   // disabled storage API must never crash the app.
   useEffect(() => {
-    itemsRef.current = items;
     try {
       localStorage.setItem(STORAGE_KEY, serializeCart(items));
     } catch {

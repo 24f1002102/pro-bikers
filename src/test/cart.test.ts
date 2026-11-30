@@ -18,6 +18,7 @@ import {
   applyRevalidation,
   buildOrderPayload,
   parseRpcError,
+  getAvailableStock,
   isUuid,
   CART_STORAGE_VERSION,
   type CartItem,
@@ -653,5 +654,29 @@ describe("U3 isDefinitiveRpcRejection", () => {
     ]) {
       expect(isDefinitiveRpcRejection(e)).toBe(false);
     }
+  });
+});
+
+describe("getAvailableStock", () => {
+  it("returns 0 for inactive products and Out of Stock status", () => {
+    expect(getAvailableStock({ is_active: false, stock_quantity: 5 }, null)).toBe(0);
+    expect(getAvailableStock({ stock_status: "Out of Stock", stock_quantity: 5 }, null)).toBe(0);
+  });
+
+  it("returns null (unlimited) for Available on Order", () => {
+    expect(getAvailableStock({ stock_status: "Available on Order", stock_quantity: 0 }, null)).toBeNull();
+  });
+
+  it("checks stock_quantity instead of label for Limited Stock / In Stock without variant_stock", () => {
+    expect(getAvailableStock({ stock_status: "Limited Stock", stock_quantity: 0 }, null)).toBe(0);
+    expect(getAvailableStock({ stock_status: "In Stock", stock_quantity: 3 }, null)).toBe(3);
+  });
+
+  it("reads variant_stock when present and returns 0 for missing variants", () => {
+    const product = { stock_status: "In Stock", stock_quantity: 10, variant_stock: { "M / Black": 2, "L / Red": 0 } };
+    expect(getAvailableStock(product, "M / Black")).toBe(2);
+    expect(getAvailableStock(product, "L / Red")).toBe(0);
+    expect(getAvailableStock(product, "XL / Blue")).toBe(0);
+    expect(getAvailableStock(product, null)).toBe(0);
   });
 });

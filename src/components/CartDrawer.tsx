@@ -135,7 +135,8 @@ const CartDrawer = () => {
                         <span className="text-sm font-heading font-semibold text-white w-6 text-center">{item.quantity}</span>
                         <button
                           onClick={() => updateQuantity(item.lineId, item.quantity + 1)}
-                          className="w-7 h-7 rounded border border-white/30 flex items-center justify-center text-white hover:text-white/80 hover:border-white/60 transition-colors"
+                          disabled={Boolean(item.issues?.insufficientStock || item.issues?.unavailable || item.quantity >= 20)}
+                          className="w-7 h-7 rounded border border-white/30 flex items-center justify-center text-white hover:text-white/80 hover:border-white/60 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                           aria-label="Increase quantity"
                         >
                           <Plus className="w-3 h-3" />
