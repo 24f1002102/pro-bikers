@@ -144,7 +144,9 @@ describe("S-DR drift check (000_preflight_readonly.sql)", () => {
 
   it("D-1: a CRLF copy (Windows checkout, core.autocrlf=true) passes too, raw and through readSql", () => {
     const lf = readFileSync(path.join(ROOT, PREFLIGHT), "utf8").replace(/\r\n/g, "\n");
-    const dir = mkdtempSync(path.join(tmpdir(), "drift-crlf-"));
+    const tmpBase = path.join(ROOT, "node_modules", ".tmp");
+    if (!existsSync(tmpBase)) mkdirSync(tmpBase, { recursive: true });
+    const dir = mkdtempSync(path.join(tmpBase, "drift-crlf-"));
     try {
       const file = path.join(dir, "000_preflight_readonly.sql");
       writeFileSync(file, lf.replace(/\n/g, "\r\n"));
