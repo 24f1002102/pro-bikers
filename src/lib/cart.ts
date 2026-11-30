@@ -197,6 +197,41 @@ export interface RevalidationRow {
 }
 
 /**
+ * Returns the maximum orderable units for a product/variant using the same rule as `create_order`:
+ * - `0` when inactive, Out of Stock, or the selected variant does not exist in `variant_stock`
+ * - `null` when unlimited (`stock_status === "Available on Order"` or no numeric stock count is provided)
+ * - non-negative integer otherwise
+ */
+export function getAvailableStock(
+  product: {
+    is_active?: boolean;
+    stock_status?: string | null;
+    stock_quantity?: number | null;
+    variant_stock?: Record<string, number> | null;
+  },
+  variantKey: string | null
+): number | null {
+  if (product.is_active === false) return 0;
+  if (product.stock_status === "Available on Order") return null;
+
+  const variantStock =
+    product.variant_stock && Object.keys(product.variant_stock).length > 0
+      ? product.variant_stock
+      : null;
+
+  if (variantStock) {
+    if (!variantKey || !(variantKey in variantStock)) return 0;
+    return Math.max(0, Number(variantStock[variantKey] ?? 0));
+  }
+
+  if (product.stock_status === "Out of Stock") return 0;
+  if (typeof product.stock_quantity === "number") {
+    return Math.max(0, product.stock_quantity);
+  }
+  return null;
+}
+
+/**
  * Re-checks every cart line against fresh product rows: updates the price and flags lines that are
  * `unavailable` (missing or inactive) or `insufficientStock` (not enough stock for the quantity), using the
  * same variant and "Available on Order" backorder rule as `create_order`.
@@ -222,31 +257,28 @@ export function applyRevalidation(items: CartItem[], rows: RevalidationRow[]): C
     }
 
     const variantStock = row.variant_stock && Object.keys(row.variant_stock).length > 0 ? row.variant_stock : null;
-    if (variantStock) {
-      if (!item.variantKey || !(item.variantKey in variantStock)) {
-        return { ...nextItem, issues: { unavailable: true, message: "This size/colour is no longer available." } };
-      }
-      const available = variantStock[item.variantKey] ?? 0;
-      if (available < item.quantity) {
-        return {
-          ...nextItem,
-          issues: {
-            insufficientStock: true,
-            message: available > 0 ? `Only ${available} unit${available === 1 ? "" : "s"} available.` : "Out of stock.",
-          },
-        };
-      }
-    } else {
-      const available = row.stock_quantity ?? 0;
-      if (available < item.quantity) {
-        return {
-          ...nextItem,
-          issues: {
-            insufficientStock: true,
-            message: available > 0 ? `Only ${available} unit${available === 1 ? "" : "s"} available.` : "Out of stock.",
-          },
-        };
-      }
+    if (variantStock && (!item.variantKey || !(item.variantKey in variantStock))) {
+      return { ...nextItem, issues: { unavailable: true, message: "This size/colour is no longer available." } };
+    }
+
+    const available = getAvailableStock(
+      {
+        is_active: row.is_active,
+        stock_status: row.stock_status,
+        stock_quantity: row.stock_quantity ?? 0,
+        variant_stock: row.variant_stock,
+      },
+      item.variantKey
+    );
+
+    if (available !== null && available < item.quantity) {
+      return {
+        ...nextItem,
+        issues: {
+          insufficientStock: true,
+          message: available > 0 ? `Only ${available} unit${available === 1 ? "" : "s"} available.` : "Out of stock.",
+        },
+      };
     }
 
     if (priceChanged) nextItem.issues = { priceChanged: true, message: "The price has changed." };

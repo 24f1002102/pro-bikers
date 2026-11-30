@@ -1098,7 +1098,7 @@ html {
 .bike-card-emi a {
   font-size: 12px;
   font-weight: 700;
-  color: #00a6d6;
+  color: #0b0f14;
   text-decoration: none;
   cursor: pointer;
 }
@@ -1109,7 +1109,7 @@ html {
 .product-card-emi a:hover,
 .emi-text a:hover,
 .bike-card-emi a:hover {
-  color: #008db8;
+  color: #0b0f14;
 }
 
 .product-card-reviews,

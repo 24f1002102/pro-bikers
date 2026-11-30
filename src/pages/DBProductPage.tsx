@@ -5,7 +5,7 @@ import { supabase, DbProduct } from "@/lib/supabase";
 import { bikes } from "@/data/bikes";
 import { rankSimilarProducts } from "@/lib/similarProducts";
 import { useCart } from "@/contexts/CartContext";
-import { resolveVariantKey } from "@/lib/cart";
+import { getAvailableStock, makeLineId, resolveVariantKey } from "@/lib/cart";
 import ReviewSection from "@/components/ReviewSection";
 import { DbProductCard } from "@/components/DbProductCard";
 import TrimmedProductImage from "@/components/TrimmedProductImage";
@@ -22,7 +22,7 @@ import { STORE } from "@/lib/storeInfo";
 const DBProductPage = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { addItem } = useCart();
+  const { items, addItem, setIsOpen } = useCart();
   const [product, setProduct] = useState<DbProduct | null>(null);
   const [loading, setLoading] = useState(true);
   const [currentImg, setCurrentImg] = useState(0);
@@ -154,17 +154,33 @@ const DBProductPage = () => {
     return sizes.some(s => (product.variant_stock?.[`${s} / ${c}`] ?? 0) > 0);
   };
 
+  const selectedVariantKey = product
+    ? resolveVariantKey(product.variant_stock, selectedSize || null, selectedColor || null)
+    : null;
+
+  const availableStock = product
+    ? getAvailableStock(
+        {
+          is_active: product.is_active,
+          stock_status: product.stock_status,
+          stock_quantity: product.stock_quantity,
+          variant_stock: product.variant_stock,
+        },
+        selectedVariantKey
+      )
+    : 0;
+
+  const maxSelectableQuantity = availableStock === null ? 20 : Math.min(20, Math.max(0, availableStock));
+
+  useEffect(() => {
+    if (maxSelectableQuantity > 0 && quantity > maxSelectableQuantity) {
+      setQuantity(maxSelectableQuantity);
+    }
+  }, [maxSelectableQuantity, quantity]);
+
   const isSelectedVariantInStock = () => {
     if (!product) return false;
-    if (!product.variant_stock || Object.keys(product.variant_stock).length === 0) {
-      return product.stock_status !== "Out of Stock";
-    }
-    const key = selectedSize && selectedColor 
-      ? `${selectedSize} / ${selectedColor}`
-      : selectedSize 
-      ? selectedSize 
-      : selectedColor;
-    return (product.variant_stock[key] ?? 0) > 0;
+    return availableStock === null || availableStock > 0;
   };
 
   // Safely normalize images array
@@ -237,6 +253,37 @@ const DBProductPage = () => {
   const handleAddToCart = () => {
     if (!product || !product.id) return;
     const variantKey = resolveVariantKey(product.variant_stock, selectedSize || null, selectedColor || null);
+    if (availableStock !== null) {
+      if (availableStock <= 0) {
+        toast.error("This item is currently out of stock.");
+        return;
+      }
+      const lineId = makeLineId(product.id, variantKey);
+      const existingQty = items.find((i) => i.lineId === lineId)?.quantity ?? 0;
+      const remaining = availableStock - existingQty;
+      if (remaining <= 0) {
+        toast.error(`Only ${availableStock} unit${availableStock === 1 ? "" : "s"} available — already in your cart.`);
+        setIsOpen(true);
+        return;
+      }
+      if (quantity > remaining) {
+        addItem(
+          {
+            productId: product.id,
+            variantKey,
+            name: product.name,
+            brand: product.brand,
+            image: images[0] || "",
+            color: selectedColor || "Default",
+            size: selectedSize || product.size || "One Size",
+            price: product.price,
+          },
+          remaining
+        );
+        toast.info(`Added remaining ${remaining} unit${remaining === 1 ? "" : "s"} (max ${availableStock} available).`);
+        return;
+      }
+    }
     addItem(
       {
         productId: product.id,
@@ -314,7 +361,7 @@ const DBProductPage = () => {
                 </div>
               )}
 
-              <div 
+              <div
                 onClick={openLightbox}
                 className="product-image-stage relative overflow-hidden bg-[#fafafa] cursor-pointer"
               >
@@ -371,23 +418,22 @@ const DBProductPage = () => {
                   </span>
                 )}
                 <span
-                  className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-heading font-bold uppercase tracking-wider ${
-                    product.stock_status === "In Stock" || product.stock_status === "In stock"
-                      ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                      : product.stock_status === "1 left" || product.stock_status === "2 left" || product.stock_status === "3 left" || product.stock_status === "Limited Stock"
+                  className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-heading font-bold uppercase tracking-wider ${product.stock_status === "In Stock" || product.stock_status === "In stock"
+                    ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                    : product.stock_status === "1 left" || product.stock_status === "2 left" || product.stock_status === "3 left" || product.stock_status === "Limited Stock"
                       ? "bg-amber-50 text-amber-700 border border-amber-200 font-extrabold animate-pulse"
                       : product.stock_status === "Arriving Soon" || product.stock_status === "Available on Order"
-                      ? "bg-sky-50 text-sky-700 border border-sky-200"
-                      : "bg-red-50 text-red-700 border border-red-200"
-                  }`}
+                        ? "bg-sky-50 text-sky-700 border border-sky-200"
+                        : "bg-red-50 text-red-700 border border-red-200"
+                    }`}
                 >
                   {product.stock_status === "1 left"
                     ? "Only 1 left in stock"
                     : product.stock_status === "2 left"
-                    ? "Only 2 left in stock"
-                    : product.stock_status === "3 left"
-                    ? "Only 3 left in stock"
-                    : product.stock_status || "In Stock"}
+                      ? "Only 2 left in stock"
+                      : product.stock_status === "3 left"
+                        ? "Only 3 left in stock"
+                        : product.stock_status || "In Stock"}
                 </span>
               </div>
 
@@ -411,9 +457,8 @@ const DBProductPage = () => {
                             <button
                               key={s}
                               onClick={() => setSelectedSize(s)}
-                              className={`size-button ${selectedSize === s ? "active" : ""} ${
-                                !available ? "opacity-40 line-through border-dashed" : ""
-                              }`}
+                              className={`size-button ${selectedSize === s ? "active" : ""} ${!available ? "opacity-40 line-through border-dashed" : ""
+                                }`}
                             >
                               {s}
                             </button>
@@ -433,9 +478,8 @@ const DBProductPage = () => {
                             <button
                               key={c}
                               onClick={() => setSelectedColor(c)}
-                              className={`size-button px-4 ${selectedColor === c ? "active" : ""} ${
-                                !available ? "opacity-40 line-through border-dashed" : ""
-                              }`}
+                              className={`size-button px-4 ${selectedColor === c ? "active" : ""} ${!available ? "opacity-40 line-through border-dashed" : ""
+                                }`}
                             >
                               {c}
                             </button>
@@ -456,8 +500,10 @@ const DBProductPage = () => {
                       </button>
                       <span className="text-[#0b0f14] flex items-center justify-center">{quantity}</span>
                       <button
-                        onClick={() => setQuantity((q) => q + 1)}
-                        className="text-[#666] hover:bg-slate-50 transition-colors"
+                        onClick={() => setQuantity((q) => Math.min(Math.max(1, maxSelectableQuantity), q + 1))}
+                        disabled={maxSelectableQuantity > 0 && quantity >= maxSelectableQuantity}
+                        className="text-[#666] hover:bg-slate-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                        aria-label="Increase quantity"
                       >
                         <Plus className="w-4 h-4 mx-auto" />
                       </button>
@@ -474,10 +520,10 @@ const DBProductPage = () => {
                       {!isSelectedVariantInStock()
                         ? "Out of Stock"
                         : product.stock_status === "Arriving Soon"
-                        ? "Pre-Order Now"
-                        : product.stock_status === "Available on Order"
-                        ? "Order on Request"
-                        : "Add to Cart"}
+                          ? "Pre-Order Now"
+                          : product.stock_status === "Available on Order"
+                            ? "Order on Request"
+                            : "Add to Cart"}
                     </button>
                     <button
                       className="buy-now-button transition-all cursor-pointer flex items-center justify-center hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -608,9 +654,9 @@ const DBProductPage = () => {
 
       {/* Reviews */}
       <section id="reviews-section" className="container mx-auto px-4 md:px-6 py-12">
-        <ReviewSection 
-          productId={product.id!} 
-          productName={product.name} 
+        <ReviewSection
+          productId={product.id!}
+          productName={product.name}
           showForm={showReviewForm}
           onShowFormChange={setShowReviewForm}
         />
@@ -661,7 +707,7 @@ const DBProductPage = () => {
 
             {/* Bottom Controls */}
             <div className="flex items-center justify-center gap-4 mt-8">
-              <button 
+              <button
                 onClick={(e) => {
                   e.stopPropagation();
                   const newIdx = (lightboxIndex - 1 + images.length) % images.length;
@@ -672,7 +718,7 @@ const DBProductPage = () => {
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
-              <button 
+              <button
                 onClick={(e) => {
                   e.stopPropagation();
                   setIsLightboxOpen(false);
@@ -681,7 +727,7 @@ const DBProductPage = () => {
               >
                 <X className="w-5 h-5" />
               </button>
-              <button 
+              <button
                 onClick={(e) => {
                   e.stopPropagation();
                   const newIdx = (lightboxIndex + 1) % images.length;

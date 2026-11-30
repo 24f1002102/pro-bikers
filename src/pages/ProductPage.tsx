@@ -7,7 +7,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { bikes, Bike, bikeCategories } from "@/data/bikes";
 import { BikeCard } from "@/components/BikeCard";
 import { supabase, DbProduct } from "@/lib/supabase";
-import { resolveVariantKey } from "@/lib/cart";
+import { getAvailableStock, makeLineId, resolveVariantKey } from "@/lib/cart";
 import { toast } from "sonner";
 import {
   ShoppingBag,
@@ -33,7 +33,7 @@ import { STORE } from "@/lib/storeInfo";
 const ProductPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { addItem } = useCart();
+  const { items, addItem, setIsOpen } = useCart();
   const { user } = useAuth();
 
   const staticBike = useMemo(() => {
@@ -48,6 +48,7 @@ const ProductPage = () => {
   // The real db_products UUID backing `dbBike`, kept separately because the Bike type's numeric `id` field
   // (used only for this file's internal bookkeeping below) is not a product identity.
   const [dbProductId, setDbProductId] = useState<string | null>(null);
+  const [dbStockQuantity, setDbStockQuantity] = useState<number | null>(null);
 
   useEffect(() => {
     if (!staticBike && id) {
@@ -116,6 +117,7 @@ const ProductPage = () => {
             };
             setDbBike(converted);
             setDbProductId(data.id || null);
+            setDbStockQuantity(typeof data.stock_quantity === "number" ? data.stock_quantity : null);
           }
         } catch (e) {
           console.error(e);
@@ -220,17 +222,36 @@ const ProductPage = () => {
     return sizes.some(s => (bike.variant_stock?.[`${s} / ${c}`] ?? 0) > 0);
   };
 
+  const resolvedSizeForStock = bike
+    ? selectedSize || (bike.size ? bike.size.split(" / ")[0] : "Standard")
+    : null;
+  const resolvedColorForStock = bike
+    ? selectedColor || (bike.color ? bike.color.split(" / ")[0] : "Standard")
+    : null;
+
+  const availableStock = bike
+    ? getAvailableStock(
+        {
+          is_active: true,
+          stock_status: bike.stockStatus,
+          stock_quantity: staticBike ? null : dbStockQuantity,
+          variant_stock: bike.variant_stock,
+        },
+        resolveVariantKey(bike.variant_stock, resolvedSizeForStock, resolvedColorForStock)
+      )
+    : 0;
+
+  const maxSelectableQuantity = availableStock === null ? 20 : Math.min(20, Math.max(0, availableStock));
+
+  useEffect(() => {
+    if (maxSelectableQuantity > 0 && quantity > maxSelectableQuantity) {
+      setQuantity(maxSelectableQuantity);
+    }
+  }, [maxSelectableQuantity, quantity]);
+
   const isSelectedVariantInStock = () => {
     if (!bike) return false;
-    if (!bike.variant_stock || Object.keys(bike.variant_stock).length === 0) {
-      return bike.stockStatus !== "Out of Stock";
-    }
-    const key = selectedSize && selectedColor 
-      ? `${selectedSize} / ${selectedColor}`
-      : selectedSize 
-      ? selectedSize 
-      : selectedColor;
-    return (bike.variant_stock[key] ?? 0) > 0;
+    return availableStock === null || availableStock > 0;
   };
 
   // Handle sticky purchase bar scroll trigger
@@ -255,6 +276,39 @@ const ProductPage = () => {
     const resolvedSize = selectedSize || (bike.size ? bike.size.split(" / ")[0] : "Standard");
     const resolvedColor = selectedColor || (bike.color ? bike.color.split(" / ")[0] : "Standard");
     const variantKey = resolveVariantKey(bike.variant_stock, resolvedSize, resolvedColor);
+
+    if (availableStock !== null) {
+      if (availableStock <= 0) {
+        toast.error("This item is currently out of stock.");
+        return;
+      }
+      const lineId = makeLineId(dbProductId, variantKey);
+      const existingQty = items.find((i) => i.lineId === lineId)?.quantity ?? 0;
+      const remaining = availableStock - existingQty;
+      if (remaining <= 0) {
+        toast.error(`Only ${availableStock} unit${availableStock === 1 ? "" : "s"} available — already in your cart.`);
+        setIsOpen(true);
+        return;
+      }
+      if (quantity > remaining) {
+        addItem(
+          {
+            productId: dbProductId,
+            variantKey,
+            name: bike.name,
+            brand: bike.brand,
+            image: bike.image || (images[0] || ""),
+            color: resolvedColor,
+            size: resolvedSize,
+            price: bike.price,
+          },
+          remaining
+        );
+        toast.info(`Added remaining ${remaining} unit${remaining === 1 ? "" : "s"} (max ${availableStock} available).`);
+        return;
+      }
+    }
+
     addItem(
       {
         productId: dbProductId,
@@ -548,8 +602,10 @@ const ProductPage = () => {
                         {quantity}
                       </span>
                       <button
-                        onClick={() => setQuantity(prev => prev + 1)}
-                        className="text-[#666] hover:bg-slate-50 transition-colors"
+                        onClick={() => setQuantity(prev => Math.min(Math.max(1, maxSelectableQuantity), prev + 1))}
+                        disabled={maxSelectableQuantity > 0 && quantity >= maxSelectableQuantity}
+                        className="text-[#666] hover:bg-slate-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                        aria-label="Increase quantity"
                       >
                         <Plus className="w-4 h-4 mx-auto" />
                       </button>
