@@ -422,7 +422,7 @@ const htmlContent = `<!DOCTYPE html>
   <p>In Supabase CLI or Dashboard &rarr; Project Settings &rarr; Edge Functions &rarr; Secrets:</p>
   <pre>supabase secrets set RAZORPAY_KEY_ID="rzp_test_..."
 supabase secrets set RAZORPAY_KEY_SECRET="..."
-supabase secrets set RAZORPAY_WEBHOOK_SECRET="generate_a_secure_random_string_here"</pre>
+supabase secrets set RAZORPAY_WEBHOOK_SECRET="..."</pre>
 
   <h3>Step 3: Deploy the Edge Functions</h3>
   <pre>supabase functions deploy razorpay-create-order

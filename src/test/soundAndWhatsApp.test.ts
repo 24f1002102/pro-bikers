@@ -45,14 +45,14 @@ describe("Sound utility (Web Audio API)", () => {
 
 describe("WhatsApp URL & template generator", () => {
   it("normalizes 10-digit Indian phone numbers with 91 prefix", () => {
-    expect(normalizePhoneForWhatsApp("9884057575")).toBe("919884057575");
-    expect(normalizePhoneForWhatsApp("+91 98840 57575")).toBe("919884057575");
-    expect(normalizePhoneForWhatsApp("919884057575")).toBe("919884057575");
+    expect(normalizePhoneForWhatsApp("9000012345")).toBe("919000012345");
+    expect(normalizePhoneForWhatsApp("+91 90000 12345")).toBe("919000012345");
+    expect(normalizePhoneForWhatsApp("919000012345")).toBe("919000012345");
   });
 
   it("builds valid wa.me URLs", () => {
-    const url = buildWhatsAppUrl("9884057575", "Hello ProBikers");
-    expect(url).toBe("https://wa.me/919884057575?text=Hello%20ProBikers");
+    const url = buildWhatsAppUrl("9000012345", "Hello ProBikers");
+    expect(url).toBe("https://wa.me/919000012345?text=Hello%20ProBikers");
   });
 
   it("builds formatted order dispatch messages", () => {
