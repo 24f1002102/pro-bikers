@@ -358,7 +358,6 @@ const DBProductPage = () => {
                 onSelect={setCurrentImg}
                 onOpen={openLightbox}
                 productName={product.name}
-                watermark={brand}
                 badge={product.tag || categoryLabel}
                 discountPercent={discount}
               />

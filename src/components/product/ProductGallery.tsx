@@ -8,18 +8,16 @@ interface Props {
   onSelect: (index: number) => void;
   onOpen: () => void;
   productName: string;
-  /** Large faded word behind the product (brand name). */
-  watermark?: string;
   /** Chip in the top-left corner (tag or category). */
   badge?: string | null;
   discountPercent?: number | null;
 }
 
 /**
- * Product media card: a large rounded stage with a faded brand watermark behind the product, a category chip,
+ * Product media card: a large rounded stage with a category chip,
  * and thumbnail tiles under it. Works with zero, one or many images.
  */
-const ProductGallery = ({ images, current, onSelect, onOpen, productName, watermark, badge, discountPercent }: Props) => {
+const ProductGallery = ({ images, current, onSelect, onOpen, productName, badge, discountPercent }: Props) => {
   const reduceMotion = useReducedMotion();
   const hasImage = images.length > 0 && Boolean(images[current]);
 
@@ -38,15 +36,6 @@ const ProductGallery = ({ images, current, onSelect, onOpen, productName, waterm
         }}
         className={`group relative overflow-hidden rounded-[28px] border border-[#e8edf2] bg-white aspect-[4/3] sm:aspect-[5/4] lg:aspect-[6/5] ${hasImage ? "cursor-zoom-in" : ""}`}
       >
-        {watermark && (
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-[8%] select-none text-center font-display uppercase leading-none text-[#eef2f6] text-[clamp(64px,17vw,220px)] lg:text-[clamp(96px,11vw,220px)] whitespace-nowrap overflow-hidden"
-          >
-            {watermark}
-          </span>
-        )}
-
         {badge && (
           <span className="absolute left-4 top-4 sm:left-6 sm:top-6 z-10 max-w-[60%] truncate rounded-full bg-[#111111] px-3.5 py-1.5 text-[10px] sm:text-[11px] font-heading font-black uppercase tracking-[0.15em] text-white">
             {badge}
