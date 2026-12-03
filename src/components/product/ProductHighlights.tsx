@@ -47,9 +47,9 @@ const ProductHighlights = ({ headline, lead, highlights }: Props) => {
           <div className="min-w-0">
             <h2
               id="pdp-highlights-title"
-              className="uppercase leading-[1.15] text-[#111111] text-[clamp(1.3rem,2.4vw,1.875rem)]"
-              // Inline: the global h1-h6 rule in index.css sets letter-spacing with higher specificity than utilities.
-              style={{ fontWeight: 600, letterSpacing: "-0.015em" }}
+              className="leading-[1.18] text-[#111827] text-[clamp(1.45rem,2.5vw,2.125rem)]"
+              // Inline: the global h1-h6 rule in index.css sets weight/letter-spacing with higher specificity than utilities.
+              style={{ fontWeight: 500, letterSpacing: "0" }}
             >
               {headline[0]}
               <br />
@@ -59,7 +59,7 @@ const ProductHighlights = ({ headline, lead, highlights }: Props) => {
           </div>
           {lead && (
             <p
-              className="min-w-0 border-l-2 pl-5 text-[15px] leading-relaxed text-[#1f2937] lg:justify-self-end lg:max-w-[560px]"
+              className="min-w-0 border-l-[3px] pl-5 text-[15px] sm:text-[16px] leading-relaxed text-[#1f2937] lg:justify-self-end lg:max-w-[560px]"
               style={{ borderColor: ACCENT }}
             >
               {lead}
@@ -85,14 +85,17 @@ const ProductHighlights = ({ headline, lead, highlights }: Props) => {
                   <span aria-hidden="true" className="h-12 sm:h-14 w-px flex-shrink-0 bg-[#cfe3ea]" />
                   <span className="min-w-0">
                     <span
-                      className={`block font-display uppercase leading-[1.1] break-words ${
-                        h.value.length <= 16 ? "text-[clamp(1.15rem,1.7vw,1.5rem)]" : "text-[clamp(0.95rem,1.2vw,1.1rem)]"
+                      className={`block font-display lowercase leading-[1.15] break-words ${
+                        h.value.length <= 16 ? "text-[clamp(1.3rem,1.9vw,1.75rem)]" : "text-[clamp(1.05rem,1.35vw,1.25rem)]"
                       }`}
-                      style={{ color: ACCENT, fontWeight: 600, letterSpacing: "-0.01em" }}
+                      style={{ color: ACCENT, fontWeight: 500, letterSpacing: "0" }}
                     >
                       {h.value}
                     </span>
-                    <span className="mt-1.5 block text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.12em] text-[#111111]">
+                    <span
+                      className="mt-1.5 block font-display text-[12px] sm:text-[13px] uppercase text-[#1f2937]"
+                      style={{ fontWeight: 400, letterSpacing: "0.04em" }}
+                    >
                       {h.label}
                     </span>
                   </span>
