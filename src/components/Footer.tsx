@@ -1,124 +1,137 @@
 import { Link } from "react-router-dom";
-import { Phone, Mail, MapPin, Instagram, Facebook, Youtube } from "lucide-react";
-import { motion } from "framer-motion";
+import { Phone, Mail, MapPin, Instagram, Facebook, Youtube, MessageCircle, ArrowUpRight } from "lucide-react";
 import logo from "@/assets/logo.png";
 import { STORE } from "@/lib/storeInfo";
 
-const socialIcons = [
-  { Icon: Instagram, label: "Instagram" },
-  { Icon: Facebook, label: "Facebook" },
-  { Icon: Youtube, label: "YouTube" },
+const SHOP_LINKS = [
+  { name: "Road Bikes", href: "/shop/race-road" },
+  { name: "Mountain Bikes", href: "/shop/mtb" },
+  { name: "Hybrid Bikes", href: "/shop/city-fitness" },
+  { name: "Components", href: "/components" },
+  { name: "Apparel", href: "/apparels" },
+  { name: "Accessories", href: "/accessories" },
+  { name: "Pre-Owned", href: "/pre-owned" },
+  { name: "Sale", href: "/sales" },
 ];
 
+// Each label goes to the page that actually covers it (these all used to point at /servicing).
+const SERVICE_LINKS = [
+  { name: "Bike Servicing", href: "/servicing" },
+  { name: "Book an Appointment", href: "/servicing/schedule" },
+  { name: "Bike Fitting & Workshop", href: "/services" },
+  { name: "Bike Rental", href: "/rental" },
+  { name: "Group Rides & Events", href: "/community" },
+];
+
+const SOCIALS = [
+  { Icon: Instagram, label: "Instagram", href: STORE.social.instagram },
+  { Icon: Facebook, label: "Facebook", href: STORE.social.facebook },
+  { Icon: Youtube, label: "YouTube", href: STORE.social.youtube },
+].filter((s) => s.href);
+
+const heading = "mb-5 font-heading text-[13px] font-bold uppercase tracking-[0.16em] text-white";
+const link = "text-[14px] text-white/65 transition-colors duration-200 hover:text-white";
+const iconBtn =
+  "flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-white/80 transition-colors hover:border-white/40 hover:text-white";
+
 const Footer = () => {
+  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+    `${STORE.name}, ${STORE.addressLine}, ${STORE.city} ${STORE.postalCode}`,
+  )}`;
+
   return (
-    <footer className="border-t border-border bg-background footer-dark" style={{ backgroundColor: "#FFFFFF" }}>
-      <motion.div
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
-        className="container mx-auto px-5 md:px-8 py-16"
-      >
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
+    <footer className="bg-[#0b0f14] text-white">
+      <div className="container mx-auto px-5 pb-8 pt-16 md:px-8 md:pt-20">
+        <div className="grid grid-cols-2 gap-x-8 gap-y-12 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr] lg:gap-12">
           {/* Brand */}
-          <div className="space-y-4">
-            <img src={logo} alt="Pro-Bikers" className="h-8" loading="lazy" />
-            <p className="text-[#000000] text-small font-body leading-relaxed">
-              Your Friendly Neighbourhood Bike Shop. Premium cycling experience since 1975.
+          <div className="col-span-2 lg:col-span-1">
+            <img src={logo} alt="Pro-Bikers" width={640} height={80} className="h-8 w-auto" loading="lazy" />
+            <p className="mt-5 max-w-xs text-[14px] leading-relaxed text-white/65">
+              Chennai's premium cycling store and workshop. Riding with the city since 1975, from Balaji Cycles to Pro-Bikers.
             </p>
-            <div className="flex gap-3 pt-2">
-              {socialIcons.map(({ Icon, label }) => (
-                <motion.a
-                  key={label}
-                  href="#"
-                  aria-label={label}
-                  whileHover={{ y: -2, rotate: -3 }}
-                  transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
-                  className="p-2 border border-border rounded-lg text-[#000000] hover:text-primary hover:border-primary/30 transition-colors duration-[240ms]"
-                >
-                  <Icon className="w-4 h-4" />
-                </motion.a>
+            <div className="mt-6 flex gap-2.5">
+              <a href={STORE.whatsappUrl()} target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp" className={iconBtn}>
+                <MessageCircle className="h-4 w-4" />
+              </a>
+              {SOCIALS.map(({ Icon, label, href }) => (
+                <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className={iconBtn}>
+                  <Icon className="h-4 w-4" />
+                </a>
               ))}
             </div>
           </div>
 
-          {/* Quick Links */}
-          <div>
-            <h4 className="font-heading font-bold text-foreground uppercase tracking-wider text-sm mb-4">Shop</h4>
-            <ul className="space-y-2">
-              {[
-                { name: "Road Bikes", href: "/shop/race-road" },
-                { name: "Mountain Bikes", href: "/shop/mtb" },
-                { name: "Hybrid Bikes", href: "/shop/city-fitness" },
-                { name: "Components", href: "/components" },
-                { name: "Apparels", href: "/apparels" },
-                { name: "Accessories", href: "/accessories" },
-                { name: "Pre-Owned", href: "/pre-owned" },
-              ].map((item) => (
+          {/* Shop */}
+          <nav aria-label="Shop">
+            <h4 className={heading}>Shop</h4>
+            <ul className="space-y-3">
+              {SHOP_LINKS.map((item) => (
                 <li key={item.name}>
-                  <Link to={item.href} className="text-small text-[#000000] hover:text-primary transition-colors duration-200 font-body inline-block relative group">
+                  <Link to={item.href} className={link}>
                     {item.name}
-                    <span className="absolute bottom-0 left-1/2 -translate-x-1/2 h-px bg-primary w-0 group-hover:w-full transition-all duration-200" />
                   </Link>
                 </li>
               ))}
             </ul>
-          </div>
+          </nav>
 
           {/* Services */}
-          <div>
-            <h4 className="font-heading font-bold text-foreground uppercase tracking-wider text-sm mb-4">Services</h4>
-            <ul className="space-y-2">
-              {["Bike Fitting", "Servicing", "Suspension Tuning", "Custom Builds", "Pickup & Delivery"].map((item) => (
-                <li key={item}>
-                  <Link to="/servicing" className="text-small text-[#000000] hover:text-primary transition-colors duration-200 font-body inline-block relative group">
-                    {item}
-                    <span className="absolute bottom-0 left-1/2 -translate-x-1/2 h-px bg-primary w-0 group-hover:w-full transition-all duration-200" />
+          <nav aria-label="Services">
+            <h4 className={heading}>Services</h4>
+            <ul className="space-y-3">
+              {SERVICE_LINKS.map((item) => (
+                <li key={item.name}>
+                  <Link to={item.href} className={link}>
+                    {item.name}
                   </Link>
                 </li>
               ))}
             </ul>
-          </div>
+          </nav>
 
-          {/* Contact */}
-          <div>
-            <h4 className="font-heading font-bold text-foreground uppercase tracking-wider text-sm mb-4">Contact</h4>
-            <ul className="space-y-3">
-              <li className="flex items-start gap-2 text-small text-[#000000] font-body">
-                <MapPin className="w-4 h-4 mt-0.5 flex-shrink-0" />
-                <span>{STORE.city}, {STORE.region}, {STORE.country}</span>
+          {/* Visit */}
+          <div className="col-span-2 lg:col-span-1">
+            <h4 className={heading}>Visit the store</h4>
+            <ul className="space-y-4 text-[14px] text-white/65">
+              <li>
+                <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 transition-colors hover:text-white">
+                  <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0 text-primary" />
+                  <span>
+                    {STORE.addressLine}, {STORE.city} {STORE.postalCode}
+                    <span className="mt-1.5 flex items-center gap-1 text-[12px] font-semibold uppercase tracking-wider text-primary">
+                      Get directions <ArrowUpRight className="h-3.5 w-3.5" />
+                    </span>
+                  </span>
+                </a>
               </li>
-              <li className="flex items-center gap-2 text-small text-[#000000] font-body">
-                <Phone className="w-4 h-4 flex-shrink-0" />
-                <a href={STORE.telUrl()} className="hover:text-primary transition-colors duration-200">{STORE.phoneDisplay}</a>
+              <li>
+                <a href={STORE.telUrl()} className="flex items-center gap-3 transition-colors hover:text-white">
+                  <Phone className="h-4 w-4 flex-shrink-0 text-primary" />
+                  {STORE.phoneDisplay}
+                </a>
               </li>
-              <li className="flex items-center gap-2 text-small text-[#000000] font-body">
-                <Mail className="w-4 h-4 flex-shrink-0" />
-                <a href="mailto:info@probikers.in" className="hover:text-primary transition-colors duration-200">info@probikers.in</a>
+              <li>
+                <a href={`mailto:${STORE.email}`} className="flex items-center gap-3 transition-colors hover:text-white">
+                  <Mail className="h-4 w-4 flex-shrink-0 text-primary" />
+                  {STORE.email}
+                </a>
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="border-t border-border mt-12 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-xs text-[#000000] font-micro">
-            © {new Date().getFullYear()} Pro-Bikers. All rights reserved.
-          </p>
-          <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
-            <Link to="/admin" className="text-xs text-[#000000] hover:text-primary transition-all duration-300 ease-out font-micro relative group inline-block hover:-translate-y-0.5">
-              Admin Portal
-              <span className="absolute bottom-0 left-0 h-px bg-primary w-0 group-hover:w-full transition-all duration-300 ease-out" />
+        <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-7 text-[12px] text-white/45 md:flex-row">
+          <p>© {new Date().getFullYear()} Pro-Bikers. All rights reserved.</p>
+          <div className="flex items-center gap-6">
+            <Link to="/contact" className="transition-colors hover:text-white">
+              Contact
             </Link>
-            {["Privacy Policy", "Terms of Service", "Shipping", "Refund Policy"].map((item) => (
-              <Link key={item} to="#" className="text-xs text-[#000000] hover:text-primary transition-all duration-300 ease-out font-micro relative group inline-block hover:-translate-y-0.5">
-                {item}
-                <span className="absolute bottom-0 left-0 h-px bg-primary w-0 group-hover:w-full transition-all duration-300 ease-out" />
-              </Link>
-            ))}
+            <Link to="/admin" className="transition-colors hover:text-white">
+              Admin Portal
+            </Link>
           </div>
         </div>
-      </motion.div>
+      </div>
     </footer>
   );
 };

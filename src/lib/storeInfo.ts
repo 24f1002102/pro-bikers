@@ -21,6 +21,16 @@ export const STORE = {
   /** WhatsApp Business number, confirmed by the owner on 2026-11-19 (+91 91426 66663). */
   whatsappNumber: "919142666663",
   whatsappDisplay: "+91 91426 66663",
+  email: "info@probikers.in",
+  /**
+   * Public social profiles. Leave a value empty to hide its icon: the footer used to show Instagram/Facebook/
+   * YouTube icons that linked to "#". Fill these in with the real profile URLs to show them.
+   */
+  social: {
+    instagram: "",
+    facebook: "",
+    youtube: "",
+  },
   telUrl(): string {
     return `tel:+${STORE.phoneNumber}`;
   },

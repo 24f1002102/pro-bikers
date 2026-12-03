@@ -62,7 +62,7 @@ export const RentalBikes = ({ headingLevel = "h1" }: { headingLevel?: "h1" | "h2
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-14 md:mb-16">
           <p className="text-[12px] md:text-[13px] font-heading font-extrabold uppercase tracking-[0.25em] text-primary mb-2">
-            5. SERVICE & RENTAL
+            Service & Rental
           </p>
           <Heading className="text-3xl sm:text-4xl md:text-5xl font-heading font-black text-[#111111] tracking-tight mb-4">
             Rental

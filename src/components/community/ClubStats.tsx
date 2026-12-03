@@ -55,8 +55,17 @@ const ClubStats = ({ eventCount, loading }: ClubStatsProps) => {
               <h3 className="mt-4 font-heading text-xs font-extrabold uppercase tracking-[0.2em] text-slate-950">Experiences live</h3>
               <p className="mt-1 font-body text-sm text-slate-600">Loading the calendar…</p>
             </div>
-          ) : (
+          ) : eventCount > 0 ? (
             <Stat end={eventCount} label="Experiences live" note="Events open on the club calendar right now" />
+          ) : (
+            // A bare "0" read as broken; with nothing scheduled, say so honestly and point to what to do next.
+            <div className="border-t border-slate-900/15 pt-6">
+              <p className="font-heading text-[clamp(2.75rem,4.2vw,4rem)] font-extrabold leading-none tracking-tight text-slate-950">
+                Soon<span className="text-primary">.</span>
+              </p>
+              <h3 className="mt-4 font-heading text-xs font-extrabold uppercase tracking-[0.2em] text-slate-950">Experiences live</h3>
+              <p className="mt-1 font-body text-sm text-slate-600">New rides are being planned — ask us on WhatsApp what's next</p>
+            </div>
           )}
         </div>
       </div>
