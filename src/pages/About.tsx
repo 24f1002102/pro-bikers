@@ -2,7 +2,6 @@ import balajiStoreVintage from "@/assets/about/balaji_store_vintage.jpg";
 import probikersStory from "@/assets/about/probikers_story.jpg";
 import balajiInsideStore from "@/assets/about/balaji_inside_store.jpg";
 import sureshEcrArticle from "@/assets/about/suresh_ecr_article.jpg";
-import sureshAwards from "@/assets/about/suresh_awards.jpg";
 import probikersTeamModern from "@/assets/about/probikers_team_modern.jpg";
 import ajithCustomer from "@/assets/about/ajith.jpg";
 import stalinCustomer from "@/assets/about/stalin.jpg";
@@ -16,17 +15,11 @@ import aboutVideoPoster from "@/assets/about/sudhir_video_poster.jpg";
 import { imageLoadingProps } from "@/lib/image";
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext, type CarouselApi } from "@/components/ui/carousel";
 import PageShell from "@/components/PageShell";
+import AboutScrollStory from "@/components/about/story/AboutScrollStory";
 import { motion } from "framer-motion";
-import { Award, Clock, Shield, Users, UserCheck, HeartHandshake, Trophy, Star, CheckCircle, Wrench, Newspaper, Quote, ShieldCheck } from "lucide-react";
+import { Clock, Users, UserCheck, HeartHandshake, Trophy, Star, CheckCircle, Wrench, Newspaper, Quote, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
-
-const stats = [
-  { icon: Clock, value: "50+", label: "Years of Excellence" },
-  { icon: Users, value: "50,000+", label: "Happy Cyclists" },
-  { icon: Shield, value: "100%", label: "Authorized Dealer" },
-  { icon: Award, value: "GCN", label: "Recognized Hub" },
-];
 
 const customerStories = [
   {
@@ -347,98 +340,8 @@ const About = () => {
     <PageShell>
       {/* Sections slide in from the side; clip so they never widen the page (overflow-x: clip keeps sticky/scroll behaviour) */}
       <div className="overflow-x-clip">
-      {/* Hero Section */}
-      <section id="journey" className="relative min-h-[75vh] flex items-center overflow-hidden bg-slate-950 py-16 md:py-24 scroll-mt-24">
-        <div className="absolute inset-0 opacity-25">
-          <img src={balajiStoreVintage} alt="Original Balaji Cycle Store 1975" className="w-full h-full object-cover filter contrast-125 blur-sm" />
-          <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/90 to-slate-950/80" />
-        </div>
-        <div className="relative z-10 container mx-auto px-5 md:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            {/* Left Content */}
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-primary/20 text-primary border border-primary/30 rounded-full text-xs font-heading font-bold uppercase tracking-widest">
-                <Clock className="w-3.5 h-3.5" />
-                Established 1975 • Balaji Cycles to Pro-Bikers
-              </div>
-              <h1 className="font-heading text-4xl md:text-6xl font-bold text-white leading-tight">
-                Our Journey: <br />
-                <span className="text-primary">50 Years</span> of Cycling Excellence
-              </h1>
-              <div className="space-y-4 text-slate-300 font-body text-sm md:text-base leading-relaxed">
-                <p>
-                  Our story began in 1975 with the inception of <strong>Balaji Cycles</strong> by Mr. L Bala Sundaram, establishing Chennai's first organization to deal with original spares in India.
-                </p>
-                <p>
-                  Over five decades of growth, co-owners Mr. Suresh (who joined in 1994) and Mr. Viswanath (Vissu, who joined in 2000) evolved the business into <strong>Pro-Bikers</strong> in 2012. Today, we stand as one of India's largest and most trusted premium cycling destinations.
-                </p>
-              </div>
-
-              {/* Award Badges Pill */}
-              <div className="pt-2 flex flex-wrap items-center gap-3 text-xs font-heading font-semibold text-slate-200">
-                <div className="flex items-center gap-1.5 px-3.5 py-2 bg-slate-900/90 rounded-xl border border-amber-500/40 text-amber-400 shadow-sm">
-                  <Trophy className="w-4 h-4 shrink-0" />
-                  <span>5x Trek Dealer Awards 2025</span>
-                </div>
-                <div className="flex items-center gap-1.5 px-3.5 py-2 bg-slate-900/90 rounded-xl border border-primary/40 text-primary shadow-sm">
-                  <Award className="w-4 h-4 shrink-0" />
-                  <span>Diamond Category Performer</span>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Right Hero Featured Image (Suresh with Trek 2025 Dealer Awards) */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="lg:col-span-5 flex justify-center"
-            >
-              <div className="relative rounded-2xl overflow-hidden shadow-2xl border-4 border-slate-800 bg-slate-900 h-[480px] aspect-[4/5]">
-                <div className="absolute inset-0 overflow-hidden">
-                  <img
-                    src={sureshAwards}
-                    alt="L. B. Suresh Kumar with 5 Trek Dealer Awards 2025"
-                    {...imageLoadingProps()}
-                    className="absolute top-0 left-1/2 -translate-x-1/2 w-[134%] h-full object-cover max-w-none"
-                  />
-                </div>
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent pointer-events-none" />
-                <div className="absolute bottom-6 left-6 right-6 text-white z-10">
-                  <span className="text-[10px] font-heading font-bold uppercase tracking-widest bg-amber-500 text-black px-2.5 py-1 rounded-full inline-block mb-2">National Winner 2025</span>
-                  <h3 className="text-xl font-heading font-bold text-white">L. B. Suresh Kumar</h3>
-                  <p className="text-xs text-slate-300 font-body">Winner of 5 Trek Dealer Awards 2025 (Balaji Cycle Agencies / Pro-Bikers)</p>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* Stats Counter Bar */}
-      <section id="stats" className="bg-white border-y border-gray-200 py-10 shadow-sm scroll-mt-24">
-        <div className="container mx-auto px-5 md:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            {stats.map((stat, i) => {
-              const StatIcon = stat.icon;
-              return (
-                <motion.div
-                  key={stat.label}
-                  initial={{ opacity: 0, y: 15 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.08, duration: 0.4 }}
-                  className="p-6 bg-[#F8FAFC] rounded-2xl border border-slate-200 text-center shadow-sm hover:shadow-md transition-all"
-                >
-                  <StatIcon className="w-8 h-8 text-primary mx-auto mb-2" />
-                  <p className="font-heading font-black text-[#111111] text-3xl mb-1">{stat.value}</p>
-                  <p className="text-slate-600 font-bold text-xs uppercase tracking-wider font-heading">{stat.label}</p>
-                </motion.div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+      {/* Scroll story: replaces the old hero + stats row (scenes 1975 → 2025). #journey and #stats anchors live inside it. */}
+      <AboutScrollStory />
 
       {/* Video Section */}
       <section className="py-20 bg-slate-900 text-white scroll-mt-24">

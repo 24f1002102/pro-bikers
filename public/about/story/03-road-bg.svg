@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 4800 1350" width="4800" height="1350">
+  <!-- Pro-Bikers About story, scene 3: wide coast-road background for the horizontal race track.
+       Original flat cel-shaded illustration. Very wide on purpose: it pans slowly behind the rider. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#15396E"/>
+      <stop offset=".35" stop-color="#2F6FB0"/>
+      <stop offset=".52" stop-color="#6FB3DD"/>
+      <stop offset=".6" stop-color="#F3C98B"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#FFF1C9" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#FFF1C9" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="kerb" x="0" y="0" width="160" height="28" patternUnits="userSpaceOnUse">
+      <rect width="80" height="28" fill="#F2C94C"/><rect x="80" width="80" height="28" fill="#1B1B22"/>
+    </pattern>
+    <pattern id="lane" x="0" y="0" width="300" height="18" patternUnits="userSpaceOnUse">
+      <rect width="150" height="18" rx="4" fill="#F4E7B0"/>
+    </pattern>
+    <g id="palm">
+      <path d="M0 0 C14 -80 -6 -170 26 -270" fill="none" stroke="#0B1220" stroke-width="24" stroke-linecap="round"/>
+      <path d="M0 0 C14 -80 -6 -170 26 -270" fill="none" stroke="#5B3B46" stroke-width="13" stroke-linecap="round"/>
+      <g stroke="#0B1220" stroke-width="6" stroke-linejoin="round">
+        <path d="M26 -270 C90 -320 180 -298 230 -242 C170 -268 96 -266 26 -270Z" fill="#1F7A6B"/>
+        <path d="M26 -270 C-40 -322 -132 -300 -180 -240 C-118 -268 -46 -266 26 -270Z" fill="#14594F"/>
+        <path d="M26 -270 C68 -338 136 -372 192 -355 C130 -338 80 -316 26 -270Z" fill="#2A9480"/>
+        <path d="M26 -270 C-8 -342 -78 -376 -136 -362 C-74 -342 -22 -318 26 -270Z" fill="#1F7A6B"/>
+        <path d="M26 -270 C80 -258 134 -214 156 -158 C112 -202 68 -230 26 -270Z" fill="#14594F"/>
+        <path d="M26 -270 C-24 -254 -74 -210 -94 -154 C-52 -198 -12 -230 26 -270Z" fill="#0F463F"/>
+      </g>
+    </g>
+    <g id="house">
+      <path d="M0 0 L0 -130 L180 -130 L180 0Z" fill="#EFA66F" stroke="#0B1220" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M180 0 L180 -130 L230 -104 L230 22Z" fill="#8C566C" stroke="#0B1220" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M-14 -126 L90 -190 L194 -126Z" fill="#C4566A" stroke="#0B1220" stroke-width="6" stroke-linejoin="round"/>
+      <rect x="28" y="-96" width="34" height="34" fill="#FFE1A6" stroke="#0B1220" stroke-width="5"/>
+      <rect x="112" y="-96" width="34" height="34" fill="#FFE1A6" stroke="#0B1220" stroke-width="5"/>
+    </g>
+  </defs>
+
+  <rect width="4800" height="1350" fill="url(#sky)"/>
+  <circle cx="1100" cy="520" r="230" fill="url(#glow)"/>
+  <circle cx="1100" cy="520" r="62" fill="#FFF4D6"/>
+  <g stroke="#0B1220" stroke-width="4" stroke-opacity=".3">
+    <rect x="300" y="300" width="700" height="52" rx="26" fill="#DDE9F5"/><rect x="380" y="286" width="520" height="38" rx="19" fill="#F6FAFE"/>
+    <rect x="1800" y="220" width="820" height="56" rx="28" fill="#DDE9F5"/><rect x="1900" y="206" width="600" height="40" rx="20" fill="#F6FAFE"/>
+    <rect x="3300" y="340" width="760" height="52" rx="26" fill="#DDE9F5"/><rect x="3380" y="326" width="560" height="38" rx="19" fill="#F6FAFE"/>
+    <rect x="4300" y="200" width="420" height="40" rx="20" fill="#F6FAFE"/>
+  </g>
+
+  <!-- far headland hills -->
+  <path d="M0 800 L0 700 C220 640 420 660 640 700 C900 600 1180 620 1420 700 C1700 640 1980 660 2200 720 L2200 800Z" fill="#3A5F8E"/>
+  <path d="M2100 800 L2100 750 C2250 720 2450 724 2700 748 L2700 800Z" fill="#4C74A0"/>
+  <path d="M2600 800 L2600 730 C2900 650 3200 660 3500 720 C3800 630 4200 640 4800 710 L4800 800Z" fill="#3A5F8E"/>
+  <!-- sea -->
+  <rect x="0" y="790" width="4800" height="90" fill="#2C79A8"/>
+  <g stroke="#B9E7F8" stroke-width="6" stroke-linecap="round" opacity=".7">
+    <line x1="120" y1="812" x2="300" y2="812"/><line x1="600" y1="836" x2="760" y2="836"/><line x1="1200" y1="810" x2="1420" y2="810"/>
+    <line x1="1900" y1="840" x2="2060" y2="840"/><line x1="2500" y1="815" x2="2720" y2="815"/><line x1="3150" y1="842" x2="3300" y2="842"/>
+    <line x1="3700" y1="812" x2="3920" y2="812"/><line x1="4300" y1="836" x2="4480" y2="836"/>
+  </g>
+  <!-- sand + grass verge -->
+  <path d="M0 870 L4800 870 L4800 940 L0 940Z" fill="#E2C08F"/>
+  <path d="M0 900 C400 884 800 904 1200 892 C1600 880 2000 906 2400 894 C2800 882 3200 904 3600 890 C4000 880 4400 900 4800 892 L4800 945 L0 945Z" fill="#3E6B4F" stroke="#0B1220" stroke-width="5"/>
+
+  <!-- roadside houses + palms -->
+  <use xlink:href="#house" href="#house" transform="translate(420 905) scale(.9)"/>
+  <use xlink:href="#house" href="#house" transform="translate(2280 905) scale(.8)"/>
+  <use xlink:href="#house" href="#house" transform="translate(3920 905) scale(.95)"/>
+  <use xlink:href="#palm" href="#palm" transform="translate(180 930)"/>
+  <use xlink:href="#palm" href="#palm" transform="translate(860 930) scale(.85)"/>
+  <use xlink:href="#palm" href="#palm" transform="translate(1380 930) scale(1.05) scale(-1 1)"/>
+  <use xlink:href="#palm" href="#palm" transform="translate(1900 930) scale(.9)"/>
+  <use xlink:href="#palm" href="#palm" transform="translate(2700 930) scale(1.1) scale(-1 1)"/>
+  <use xlink:href="#palm" href="#palm" transform="translate(3200 930) scale(.8)"/>
+  <use xlink:href="#palm" href="#palm" transform="translate(3620 930) scale(1)"/>
+  <use xlink:href="#palm" href="#palm" transform="translate(4450 930) scale(.9) scale(-1 1)"/>
+
+  <!-- road -->
+  <rect x="0" y="940" width="4800" height="410" fill="#23273A"/>
+  <rect x="0" y="932" width="4800" height="28" fill="url(#kerb)" stroke="#0B1220" stroke-width="4"/>
+  <rect x="0" y="1150" width="4800" height="18" fill="url(#lane)"/>
+  <g fill="#1B1E2E">
+    <ellipse cx="700" cy="1040" rx="160" ry="16"/><ellipse cx="2100" cy="1250" rx="220" ry="18"/>
+    <ellipse cx="3400" cy="1060" rx="180" ry="14"/><ellipse cx="4300" cy="1270" rx="200" ry="16"/>
+  </g>
+  <rect x="0" y="1330" width="4800" height="20" fill="#191C2B"/>
+</svg>

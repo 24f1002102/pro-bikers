@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <!-- Pro-Bikers About story, scene 4: side-on road bike in a workstand, mechanic's hand on the drivetrain.
+       Original flat cel-shaded illustration. Bike drawn in local coords (rear axle 0,0) scaled 1.35 at (860, 620),
+       so: rear derailleur ~ (867, 674), chainring ~ (1062, 654), front hub ~ (1400, 620). The leader lines in
+       SceneWorkshop.tsx use these points; keep them in sync if the bike moves. -->
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#121B2E"/>
+      <stop offset=".6" stop-color="#1B2942"/>
+      <stop offset="1" stop-color="#22345A"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE1A6" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#FFE1A6" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="holes" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="14" cy="14" r="3" fill="#1A2640"/>
+    </pattern>
+    <g id="wheel">
+      <circle r="118" fill="none" stroke="#0B1220" stroke-width="16"/>
+      <circle r="118" fill="none" stroke="#2A2F45" stroke-width="8"/>
+      <circle r="102" fill="none" stroke="#0B1220" stroke-width="8"/>
+      <circle r="102" fill="none" stroke="#C9D3DF" stroke-width="3"/>
+      <g stroke="#C9D3DF" stroke-width="2" opacity=".75">
+        <line x1="-100" y1="0" x2="100" y2="0"/><line x1="0" y1="-100" x2="0" y2="100"/>
+        <line x1="-71" y1="-71" x2="71" y2="71"/><line x1="-71" y1="71" x2="71" y2="-71"/>
+        <line x1="-92" y1="-38" x2="92" y2="38"/><line x1="-92" y1="38" x2="92" y2="-38"/>
+        <line x1="-38" y1="-92" x2="38" y2="92"/><line x1="-38" y1="92" x2="38" y2="-92"/>
+      </g>
+      <circle r="10" fill="#C9D3DF" stroke="#0B1220" stroke-width="5"/>
+    </g>
+  </defs>
+
+  <!-- wall, light panel, pegboard with tools -->
+  <rect width="1600" height="900" fill="url(#wall)"/>
+  <path d="M1180 0 L1600 0 L1600 860 L1340 860Z" fill="#26395F" opacity=".55"/>
+  <rect x="300" y="130" width="540" height="320" rx="10" fill="#22314F" stroke="#0B1220" stroke-width="6"/>
+  <rect x="300" y="130" width="540" height="320" rx="10" fill="url(#holes)"/>
+  <g stroke="#0B1220" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M360 180 L360 330" stroke="#8C96A8" stroke-width="14"/><circle cx="360" cy="176" r="16" fill="none" stroke="#8C96A8" stroke-width="9"/>
+    <path d="M420 180 L420 300" stroke="#8C96A8" stroke-width="12"/><circle cx="420" cy="176" r="13" fill="none" stroke="#8C96A8" stroke-width="8"/>
+    <path d="M480 180 L480 280" stroke="#8C96A8" stroke-width="10"/><circle cx="480" cy="176" r="11" fill="none" stroke="#8C96A8" stroke-width="7"/>
+    <path d="M560 170 L560 270 M540 170 L580 170" stroke="#19A7DB" stroke-width="12"/>
+    <path d="M640 168 L640 360" stroke="#5CC8F0" stroke-width="10"/><path d="M620 360 L660 360 L652 410 L628 410Z" fill="#19A7DB"/>
+    <path d="M720 180 C760 200 760 250 720 270" fill="none" stroke="#C9D3DF" stroke-width="10"/>
+    <rect x="360" y="370" width="200" height="40" rx="8" fill="#19A7DB"/>
+    <rect x="600" y="300" width="18" height="40" rx="4" fill="#C9D3DF"/><rect x="760" y="300" width="18" height="40" rx="4" fill="#C9D3DF"/>
+  </g>
+  <!-- overhead lamp and its beam on the bike -->
+  <path d="M1110 0 L1150 0 L1150 40 L1110 40Z" fill="#0B1220"/>
+  <path d="M1080 40 L1180 40 L1160 70 L1100 70Z" fill="#2A2F45" stroke="#0B1220" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M1100 70 L1160 70 L1560 860 L700 860Z" fill="url(#beam)"/>
+
+  <!-- floor -->
+  <rect y="860" width="1600" height="40" fill="#0E1626"/>
+  <rect y="852" width="1600" height="10" fill="#0B1220"/>
+  <ellipse cx="1130" cy="868" rx="520" ry="16" fill="#22314F" opacity=".7"/>
+
+  <!-- workstand: tripod + pole behind the bike -->
+  <g stroke-linecap="round" fill="none">
+    <path d="M960 430 L960 820 M960 800 L870 862 M960 800 L1050 862 M960 800 L960 870" stroke="#0B1220" stroke-width="20"/>
+    <path d="M960 430 L960 820 M960 800 L870 862 M960 800 L1050 862 M960 800 L960 870" stroke="#3A4560" stroke-width="10"/>
+    <path d="M960 430 L1000 352" stroke="#0B1220" stroke-width="20"/>
+    <path d="M960 430 L1000 352" stroke="#3A4560" stroke-width="10"/>
+  </g>
+
+  <!-- bike -->
+  <g transform="translate(860 620) scale(1.35)">
+    <use href="#wheel"/>
+    <use href="#wheel" x="400"/>
+    <circle cx="400" r="24" fill="none" stroke="#0B1220" stroke-width="6"/>
+    <circle cx="400" r="24" fill="none" stroke="#8C96A8" stroke-width="2"/>
+    <g fill="none" stroke-linecap="round">
+      <path d="M150 -9 L0 -18 M150 59 L5 45" stroke="#0B1220" stroke-width="7"/>
+      <path d="M150 -9 L0 -18 M150 59 L5 45" stroke="#8C96A8" stroke-width="3"/>
+    </g>
+    <circle r="20" fill="#8C96A8" stroke="#0B1220" stroke-width="5"/>
+    <path d="M-4 30 l20 0 l6 24 l-20 4z" fill="#2A2F45" stroke="#0B1220" stroke-width="5" stroke-linejoin="round"/>
+    <circle cx="150" cy="25" r="36" fill="#2A2F45" stroke="#0B1220" stroke-width="7"/>
+    <circle cx="150" cy="25" r="16" fill="#8C96A8" stroke="#0B1220" stroke-width="4"/>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 0 L150 25 L115 -170 M150 25 L365 -110 L350 -160 L120 -150 L0 0 M365 -110 L400 0" stroke="#0B1220" stroke-width="22"/>
+      <path d="M0 0 L150 25 L115 -170 M150 25 L365 -110 L350 -160 L120 -150 L0 0 M365 -110 L400 0" stroke="#19A7DB" stroke-width="12"/>
+      <path d="M130 -152 L345 -160 M160 18 L355 -108" stroke="#5CC8F0" stroke-width="4"/>
+      <path d="M115 -170 L108 -208" stroke="#0B1220" stroke-width="14"/>
+      <path d="M115 -170 L108 -208" stroke="#2A2F45" stroke-width="7"/>
+      <path d="M350 -160 L396 -172" stroke="#0B1220" stroke-width="14"/>
+      <path d="M350 -160 L396 -172" stroke="#2A2F45" stroke-width="7"/>
+      <path d="M396 -172 C430 -172 432 -150 424 -128 C418 -114 406 -112 398 -116" stroke="#0B1220" stroke-width="13"/>
+      <path d="M396 -172 C430 -172 432 -150 424 -128 C418 -114 406 -112 398 -116" stroke="#2A2F45" stroke-width="6"/>
+      <path d="M150 25 L184 72" stroke="#0B1220" stroke-width="12"/>
+      <path d="M150 25 L184 72" stroke="#8C96A8" stroke-width="5"/>
+    </g>
+    <path d="M164 66 h40 l6 12 h-52z" fill="#2A2F45" stroke="#0B1220" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M68 -214 C90 -224 130 -224 150 -214 L146 -204 C120 -208 92 -206 72 -202Z" fill="#2A2F45" stroke="#0B1220" stroke-width="6" stroke-linejoin="round"/>
+  </g>
+
+  <!-- stand clamp on the seatpost -->
+  <rect x="984" y="322" width="44" height="40" rx="8" fill="#3A4560" stroke="#0B1220" stroke-width="6"/>
+  <rect x="992" y="332" width="28" height="10" rx="3" fill="#19A7DB"/>
+
+  <!-- mechanic's forearm, hand and wrench at the rear derailleur -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M610 900 L790 742" stroke="#0B1220" stroke-width="66" fill="none"/>
+    <path d="M610 900 L790 742" stroke="#19A7DB" stroke-width="54" fill="none"/>
+    <path d="M630 870 L770 748" stroke="#5CC8F0" stroke-width="8" fill="none"/>
+    <path d="M790 742 L826 712" stroke="#0B1220" stroke-width="44" fill="none"/>
+    <path d="M790 742 L826 712" stroke="#A8694A" stroke-width="32" fill="none"/>
+    <circle cx="836" cy="704" r="22" fill="#A8694A" stroke="#0B1220" stroke-width="6"/>
+    <path d="M836 704 L878 668" stroke="#0B1220" stroke-width="16" fill="none"/>
+    <path d="M836 704 L878 668" stroke="#C9D3DF" stroke-width="8" fill="none"/>
+    <circle cx="882" cy="664" r="10" fill="none" stroke="#C9D3DF" stroke-width="6"/>
+  </g>
+</svg>
