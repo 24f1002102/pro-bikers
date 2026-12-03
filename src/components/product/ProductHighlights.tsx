@@ -85,16 +85,16 @@ const ProductHighlights = ({ headline, lead, highlights }: Props) => {
                   <span aria-hidden="true" className="h-12 sm:h-14 w-px flex-shrink-0 bg-[#cfe3ea]" />
                   <span className="min-w-0">
                     <span
-                      className={`block font-display lowercase leading-[1.15] break-words ${
-                        h.value.length <= 16 ? "text-[clamp(1.3rem,1.9vw,1.75rem)]" : "text-[clamp(1.05rem,1.35vw,1.25rem)]"
+                      className={`block font-display uppercase leading-[1.15] break-words ${
+                        h.value.length <= 16 ? "text-[clamp(1.2rem,1.75vw,1.625rem)]" : "text-[clamp(1rem,1.3vw,1.2rem)]"
                       }`}
-                      style={{ color: ACCENT, fontWeight: 500, letterSpacing: "0" }}
+                      style={{ color: ACCENT, fontWeight: 600, letterSpacing: "0" }}
                     >
                       {h.value}
                     </span>
                     <span
-                      className="mt-1.5 block font-display text-[12px] sm:text-[13px] uppercase text-[#1f2937]"
-                      style={{ fontWeight: 400, letterSpacing: "0.04em" }}
+                      className="mt-1.5 block font-display text-[12px] sm:text-[13px] uppercase text-[#374151]"
+                      style={{ fontWeight: 400, letterSpacing: "0.12em" }}
                     >
                       {h.label}
                     </span>
