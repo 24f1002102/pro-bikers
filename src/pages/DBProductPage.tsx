@@ -595,38 +595,42 @@ const DBProductPage = () => {
             </Link>
           </div>
         )}
-        <div className={`grid grid-cols-1 gap-6 ${similarProducts.length > 0 ? "lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]" : ""}`}>
-          {similarProducts.length > 0 && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6 min-w-0">
-              {similarProducts.slice(0, 3).map((p, i) => (
-                <DbProductCard key={p.id} product={p} index={i} />
-              ))}
-            </div>
+        {/* All ranked similar products (up to 4) in a full row; the ranking's 4th match used to be cut off. */}
+        {similarProducts.length > 0 && (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {similarProducts.map((p, i) => (
+              <DbProductCard key={p.id} product={p} index={i} />
+            ))}
+          </div>
+        )}
+        {/* Service band beneath the row */}
+        <aside
+          className={`flex flex-col gap-6 rounded-[28px] bg-[#0b0f14] p-6 text-white sm:p-8 md:flex-row md:items-center md:justify-between md:gap-10 lg:px-10 ${
+            similarProducts.length > 0 ? "mt-8 md:mt-10" : ""
+          }`}
+        >
+          <div className="max-w-2xl">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">{profile.service.eyebrow}</p>
+            <h2 className="mt-3 uppercase leading-[0.98] tracking-tight text-[clamp(1.75rem,3vw,2.5rem)]">{profile.service.title}</h2>
+            <p className="mt-3 text-[14px] leading-relaxed text-white/70">{profile.service.body}</p>
+          </div>
+          {profile.service.href ? (
+            <Link
+              to={profile.service.href}
+              className="inline-flex h-12 flex-shrink-0 items-center justify-center rounded-xl bg-white px-6 text-[13px] font-heading font-black uppercase tracking-wider text-[#0b0f14] transition-opacity hover:opacity-90"
+            >
+              {profile.service.cta}
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => openWhatsApp(profile.service.whatsappText || "")}
+              className="inline-flex h-12 flex-shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-6 text-[13px] font-heading font-black uppercase tracking-wider text-[#0b0f14] transition-opacity hover:opacity-90"
+            >
+              <MessageCircle className="h-4 w-4" /> {profile.service.cta}
+            </button>
           )}
-          <aside className="flex flex-col justify-between rounded-[28px] bg-[#0b0f14] p-6 sm:p-8 text-white min-w-0">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">{profile.service.eyebrow}</p>
-              <h2 className="mt-3 uppercase leading-[0.98] tracking-tight text-[clamp(1.75rem,3vw,2.5rem)]">{profile.service.title}</h2>
-              <p className="mt-4 text-[14px] leading-relaxed text-white/70">{profile.service.body}</p>
-            </div>
-            {profile.service.href ? (
-              <Link
-                to={profile.service.href}
-                className="mt-8 inline-flex h-12 items-center justify-center rounded-xl bg-white px-6 text-[13px] font-heading font-black uppercase tracking-wider text-[#0b0f14] transition-opacity hover:opacity-90"
-              >
-                {profile.service.cta}
-              </Link>
-            ) : (
-              <button
-                type="button"
-                onClick={() => openWhatsApp(profile.service.whatsappText || "")}
-                className="mt-8 inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-white px-6 text-[13px] font-heading font-black uppercase tracking-wider text-[#0b0f14] transition-opacity hover:opacity-90"
-              >
-                <MessageCircle className="h-4 w-4" /> {profile.service.cta}
-              </button>
-            )}
-          </aside>
-        </div>
+        </aside>
       </section>
 
       {/* Reviews + FAQ */}

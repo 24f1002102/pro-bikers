@@ -85,8 +85,8 @@ try {
     await sleep(800);
     const before = await page.$("[data-testid=pdp-sticky-bar]");
     await page.evaluate(() => window.scrollTo(0, 1800));
-    await sleep(900);
-    const after = await page.$("[data-testid=pdp-sticky-bar]");
+    // Wait for the bar instead of a fixed pause: on a loaded machine the observer callback can land late.
+    const after = await page.waitForSelector("[data-testid=pdp-sticky-bar]", { timeout: 5000 }).catch(() => null);
     check("sticky buy bar hidden at top, shown after scrolling past the buy buttons", !before && !!after);
     await shot(page, "sticky-bar-1440.png", false);
     await page.close();
