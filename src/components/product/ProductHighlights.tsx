@@ -47,19 +47,18 @@ const ProductHighlights = ({ headline, lead, highlights }: Props) => {
           <div className="min-w-0">
             <h2
               id="pdp-highlights-title"
-              className="leading-[1.18] text-white text-[clamp(1.45rem,2.5vw,2.125rem)]"
-              // Inline: the global h1-h6 rule in index.css sets weight/letter-spacing with higher specificity than utilities.
-              style={{ fontWeight: 500, letterSpacing: "0" }}
+              // Same type as the old "Designed for Performance" heading: bold caps, 30px mobile / 36px desktop.
+              className="uppercase leading-[1.15] text-white text-[clamp(1.375rem,7.5vw,1.875rem)] md:text-4xl"
             >
               {headline[0]}
               <br />
-              {headline[1]}
+              <span style={{ color: ACCENT }}>{headline[1]}</span>
             </h2>
             <span aria-hidden="true" className="mt-6 block h-1 w-20 rounded-full" style={{ background: ACCENT }} />
           </div>
           {lead && (
             <p
-              className="min-w-0 border-l-[3px] pl-5 text-[15px] sm:text-[16px] leading-relaxed text-white/75 lg:justify-self-end lg:max-w-[560px]"
+              className="min-w-0 border-l-[3px] pl-5 text-[15px] leading-relaxed text-white/75 lg:justify-self-end lg:max-w-[560px]"
               style={{ borderColor: ACCENT }}
             >
               {lead}
@@ -84,20 +83,15 @@ const ProductHighlights = ({ headline, lead, highlights }: Props) => {
                   </span>
                   <span aria-hidden="true" className="h-12 sm:h-14 w-px flex-shrink-0 bg-white/15" />
                   <span className="min-w-0">
+                    {/* Same type as the old promo cards: 18px bold caps title, 14px soft description. */}
                     <span
-                      className={`block font-display uppercase leading-[1.15] break-words ${
-                        h.value.length <= 16 ? "text-[clamp(1.2rem,1.75vw,1.625rem)]" : "text-[clamp(1rem,1.3vw,1.2rem)]"
-                      }`}
-                      style={{ color: ACCENT, fontWeight: 600, letterSpacing: "0" }}
+                      className="block font-display text-lg uppercase leading-snug break-words"
+                      // tracking-wider, inline because .font-display sets its own letter-spacing
+                      style={{ color: ACCENT, letterSpacing: "0.05em" }}
                     >
                       {h.value}
                     </span>
-                    <span
-                      className="mt-1.5 block font-display text-[12px] sm:text-[13px] uppercase text-white/70"
-                      style={{ fontWeight: 400, letterSpacing: "0.12em" }}
-                    >
-                      {h.label}
-                    </span>
+                    <span className="mt-1 block text-sm text-white/60">{h.label}</span>
                   </span>
                 </li>
               );
