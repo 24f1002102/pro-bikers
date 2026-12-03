@@ -99,7 +99,7 @@ _Requested from Pro Riders Hub Website_
               viewport={{ once: true }}
               transition={{ delay: index * 0.1, duration: 0.4 }}
             >
-              <Card className="h-full hover:shadow-lg transition-shadow duration-300 border-t-4 border-t-[#0ea5e9] bg-white text-black border-2 border-[#0ea5e9] shadow-sm">
+              <Card className="h-full rounded-2xl border border-border bg-white text-black shadow-none transition-all duration-300 hover:-translate-y-0.5 hover:border-[#0b0f14] hover:shadow-[0_18px_40px_-24px_rgba(15,23,42,0.35)]">
                 <CardHeader>
                   <div className="flex items-center gap-3 mb-2">
                     <div className="p-2 bg-[#f0f9ff] rounded-lg">

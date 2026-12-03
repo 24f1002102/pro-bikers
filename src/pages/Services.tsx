@@ -29,7 +29,7 @@ const Services = () => (
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
           <p className="text-primary text-xs uppercase tracking-[0.3em] font-heading font-semibold mb-3">Expert Services</p>
           <h1 className="font-heading text-hero-sm md:text-section text-[#FFFFFF] mb-4">Workshop & Services</h1>
-          <p className="text-muted-foreground font-body text-body max-w-xl">Precision engineering meets decades of expertise. Every bike deserves expert care.</p>
+          <p className="text-white/75 font-body text-body max-w-xl">Precision engineering meets decades of expertise. Every bike deserves expert care.</p>
         </motion.div>
       </div>
     </section>
@@ -44,7 +44,7 @@ const Services = () => (
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.05, duration: 0.4 }}
-                className="p-8 border border-border rounded-lg hover:border-primary/20 transition-all duration-200 group"
+                className="group rounded-2xl border border-border bg-white p-8 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0b0f14] hover:shadow-[0_18px_40px_-24px_rgba(15,23,42,0.35)]"
               >
                 {s.link ? (
                   <Link to={s.link} className="block">

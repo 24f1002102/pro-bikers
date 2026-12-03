@@ -222,7 +222,7 @@ const Auth = () => {
     return (
         <PageShell>
             <div className="container mx-auto px-5 flex items-center justify-center min-h-[70vh] py-12">
-                <div className="w-full max-w-md bg-[#FFFFFF] border border-[#000000] rounded-xl p-8" style={{ boxShadow: "0 10px 25px rgba(0,0,0,0.08)" }}>
+                <div className="w-full max-w-md rounded-3xl border border-border bg-white p-8 shadow-[0_30px_70px_-40px_rgba(15,23,42,0.45)] sm:p-10">
                     {view === "forgot" ? (
                         <div>
                             <div className="text-center mb-6">

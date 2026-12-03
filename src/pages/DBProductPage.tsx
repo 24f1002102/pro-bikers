@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useRef } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import PageShell from "@/components/PageShell";
 import { supabase, DbProduct } from "@/lib/supabase";
@@ -9,15 +9,28 @@ import { getAvailableStock, makeLineId, resolveVariantKey } from "@/lib/cart";
 import ReviewSection from "@/components/ReviewSection";
 import { DbProductCard } from "@/components/DbProductCard";
 import TrimmedProductImage from "@/components/TrimmedProductImage";
-import { Button } from "@/components/ui/button";
+import ProductGallery from "@/components/product/ProductGallery";
+import ProductHighlights from "@/components/product/ProductHighlights";
+import ProductSpecSheet from "@/components/product/ProductSpecSheet";
+import BikeSizeFinder from "@/components/product/BikeSizeFinder";
+import ProductFaq from "@/components/product/ProductFaq";
+import StickyBuyBar from "@/components/product/StickyBuyBar";
 import {
   ShoppingBag, ArrowLeft, Loader2, CreditCard, MessageCircle,
-  ShieldCheck, Truck, CheckCircle2, Users, Plus, Minus, ArrowRight,
-  Check, ChevronLeft, ChevronRight, X,
+  ShieldCheck, Truck, Wrench, Plus, Minus, ArrowRight,
+  ChevronLeft, ChevronRight, X, Bell, Bike as BikeIcon, PenLine,
 } from "lucide-react";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 import { STORE } from "@/lib/storeInfo";
+import { getProductBrand } from "@/lib/utils";
+import {
+  normalizeImages, normalizeSpecs, parseKeyFeatures, parseInTheBox, splitOptions, leadText,
+  getProductProfile, buildSpecSections, pickHighlights, buildFaqs, bikeSizeRange, colourSwatch, pickComplementary,
+} from "@/lib/productDetail";
+
+const LOW_STOCK = new Set(["1 left", "2 left", "3 left", "Limited Stock"]);
+const PREORDER = new Set(["Arriving Soon", "Available on Order"]);
 
 const DBProductPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -32,6 +45,10 @@ const DBProductPage = () => {
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const [showReviewForm, setShowReviewForm] = useState(false);
+  const [similarProducts, setSimilarProducts] = useState<DbProduct[]>([]);
+  const [complementaryPool, setComplementaryPool] = useState<DbProduct[]>([]);
+  const [showStickyBar, setShowStickyBar] = useState(false);
+  const actionsRef = useRef<HTMLDivElement | null>(null);
 
   const openLightbox = () => {
     setLightboxIndex(currentImg);
@@ -40,15 +57,13 @@ const DBProductPage = () => {
 
   const handleWriteReviewClick = () => {
     setShowReviewForm(true);
-    const reviewElement = document.getElementById("reviews-section");
-    if (reviewElement) {
-      reviewElement.scrollIntoView({ behavior: "smooth" });
-    }
+    document.getElementById("reviews-section")?.scrollIntoView({ behavior: "smooth" });
   };
-  const [similarProducts, setSimilarProducts] = useState<DbProduct[]>([]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
+    setCurrentImg(0);
+    setQuantity(1);
     const fetchProduct = async () => {
       setLoading(true);
       const numId = parseInt(id || "");
@@ -101,8 +116,8 @@ const DBProductPage = () => {
           navigate("/shop");
         } else {
           setProduct(data);
-          if (data.size) setSelectedSize(String(data.size).split(" / ")[0]);
-          if (data.color) setSelectedColor(String(data.color).split(" / ")[0]);
+          setSelectedSize(data.size ? String(data.size).split(" / ")[0] : "");
+          setSelectedColor(data.color ? String(data.color).split(" / ")[0] : "");
           // P03/P04 fix (docs/testing/e2e-repair-p03.md): fetch every other active product of the same
           // type (not just the first four Supabase happens to return) and rank them with the pure
           // `rankSimilarProducts` helper, which prefers the same sub-category, then the same brand, then
@@ -114,6 +129,19 @@ const DBProductPage = () => {
             .eq("is_active", true)
             .neq("id", data.id);
           setSimilarProducts(rankSimilarProducts(data, sim || [], 4));
+
+          // Cross-sell pool: accessories (helmets, lights, pumps…). The same-type query above already holds
+          // them for accessory pages, so only fetch separately for other types.
+          if (data.type === "accessory") {
+            setComplementaryPool(sim || []);
+          } else {
+            const { data: acc } = await supabase
+              .from("db_products")
+              .select("*")
+              .eq("type", "accessory")
+              .eq("is_active", true);
+            setComplementaryPool(acc || []);
+          }
         }
       } catch (e) {
         console.error(e);
@@ -125,6 +153,19 @@ const DBProductPage = () => {
     };
     if (id) fetchProduct();
   }, [id, navigate]);
+
+  // Show the sticky buy bar only while the main buy buttons are scrolled out of view (above the viewport).
+  useEffect(() => {
+    const el = actionsRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([entry]) => {
+      setShowStickyBar(!entry.isIntersecting && entry.boundingClientRect.top < 0);
+    });
+    io.observe(el);
+    return () => io.disconnect();
+    // `loading` too: the product is set while the page is still showing its spinner (similar products are
+    // fetched before loading ends), so the buy buttons, and the ref, only exist after `loading` flips.
+  }, [product, loading]);
 
   const isSizeAvailable = (s: string) => {
     if (!product || !product.variant_stock || Object.keys(product.variant_stock).length === 0) {
@@ -178,81 +219,34 @@ const DBProductPage = () => {
     }
   }, [maxSelectableQuantity, quantity]);
 
-  const isSelectedVariantInStock = () => {
-    if (!product) return false;
-    return availableStock === null || availableStock > 0;
-  };
+  const inStock = Boolean(product) && (availableStock === null || availableStock > 0);
 
-  // Safely normalize images array
-  const images: string[] = useMemo(() => {
-    if (!product) return [];
-    const raw = product.images as unknown;
-    if (Array.isArray(raw)) {
-      return raw.filter((img) => typeof img === "string" && img.trim().length > 0);
-    }
-    if (typeof raw === "string" && raw.trim().length > 0) {
-      const str = raw.trim();
-      if (str.startsWith("[") && str.endsWith("]")) {
-        try {
-          const parsed = JSON.parse(str);
-          if (Array.isArray(parsed)) return parsed.filter(Boolean);
-        } catch {
-          // ignore
-        }
-      }
-      if (str.startsWith("{") && str.endsWith("}")) {
-        const parts = str
-          .slice(1, -1)
-          .split(",")
-          .map((p) => p.replace(/^"|"$/g, "").trim())
-          .filter(Boolean);
-        if (parts.length > 0) return parts;
-      }
-      return [str];
-    }
-    return [];
-  }, [product]);
-
-  // Safely parse specifications if it is JSON or object
-  const specsObj = useMemo(() => {
-    if (!product || !product.specifications) return {};
-    const specs = product.specifications;
-    if (typeof specs === "object" && !Array.isArray(specs)) {
-      return specs;
-    }
-    if (typeof specs === "string") {
-      try {
-        const parsed = JSON.parse(specs);
-        if (typeof parsed === "object" && !Array.isArray(parsed)) {
-          return parsed;
-        }
-      } catch {
-        // Fallback to empty if specifications JSON is invalid
-      }
-    }
-    return {};
-  }, [product]);
-
-  const allSpecs = useMemo(() => Object.entries(specsObj), [specsObj]);
-
-  const keyFeatures = useMemo(() => {
-    const keyFeaturesEntry = allSpecs.find(([k]) => k === "Key Features");
-    if (!keyFeaturesEntry) return [];
-    const val = keyFeaturesEntry[1];
-    if (typeof val === "string") {
-      return val.split("|").map((f) => f.trim()).filter(Boolean);
-    }
-    if (Array.isArray(val)) {
-      return val.map((f) => String(f).trim()).filter(Boolean);
-    }
-    return [];
-  }, [allSpecs]);
-
-  const specs = useMemo(() => allSpecs.filter(([k]) => k !== "Key Features"), [allSpecs]);
+  const images = useMemo(() => normalizeImages(product?.images), [product]);
+  const allSpecs = useMemo(() => normalizeSpecs(product?.specifications), [product]);
+  const keyFeatures = useMemo(() => parseKeyFeatures(allSpecs), [allSpecs]);
+  const inTheBox = useMemo(() => parseInTheBox(allSpecs), [allSpecs]);
+  const profile = useMemo(() => (product ? getProductProfile(product) : null), [product]);
+  const specSections = useMemo(() => (profile ? buildSpecSections(allSpecs, profile) : []), [allSpecs, profile]);
+  const highlights = useMemo(() => (profile ? pickHighlights(allSpecs, profile, keyFeatures) : []), [allSpecs, profile, keyFeatures]);
+  const faqs = useMemo(() => (product && profile ? buildFaqs(product, profile, allSpecs) : []), [product, profile, allSpecs]);
+  const complementary = useMemo(
+    () => (profile ? pickComplementary(complementaryPool, profile.complementary, product?.id) : []),
+    [complementaryPool, profile, product]
+  );
 
   const handleAddToCart = () => {
     if (!product || !product.id) return;
     const variantKey = resolveVariantKey(product.variant_stock, selectedSize || null, selectedColor || null);
+    const line = {
+      productId: product.id,
+      variantKey,
+      name: product.name,
+      brand: product.brand,
+      image: images[0] || "",
+      color: selectedColor || "Default",
+      size: selectedSize || product.size || "One Size",
+      price: product.price,
+    };
     if (availableStock !== null) {
       if (availableStock <= 0) {
         toast.error("This item is currently out of stock.");
@@ -267,36 +261,12 @@ const DBProductPage = () => {
         return;
       }
       if (quantity > remaining) {
-        addItem(
-          {
-            productId: product.id,
-            variantKey,
-            name: product.name,
-            brand: product.brand,
-            image: images[0] || "",
-            color: selectedColor || "Default",
-            size: selectedSize || product.size || "One Size",
-            price: product.price,
-          },
-          remaining
-        );
+        addItem(line, remaining);
         toast.info(`Added remaining ${remaining} unit${remaining === 1 ? "" : "s"} (max ${availableStock} available).`);
         return;
       }
     }
-    addItem(
-      {
-        productId: product.id,
-        variantKey,
-        name: product.name,
-        brand: product.brand,
-        image: images[0] || "",
-        color: selectedColor || "Default",
-        size: selectedSize || product.size || "One Size",
-        price: product.price,
-      },
-      quantity
-    );
+    addItem(line, quantity);
     toast.success(`${product.name} added to cart`);
   };
 
@@ -310,391 +280,404 @@ const DBProductPage = () => {
     );
   }
 
-  if (!product) return null;
+  if (!product || !profile) return null;
 
-  const sizes = product.size ? String(product.size).split(" / ") : [];
-
-  const renderSpecValue = (val: unknown) => {
-    if (val === null || val === undefined) return "";
-    if (typeof val === "object") {
-      return JSON.stringify(val);
-    }
-    return String(val);
-  };
+  const sizes = splitOptions(product.size);
+  const colors = splitOptions(product.color);
+  const brand = getProductBrand(product) || product.brand || "";
+  const variantLabel = [selectedSize, selectedColor].filter(Boolean).join(" · ");
+  const openWhatsApp = (text: string) => window.open(STORE.whatsappUrl(text), "_blank");
+  const notifyText = `Hi Pro-Bikers, please let me know when the ${product.name}${variantLabel ? ` (${variantLabel})` : ""} is back in stock.`;
 
   const discount = product.original_price && product.original_price > product.price
-    ? Math.round(((product.original_price - product.price) / product.price) * 100)
+    ? Math.round(((product.original_price - product.price) / product.original_price) * 100)
     : null;
-  const categoryLabel = product.category || product.type || "Product";
+  const categoryLabel = (product.category || product.type || "Product").replace(/[-_]/g, " ");
   const typeLabel = product.type === "bike" ? "Bikes" : product.type === "component" ? "Components" : product.type === "apparel" ? "Apparels" : "Accessories";
   const viewAllLink = product.type === "bike" ? "/shop" : product.type === "component" ? "/components" : product.type === "apparel" ? "/apparels" : "/accessories";
+  const showBikeRanges = profile.showBikeSizeFinder && sizes.length > 0 && sizes.every((s) => bikeSizeRange(s));
+
+  const stockText =
+    product.stock_status === "1 left" ? "Only 1 left in stock"
+      : product.stock_status === "2 left" ? "Only 2 left in stock"
+        : product.stock_status === "3 left" ? "Only 3 left in stock"
+          : product.stock_status || "In Stock";
+  const stockTone = !inStock
+    ? "bg-red-50 text-red-700 border-red-200"
+    : LOW_STOCK.has(product.stock_status)
+      ? "bg-amber-50 text-amber-700 border-amber-200"
+      : PREORDER.has(product.stock_status)
+        ? "bg-sky-50 text-sky-700 border-sky-200"
+        : "bg-emerald-50 text-emerald-700 border-emerald-200";
+
+  const addLabel = !inStock
+    ? "Out of Stock"
+    : product.stock_status === "Arriving Soon"
+      ? "Pre-Order Now"
+      : product.stock_status === "Available on Order"
+        ? "Order on Request"
+        : "Add to Cart";
+
+  const trustItems = [
+    { icon: <CreditCard className="w-4 h-4 text-primary" />, title: "Easy EMI", sub: "Options at checkout" },
+    { icon: <Truck className="w-4 h-4 text-primary" />, title: "Free Chennai delivery", sub: "Within city limits" },
+    { icon: <ShieldCheck className="w-4 h-4 text-primary" />, title: "Genuine warranty", sub: "Manufacturer backed" },
+    { icon: <Wrench className="w-4 h-4 text-primary" />, title: "Expert assembly", sub: "Checked in our workshop" },
+  ];
 
   return (
     <PageShell>
-      {/* Back nav */}
-      <div className="container mx-auto px-4 md:px-6 pt-5">
-        <button
-          onClick={() => navigate(-1)}
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors cursor-pointer py-1 -my-1"
-        >
-          <ArrowLeft className="w-4 h-4" /> Back
-        </button>
-      </div>
+      <div className="bg-[#f6f8fa] text-[#0b0f14]">
+        <div className="mx-auto w-full max-w-[1440px] px-[clamp(18px,3vw,48px)] pt-5">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <button
+              onClick={() => navigate(-1)}
+              className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors cursor-pointer py-1 -my-1"
+            >
+              <ArrowLeft className="w-4 h-4" /> Back
+            </button>
+            <nav aria-label="Breadcrumb" className="min-w-0 text-[12px] text-[#6b7280]">
+              <ol className="flex flex-wrap items-center gap-1.5">
+                <li><Link to={viewAllLink} className="underline-offset-2 hover:underline">{typeLabel}</Link></li>
+                <li aria-hidden="true">/</li>
+                <li className="capitalize">{categoryLabel}</li>
+                <li aria-hidden="true" className="hidden sm:block">/</li>
+                <li className="hidden sm:block max-w-[280px] truncate font-semibold text-[#0b0f14]" aria-current="page">{product.name}</li>
+              </ol>
+            </nav>
+          </div>
+        </div>
 
-      <div className="product-detail-page">
-        <div className="product-detail-container">
-          <div className="product-layout">
+        <div className="mx-auto w-full max-w-[1440px] px-[clamp(18px,3vw,48px)] pt-5 pb-14 md:pb-20">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-12 xl:gap-16 items-start">
+            {/* LEFT: gallery */}
+            <div className="min-w-0 lg:sticky lg:top-[110px]">
+              <ProductGallery
+                images={images}
+                current={Math.min(currentImg, Math.max(0, images.length - 1))}
+                onSelect={setCurrentImg}
+                onOpen={openLightbox}
+                productName={product.name}
+                badge={product.tag || categoryLabel}
+                discountPercent={discount}
+              />
+            </div>
 
-            {/* LEFT: Image gallery */}
-            <div className={`product-media ${images.length <= 1 ? "no-thumbnails" : ""}`}>
-              {images.length > 1 && (
-                <div className="product-thumbnails">
-                  {images.map((img, idx) => (
-                    <div
-                      key={idx}
-                      onClick={() => setCurrentImg(idx)}
-                      className={`product-thumbnail ${idx === currentImg ? "active" : ""}`}
-                    >
-                      <img src={img} alt={`View ${idx + 1}`} className="w-full h-full object-contain" />
-                    </div>
-                  ))}
+            {/* RIGHT: buy box */}
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#4b5563]">
+                {[brand, categoryLabel].filter(Boolean).join(" · ")}
+              </p>
+              <h1 className="product-title font-display uppercase mt-2">{product.name}</h1>
+
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                <span className="product-price">₹{product.price.toLocaleString("en-IN")}</span>
+                {discount && (
+                  <span className="text-lg text-[#9aa4b2] line-through">₹{product.original_price!.toLocaleString("en-IN")}</span>
+                )}
+                <span className={`inline-flex items-center rounded-full border px-3 py-1 text-[11px] font-heading font-bold uppercase tracking-wider ${stockTone}`}>
+                  {inStock ? stockText : "Out of Stock"}
+                </span>
+              </div>
+              {profile.showEmiNote && (
+                <p className="mt-2 text-[12px] text-[#6b7280]">EMI options available · final payment options are shown at checkout.</p>
+              )}
+
+              {!inStock && (
+                <div className="mt-5 rounded-2xl border border-[#f3c9a8] bg-[#fff6ef] p-4 sm:p-5">
+                  <p className="text-[13px] text-[#9a3412]">
+                    <span className="mr-2 inline-block h-2 w-2 rounded-full bg-[#ea580c] align-middle" />
+                    <strong>{variantLabel ? `${variantLabel} is sold out` : "Currently sold out"}</strong>
+                    <span className="text-[#9a3412]/80"> — we can tell you when it's back.</span>
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => openWhatsApp(notifyText)}
+                    className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#111111] px-5 text-[13px] font-semibold uppercase tracking-wider text-white transition-opacity hover:opacity-90 sm:w-auto"
+                  >
+                    <Bell className="h-4 w-4" /> Notify me on WhatsApp
+                  </button>
                 </div>
               )}
 
-              <div
-                onClick={openLightbox}
-                className="product-image-stage relative overflow-hidden bg-[#fafafa] cursor-pointer"
-              >
-                {product.tag && (
-                  <span className="absolute top-5 left-5 z-10 bg-[#111111] text-white text-[10px] font-heading font-black uppercase tracking-[0.15em] px-3.5 py-1.5 rounded-full">
-                    {product.tag}
-                  </span>
-                )}
-                {discount && (
-                  <span className="absolute top-5 right-5 z-10 bg-primary text-white text-[11px] font-heading font-black px-3 py-1 rounded-md">
-                    -{discount}%
-                  </span>
-                )}
-                {images.length > 0 && images[currentImg] ? (
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={currentImg}
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.2 }}
-                      className="w-full h-full flex items-center justify-center"
-                    >
-                      <TrimmedProductImage
-                        src={images[currentImg]}
-                        alt={product.name || "Product"}
-                        className="product-main-image"
-                      />
-                    </motion.div>
-                  </AnimatePresence>
-                ) : (
-                  <div className="w-full h-[500px] flex flex-col items-center justify-center text-[#ccc]">
-                    <span className="text-[14px] font-heading font-black uppercase tracking-widest text-[#999] opacity-50">
-                      No Image Available
-                    </span>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* RIGHT: Product info */}
-            <div className="product-info">
-              <div className="product-brand-row">
-                <span className="product-category capitalize">{categoryLabel}</span>
-              </div>
-
-              <h1 className="product-title font-display uppercase">{product.name}</h1>
-
-              <div className="product-price-row">
-                <span className="product-price">₹{product.price.toLocaleString("en-IN")}</span>
-                {product.original_price && product.original_price > product.price && (
-                  <span className="text-xl text-[#999] line-through font-medium">
-                    ₹{product.original_price.toLocaleString("en-IN")}
-                  </span>
-                )}
-                <span
-                  className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-heading font-bold uppercase tracking-wider ${product.stock_status === "In Stock" || product.stock_status === "In stock"
-                    ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                    : product.stock_status === "1 left" || product.stock_status === "2 left" || product.stock_status === "3 left" || product.stock_status === "Limited Stock"
-                      ? "bg-amber-50 text-amber-700 border border-amber-200 font-extrabold animate-pulse"
-                      : product.stock_status === "Arriving Soon" || product.stock_status === "Available on Order"
-                        ? "bg-sky-50 text-sky-700 border border-sky-200"
-                        : "bg-red-50 text-red-700 border border-red-200"
-                    }`}
-                >
-                  {product.stock_status === "1 left"
-                    ? "Only 1 left in stock"
-                    : product.stock_status === "2 left"
-                      ? "Only 2 left in stock"
-                      : product.stock_status === "3 left"
-                        ? "Only 3 left in stock"
-                        : product.stock_status || "In Stock"}
-                </span>
-              </div>
-
-              {/* Purchase panel */}
-              <div className="purchase-panel">
-                {product.type === "bike" && (
-                  <div className="emi-options-block">
-                    <div className="emi-options-title">EMI Options Available</div>
-                    <div className="emi-options-text">Final payment options shown at checkout.</div>
-                  </div>
-                )}
-
-                <div className="product-options">
-                  {sizes.length > 0 && (
-                    <div className="option-group">
-                      <span className="option-label block tracking-[0.25em]">S I Z E</span>
-                      <div className="size-selector">
-                        {sizes.map((s) => {
-                          const available = isSizeAvailable(s);
-                          return (
-                            <button
-                              key={s}
-                              onClick={() => setSelectedSize(s)}
-                              className={`size-button ${selectedSize === s ? "active" : ""} ${!available ? "opacity-40 line-through border-dashed" : ""
-                                }`}
-                            >
-                              {s}
-                            </button>
-                          );
-                        })}
-                      </div>
+              <div className="product-options mt-6 space-y-5">
+                {colors.length > 0 && (
+                  <div>
+                    <div className="mb-2.5 flex items-center justify-between gap-3">
+                      <span className="option-label">Colour</span>
+                      {selectedColor && <span className="text-[12px] text-[#6b7280]">{selectedColor}</span>}
                     </div>
-                  )}
-
-                  {((product.color || "").split(" / ").filter(Boolean)).length > 0 && (
-                    <div className="option-group">
-                      <span className="option-label block tracking-[0.25em]">C O L O R</span>
-                      <div className="size-selector">
-                        {(product.color || "").split(" / ").filter(Boolean).map((c) => {
-                          const available = isColorAvailable(c);
-                          return (
-                            <button
-                              key={c}
-                              onClick={() => setSelectedColor(c)}
-                              className={`size-button px-4 ${selectedColor === c ? "active" : ""} ${!available ? "opacity-40 line-through border-dashed" : ""
-                                }`}
-                            >
-                              {c}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="option-group">
-                    <span className="option-label block">Quantity</span>
-                    <div className="quantity-selector">
-                      <button
-                        onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                        className="text-[#666] hover:bg-slate-50 transition-colors"
-                      >
-                        <Minus className="w-4 h-4 mx-auto" />
-                      </button>
-                      <span className="text-[#0b0f14] flex items-center justify-center">{quantity}</span>
-                      <button
-                        onClick={() => setQuantity((q) => Math.min(Math.max(1, maxSelectableQuantity), q + 1))}
-                        disabled={maxSelectableQuantity > 0 && quantity >= maxSelectableQuantity}
-                        className="text-[#666] hover:bg-slate-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-                        aria-label="Increase quantity"
-                      >
-                        <Plus className="w-4 h-4 mx-auto" />
-                      </button>
+                    <div className="flex flex-wrap gap-2.5">
+                      {colors.map((c) => {
+                        const available = isColorAvailable(c);
+                        const swatch = colourSwatch(c);
+                        const active = selectedColor === c;
+                        return (
+                          <button
+                            key={c}
+                            type="button"
+                            onClick={() => setSelectedColor(c)}
+                            aria-pressed={active}
+                            className={`inline-flex min-h-[40px] items-center gap-2 rounded-full border bg-white py-1.5 pl-1.5 pr-4 text-[13px] transition-all ${
+                              active ? "border-[#0b0f14] ring-1 ring-[#0b0f14]" : "border-[#d0d5dd] hover:border-[#9aa4b2]"
+                            } ${!available ? "opacity-40 line-through border-dashed" : ""} ${!swatch ? "pl-4" : ""}`}
+                          >
+                            {swatch && (
+                              <span aria-hidden="true" className="h-7 w-7 rounded-full ring-1 ring-black/10" style={{ background: swatch }} />
+                            )}
+                            {c}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
+                )}
 
-                  <div className="product-actions">
+                {sizes.length > 0 && (
+                  <div>
+                    <div className="mb-2.5 flex items-center justify-between gap-3">
+                      <span className="option-label">{profile.sizeLabel}</span>
+                      {sizes.length === 1 && <span className="text-[12px] text-[#6b7280]">Only size</span>}
+                    </div>
+                    <div className={`grid gap-2.5 ${sizes.length <= 2 ? "grid-cols-2" : sizes.length === 3 ? "grid-cols-3" : "grid-cols-3 sm:grid-cols-4"}`}>
+                      {sizes.map((s) => {
+                        const available = isSizeAvailable(s);
+                        const active = selectedSize === s;
+                        const range = showBikeRanges ? bikeSizeRange(s) : null;
+                        return (
+                          <button
+                            key={s}
+                            type="button"
+                            onClick={() => setSelectedSize(s)}
+                            aria-pressed={active}
+                            className={`flex min-h-[52px] flex-col items-center justify-center rounded-xl border px-2 py-2 text-center transition-all ${
+                              active ? "border-[#0b0f14] bg-[#0b0f14] text-white" : "border-[#d0d5dd] bg-white text-[#0b0f14] hover:border-[#9aa4b2]"
+                            } ${!available ? "opacity-40 line-through border-dashed" : ""}`}
+                          >
+                            <span className="text-[14px] font-semibold leading-tight break-words">{s}</span>
+                            {range && (
+                              <span className={`mt-0.5 text-[10px] ${active ? "text-white/70" : "text-[#6b7280]"}`}>
+                                {range.min}–{range.max} cm
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {profile.showBikeSizeFinder && sizes.length > 1 && (
+                  <BikeSizeFinder sizes={sizes} selectedSize={selectedSize} onRecommend={setSelectedSize} />
+                )}
+
+                <div className="flex items-center justify-between gap-4">
+                  <span className="option-label">Quantity</span>
+                  <div className="quantity-selector bg-white">
                     <button
-                      className="add-to-cart-button transition-all cursor-pointer flex items-center justify-center hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
-                      onClick={handleAddToCart}
-                      disabled={!isSelectedVariantInStock()}
+                      onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                      className="text-[#666] hover:bg-slate-50 transition-colors"
+                      aria-label="Decrease quantity"
                     >
-                      <ShoppingBag className="w-4 h-4 mr-2" />
-                      {!isSelectedVariantInStock()
-                        ? "Out of Stock"
-                        : product.stock_status === "Arriving Soon"
-                          ? "Pre-Order Now"
-                          : product.stock_status === "Available on Order"
-                            ? "Order on Request"
-                            : "Add to Cart"}
+                      <Minus className="w-4 h-4 mx-auto" />
                     </button>
+                    <span className="text-[#0b0f14] flex items-center justify-center">{quantity}</span>
                     <button
-                      className="buy-now-button transition-all cursor-pointer flex items-center justify-center hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
-                      onClick={handleAddToCart}
-                      disabled={!isSelectedVariantInStock()}
+                      onClick={() => setQuantity((q) => Math.min(Math.max(1, maxSelectableQuantity), q + 1))}
+                      disabled={maxSelectableQuantity > 0 && quantity >= maxSelectableQuantity}
+                      className="text-[#666] hover:bg-slate-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                      aria-label="Increase quantity"
                     >
-                      <CreditCard className="w-4 h-4 mr-2" />
-                      {!isSelectedVariantInStock()
-                        ? "Out of Stock"
-                        : product.stock_status === "Arriving Soon" || product.stock_status === "Available on Order" ? "Reserve Now" : "Buy Now"}
+                      <Plus className="w-4 h-4 mx-auto" />
                     </button>
                   </div>
+                </div>
+
+                <div ref={actionsRef} className="product-actions !mt-6">
                   <button
-                    className="enquire-now-button transition-all cursor-pointer flex items-center justify-center hover:bg-[#0b0f14] hover:text-white"
+                    className="add-to-cart-button transition-all cursor-pointer flex items-center justify-center hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
+                    onClick={handleAddToCart}
+                    disabled={!inStock}
+                  >
+                    <ShoppingBag className="w-4 h-4 mr-2" />
+                    {addLabel}
+                  </button>
+                  <button
+                    className="buy-now-button transition-all cursor-pointer flex items-center justify-center hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
+                    onClick={handleAddToCart}
+                    disabled={!inStock}
+                  >
+                    <CreditCard className="w-4 h-4 mr-2" />
+                    {!inStock ? "Out of Stock" : PREORDER.has(product.stock_status) ? "Reserve Now" : "Buy Now"}
+                  </button>
+                </div>
+                <div className={`grid gap-3 ${profile.kind === "bike" ? "sm:grid-cols-2" : ""}`}>
+                  {profile.kind === "bike" && (
+                    <button
+                      type="button"
+                      className="enquire-now-button !mt-0 transition-all cursor-pointer flex items-center justify-center"
+                      onClick={() => openWhatsApp(`Hi Pro-Bikers, I'd like to book a test ride on the ${product.name}${selectedSize ? ` (size ${selectedSize})` : ""}.`)}
+                    >
+                      <BikeIcon className="w-4 h-4 mr-2" />
+                      Book a test ride
+                    </button>
+                  )}
+                  <button
+                    className={`enquire-now-button transition-all cursor-pointer flex items-center justify-center hover:bg-[#0b0f14] hover:text-white !mt-0`}
                     onClick={() => window.open(STORE.whatsappUrl(), "_blank")}
                   >
                     <MessageCircle className="w-4 h-4 mr-2" />
                     Enquire Now
                   </button>
                 </div>
-
-                <div className="product-trust-grid">
-                  {[
-                    { icon: <CreditCard className="w-4 h-4 text-primary" />, text: "Easy EMI Options" },
-                    { icon: <Truck className="w-4 h-4 text-primary" />, text: "Free Chennai Delivery" },
-                    { icon: <ShieldCheck className="w-4 h-4 text-primary" />, text: "Genuine Warranty" },
-                    { icon: <CheckCircle2 className="w-4 h-4 text-primary" />, text: "Expert Assembly" },
-                  ].map((item, i) => (
-                    <div key={i} className="product-trust-item">
-                      {item.icon}
-                      <span>{item.text}</span>
-                    </div>
-                  ))}
-                </div>
               </div>
 
-              {product.description && (
-                <p className="product-description">{product.description}</p>
-              )}
-
-              {/* Key Features (Trek/Cannondale style) */}
-              {keyFeatures.length > 0 && (
-                <div className="product-section features-section">
-                  <h3 className="product-section-title">Key Features</h3>
-                  <ul className="product-bullet-list" style={{ listStyle: "none", paddingLeft: 0 }}>
-                    {keyFeatures.map((feature, i) => (
-                      <li key={i} className="flex items-start gap-2.5 mb-2.5">
-                        <span className="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center">
-                          <Check className="w-3 h-3 text-primary" />
-                        </span>
-                        <span className="text-[14px] text-[#374151] leading-snug">{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {/* Specifications */}
-              {specs.length > 0 && (
-                <div className="product-section">
-                  <h3 className="product-section-title">Specifications</h3>
-                  <div className="product-spec-list">
-                    {specs.map(([key, val]) => (
-                      <div className="product-spec-row" key={key}>
-                        <span className="product-spec-label">{key}</span>
-                        <span className="product-spec-value">{renderSpecValue(val)}</span>
-                      </div>
-                    ))}
+              <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 overflow-hidden rounded-2xl border border-[#e8edf2] bg-white">
+                {trustItems.map((t, i) => (
+                  <div
+                    key={t.title}
+                    className={`flex items-start gap-3 p-4 ${i > 0 ? "border-t border-[#eef2f6]" : ""} ${i === 1 ? "sm:border-t-0" : ""} ${i % 2 === 1 ? "sm:border-l" : ""}`}
+                  >
+                    <span className="mt-0.5">{t.icon}</span>
+                    <span>
+                      <span className="block text-[13px] font-semibold text-[#0b0f14]">{t.title}</span>
+                      <span className="block text-[11px] text-[#6b7280]">{t.sub}</span>
+                    </span>
                   </div>
-                </div>
-              )}
+                ))}
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Dark promo section */}
-      <section className="bg-[#111111] py-16 md:py-20 text-white overflow-hidden relative">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-primary/15 blur-[100px] -z-0" />
-        <div className="container mx-auto px-4 md:px-6 relative z-10">
-          <div className="max-w-3xl mx-auto text-center">
-            <h2 className="text-[clamp(1.375rem,7.5vw,1.875rem)] md:text-4xl font-heading font-black uppercase tracking-tight mb-6">
-              Designed For <span className="text-primary">Performance</span>
+      <ProductHighlights headline={profile.headline} lead={leadText(product.description)} highlights={highlights} />
+
+      <ProductSpecSheet
+        title={profile.specTitle}
+        description={product.description}
+        sections={specSections}
+        keyFeatures={keyFeatures}
+        inTheBox={inTheBox}
+      />
+
+      {complementary.length >= 2 && (
+        <section className="mx-auto w-full max-w-[1440px] px-[clamp(18px,3vw,48px)] pb-14 md:pb-20">
+          <div className="rounded-[28px] border border-[#e8edf2] bg-white p-5 sm:p-8">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Ride-ready extras</p>
+            <h2 className="mt-2 uppercase leading-[0.95] tracking-tight text-[#0b0f14] text-[clamp(1.75rem,3.5vw,2.5rem)]">
+              {profile.complementaryTitle}
             </h2>
-            <p className="text-[15px] text-white/75 leading-relaxed mb-10">
-              Every detail of the {product.name} is crafted to enhance your riding experience. With a perfect blend
-              of high-quality materials and innovative engineering, this product meets the demands of modern cyclists.
+            <p className="mt-2 max-w-xl text-[14px] text-[#4b5563]">
+              Hand-picked from our store to go with your {profile.noun}.
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-left">
-              {[
-                { icon: <ShieldCheck className="w-8 h-8 text-primary mb-4" />, title: "Durability", desc: "Built to withstand the toughest conditions and ensure long-lasting reliability." },
-                { icon: <CheckCircle2 className="w-8 h-8 text-primary mb-4" />, title: "Comfort", desc: "Ergonomically designed to provide maximum comfort during extensive rides." },
-                { icon: <Users className="w-8 h-8 text-primary mb-4" />, title: "Tested", desc: "Rigorously tested by cycling professionals to guarantee top-tier performance." },
-              ].map((item, i) => (
-                <div key={i} className="bg-white/5 p-6 rounded-xl border border-white/10">
-                  {item.icon}
-                  <h3 className="font-heading font-bold text-lg uppercase tracking-wider mb-2">{item.title}</h3>
-                  <p className="text-sm text-white/60">{item.desc}</p>
-                </div>
+            <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {complementary.map((p, i) => (
+                <DbProductCard key={p.id} product={p} index={i} />
               ))}
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Customer Feedback */}
-      <section className="bg-[#f9fafb] py-16 border-y border-[#edf0f3]">
-        <div className="container mx-auto px-4 md:px-6 text-center">
-          <div className="max-w-xl mx-auto">
-            <Users className="w-10 h-10 text-primary/30 mx-auto mb-4" />
-            <h2 className="text-2xl font-heading font-black text-[#111111] uppercase tracking-tight mb-3">
-              Customer Feedback
-            </h2>
-            <p className="text-[14px] text-[#666666] mb-6 leading-relaxed font-body">
-              Be the first to share your experience with the{" "}
-              <span className="text-[#111111] font-semibold">{product.name}</span>.
-            </p>
-            <Button
-              onClick={handleWriteReviewClick}
-              variant="outline"
-              className="border-2 border-[#111111] text-[#111111] hover:bg-[#111111] hover:text-white rounded-xl font-heading font-black uppercase text-xs tracking-wider px-7 h-11"
-            >
-              Write a Review
-            </Button>
-          </div>
-        </div>
-      </section>
-
-      {/* Reviews */}
-      <section id="reviews-section" className="container mx-auto px-4 md:px-6 py-12">
-        <ReviewSection
-          productId={product.id!}
-          productName={product.name}
-          showForm={showReviewForm}
-          onShowFormChange={setShowReviewForm}
-        />
-      </section>
-
-
-      {/* Similar Products */}
-      {similarProducts.length > 0 && (
-        <section className="container mx-auto px-4 md:px-6 py-14 md:py-20">
-          <div className="flex items-center justify-center mb-10 relative">
-            <h2 className="text-2xl md:text-3xl font-heading font-black text-[#111111] uppercase tracking-tight text-center">
-              Similar {typeLabel} You'll Love
-            </h2>
-            <Link
-              to={viewAllLink}
-              className="absolute right-0 text-[12px] font-heading font-black text-primary uppercase tracking-widest flex items-center gap-1.5 hover:underline py-1 -my-1"
-            >
-              View All <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {similarProducts.map((p, i) => (
-              <DbProductCard key={p.id} product={p} index={i} />
-            ))}
           </div>
         </section>
       )}
 
+      {/* Similar products + service card */}
+      <section className="mx-auto w-full max-w-[1440px] px-[clamp(18px,3vw,48px)] pb-14 md:pb-20">
+        {similarProducts.length > 0 && (
+          <div className="flex items-center justify-center mb-8 md:mb-10 relative min-h-[32px]">
+            <h2 className="text-2xl md:text-3xl font-heading font-black text-[#111111] uppercase tracking-tight text-center pt-9 sm:pt-0 sm:px-28">
+              Similar {typeLabel} You'll Love
+            </h2>
+            <Link
+              to={viewAllLink}
+              className="absolute right-0 top-0 sm:top-1/2 sm:-translate-y-1/2 sm:my-0 text-[12px] font-heading font-black text-primary uppercase tracking-widest flex items-center gap-1.5 hover:underline py-1 -my-1"
+            >
+              View All <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        )}
+        {/* All ranked similar products (up to 4) in a full row; the ranking's 4th match used to be cut off. */}
+        {similarProducts.length > 0 && (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {similarProducts.map((p, i) => (
+              <DbProductCard key={p.id} product={p} index={i} />
+            ))}
+          </div>
+        )}
+        {/* Service band beneath the row */}
+        <aside
+          className={`flex flex-col gap-6 rounded-[28px] bg-[#0b0f14] p-6 text-white sm:p-8 md:flex-row md:items-center md:justify-between md:gap-10 lg:px-10 ${
+            similarProducts.length > 0 ? "mt-8 md:mt-10" : ""
+          }`}
+        >
+          <div className="max-w-2xl">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">{profile.service.eyebrow}</p>
+            <h2 className="mt-3 uppercase leading-[0.98] tracking-tight text-[clamp(1.75rem,3vw,2.5rem)]">{profile.service.title}</h2>
+            <p className="mt-3 text-[14px] leading-relaxed text-white/70">{profile.service.body}</p>
+          </div>
+          {profile.service.href ? (
+            <Link
+              to={profile.service.href}
+              className="inline-flex h-12 flex-shrink-0 items-center justify-center rounded-xl bg-white px-6 text-[13px] font-heading font-black uppercase tracking-wider text-[#0b0f14] transition-opacity hover:opacity-90"
+            >
+              {profile.service.cta}
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => openWhatsApp(profile.service.whatsappText || "")}
+              className="inline-flex h-12 flex-shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-6 text-[13px] font-heading font-black uppercase tracking-wider text-[#0b0f14] transition-opacity hover:opacity-90"
+            >
+              <MessageCircle className="h-4 w-4" /> {profile.service.cta}
+            </button>
+          )}
+        </aside>
+      </section>
+
+      {/* Reviews + FAQ */}
+      <section className="border-t border-[#edf0f3] bg-[#f9fafb]">
+        <div className="mx-auto grid w-full max-w-[1440px] grid-cols-1 gap-12 px-[clamp(18px,3vw,48px)] py-14 md:py-20 lg:grid-cols-2 lg:gap-16">
+          <div id="reviews-section" className="min-w-0 scroll-mt-28">
+            <ReviewSection
+              productId={product.id!}
+              productName={product.name}
+              showForm={showReviewForm}
+              onShowFormChange={setShowReviewForm}
+            />
+            {!showReviewForm && (
+              <button
+                type="button"
+                onClick={handleWriteReviewClick}
+                className="mt-5 inline-flex h-11 items-center gap-2 rounded-xl border-2 border-[#111111] px-6 text-[12px] font-heading font-black uppercase tracking-wider text-[#111111] transition-colors hover:bg-[#111111] hover:text-white"
+              >
+                <PenLine className="h-4 w-4" /> Write a review
+              </button>
+            )}
+          </div>
+          <ProductFaq items={faqs} />
+        </div>
+      </section>
+
+      <StickyBuyBar
+        visible={showStickyBar && !isLightboxOpen}
+        name={product.name}
+        price={product.price}
+        summary={variantLabel}
+        ctaLabel={inStock ? (PREORDER.has(product.stock_status) ? "Reserve" : "Add to cart") : "Notify me"}
+        onCta={inStock ? handleAddToCart : () => openWhatsApp(notifyText)}
+      />
+
       {/* Fullscreen Lightbox Modal */}
       <AnimatePresence>
-        {isLightboxOpen && (
+        {isLightboxOpen && images.length > 0 && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${product.name} images`}
             className="fixed inset-0 z-[9999] bg-white flex flex-col items-center justify-center p-4 md:p-8"
           >
-            {/* Main Stage */}
             <div className="relative w-full max-w-6xl h-[65vh] flex items-center justify-center">
               <TrimmedProductImage
                 src={images[lightboxIndex]}
@@ -705,20 +688,23 @@ const DBProductPage = () => {
               />
             </div>
 
-            {/* Bottom Controls */}
             <div className="flex items-center justify-center gap-4 mt-8">
+              {images.length > 1 && (
+                <button
+                  aria-label="Previous image"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    const newIdx = (lightboxIndex - 1 + images.length) % images.length;
+                    setLightboxIndex(newIdx);
+                    setCurrentImg(newIdx);
+                  }}
+                  className="w-12 h-12 rounded-full border border-gray-200 bg-white flex items-center justify-center text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-all shadow-sm cursor-pointer"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+              )}
               <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  const newIdx = (lightboxIndex - 1 + images.length) % images.length;
-                  setLightboxIndex(newIdx);
-                  setCurrentImg(newIdx);
-                }}
-                className="w-12 h-12 rounded-full border border-gray-200 bg-white flex items-center justify-center text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-all shadow-sm cursor-pointer"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-              <button
+                aria-label="Close"
                 onClick={(e) => {
                   e.stopPropagation();
                   setIsLightboxOpen(false);
@@ -727,17 +713,20 @@ const DBProductPage = () => {
               >
                 <X className="w-5 h-5" />
               </button>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  const newIdx = (lightboxIndex + 1) % images.length;
-                  setLightboxIndex(newIdx);
-                  setCurrentImg(newIdx);
-                }}
-                className="w-12 h-12 rounded-full border border-gray-200 bg-white flex items-center justify-center text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-all shadow-sm cursor-pointer"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
+              {images.length > 1 && (
+                <button
+                  aria-label="Next image"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    const newIdx = (lightboxIndex + 1) % images.length;
+                    setLightboxIndex(newIdx);
+                    setCurrentImg(newIdx);
+                  }}
+                  className="w-12 h-12 rounded-full border border-gray-200 bg-white flex items-center justify-center text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-all shadow-sm cursor-pointer"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              )}
             </div>
           </motion.div>
         )}

@@ -1,6 +1,7 @@
 import { Bike } from "@/data/bikes";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
+import { CARD_BADGE } from "@/lib/cardBadge";
 
 interface BikeCardProps {
   bike: Bike;
@@ -32,15 +33,6 @@ export const BikeCard = ({ bike, index, layout = "center" }: BikeCardProps) => {
 
   const emiAmount = Math.round(bike.price / 8.496);
 
-  const getStockBadgeClass = (status?: string) => {
-    switch (status) {
-      case "In Stock": return "text-emerald-600 bg-emerald-50 border-emerald-100";
-      case "Limited Stock": return "text-amber-600 bg-amber-50 border-amber-100";
-      case "Preorder": return "text-blue-600 bg-blue-50 border-blue-100";
-      case "Out of Stock": return "text-red-600 bg-red-50 border-red-100";
-      default: return "text-emerald-600 bg-emerald-50 border-emerald-100";
-    }
-  };
 
   return (
     <motion.div
@@ -53,7 +45,7 @@ export const BikeCard = ({ bike, index, layout = "center" }: BikeCardProps) => {
 
       {/* Stock Status Badge */}
       <div className={`absolute top-2 ${layout === "left" ? "left-2" : "right-2"} z-20 pointer-events-none`}>
-        <span className={`inline-block whitespace-nowrap text-[8px] font-sans font-extrabold uppercase tracking-widest px-2 py-0.5 rounded border ${getStockBadgeClass(bike.stockStatus)}`}>
+        <span className={CARD_BADGE}>
           {bike.stockStatus || "In Stock"}
         </span>
       </div>

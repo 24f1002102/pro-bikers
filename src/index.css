@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Kumbh+Sans:wght@600;700;800;900&family=Overpass:wght@300;400;600;700;800;900&family=Open+Sans:wght@300;400;600;700;800&family=Montserrat:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&family=DM+Sans:wght@400;500&family=Tenor+Sans&family=Outfit:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Kumbh+Sans:wght@400;500;600;700;800;900&family=Overpass:wght@300;400;600;700;800;900&family=Open+Sans:wght@300;400;600;700;800&family=Montserrat:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&family=DM+Sans:wght@400;500&family=Tenor+Sans&family=Outfit:wght@300;400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -10,21 +10,25 @@
     --background: 0 0% 98%;
     --foreground: 216 16% 7%;
 
-    --card: 213 14% 10%;
-    --card-foreground: 0 0% 100%;
+    /* Light-theme surfaces. These were dark-theme values on a light site, which made every shadcn card, popover,
+       tab list, skeleton and default border render charcoal (dark outlines on light forms, unreadable labels on
+       "dark" cards that used dark text). Deliberately dark areas use explicit colours or --surface-dark below. */
+    --card: 0 0% 100%;
+    --card-foreground: 216 16% 7%;
 
-    --popover: 213 14% 10%;
-    --popover-foreground: 0 0% 100%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 216 16% 7%;
 
     --primary: 193 100% 42%; /* brand blue: used for TEXT only */
     --primary-solid: 0 0% 7%; /* black: every non-text use of the brand colour */
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 213 14% 10%;
-    --secondary-foreground: 0 0% 100%;
+    --secondary: 220 14% 96%;
+    --secondary-foreground: 216 16% 7%;
 
-    --muted: 216 10% 14%;
-    --muted-foreground: 217 10% 64%;
+    --muted: 220 14% 96%;
+    /* #6b7280-ish: 4.8:1 on white (the old 64% grey was ~2.5:1 and read as washed out) */
+    --muted-foreground: 220 9% 44%;
 
     --accent: 193 100% 42%;
     --accent-foreground: 0 0% 100%;
@@ -32,8 +36,8 @@
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 215 10% 18%;
-    --input: 215 10% 18%;
+    --border: 220 13% 90%;
+    --input: 220 13% 86%;
     --ring: 0 0% 7%;
 
     --radius: 0.5rem;

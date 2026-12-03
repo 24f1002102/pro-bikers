@@ -1,5 +1,5 @@
 import { createContext, useContext, type SVGProps } from "react";
-import { PhotoRider } from "./PhotoRider";
+import { NaturalRider } from "./NaturalRider";
 
 /**
  * Decorative layers for the "Top brands" scroll story: a blackish-grey backdrop and a wireframe
@@ -201,7 +201,8 @@ export const BrandRider = () => (
     {/* Outer travels the layer's width, inner travels its own width: right edge → fully off the left, at any size. */}
     <div data-brand="rider-track" className="absolute inset-x-0 top-[17rem] md:top-40">
       <div data-brand="rider" className="w-[min(70vw,520px)]">
-        <PhotoRider data-brand="rider-svg" idPrefix="pb-brand-rider" mirror className="block h-auto w-full overflow-visible" />
+        {/* Natural-colour rider (replaced the wireframe/blueprint figure, which read as sloppy on screen) */}
+        <NaturalRider data-brand="rider-svg" mirror className="block h-auto w-full overflow-visible" />
       </div>
     </div>
   </div>
