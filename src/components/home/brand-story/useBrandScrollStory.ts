@@ -1,7 +1,7 @@
 import { useLayoutEffect, type RefObject } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { PHOTO_REAR_HUB, createPhotoRiderRenderer } from "./PhotoRider";
+import { NATURAL_REAR_HUB, createNaturalRiderRenderer } from "./NaturalRider";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -9,7 +9,7 @@ const HEADING_DARK = "#111111"; // the heading's authored colour
 
 /**
  * Scroll-scrubbed, reversible "Top brands" story (one pin):
- *   A. on a blackish-grey backdrop the hologram rider rides right → left, pedalling, wheels turning;
+ *   A. on a blackish-grey backdrop the rider rides right → left, pedalling, wheels turning;
  *   B. the oversized heading's letters emerge one by one from behind the rider's rear wheel as it passes,
  *      then the heading shrinks into its original position; the backdrop fades back to white;
  *   C. only then do the brand logos reveal;
@@ -30,7 +30,7 @@ export const useBrandScrollStory = (sectionRef: RefObject<HTMLElement>) => {
     const rider = q("[data-brand='rider']");
     const logos = Array.from(section.querySelectorAll<HTMLElement>("[data-brand-logo]"));
     const header = document.querySelector("header");
-    const poseRider = createPhotoRiderRenderer(q("[data-brand='rider-svg']"));
+    const poseRider = createNaturalRiderRenderer(q("[data-brand='rider-svg']"));
 
     // Each letter's centre as fractions of the heading's box (re-measured on refresh).
     let charCentres: number[] = [];
@@ -72,7 +72,7 @@ export const useBrandScrollStory = (sectionRef: RefObject<HTMLElement>) => {
       const setY = chars.map((c) => gsap.quickSetter(c, "y", "px"));
       const setS = chars.map((c) => gsap.quickSetter(c, "scale"));
       const EMERGE = desktop ? 240 : 110;
-      const REAR_HUB = { x: 1 - PHOTO_REAR_HUB.x, y: PHOTO_REAR_HUB.y }; // rear hub within the (mirrored, left-facing) rider's box
+      const REAR_HUB = { x: 1 - NATURAL_REAR_HUB.x, y: NATURAL_REAR_HUB.y }; // rear hub within the (mirrored, left-facing) rider's box
       // ride = progress of the ride (0..1). Over its last 20% every letter still inside the wheel finishes
       // its flight, so the heading is always complete when the rider leaves — on narrow screens the wheel
       // exits before it has cleared the leftmost letters.
