@@ -81,39 +81,12 @@ export const DbProductCard = ({ product, index, layout = "center" }: DbProductCa
         layout === "left" ? "layout-left" : ""
       } ${product.on_sale ? "ring-1 ring-primary/40" : ""}`}
     >
-      {/* ── Top Badges (stacked vertically, no overlap) ── */}
-      <div className="absolute top-2 left-2 right-2 z-20 pointer-events-none flex justify-between items-start gap-2">
-        {/* Left column: SALE (first) → stock status (below) → tag (below) */}
-        <div className="flex flex-col gap-1 items-start">
-          {product.on_sale && (
-            <span className={CARD_BADGE}>
-              SALE
-            </span>
-          )}
-          {layout === "left" && (
-            <span
-              className={CARD_BADGE}
-            >
-              {product.stock_status || "In Stock"}
-            </span>
-          )}
-          {product.tag && (
-            <span className={CARD_BADGE}>
-              {product.tag}
-            </span>
-          )}
-        </div>
-
-        {/* Right column: stock status (center layout only) */}
-        {layout !== "left" && (
-          <div className="flex flex-col items-end">
-            <span
-              className={CARD_BADGE}
-            >
-              {product.stock_status || "In Stock"}
-            </span>
-          </div>
-        )}
+      {/* ── Top badges: all in one place, stacked top-left in every layout: SALE → stock status → tag.
+             (The centre layout used to split the stock status off to the top-right corner.) ── */}
+      <div className="absolute top-2 left-2 right-2 z-20 pointer-events-none flex flex-col gap-1 items-start">
+        {product.on_sale && <span className={CARD_BADGE}>SALE</span>}
+        <span className={CARD_BADGE}>{product.stock_status || "In Stock"}</span>
+        {product.tag && <span className={CARD_BADGE}>{product.tag}</span>}
       </div>
 
       {/* Image */}
