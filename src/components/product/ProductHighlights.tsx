@@ -42,12 +42,12 @@ const ProductHighlights = ({ headline, lead, highlights }: Props) => {
 
   return (
     <section className="mx-auto w-full max-w-[1440px] px-[clamp(18px,3vw,48px)] pt-6 pb-4 md:pt-10" aria-labelledby="pdp-highlights-title">
-      <div className="relative overflow-hidden rounded-[28px] bg-white px-6 py-9 sm:px-10 md:px-14 md:py-14 lg:-mx-5 lg:px-5 xl:-mx-6 xl:px-6 shadow-[0_24px_60px_-28px_rgba(15,23,42,0.28)] ring-1 ring-[#eef2f6]">
+      <div className="relative overflow-hidden rounded-[28px] bg-[#0b0f14] px-6 py-9 sm:px-10 md:px-14 md:py-14 lg:-mx-5 lg:px-5 xl:-mx-6 xl:px-6 shadow-[0_24px_60px_-28px_rgba(15,23,42,0.55)] ring-1 ring-white/10">
         <div className="relative grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-14">
           <div className="min-w-0">
             <h2
               id="pdp-highlights-title"
-              className="leading-[1.18] text-[#111827] text-[clamp(1.45rem,2.5vw,2.125rem)]"
+              className="leading-[1.18] text-white text-[clamp(1.45rem,2.5vw,2.125rem)]"
               // Inline: the global h1-h6 rule in index.css sets weight/letter-spacing with higher specificity than utilities.
               style={{ fontWeight: 500, letterSpacing: "0" }}
             >
@@ -59,7 +59,7 @@ const ProductHighlights = ({ headline, lead, highlights }: Props) => {
           </div>
           {lead && (
             <p
-              className="min-w-0 border-l-[3px] pl-5 text-[15px] sm:text-[16px] leading-relaxed text-[#1f2937] lg:justify-self-end lg:max-w-[560px]"
+              className="min-w-0 border-l-[3px] pl-5 text-[15px] sm:text-[16px] leading-relaxed text-white/75 lg:justify-self-end lg:max-w-[560px]"
               style={{ borderColor: ACCENT }}
             >
               {lead}
@@ -74,15 +74,15 @@ const ProductHighlights = ({ headline, lead, highlights }: Props) => {
               return (
                 <li
                   key={`${h.label}-${h.value}`}
-                  className="flex min-w-0 items-center gap-4 sm:gap-5 rounded-2xl border border-[#e3eef2] bg-gradient-to-br from-white to-[#f2f9fb] p-4 sm:p-5 shadow-[0_10px_30px_-18px_rgba(15,23,42,0.25)]"
+                  className="flex min-w-0 items-center gap-4 sm:gap-5 rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.06] to-white/[0.02] p-4 sm:p-5"
                 >
                   <span
                     aria-hidden="true"
-                    className="flex h-12 w-12 sm:h-16 sm:w-16 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#ebf6fa] to-[#d6edf5]"
+                    className="flex h-12 w-12 sm:h-16 sm:w-16 flex-shrink-0 items-center justify-center rounded-xl bg-[#018cb3]/15 ring-1 ring-[#018cb3]/25"
                   >
                     <Icon className="h-6 w-6 sm:h-8 sm:w-8" style={{ color: ACCENT }} strokeWidth={1.8} />
                   </span>
-                  <span aria-hidden="true" className="h-12 sm:h-14 w-px flex-shrink-0 bg-[#cfe3ea]" />
+                  <span aria-hidden="true" className="h-12 sm:h-14 w-px flex-shrink-0 bg-white/15" />
                   <span className="min-w-0">
                     <span
                       className={`block font-display uppercase leading-[1.15] break-words ${
@@ -93,7 +93,7 @@ const ProductHighlights = ({ headline, lead, highlights }: Props) => {
                       {h.value}
                     </span>
                     <span
-                      className="mt-1.5 block font-display text-[12px] sm:text-[13px] uppercase text-[#374151]"
+                      className="mt-1.5 block font-display text-[12px] sm:text-[13px] uppercase text-white/70"
                       style={{ fontWeight: 400, letterSpacing: "0.12em" }}
                     >
                       {h.label}
