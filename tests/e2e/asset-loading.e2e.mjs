@@ -119,17 +119,17 @@ try {
       } finally { await page.close(); }
     }
 
-    /* ---------------- About (30 MB video must not preload) */
+    /* ---------------- About (scroll ride: no video; photos load as their beat approaches) */
     await server.ensureAlive();
     {
       const { page, requested } = await open(browser, vp);
       try {
         await page.goto(BASE + "/about", { waitUntil: "load" });
-        await page.waitForSelector("video", { timeout: 60000 });
+        await page.waitForSelector("#journey", { timeout: 60000 });
         await sleep(1500);
-        const video = await page.$eval("video", (v) => ({ preload: v.getAttribute("preload"), poster: v.getAttribute("poster") }));
-        check(`[${vp.label}] about video is preload=none with a poster`, video.preload === "none" && !!video.poster, JSON.stringify(video));
-        check(`[${vp.label}] about video bytes not requested on load`, !requested.some((u) => u.includes("sudhir_video.mp4")));
+        check(`[${vp.label}] about has no video element`, !(await page.$("video")));
+        check(`[${vp.label}] about video bytes never requested`, !requested.some((u) => u.includes("sudhir_video")));
+        check(`[${vp.label}] about defers far-away photos`, !requested.some((u) => /team_modern|trisha|cannondale/.test(u)));
         check(`[${vp.label}] about has no horizontal overflow`, await noOverflow(page));
       } finally { await page.close(); }
     }
