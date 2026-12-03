@@ -32,8 +32,7 @@ const ICONS: [RegExp, LucideIcon][] = [
 const iconFor = (label: string): LucideIcon => ICONS.find(([re]) => re.test(label))?.[1] ?? Sparkles;
 
 /**
- * "Why this product" card: a light, rounded panel with soft blue waves in two corners, a two-line headline with an
- * accent underline, a short lead from the product's own description (with an accent rule), and up to three
+ * "Why this product" card: a light, rounded panel with a two-line headline and an accent underline, a short lead from the product's own description (with an accent rule), and up to three
  * headline facts from its specifications, each with an icon tile. Renders nothing if there is nothing to say.
  */
 const ProductHighlights = ({ headline, lead, highlights }: Props) => {
@@ -44,32 +43,13 @@ const ProductHighlights = ({ headline, lead, highlights }: Props) => {
   return (
     <section className="mx-auto w-full max-w-[1440px] px-[clamp(18px,3vw,48px)] pt-6 pb-4 md:pt-10" aria-labelledby="pdp-highlights-title">
       <div className="relative overflow-hidden rounded-[28px] bg-white px-6 py-9 sm:px-10 md:px-14 md:py-14 shadow-[0_24px_60px_-28px_rgba(15,23,42,0.28)] ring-1 ring-[#eef2f6]">
-        {/* Decorative waves (top-right, bottom-left) */}
-        <svg
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-6 -top-4 h-[150px] w-[340px] sm:h-[190px] sm:w-[460px]"
-          viewBox="0 0 460 190"
-          preserveAspectRatio="none"
-        >
-          <path d="M60 0 C150 70 300 40 460 150 L460 0 Z" fill={ACCENT} opacity="0.07" />
-          <path d="M170 0 C250 50 360 30 460 95 L460 0 Z" fill={ACCENT} opacity="0.09" />
-        </svg>
-        <svg
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-2 -left-4 h-[110px] w-[300px] sm:h-[140px] sm:w-[380px]"
-          viewBox="0 0 380 140"
-          preserveAspectRatio="none"
-        >
-          <path d="M0 20 C90 70 200 100 300 140 L0 140 Z" fill={ACCENT} opacity="0.07" />
-          <path d="M0 70 C70 100 150 120 220 140 L0 140 Z" fill={ACCENT} opacity="0.09" />
-        </svg>
-
         <div className="relative grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-14">
           <div className="min-w-0">
             <h2
               id="pdp-highlights-title"
-              className="uppercase leading-[1.12] tracking-tight text-[#111111] text-[clamp(1.6rem,3.6vw,2.75rem)]"
-              style={{ fontWeight: 600 }}
+              className="uppercase leading-[1.15] text-[#111111] text-[clamp(1.3rem,2.4vw,1.875rem)]"
+              // Inline: the global h1-h6 rule in index.css sets letter-spacing with higher specificity than utilities.
+              style={{ fontWeight: 600, letterSpacing: "-0.015em" }}
             >
               {headline[0]}
               <br />
@@ -106,13 +86,13 @@ const ProductHighlights = ({ headline, lead, highlights }: Props) => {
                   <span className="min-w-0">
                     <span
                       className={`block font-display uppercase leading-[1.1] break-words ${
-                        h.value.length <= 16 ? "text-[clamp(1.4rem,2.4vw,2rem)]" : "text-[clamp(1.05rem,1.6vw,1.3rem)]"
+                        h.value.length <= 16 ? "text-[clamp(1.15rem,1.7vw,1.5rem)]" : "text-[clamp(0.95rem,1.2vw,1.1rem)]"
                       }`}
-                      style={{ color: ACCENT, fontWeight: 600 }}
+                      style={{ color: ACCENT, fontWeight: 600, letterSpacing: "-0.01em" }}
                     >
                       {h.value}
                     </span>
-                    <span className="mt-2 block text-[11px] sm:text-[12px] font-semibold uppercase tracking-[0.2em] text-[#111111]">
+                    <span className="mt-1.5 block text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.12em] text-[#111111]">
                       {h.label}
                     </span>
                   </span>
