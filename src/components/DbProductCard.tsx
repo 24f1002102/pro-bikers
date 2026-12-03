@@ -2,6 +2,7 @@ import { DbProduct } from "@/lib/supabase";
 import { motion } from "framer-motion";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { CARD_BADGE } from "@/lib/cardBadge";
 
 interface DbProductCardProps {
   product: DbProduct;
@@ -12,29 +13,6 @@ interface DbProductCardProps {
 const formatPrice = (price: number) =>
   "Rs. " + new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(price);
 
-const getStockBadgeClass = (status?: string) => {
-  switch (status) {
-    case "In Stock":
-    case "In stock":
-      return "text-emerald-600 bg-emerald-50 border-emerald-100";
-    case "Limited Stock":
-    case "1 left":
-    case "2 left":
-    case "3 left":
-      return "text-amber-600 bg-amber-50 border-amber-200 font-bold";
-    case "Arriving Soon":
-    case "Arriving soon":
-    case "Available on Order":
-    case "Available on order":
-    case "Preorder":
-      return "text-sky-600 bg-sky-50 border-sky-200";
-    case "Out of Stock":
-    case "Out of stock":
-      return "text-red-600 bg-red-50 border-red-200";
-    default:
-      return "text-emerald-600 bg-emerald-50 border-emerald-100";
-  }
-};
 
 const readableCategory = (cat: string) =>
   cat.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
@@ -108,21 +86,19 @@ export const DbProductCard = ({ product, index, layout = "center" }: DbProductCa
         {/* Left column: SALE (first) → stock status (below) → tag (below) */}
         <div className="flex flex-col gap-1 items-start">
           {product.on_sale && (
-            <span className="inline-block text-[9px] font-extrabold uppercase tracking-widest px-2.5 py-0.5 rounded bg-primary text-white shadow-sm">
+            <span className={CARD_BADGE}>
               SALE
             </span>
           )}
           {layout === "left" && (
             <span
-              className={`inline-block whitespace-nowrap text-[8px] font-sans font-extrabold uppercase tracking-widest px-2 py-0.5 rounded border ${getStockBadgeClass(
-                product.stock_status
-              )}`}
+              className={CARD_BADGE}
             >
               {product.stock_status || "In Stock"}
             </span>
           )}
           {product.tag && (
-            <span className="inline-block whitespace-nowrap text-[8px] font-sans font-extrabold uppercase tracking-widest px-2 py-0.5 rounded border bg-primary/10 text-primary border-primary/20">
+            <span className={CARD_BADGE}>
               {product.tag}
             </span>
           )}
@@ -132,9 +108,7 @@ export const DbProductCard = ({ product, index, layout = "center" }: DbProductCa
         {layout !== "left" && (
           <div className="flex flex-col items-end">
             <span
-              className={`inline-block whitespace-nowrap text-[8px] font-sans font-extrabold uppercase tracking-widest px-2 py-0.5 rounded border ${getStockBadgeClass(
-                product.stock_status
-              )}`}
+              className={CARD_BADGE}
             >
               {product.stock_status || "In Stock"}
             </span>

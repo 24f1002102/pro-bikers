@@ -1,6 +1,7 @@
 import { Product } from "@/data/products";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
+import { CARD_BADGE } from "@/lib/cardBadge";
 
 interface ProductCardProps {
   product: Product;
@@ -27,14 +28,6 @@ export const ProductCard = ({ product, index, layout = "center" }: ProductCardPr
 
   const isOnSale = product.originalPrice && product.originalPrice > product.price;
 
-  const getStockBadgeClass = (status?: string) => {
-    switch (status) {
-      case "In Stock": return "text-emerald-600 bg-emerald-50 border-emerald-100";
-      case "Limited Stock": return "text-amber-600 bg-amber-50 border-amber-100";
-      case "Out of Stock": return "text-red-600 bg-red-50 border-red-100";
-      default: return "text-emerald-600 bg-emerald-50 border-emerald-100";
-    }
-  };
 
   const routePrefix = product.type === "apparel" ? "apparel" : product.type === "component" ? "component" : "accessory";
 
@@ -49,7 +42,7 @@ export const ProductCard = ({ product, index, layout = "center" }: ProductCardPr
 
       {/* Stock Status Badge */}
       <div className={`absolute top-2 ${layout === "left" ? "left-2" : "right-2"} z-20 pointer-events-none`}>
-        <span className={`inline-block whitespace-nowrap text-[8px] font-sans font-extrabold uppercase tracking-widest px-2 py-0.5 rounded border ${getStockBadgeClass(product.stockStatus)}`}>
+        <span className={CARD_BADGE}>
           {product.stockStatus || "In Stock"}
         </span>
       </div>
