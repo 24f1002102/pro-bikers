@@ -73,7 +73,8 @@ export function revealOnScroll(
     ease: "power2.out",
     scrollTrigger: {
       trigger: trigger as string | Element,
-      start: "top 85%",
+      start: "top 95%",
+      fastScrollEnd: true,
       once: true,
     },
   });

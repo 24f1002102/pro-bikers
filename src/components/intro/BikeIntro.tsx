@@ -73,7 +73,7 @@ const BikeIntro = () => {
         gsap.set(fly, { left: from.left, top: from.top, width: from.width, height: from.height, x: 0, y: 0, scaleX: 1, scaleY: 1, autoAlpha: 1 });
         gsap.set(sceneLogo, { opacity: 0 });
         finish
-          .to("[data-layer], [data-skip]", { opacity: 0, duration: 0.5, ease: "power2.out" }, 0)
+          .to("[data-layer]", { opacity: 0, duration: 0.5, ease: "power2.out" }, 0)
           .to(
             fly,
             {
@@ -107,13 +107,10 @@ const BikeIntro = () => {
         gsap.to(root, { autoAlpha: 0, duration: 0.35, ease: "power2.out", onComplete: () => setPlaying(false) });
       };
       const onKey = (e: KeyboardEvent) => e.key === "Escape" && skip();
-      const skipBtn = root.querySelector<HTMLButtonElement>("[data-skip]");
-      skipBtn?.addEventListener("click", skip);
       window.addEventListener("keydown", onKey);
 
       return () => {
         window.removeEventListener("keydown", onKey);
-        skipBtn?.removeEventListener("click", skip);
       };
     }, root);
 
@@ -158,14 +155,6 @@ const BikeIntro = () => {
         className="pointer-events-none fixed left-0 top-0 max-w-none origin-top-left"
         style={{ visibility: "hidden" }}
       />
-
-      <button
-        type="button"
-        data-skip
-        className="absolute bottom-6 right-6 z-10 rounded-full border border-white/20 px-5 py-2.5 font-heading text-[11px] font-bold uppercase tracking-[0.2em] text-white/70 transition-colors hover:border-white/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-      >
-        Skip intro
-      </button>
     </div>
   );
 };

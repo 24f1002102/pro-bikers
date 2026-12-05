@@ -51,9 +51,9 @@ export const useBrandScrollStory = (sectionRef: RefObject<HTMLElement>) => {
     };
 
     const mm = gsap.matchMedia();
-    mm.add({ desktop: "(min-width: 768px)", mobile: "(max-width: 767.98px)", reduce: "(prefers-reduced-motion: reduce)" }, (ctx) => {
+    mm.add({ desktop: "(min-width: 768px)", reduce: "(prefers-reduced-motion: reduce)" }, (ctx) => {
       const { desktop, reduce } = ctx.conditions as { desktop: boolean; reduce: boolean };
-      if (reduce) return; // static, as authored
+      if (reduce || !desktop) return; // static, as authored on mobile & reduced-motion
 
       const headerH = () => header?.getBoundingClientRect().height ?? 0;
 
