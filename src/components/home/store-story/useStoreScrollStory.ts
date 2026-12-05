@@ -56,10 +56,10 @@ export const useStoreScrollStory = (sectionRef: RefObject<HTMLElement>) => {
 
     const mm = gsap.matchMedia();
     mm.add(
-      { desktop: "(min-width: 1024px)", mobile: "(max-width: 1023.98px)", reduce: "(prefers-reduced-motion: reduce)" },
+      { desktop: "(min-width: 1024px)", reduce: "(prefers-reduced-motion: reduce)" },
       (ctx) => {
         const { desktop, reduce } = ctx.conditions as { desktop: boolean; reduce: boolean };
-        if (reduce) return; // static, as authored
+        if (reduce || !desktop) return; // static, as authored on mobile & reduced-motion
 
         const tl = buildTimeline(desktop);
 
