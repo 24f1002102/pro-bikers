@@ -67,10 +67,10 @@ const JoinCta = () => {
         </div>
         <Link
           data-join-fade
-          to="/about"
+          to="/#legacy"
           className="mt-10 inline-block font-heading text-xs font-bold uppercase tracking-[0.2em] text-slate-300 underline-offset-4 hover:text-white hover:underline"
         >
-          Read our full story
+          Explore our 50-year legacy
         </Link>
       </div>
     </section>

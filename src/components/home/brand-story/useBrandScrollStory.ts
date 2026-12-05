@@ -131,7 +131,7 @@ export const useBrandScrollStory = (sectionRef: RefObject<HTMLElement>) => {
         pin: true,
         anticipatePin: 1,
         scrub: 1,
-        refreshPriority: -1,
+        refreshPriority: 1,
         animation: tl,
       });
 

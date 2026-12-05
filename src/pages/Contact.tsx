@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import PageShell from "@/components/PageShell";
 import { motion } from "framer-motion";
-import { MapPin, Phone, Mail, Clock, MessageCircle, ArrowUpRight } from "lucide-react";
+import { MapPin, Phone, Mail, Clock, ArrowUpRight } from "lucide-react";
+import WhatsAppIcon from "@/components/icons/WhatsAppIcon";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { supabase, Enquiry } from "@/lib/supabase";
@@ -59,7 +60,7 @@ const Contact = () => {
     `${STORE.name}, ${STORE.addressLine}, ${STORE.city} ${STORE.postalCode}`,
   )}`;
   const quick = [
-    { icon: MessageCircle, title: "WhatsApp", text: "Fastest reply", href: STORE.whatsappUrl("Hi Pro-Bikers, I have a question."), external: true },
+    { icon: WhatsAppIcon, title: "WhatsApp", text: "Fastest reply", href: STORE.whatsappUrl("Hi Pro-Bikers, I have a question."), external: true },
     { icon: Phone, title: "Call us", text: STORE.phoneDisplay, href: STORE.telUrl() },
     { icon: Mail, title: "Email", text: STORE.email, href: `mailto:${STORE.email}` },
     { icon: MapPin, title: "Directions", text: "Open in Google Maps", href: mapsUrl, external: true },

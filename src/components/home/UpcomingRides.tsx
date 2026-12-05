@@ -1,9 +1,9 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, CalendarDays, Flag, MapPin } from "lucide-react";
+import { CalendarDays, Flag, MapPin } from "lucide-react";
 import { useCommunityEvents, getEventTag } from "@/hooks/useCommunityEvents";
 import ArrowCta from "@/components/motion/ArrowCta";
-import { gsap, useGsap, revealOnScroll, EASE } from "@/lib/motion";
+import { gsap, ScrollTrigger, useGsap, revealOnScroll, EASE } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 const MAX = 4;
@@ -20,12 +20,12 @@ const UpcomingRides = () => {
     ({ reduced }) => {
       if (loading || rides.length === 0) return;
       revealOnScroll("[data-ride-head]", { trigger: "[data-ride-head]", reduced, y: 24 });
-      revealOnScroll("[data-ride-card]", { trigger: "[data-ride-rail]", reduced, y: 60, stagger: 0.1 });
+      revealOnScroll("[data-ride-card]", { trigger: "[data-ride-rail]", reduced, y: 40, stagger: 0.08 });
       if (!reduced) {
         gsap.from("[data-ride-line]", {
           scaleX: 0,
           transformOrigin: "0% 50%",
-          duration: 1.6,
+          duration: 1.4,
           ease: EASE.inOut,
           scrollTrigger: { trigger: "[data-ride-rail]", start: "top 80%", once: true },
         });
@@ -34,14 +34,19 @@ const UpcomingRides = () => {
     [loading, rides.length],
   );
 
+  useEffect(() => {
+    if (loading) return;
+    const raf = requestAnimationFrame(() => {
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [loading, rides.length]);
+
   if (!loading && rides.length === 0) return null;
 
   return (
-    <section ref={sectionRef} aria-labelledby="upcoming-rides-title" className="relative overflow-hidden bg-slate-950 py-16 text-white md:py-24">
-      <div
-        className="pointer-events-none absolute -right-40 -top-40 h-[28rem] w-[28rem] rounded-full bg-primary/10 blur-3xl"
-        aria-hidden="true"
-      />
+    <section ref={sectionRef} aria-labelledby="upcoming-rides-title" className="relative overflow-hidden bg-[#0b0f14] py-16 text-white md:py-24">
       <div className="container relative mx-auto px-4 md:px-6">
         <div data-ride-head className="mb-10 flex flex-col gap-6 md:mb-14 md:flex-row md:items-end md:justify-between">
           <div className="max-w-xl">
@@ -86,7 +91,7 @@ const UpcomingRides = () => {
                     data-ride-card
                     className="w-[82%] shrink-0 snap-start sm:w-[48%] md:w-[42%] lg:w-auto"
                   >
-                    <article className="group relative flex h-full flex-col rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.08] to-white/[0.02] p-6 transition-[transform,border-color] duration-500 hover:-translate-y-1.5 hover:border-primary/50 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+                    <article className="group relative flex h-full flex-col rounded-xl border border-white/12 bg-[#141920] p-6 transition-colors duration-200 hover:border-[#00a6d6]">
                       <div className="flex items-center justify-between gap-3">
                         <span className="relative z-10 flex h-8 w-8 items-center justify-center rounded-full bg-primary text-slate-950" aria-hidden="true">
                           <Flag className="h-4 w-4" />
@@ -103,11 +108,7 @@ const UpcomingRides = () => {
 
                       <h3 className="mt-5 line-clamp-2 font-heading text-xl font-black uppercase leading-tight tracking-tight">{event.name}</h3>
 
-                      {/* Ticket perforation */}
-                      <div className="relative -mx-6 my-6 border-t border-dashed border-white/15" aria-hidden="true">
-                        <span className="absolute -left-3 -top-3 h-6 w-6 rounded-full bg-slate-950" />
-                        <span className="absolute -right-3 -top-3 h-6 w-6 rounded-full bg-slate-950" />
-                      </div>
+                      <div className="my-5 border-t border-white/10" aria-hidden="true" />
 
                       <dl className="space-y-2.5 text-sm text-slate-300">
                         <div className="flex items-center gap-2.5">
@@ -136,10 +137,10 @@ const UpcomingRides = () => {
                       <Link
                         to="/community"
                         aria-label={`View ride: ${event.name}`}
-                        className="mt-auto inline-flex items-center gap-2 self-start rounded-sm pt-7 font-heading text-xs font-bold uppercase tracking-[0.14em] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+                        className="mt-auto inline-flex items-center gap-2.5 self-start rounded-sm pt-7 font-heading text-xs font-extrabold uppercase tracking-[0.14em] text-white transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
                       >
-                        <span className="border-b-2 border-primary pb-0.5">View ride</span>
-                        <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
+                        <span aria-hidden="true" className="h-3.5 w-1 rounded-full bg-[#00a6d6]" />
+                        <span>View ride</span>
                       </Link>
                     </article>
                   </li>

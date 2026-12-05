@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import cyclistDark from "@/assets/brand/cyclist-dark.png";
+import cyclistWhite from "@/assets/brand/cyclist-white.png";
 import { cn } from "@/lib/utils";
 
 export type ArrowCtaVariant = "primary" | "light" | "dark" | "outline-light" | "outline-dark";
@@ -17,15 +18,15 @@ export interface ArrowCtaProps extends React.ButtonHTMLAttributes<HTMLButtonElem
 
 const variantStyles: Record<ArrowCtaVariant, string> = {
   primary:
-    "bg-[#111111] text-white hover:bg-[#000000] focus-visible:ring-[#111111] shadow-md hover:shadow-lg",
+    "bg-white text-[#0b0f14] hover:bg-[#00a6d6] hover:text-white focus-visible:ring-[#00a6d6] shadow-md hover:shadow-lg",
   light:
-    "bg-white text-slate-900 hover:bg-slate-100 focus-visible:ring-slate-400 shadow-sm",
+    "bg-white text-[#0b0f14] hover:bg-[#00a6d6] hover:text-white focus-visible:ring-[#00a6d6] shadow-sm",
   dark:
-    "bg-slate-900 text-white hover:bg-slate-800 focus-visible:ring-slate-500 shadow-sm",
+    "bg-[#0b0f14] text-white hover:bg-[#00a6d6] hover:text-white focus-visible:ring-[#00a6d6] shadow-sm",
   "outline-light":
-    "border border-white/40 text-white hover:bg-white/10 focus-visible:ring-white/50 backdrop-blur-xs",
+    "border border-white/30 bg-white/[0.04] text-white hover:border-[#00a6d6] hover:bg-[#00a6d6] focus-visible:ring-[#00a6d6]",
   "outline-dark":
-    "border border-slate-300 text-slate-900 hover:border-slate-900 hover:bg-slate-900/5 focus-visible:ring-slate-400",
+    "border border-slate-300 bg-white text-[#0b0f14] hover:border-[#0b0f14] hover:bg-[#0b0f14] hover:text-white focus-visible:ring-[#0b0f14]",
 };
 
 export const ArrowCta = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, ArrowCtaProps>(
@@ -44,17 +45,27 @@ export const ArrowCta = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, 
     ref
   ) => {
     const baseClasses = cn(
-      "group inline-flex items-center justify-center gap-2.5 rounded-full px-6 py-3.5 text-sm font-semibold transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.98]",
+      "group inline-flex items-center justify-center gap-3 rounded-xl px-6 py-3.5 font-heading text-xs font-extrabold uppercase tracking-[0.14em] transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.98]",
       variantStyles[variant],
       className
     );
 
-    const Icon = external ? ArrowUpRight : ArrowRight;
+    const isSolid = variant === "primary" || variant === "light" || variant === "dark";
+    const cyclistSrc = variant === "dark" ? cyclistWhite : cyclistDark;
 
     const content = (
       <>
+        {isSolid && (
+          <img
+            src={cyclistSrc}
+            alt=""
+            aria-hidden="true"
+            width={114}
+            height={112}
+            className="h-5 w-5 shrink-0 object-contain transition-transform duration-300 ease-out group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:transform-none"
+          />
+        )}
         <span>{children}</span>
-        <Icon className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
       </>
     );
 

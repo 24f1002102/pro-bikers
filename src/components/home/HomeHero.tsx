@@ -6,25 +6,24 @@ import {
   Wrench,
   Compass,
   HeartHandshake,
-  ArrowUpRight,
 } from "lucide-react";
 import heroImg from "@/assets/coastal_road_cyclist.jpg";
-import ArrowCta from "@/components/motion/ArrowCta";
+import cyclistDark from "@/assets/brand/cyclist-dark.png";
 import { imageLoadingProps } from "@/lib/image";
 import { gsap, useGsap, EASE, DURATION } from "@/lib/motion";
 
 const trustPoints = [
-  { icon: ShieldCheck, text: "100% Genuine Products" },
-  { icon: Award, text: "Authorised Dealer" },
-  { icon: Wrench, text: "Shimano TEC Certified" },
-  { icon: Compass, text: "Expert Advice & Bike Fitting" },
-  { icon: HeartHandshake, text: "Service & Support You Can Trust" },
+  { icon: ShieldCheck, text: "100% Genuine Products", sub: "Factory-sealed OEM spares" },
+  { icon: Award, text: "Authorised Dealer", sub: "14 global bike brands" },
+  { icon: Wrench, text: "Shimano TEC Certified", sub: "Master Perungudi mechanics" },
+  { icon: Compass, text: "Expert Bike Fitting", sub: "Sized before you ride" },
+  { icon: HeartHandshake, text: "Support You Can Trust", sub: "Open 7 days · Real spares" },
 ];
 
 const headlineLines = [
-  { text: "More than a store." },
-  { text: "We're your cycling" },
-  { text: "partner.", accent: true },
+  { text: "Fifty years fast." },
+  { text: "Zero compromise." },
+  { text: "The way to go.", accent: true },
 ];
 
 const HomeHero = () => {
@@ -83,16 +82,16 @@ const HomeHero = () => {
             <p
               data-hero-eyebrow
               data-hero-fade
-              className="mb-5 inline-flex items-center gap-3 font-heading text-xs font-extrabold uppercase tracking-[0.2em] text-primary md:text-sm"
+              className="mb-5 inline-flex items-center gap-3 font-heading text-xs font-extrabold uppercase tracking-[0.18em] text-primary md:text-sm"
             >
               <span className="h-px w-8 bg-primary" aria-hidden="true" />
-              Chennai&apos;s premium cycling store
+              Riding forward since 1975
             </p>
 
             <h1
               id="home-hero-title"
               data-hero-fade
-              className="mb-6 font-display text-[clamp(2rem,11vw,3rem)] font-black uppercase leading-none tracking-[0.01em] text-white md:text-6xl lg:text-[52px] xl:text-[64px]"
+              className="mb-6 font-display text-[clamp(1.85rem,9vw,2.75rem)] font-black uppercase leading-[1.03] tracking-[0.01em] text-white md:text-5xl lg:text-[48px] xl:text-[58px]"
             >
               {headlineLines.map((line) => (
                 <span key={line.text} className="pb-line-mask">
@@ -106,45 +105,52 @@ const HomeHero = () => {
             <p
               data-hero-sub
               data-hero-fade
-              className="mb-9 max-w-md font-body text-base leading-relaxed text-slate-200 sm:text-lg md:text-xl"
+              className="mb-9 max-w-lg font-body text-base leading-relaxed text-slate-200 sm:text-lg"
             >
-              Buy the best. Service the best. Ride with the best.
+              Authorised carbon frames, millimeter bike fits, and pro technicians built around your fastest rides.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 sm:gap-4" data-hero-fade>
+            <div data-hero-fade>
               <div data-hero-cta>
-                <ArrowCta variant="light" to="/shop">
-                  Shop Bikes
-                </ArrowCta>
+                <Link
+                  to="/shop"
+                  className="group relative inline-flex items-center gap-3 rounded-xl bg-white px-7 py-3.5 font-heading text-xs font-extrabold uppercase tracking-[0.16em] text-slate-950 shadow-[0_12px_32px_-8px_rgba(0,0,0,0.45)] transition-[background-color,box-shadow,transform] duration-200 ease-out hover:-translate-y-0.5 hover:bg-[#00a6d6] hover:shadow-[0_18px_40px_-10px_rgba(0,166,214,0.55)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00a6d6] focus-visible:ring-offset-2 focus-visible:ring-offset-black motion-reduce:transition-none motion-reduce:hover:translate-y-0 md:py-4 md:text-sm"
+                >
+                  <img
+                    src={cyclistDark}
+                    alt=""
+                    aria-hidden="true"
+                    width={114}
+                    height={112}
+                    className="h-6 w-6 shrink-0 object-contain transition-transform duration-200 ease-out group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:transform-none md:h-7 md:w-7"
+                  />
+                  <span>Shop Bikes</span>
+                </Link>
               </div>
-              <div data-hero-cta>
-                <ArrowCta variant="outline-light" to="/community">
-                  Join a Ride
-                </ArrowCta>
-              </div>
-              <Link
-                data-hero-cta
-                to="/servicing"
-                className="group ml-1 inline-flex items-center gap-1.5 rounded-sm font-heading text-xs font-bold uppercase tracking-[0.14em] text-white/80 underline-offset-[6px] transition-colors hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-black md:text-sm"
-              >
-                Book a service
-                <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
-              </Link>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Trust strip */}
-      <div data-hero-trust data-hero-fade className="relative z-10 border-t border-white/10 bg-black/60 backdrop-blur-md">
-        <div className="container mx-auto px-0 md:px-6">
-          <ul className="flex snap-x items-center gap-6 overflow-x-auto px-4 py-3.5 font-heading text-xs font-semibold uppercase tracking-wider text-slate-300 [scrollbar-width:none] md:px-0 lg:justify-between [&::-webkit-scrollbar]:hidden">
+      {/* High-contrast buyer proof bar */}
+      <div data-hero-trust data-hero-fade className="relative z-10 border-t border-white/15 bg-[#0b0f14]/90 backdrop-blur-md">
+        <div className="container mx-auto px-4 md:px-6">
+          <ul className="flex snap-x items-stretch divide-x divide-white/10 overflow-x-auto [scrollbar-width:none] lg:grid lg:grid-cols-5 lg:overflow-visible [&::-webkit-scrollbar]:hidden">
             {trustPoints.map((item) => {
               const Icon = item.icon;
               return (
-                <li key={item.text} className="flex shrink-0 snap-start items-center gap-2 whitespace-nowrap">
-                  <Icon className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                  <span>{item.text}</span>
+                <li key={item.text} className="flex min-w-[230px] shrink-0 snap-start items-center gap-3 px-4 py-4 lg:min-w-0">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#00a6d6]/30 bg-[#00a6d6]/15 text-[#00a6d6]">
+                    <Icon className="h-4.5 w-4.5" aria-hidden="true" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-heading text-xs font-extrabold uppercase tracking-wider text-white md:text-[13px]">
+                      {item.text}
+                    </p>
+                    <p className="font-body text-[11px] leading-snug text-slate-300">
+                      {item.sub}
+                    </p>
+                  </div>
                 </li>
               );
             })}

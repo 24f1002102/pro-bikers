@@ -74,6 +74,12 @@ const AppRoutes = () => {
   useEffect(() => {
     if (!hash) {
       window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      return;
+    }
+    const target = document.querySelector(hash);
+    if (target) {
+      const timer = setTimeout(() => target.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+      return () => clearTimeout(timer);
     }
   }, [pathname, search, hash, key]);
 

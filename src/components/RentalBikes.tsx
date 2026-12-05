@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Check, Calendar, MessageCircle, Clock, ShieldCheck, Sparkles, Plus, Minus } from "lucide-react";
+import { Check, Calendar, Clock, ShieldCheck, Sparkles, Plus, Minus } from "lucide-react";
+import WhatsAppIcon from "@/components/icons/WhatsAppIcon";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -143,7 +144,7 @@ export const RentalBikes = ({ headingLevel = "h1" }: { headingLevel?: "h1" | "h2
                     onClick={() => handleDirectWhatsApp(option)}
                     className="w-full bg-[#25D366] hover:bg-[#20ba5a] text-white font-heading font-bold text-xs sm:text-sm uppercase tracking-wider py-6 rounded-xl shadow-[0_4px_14px_rgba(37,211,102,0.3)] transition-all duration-200 flex items-center justify-center gap-2"
                   >
-                    <MessageCircle className="w-5 h-5 fill-current" />
+                    <WhatsAppIcon className="w-5 h-5" />
                     Enquire Now (WhatsApp)
                   </Button>
 
@@ -199,7 +200,7 @@ export const RentalBikes = ({ headingLevel = "h1" }: { headingLevel?: "h1" | "h2
         <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 font-heading font-bold text-xl">
-              <MessageCircle className="w-5 h-5 text-[#25D366] fill-current" />
+              <WhatsAppIcon className="w-5 h-5 text-[#25D366]" />
               Rent {selectedOption?.name}
             </DialogTitle>
             <DialogDescription>
@@ -334,7 +335,7 @@ export const RentalBikes = ({ headingLevel = "h1" }: { headingLevel?: "h1" | "h2
               onClick={handleDialogWhatsAppSubmit}
               className="bg-[#25D366] hover:bg-[#20ba5a] text-white font-heading font-bold uppercase tracking-wider text-xs rounded-lg gap-1.5"
             >
-              <MessageCircle className="w-4 h-4 fill-current" />
+              <WhatsAppIcon className="w-4 h-4" />
               Send Enquiry via WhatsApp
             </Button>
           </DialogFooter>
