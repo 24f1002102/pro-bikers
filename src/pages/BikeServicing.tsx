@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Wrench, ShieldCheck, FileCheck, Award, CheckCircle2, X } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import bikeServicingHero from "@/assets/bike-servicing-hero.jpg";
+import bikeServicingHero from "@/assets/bike-servicing-banner.jpg";
 import { servicePackages } from "@/data/services";
 
 const BikeServicing = () => {
@@ -44,12 +44,12 @@ const BikeServicing = () => {
     <PageShell>
       <section className="relative h-[70vh] min-h-[500px] flex items-center overflow-hidden">
         {/* Background image & gradient overlay */}
-        <div 
-          className="absolute inset-0 bg-cover bg-center" 
+        <div
+          className="absolute inset-0 bg-cover bg-center"
           style={{ backgroundImage: `url(${bikeServicingHero})` }}
         />
         <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/70 to-transparent" />
-        
+
         <div className="relative z-10 container mx-auto px-5 md:px-8 flex flex-col justify-between h-full py-12">
           {/* Main content */}
           <div className="max-w-2xl mt-auto mb-auto">
@@ -63,7 +63,7 @@ const BikeServicing = () => {
               Professional bicycle servicing, from essential safety checks to complete performance restoration.
             </p>
             <div>
-              <Button 
+              <Button
                 onClick={() => {
                   const el = document.getElementById("packages-section");
                   el?.scrollIntoView({ behavior: "smooth" });
@@ -111,7 +111,7 @@ const BikeServicing = () => {
                 Our Service Packages
               </h2>
             </div>
-            
+
             <div className="flex items-center gap-2 text-gray-500 text-xs font-semibold">
               <ShieldCheck className="w-5 h-5 text-sky-500" />
               <span>Same Pro-Bikers workshop standard.</span>
@@ -131,28 +131,26 @@ const BikeServicing = () => {
               <button
                 type="button"
                 onClick={() => handleCategoryChange("hybrid-mtb")}
-                className={`px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all duration-200 cursor-pointer font-heading ${
-                  bikeCategory === "hybrid-mtb"
-                    ? "bg-[#111111] text-white shadow-md"
-                    : "text-[#555555] hover:text-[#111111] hover:bg-gray-100"
-                }`}
+                className={`px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all duration-200 cursor-pointer font-heading ${bikeCategory === "hybrid-mtb"
+                  ? "bg-[#111111] text-white shadow-md"
+                  : "text-[#555555] hover:text-[#111111] hover:bg-gray-100"
+                  }`}
               >
                 Hybrid / MTB Bikes
               </button>
               <button
                 type="button"
                 onClick={() => handleCategoryChange("road")}
-                className={`px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all duration-200 cursor-pointer font-heading ${
-                  bikeCategory === "road"
-                    ? "bg-[#111111] text-white shadow-md"
-                    : "text-[#555555] hover:text-[#111111] hover:bg-gray-100"
-                }`}
+                className={`px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all duration-200 cursor-pointer font-heading ${bikeCategory === "road"
+                  ? "bg-[#111111] text-white shadow-md"
+                  : "text-[#555555] hover:text-[#111111] hover:bg-gray-100"
+                  }`}
               >
                 Road Bikes
               </button>
             </div>
           </div>
-          
+
           <ServicePackages
             packages={filteredPackages}
             onSelectPackage={handlePackageSelect}

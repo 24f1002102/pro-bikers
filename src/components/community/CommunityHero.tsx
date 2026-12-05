@@ -5,8 +5,8 @@ import ArrowCta from "@/components/motion/ArrowCta";
 import { DURATION, EASE, gsap, useGsap, useReducedMotion } from "@/lib/motion";
 import { getEventTag } from "@/hooks/useCommunityEvents";
 import type { CommunityEvent } from "@/lib/supabase";
-import heroImage from "@/assets/community-hero.jpg";
-import groupRideImage from "@/assets/journey/group-ride.jpg";
+import heroImage from "@/assets/community/aero-tt-rider.jpg";
+import groupRideImage from "@/assets/community/freedom-group-ride.jpg";
 import { imageLoadingProps } from "@/lib/image";
 import { FOUNDED_YEAR, WHATSAPP_URL, scrollToEvents } from "./constants";
 
