@@ -1,4 +1,4 @@
-import logo from "@/assets/logo.png";
+import ProBikersLogo from "@/components/ProBikersLogo";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,7 +12,8 @@ import { componentCategories, componentBrands } from "@/data/components";
 import { saleSubcategories } from "@/data/saleCategories";
 import { cycleBrands } from "@/data/brands";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronRight, Menu, MessageCircle, Phone, Search, ShoppingCart, User as UserIcon, X, ChevronDown, Tag, UserCheck, Users, HeartHandshake, Trophy, Clock, Shield } from "lucide-react";
+import { ChevronRight, Menu, Phone, Search, ShoppingCart, User as UserIcon, X, ChevronDown, Tag, UserCheck, Users, HeartHandshake, Trophy, Clock, Shield } from "lucide-react";
+import WhatsAppIcon from "@/components/icons/WhatsAppIcon";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import AnnouncementBar from "./AnnouncementBar";
@@ -195,8 +196,8 @@ const Header = () => {
         <div className="container mx-auto px-4 md:px-6 h-full flex items-center">
           <div className="flex items-center justify-between w-full h-full">
             {/* Logo */}
-            <Link to="/" className={`z-50 mr-2 min-w-0 shrink py-1.5 -my-1.5 ${searchOpen ? "hidden sm:block" : ""}`}>
-              <img src={logo} alt="Pro-Bikers" width={640} height={80} className="block h-auto w-full max-w-[256px] xl:h-7 xl:w-auto xl:max-w-none min-[1600px]:h-10" />
+            <Link to="/" className={`z-50 mr-2 min-w-0 shrink py-1 -my-1 ${searchOpen ? "hidden sm:block" : ""}`}>
+              <ProBikersLogo variant="light" size="header" />
             </Link>
             {/* Center nav */}
             <nav className="hidden xl:flex items-center gap-0 min-[1600px]:gap-1">
@@ -852,7 +853,7 @@ const Header = () => {
             className="fixed inset-0 z-[60] bg-white flex flex-col"
           >
             <div className="flex items-center justify-between h-16 px-4 border-b border-border">
-              <img src={logo} alt="Pro-Bikers" className="h-8" />
+              <ProBikersLogo variant="light" size="compact" />
               <button onClick={() => setMobileOpen(false)}>
                 <X className="w-6 h-6 text-[#111111]" />
               </button>
@@ -1019,7 +1020,7 @@ const Header = () => {
                   <span className="text-[10px] font-heading font-bold uppercase tracking-wider text-[#111111]">Call Us</span>
                 </a>
                 <a href={STORE.whatsappUrl()} target="_blank" rel="noopener noreferrer" className="flex flex-col items-center justify-center p-4 bg-[#F2F2F2] rounded-xl text-center">
-                  <MessageCircle className="w-5 h-5 mb-2 text-primary" />
+                  <WhatsAppIcon className="w-5 h-5 mb-2 text-[#25D366]" />
                   <span className="text-[10px] font-heading font-bold uppercase tracking-wider text-[#111111]">WhatsApp</span>
                 </a>
               </div>

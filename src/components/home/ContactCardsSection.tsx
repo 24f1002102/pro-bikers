@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
-import { MessageCircle, Phone, Mail, MapPin, ArrowRight } from "lucide-react";
+import { Phone, Mail, MapPin, ArrowRight } from "lucide-react";
+import WhatsAppIcon from "@/components/icons/WhatsAppIcon";
 import { STORE } from "@/lib/storeInfo";
 
 export const ContactCardsSection = () => {
@@ -15,7 +16,7 @@ export const ContactCardsSection = () => {
       btnColor: "text-[#25D366] group-hover:text-[#1eb855]",
       icon: (
         <div className="w-14 h-14 rounded-full bg-[#E8F9EE] flex items-center justify-center text-[#25D366] mb-5 group-hover:scale-110 transition-transform duration-300 shadow-sm">
-          <MessageCircle className="w-7 h-7 fill-current" />
+          <WhatsAppIcon className="w-7 h-7" />
         </div>
       ),
     },

@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
-import { Phone, Mail, MapPin, Instagram, Facebook, Youtube, MessageCircle, ArrowUpRight } from "lucide-react";
-import logo from "@/assets/logo.png";
+import { Phone, Mail, MapPin, Instagram, Facebook, Youtube, ArrowUpRight } from "lucide-react";
+import WhatsAppIcon from "@/components/icons/WhatsAppIcon";
+import ProBikersLogo from "@/components/ProBikersLogo";
 import { STORE } from "@/lib/storeInfo";
 
 const SHOP_LINKS = [
@@ -45,19 +46,31 @@ const Footer = () => {
         <div className="grid grid-cols-2 gap-x-8 gap-y-12 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr] lg:gap-12">
           {/* Brand */}
           <div className="col-span-2 lg:col-span-1">
-            <img src={logo} alt="Pro-Bikers" width={640} height={80} className="h-8 w-auto" loading="lazy" />
+            <Link to="/" className="inline-block">
+              <ProBikersLogo variant="dark" size="footer" />
+            </Link>
             <p className="mt-5 max-w-xs text-[14px] leading-relaxed text-white/65">
               Chennai's premium cycling store and workshop. Riding with the city since 1975, from Balaji Cycles to Pro-Bikers.
             </p>
-            <div className="mt-6 flex gap-2.5">
+            <div className="mt-6 flex flex-wrap items-center gap-2.5">
               <a href={STORE.whatsappUrl()} target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp" className={iconBtn}>
-                <MessageCircle className="h-4 w-4" />
+                <WhatsAppIcon className="h-4 w-4" />
               </a>
               {SOCIALS.map(({ Icon, label, href }) => (
                 <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className={iconBtn}>
                   <Icon className="h-4 w-4" />
                 </a>
               ))}
+              {STORE.social.instagram && (
+                <a
+                  href={STORE.social.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-10 items-center gap-2 rounded-full border border-white/15 px-3.5 font-heading text-[11px] font-bold uppercase tracking-[0.12em] text-white/80 transition-colors hover:border-[#00a6d6] hover:text-white"
+                >
+                  {STORE.social.instagramHandle}
+                </a>
+              )}
             </div>
           </div>
 

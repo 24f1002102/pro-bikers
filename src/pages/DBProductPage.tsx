@@ -7,7 +7,7 @@ import { rankSimilarProducts } from "@/lib/similarProducts";
 import { useCart } from "@/contexts/CartContext";
 import { getAvailableStock, makeLineId, resolveVariantKey } from "@/lib/cart";
 import ReviewSection from "@/components/ReviewSection";
-import { DbProductCard } from "@/components/DbProductCard";
+import { DbProductCard, getPrimaryProductImage } from "@/components/DbProductCard";
 import TrimmedProductImage from "@/components/TrimmedProductImage";
 import ProductGallery from "@/components/product/ProductGallery";
 import ProductHighlights from "@/components/product/ProductHighlights";
@@ -16,10 +16,11 @@ import BikeSizeFinder from "@/components/product/BikeSizeFinder";
 import ProductFaq from "@/components/product/ProductFaq";
 import StickyBuyBar from "@/components/product/StickyBuyBar";
 import {
-  ShoppingBag, ArrowLeft, Loader2, CreditCard, MessageCircle,
+  ShoppingBag, ArrowLeft, Loader2, CreditCard,
   ShieldCheck, Truck, Wrench, Plus, Minus, ArrowRight,
   ChevronLeft, ChevronRight, X, Bell, Bike as BikeIcon, PenLine,
 } from "lucide-react";
+import WhatsAppIcon from "@/components/icons/WhatsAppIcon";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 import { STORE } from "@/lib/storeInfo";
@@ -130,17 +131,16 @@ const DBProductPage = () => {
             .neq("id", data.id);
           setSimilarProducts(rankSimilarProducts(data, sim || [], 4));
 
-          // Cross-sell pool: accessories (helmets, lights, pumps…). The same-type query above already holds
-          // them for accessory pages, so only fetch separately for other types.
+          // Cross-sell pool: accessories with real uploaded photos so "Complete the Ride" never renders empty boxes.
           if (data.type === "accessory") {
-            setComplementaryPool(sim || []);
+            setComplementaryPool((sim || []).filter((p) => Boolean(getPrimaryProductImage(p))));
           } else {
             const { data: acc } = await supabase
               .from("db_products")
               .select("*")
               .eq("type", "accessory")
               .eq("is_active", true);
-            setComplementaryPool(acc || []);
+            setComplementaryPool((acc || []).filter((p) => Boolean(getPrimaryProductImage(p))));
           }
         }
       } catch (e) {
@@ -526,7 +526,7 @@ const DBProductPage = () => {
                     className={`enquire-now-button transition-all cursor-pointer flex items-center justify-center hover:bg-[#0b0f14] hover:text-white !mt-0`}
                     onClick={() => window.open(STORE.whatsappUrl(), "_blank")}
                   >
-                    <MessageCircle className="w-4 h-4 mr-2" />
+                    <WhatsAppIcon className="w-4 h-4 mr-2 text-[#25D366]" />
                     Enquire Now
                   </button>
                 </div>
@@ -627,7 +627,7 @@ const DBProductPage = () => {
               onClick={() => openWhatsApp(profile.service.whatsappText || "")}
               className="inline-flex h-12 flex-shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-6 text-[13px] font-heading font-black uppercase tracking-wider text-[#0b0f14] transition-opacity hover:opacity-90"
             >
-              <MessageCircle className="h-4 w-4" /> {profile.service.cta}
+              <WhatsAppIcon className="h-4 w-4 text-[#25D366]" /> {profile.service.cta}
             </button>
           )}
         </aside>
@@ -661,8 +661,8 @@ const DBProductPage = () => {
         visible={showStickyBar && !isLightboxOpen}
         name={product.name}
         price={product.price}
-        summary={variantLabel}
-        ctaLabel={inStock ? (PREORDER.has(product.stock_status) ? "Reserve" : "Add to cart") : "Notify me"}
+        summary={[selectedSize ? `Size: ${selectedSize}` : "", selectedColor].filter(Boolean).join(" · ")}
+        ctaLabel={inStock ? (PREORDER.has(product.stock_status) ? "Reserve" : "Add to cart") : "Check Stock on WhatsApp"}
         onCta={inStock ? handleAddToCart : () => openWhatsApp(notifyText)}
       />
 

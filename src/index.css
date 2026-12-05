@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Kumbh+Sans:wght@400;500;600;700;800;900&family=Overpass:wght@300;400;600;700;800;900&family=Open+Sans:wght@300;400;600;700;800&family=Montserrat:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&family=DM+Sans:wght@400;500&family=Tenor+Sans&family=Outfit:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Kumbh+Sans:wght@400;500;600;700;800;900&family=Overpass:wght@300;400;600;700;800;900&family=Open+Sans:wght@300;400;600;700;800&family=Montserrat:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&family=DM+Sans:wght@400;500&family=Tenor+Sans&family=Outfit:wght@300;400;500;600;700&family=Caveat:wght@600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -40,7 +40,13 @@
     --input: 220 13% 86%;
     --ring: 0 0% 7%;
 
-    --radius: 0.5rem;
+    /* ── DESIGN.md Tokens (Nike Studio + BMW M Engineering) ── */
+    --pb-studio: #f4f6f8;
+    --pb-obsidian: #0b0f14;
+    --pb-surface-dark: #141920;
+    --pb-signal: #00a6d6;
+    --pb-sale: #d30005;
+    --radius: 0.75rem;
 
     /* ── Custom Semantic Tokens ── */
     --hero-bg: 216 16% 7%;
@@ -939,7 +945,7 @@ html {
   color: #ffffff !important;
 }
 
-/* Category/Filter Chip Styles */
+/* Category/Filter Chip Styles — DESIGN.md crisp rounded-xl, zero SaaS drop-shadow */
 .category-chip,
 .filter-chip,
 .bike-category-button {
@@ -947,9 +953,9 @@ html {
   align-items: center;
   justify-content: center;
   min-height: 38px;
-  padding: 0 24px;
-  border: 1px solid #d4d4d4;
-  border-radius: 999px;
+  padding: 0 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
   background: #ffffff;
   color: #0b0f14;
   font-weight: 800;
@@ -959,22 +965,22 @@ html {
   white-space: nowrap;
   visibility: visible;
   opacity: 1;
-  transition: all 0.3s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 }
 
 .category-chip.active,
 .filter-chip.active,
 .bike-category-button.active {
-  background: #111111;
-  border-color: #111111;
+  background: #0b0f14;
+  border-color: #0b0f14;
   color: #ffffff;
-  box-shadow: 0 4px 12px rgba(17, 17, 17, 0.25);
+  box-shadow: none;
 }
 
 .category-chip:hover:not(.active),
 .filter-chip:hover:not(.active),
 .bike-category-button:hover:not(.active) {
-  border-color: #111111;
+  border-color: #0b0f14;
   color: #00A6D6;
 }
 .category-tabs-wrapper,
@@ -1011,40 +1017,41 @@ html {
   margin-left: 36px;
 }
 
-/* ── Product & Bike Card Typography and Spacing ── */
+/* ── Product & Bike Card Typography and Spacing (Nike Studio + DESIGN.md) ── */
 .product-card-info,
 .product-info,
 .bike-card-info {
-  text-align: center;
-  padding: 22px 16px 32px;
+  text-align: left;
+  width: 100%;
+  padding: 18px 20px 22px;
 }
 
 .product-card-title,
 .product-name,
 .bike-card-title {
-  font-family: "Open Sans", Arial, Helvetica, sans-serif;
+  font-family: "Overpass", Arial, Helvetica, sans-serif;
   font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  line-height: 1.45;
-  text-transform: uppercase;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+  text-transform: none;
   color: #0b0f14;
-  text-align: center;
-  margin-bottom: 6px;
+  text-align: left;
+  margin-bottom: 4px;
 }
 
 .product-card-variant,
 .product-variant,
 .bike-card-variant {
   font-family: "Open Sans", Arial, Helvetica, sans-serif;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
   line-height: 1.4;
   text-transform: uppercase;
-  color: #374151;
-  text-align: center;
-  margin-bottom: 12px;
+  color: #64748b;
+  text-align: left;
+  margin-bottom: 10px;
 }
 
 .product-card-price,
@@ -1053,25 +1060,29 @@ html {
   font-family: "Open Sans", Arial, Helvetica, sans-serif;
   font-size: 15px;
   line-height: 1.4;
-  text-align: center;
+  text-align: left;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
   color: #0b0f14;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 
 .product-card-mrp,
 .compare-price,
 .original-price {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
-  color: #9ca3af;
+  color: #94a3b8;
   text-decoration: line-through;
-  margin-right: 8px;
+  margin-right: 0;
 }
 
 .product-card-sale-price,
 .sale-price,
 .current-price {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 800;
   color: #0b0f14;
 }
@@ -1170,15 +1181,16 @@ html {
 .bike-product-card,
 .product-card {
   background: #ffffff !important;
-  border: 1px solid rgba(17, 17, 17, 0.18) !important;
-  border-radius: 0px !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 12px !important;
   overflow: hidden !important;
   box-shadow: none !important;
+  transition: border-color 0.2s ease !important;
 }
 
 .bike-product-card:hover,
 .product-card:hover {
-  border-color: rgba(17, 17, 17, 0.35) !important;
+  border-color: #0b0f14 !important;
 }
 
 /* ── Product & Bike Card Layout Left (Shop Page specific) ── */
@@ -1346,4 +1358,28 @@ html {
   font-synthesis: none;
   letter-spacing: 0.01em;
   overflow-wrap: break-word; /* last resort for unusually long words (e.g. product names from the database) */
+}
+
+@keyframes pb-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.pb-marquee-track {
+  animation: pb-marquee 45s linear infinite;
+}
+
+.pb-marquee:hover .pb-marquee-track,
+.pb-marquee:focus-within .pb-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-marquee-track {
+    animation: none;
+  }
 }

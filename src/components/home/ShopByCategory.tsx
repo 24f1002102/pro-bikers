@@ -1,169 +1,303 @@
-import { motion } from "framer-motion";
-import { ArrowRight, Bike, Calendar, Settings, Users, Wrench, Activity } from "lucide-react";
+import { useRef } from "react";
 import { Link } from "react-router-dom";
-
-import buyBikesImg from "@/assets/journey/buy-bikes.jpg";
+import ArrowCta from "@/components/motion/ArrowCta";
+import argonNitrogenImg from "@/assets/bikes/argon18-nitrogen.png";
+import trekMarlinImg from "@/assets/bikes/trek-marlin5.png";
+import scottPlasmaImg from "@/assets/bikes/scott-plasma-10.png";
+import avantiHybridImg from "@/assets/bikes/avanti-giro-f1w.png";
+import lapierreAircodeImg from "@/assets/bikes/lapierre-aircode-drs.png";
+import avantiWomensImg from "@/assets/bikes/avanti-giro-fm1w.png";
 import shopGearImg from "@/assets/journey/shop-gear.jpg";
-import serviceBikeImg from "@/assets/journey/service-bike.jpg";
-import bikeFitImg from "@/assets/journey/bike-fit.jpg";
-import groupRideImg from "@/assets/journey/group-ride.jpg";
-import rentalBikesImg from "@/assets/journey/rental-bikes.jpg";
+import communityHeroImg from "@/assets/community-hero.jpg";
+import bikeServicingHeroImg from "@/assets/bike-servicing-hero.jpg";
+import buyBikesImg from "@/assets/journey/buy-bikes.jpg";
+import { imageLoadingProps } from "@/lib/image";
+import { revealOnScroll, useGsap } from "@/lib/motion";
 
-interface JourneyCard {
+interface CyclingDiscipline {
   id: string;
-  eyebrow: string;
+  tag: string;
   title: string;
-  description: string;
-  cta: string;
-  path: string;
+  spec: string;
+  subtitle: string;
+  to: string;
   image: string;
-  icon: React.ElementType;
+  alt: string;
 }
 
-const journeyCards: JourneyCard[] = [
+const CYCLING_DISCIPLINES: CyclingDiscipline[] = [
   {
-    id: "buy",
-    eyebrow: "BUY",
-    title: "Premium Bikes",
-    description: "Road, MTB, Gravel, Hybrid, Triathlon & more.",
-    cta: "EXPLORE BIKES",
-    path: "/shop",
-    image: buyBikesImg,
-    icon: Bike,
+    id: "road",
+    tag: "Carbon & Endurance",
+    title: "Road Bikes",
+    spec: "700c · Aero & Endurance",
+    subtitle: "Lightweight aero and endurance machines engineered for long ECR fast-group rides.",
+    to: "/shop/road",
+    image: argonNitrogenImg,
+    alt: "Argon 18 Nitrogen road bicycle studio profile",
   },
   {
-    id: "shop",
-    eyebrow: "SHOP",
-    title: "Gear & Accessories",
-    description: "Components, Apparel, Helmets & more.",
-    cta: "SHOP NOW",
-    path: "/components",
-    image: shopGearImg,
-    icon: Settings,
+    id: "mtb",
+    tag: "XC & Singletrack",
+    title: "Mountain Bikes",
+    spec: '29" / 27.5" · Hydraulic Disc',
+    subtitle: "Trail hardtails and suspension rigs dialed for broken tarmac, gravel, and dirt trails.",
+    to: "/shop/mtb",
+    image: trekMarlinImg,
+    alt: "Trek Marlin 5 mountain bike studio profile",
   },
   {
-    id: "service",
-    eyebrow: "SERVICE",
-    title: "Your Bike",
-    description: "Expert workshop, parts, maintenance & repairs.",
-    cta: "BOOK A SERVICE",
-    path: "/servicing",
-    image: serviceBikeImg,
-    icon: Wrench,
+    id: "triathlon",
+    tag: "Speed & Aero",
+    title: "Triathlon & TT",
+    spec: "Wind-Tunnel · Carbon Cockpit",
+    subtitle: "Aero bar geometry tuned for Ironman splits and competitive coastal time trials.",
+    to: "/shop/triathlon",
+    image: scottPlasmaImg,
+    alt: "Scott Plasma 10 triathlon time trial bicycle studio profile",
   },
   {
-    id: "fit",
-    eyebrow: "GET FIT",
-    title: "Ride Better",
-    description: "Professional bike fitting for comfort & performance.",
-    cta: "BOOK A FIT",
-    path: "/servicing",
-    image: bikeFitImg,
-    icon: Activity,
+    id: "hybrid",
+    tag: "City & Fitness",
+    title: "Hybrid Bikes",
+    spec: "Flat-Bar · All-Weather Commute",
+    subtitle: "Upright ergonomics paired with crisp disc braking for weekday fitness and daily rides.",
+    to: "/shop/hybrid",
+    image: avantiHybridImg,
+    alt: "Avanti Giro hybrid fitness bicycle studio profile",
   },
   {
-    id: "ride",
-    eyebrow: "RIDE",
-    title: "With Probikers",
-    description: "Events, Group Rides, Freedom Ride & more.",
-    cta: "VIEW EVENTS",
-    path: "/community",
-    image: groupRideImg,
-    icon: Users,
+    id: "race-road",
+    tag: "Pro Peloton Spec",
+    title: "Race Road",
+    spec: "UCI Carbon · Electronic Groupsets",
+    subtitle: "Race-ready carbon framesets with integrated cable routing and deep wheelset clearance.",
+    to: "/shop/race-road",
+    image: lapierreAircodeImg,
+    alt: "Lapierre Aircode DRS race road bicycle studio profile",
   },
   {
-    id: "rent",
-    eyebrow: "RENT",
-    title: "Bikes",
-    description: "Quality bikes for your weekend & travel plans.",
-    cta: "RENT NOW",
-    path: "/rental",
-    image: rentalBikesImg,
-    icon: Calendar,
+    id: "womens",
+    tag: "Tailored Geometry",
+    title: "Women's Bikes",
+    spec: "Balanced Reach · Ergonomic Saddle",
+    subtitle: "Proportion-matched standover height and contact points for confident distance riding.",
+    to: "/shop/womens",
+    image: avantiWomensImg,
+    alt: "Avanti Giro women's specific bicycle studio profile",
   },
 ];
 
-const CyclingJourneySection = () => {
+interface DepartmentCard {
+  label: string;
+  tag: string;
+  sub: string;
+  cta: string;
+  to: string;
+  image: string;
+  alt: string;
+  objectPosition: string;
+}
+
+const QUICK_DEPARTMENTS: DepartmentCard[] = [
+  {
+    label: "Components",
+    tag: "Parts & Upgrades",
+    sub: "Drivetrains, wheels & cockpits",
+    cta: "Shop Components",
+    to: "/components",
+    image: shopGearImg,
+    alt: "Shimano Dura-Ace crankset and drivetrain components closeup",
+    objectPosition: "object-center",
+  },
+  {
+    label: "Apparel",
+    tag: "Rider Kit",
+    sub: "Helmets, jerseys & shoes",
+    cta: "Shop Apparel",
+    to: "/apparels",
+    image: communityHeroImg,
+    alt: "Cyclist fitted in road helmet, cycling jersey, eyewear, and bib shorts",
+    objectPosition: "object-[70%_20%]",
+  },
+  {
+    label: "Accessories",
+    tag: "Ride Essentials",
+    sub: "Bar tape, lights & computers",
+    cta: "Shop Accessories",
+    to: "/accessories",
+    image: "/burgh_white_tape.png",
+    alt: "Burgh textured handlebar tape coiled on clean studio surface",
+    objectPosition: "object-center",
+  },
+  {
+    label: "Bike Servicing",
+    tag: "TEC Workshop",
+    sub: "Shimano TEC workshop tune-ups",
+    cta: "Book Servicing",
+    to: "/servicing",
+    image: bikeServicingHeroImg,
+    alt: "Master workshop mechanic tuning a rear derailleur on a repair stand",
+    objectPosition: "object-center",
+  },
+  {
+    label: "Cycle Rentals",
+    tag: "Fleet & Test Rides",
+    sub: "Test rides & daily rentals",
+    cta: "Rent a Cycle",
+    to: "/rental",
+    image: buyBikesImg,
+    alt: "Cervelo road bike parked overlooking coastal tarmac for daily rentals",
+    objectPosition: "object-center",
+  },
+];
+
+const ShopByCategory = () => {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useGsap(
+    sectionRef,
+    ({ reduced }) => {
+      revealOnScroll("[data-dept-card]", {
+        trigger: "[data-dept-grid]",
+        reduced,
+        y: 28,
+        stagger: 0.06,
+      });
+    },
+    [],
+  );
+
   return (
-    <section className="bg-white py-20">
+    <section
+      ref={sectionRef}
+      id="disciplines"
+      aria-labelledby="disciplines-heading"
+      className="bg-white py-16 md:py-24"
+    >
       <div className="container mx-auto px-4 md:px-6">
-        {/* Section Heading */}
-        <div className="text-center max-w-3xl mx-auto mb-14">
-          <p className="text-[12px] md:text-[13px] font-heading font-semibold uppercase tracking-[0.25em] text-[#777777] mb-2">
-            WHAT CAN I DO HERE?
-          </p>
-          <h2 className="text-[clamp(1.5rem,8.5vw,1.875rem)] sm:text-4xl md:text-4xl lg:text-[40px] font-display font-black text-[#111111] tracking-tight">
-            Everything For Your Cycling Journey
-          </h2>
+        <div className="mb-10 flex flex-col gap-5 md:mb-12 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-2xl">
+            <div className="mb-3 inline-flex items-center gap-2.5">
+              <span className="h-px w-8 bg-[#00a6d6]" aria-hidden="true" />
+              <span className="font-heading text-xs font-extrabold uppercase tracking-[0.2em] text-primary">
+                Find Your Discipline
+              </span>
+            </div>
+            <h2
+              id="disciplines-heading"
+              className="font-display text-3xl font-extrabold uppercase tracking-tight text-[#0b0f14] md:text-4xl lg:text-[2.65rem]"
+            >
+              Shop by <span className="text-primary">Discipline.</span>
+            </h2>
+            <p className="mt-3 font-body text-sm leading-relaxed text-slate-600 md:text-base">
+              Six curated cycling categories — pre-assembled, torque-checked, and sized in-store by our Perungudi mechanics.
+            </p>
+          </div>
+
+          <ArrowCta variant="outline-dark" to="/shop" className="self-start md:self-end">
+            Explore Full Catalogue
+          </ArrowCta>
         </div>
 
-        {/* 6 Feature Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-5 lg:gap-3.5 xl:gap-4">
-          {journeyCards.map((card, index) => {
-            const Icon = card.icon;
-            return (
-              <motion.div
-                key={card.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: index * 0.06, ease: "easeOut" }}
-                className="h-full"
-              >
-                <Link
-                  to={card.path}
-                  className="group relative h-full bg-white border border-[#E5E5E5] hover:border-primary rounded-2xl p-4 flex flex-col justify-between text-center transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_12px_28px_rgba(0,142,204,0.14)]"
-                >
-                  {/* Top Image & Floating Blue Icon */}
-                  <div>
-                    {/* Relative wrapper without overflow hidden so the floating badge is never clipped */}
-                    <div className="relative mb-7">
-                      {/* Image container with rounded corners and overflow hidden */}
-                      <div className="w-full aspect-[4/3] rounded-xl overflow-hidden bg-slate-100">
-                        <img
-                          src={card.image}
-                          alt={card.title}
-                          className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500 ease-out"
-                          loading="lazy"
-                        />
-                      </div>
+        {/* 3x2 Studio Cutout Grid */}
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+          {CYCLING_DISCIPLINES.map((discipline) => (
+            <Link
+              key={discipline.id}
+              to={discipline.to}
+              className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition-colors duration-200 hover:border-[#0b0f14]"
+            >
+              <div className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-[#f4f6f8] px-6 py-4">
+                <img
+                  src={discipline.image}
+                  alt={discipline.alt}
+                  className="max-h-full max-w-full object-contain drop-shadow-[0_12px_16px_rgba(11,15,20,0.14)] transition-transform duration-500 ease-out group-hover:scale-[1.06]"
+                  {...imageLoadingProps()}
+                />
+              </div>
 
-                      {/* Fully Visible Floating Blue Icon Badge */}
-                      <div className="absolute -bottom-5 left-1/2 -translate-x-1/2 w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center ring-4 ring-white shadow-[0_4px_14px_rgba(0,142,204,0.35)] group-hover:scale-110 group-hover:bg-[#008ecc] transition-all duration-300 z-20">
-                        <Icon className="w-5 h-5 text-white" strokeWidth={2.2} />
-                      </div>
-                    </div>
-
-                    {/* Card Eyebrow & Title */}
-                    <div className="px-1 pt-2">
-                      <span className="block text-[11px] font-heading font-extrabold uppercase tracking-widest text-[#777777] group-hover:text-primary transition-colors duration-200 mb-1">
-                        {card.eyebrow}
-                      </span>
-                      <h3 className="text-[14px] sm:text-[16px] lg:text-[13px] xl:text-[15px] font-heading font-bold text-[#111111] leading-tight mb-2">
-                        {card.title}
-                      </h3>
-                      {/* Description */}
-                      <p className="text-[11.5px] md:text-[12px] text-[#666666] font-body leading-relaxed min-h-[44px] flex items-center justify-center">
-                        {card.description}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Bottom Action CTA */}
-                  <div className="pt-4 mt-3 border-t border-slate-100">
-                    <span className="inline-flex items-center justify-center gap-1.5 text-[11px] font-heading font-bold uppercase tracking-wider text-[#111111] group-hover:text-primary transition-colors duration-200">
-                      {card.cta}
-                      <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1 text-[#111111] group-hover:text-primary" />
+              <div className="flex flex-1 flex-col justify-between border-t border-slate-100 p-6">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-heading text-[11px] font-extrabold uppercase tracking-[0.16em] text-primary">
+                      {discipline.tag}
+                    </span>
+                    <span className="font-heading text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">
+                      {discipline.spec}
                     </span>
                   </div>
-                </Link>
-              </motion.div>
-            );
-          })}
+                  <h3 className="mt-2 font-heading text-xl font-extrabold uppercase tracking-tight text-[#0b0f14] transition-colors group-hover:text-primary">
+                    {discipline.title}
+                  </h3>
+                  <p className="mt-2 font-body text-xs leading-relaxed text-slate-600 md:text-sm">
+                    {discipline.subtitle}
+                  </p>
+                </div>
+
+                <div className="mt-5 flex items-center gap-2 border-t border-slate-100 pt-4 font-heading text-xs font-extrabold uppercase tracking-[0.14em] text-[#0b0f14] transition-colors group-hover:text-primary">
+                  <span className="h-3 w-1 rounded-full bg-[#00a6d6]" aria-hidden="true" />
+                  <span>Explore {discipline.title}</span>
+                </div>
+              </div>
+            </Link>
+          ))}
+        </div>
+
+        {/* Complete Cycling Store Department Cards (Big Visual Tiles) */}
+        <div className="mt-10 md:mt-14">
+          <div className="mb-6 flex items-center gap-2.5">
+            <span className="h-px w-8 bg-[#00a6d6]" aria-hidden="true" />
+            <span className="font-heading text-xs font-extrabold uppercase tracking-[0.2em] text-primary">
+              Gear, Apparel &amp; Workshop
+            </span>
+          </div>
+
+          <div
+            data-dept-grid
+            className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5"
+          >
+            {QUICK_DEPARTMENTS.map((dept) => (
+              <Link
+                key={dept.to}
+                to={dept.to}
+                data-dept-card
+                className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition-colors duration-200 hover:border-[#0b0f14]"
+              >
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#f4f6f8]">
+                  <img
+                    src={dept.image}
+                    alt={dept.alt}
+                    className={`h-full w-full object-cover ${dept.objectPosition} transition-transform duration-500 ease-out group-hover:scale-[1.06] motion-reduce:transition-none motion-reduce:group-hover:transform-none`}
+                    {...imageLoadingProps()}
+                  />
+                </div>
+
+                <div className="flex flex-1 flex-col justify-between border-t border-slate-100 p-5">
+                  <div>
+                    <span className="font-heading text-[10px] font-extrabold uppercase tracking-[0.16em] text-primary">
+                      {dept.tag}
+                    </span>
+                    <h3 className="mt-1.5 font-heading text-lg font-extrabold uppercase tracking-tight text-[#0b0f14] transition-colors group-hover:text-primary">
+                      {dept.label}
+                    </h3>
+                    <p className="mt-1.5 font-body text-xs leading-relaxed text-slate-600">
+                      {dept.sub}
+                    </p>
+                  </div>
+
+                  <div className="mt-4 flex items-center gap-2 border-t border-slate-100 pt-3.5 font-heading text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#0b0f14] transition-colors group-hover:text-primary">
+                    <span className="h-3 w-1 rounded-full bg-[#00a6d6]" aria-hidden="true" />
+                    <span>{dept.cta}</span>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
         </div>
       </div>
     </section>
   );
 };
 
-export default CyclingJourneySection;
+export default ShopByCategory;

@@ -1,9 +1,9 @@
-import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { BrandBackdrop, BrandRider } from "@/components/home/brand-story/BrandRider";
 import { useBrandScrollStory } from "@/components/home/brand-story/useBrandScrollStory";
 import { imageLoadingProps } from "@/lib/image";
+import { ScrollTrigger } from "@/lib/motion";
 
 import argon18Logo from "@/assets/brands/logo images/argon-logo.jpg";
 import cannondaleLogo from "@/assets/brands/logo images/Cannondale_logo.svg.png";
@@ -51,9 +51,22 @@ const FeaturedBrands = () => {
   const sectionRef = useRef<HTMLElement>(null);
   useBrandScrollStory(sectionRef);
 
+  useEffect(() => {
+    const onLoad = () => {
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
+    };
+    window.addEventListener("load", onLoad);
+    return () => window.removeEventListener("load", onLoad);
+  }, []);
+
   return (
-    <section ref={sectionRef} className="bg-white py-20 border-y border-[#E5E5E5] relative overflow-x-clip">
-      {/* Scroll story (decorative): dark backdrop + rider; hidden unless animating */}
+    <section
+      id="brands"
+      ref={sectionRef}
+      className="scroll-mt-24 bg-white py-20 border-y border-slate-200 relative overflow-hidden isolate"
+    >
+      {/* Scroll story (decorative): dark backdrop + pedaling rider; cleanly isolated inside #brands */}
       <BrandBackdrop />
       <BrandRider />
       <div className="container mx-auto px-4 md:px-6 relative z-[1]">
@@ -62,7 +75,6 @@ const FeaturedBrands = () => {
           aria-label={HEADING}
           className="text-3xl md:text-4xl font-display font-black text-[#111111] uppercase tracking-tight mb-12 text-center"
         >
-          {/* Letters are split so they can emerge one by one behind the rider; read as one heading via aria-label */}
           {HEADING.split(" ").map((word, w) => (
             <span key={w} aria-hidden="true">
               {w > 0 && " "}

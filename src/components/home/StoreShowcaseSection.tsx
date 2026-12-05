@@ -1,147 +1,207 @@
-import { useRef } from "react";
-import { MapPin, Navigation, Clock, Wrench, Phone, MessageCircle, Car, Train, ArrowRight } from "lucide-react";
-import storefrontImg from "@/assets/probikers_storefront.jpg";
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { Clock, Wrench, Phone, Car, Train } from "lucide-react";
+import ArrowCta from "@/components/motion/ArrowCta";
+import WhatsAppIcon from "@/components/icons/WhatsAppIcon";
+import showroomRealImg from "@/assets/about/cannondale_lab71.jpg";
 import { imageLoadingProps } from "@/lib/image";
-import { ShopOutline } from "@/components/home/store-story/StoreStoryArt";
-import { useStoreScrollStory } from "@/components/home/store-story/useStoreScrollStory";
 import { STORE } from "@/lib/storeInfo";
+import { useGsap, revealOnScroll } from "@/lib/motion";
 
-export const StoreShowcaseSection = () => {
+const getIstHour = (): number => {
+  const now = new Date();
+  const istString = now.toLocaleString("en-US", { timeZone: "Asia/Kolkata", hour: "numeric", hour12: false });
+  return Number.parseInt(istString, 10) || 12;
+};
+
+const StoreShowcaseSection = () => {
   const sectionRef = useRef<HTMLElement>(null);
-  useStoreScrollStory(sectionRef);
+  const [isOpenNow, setIsOpenNow] = useState<boolean>(true);
+
+  useEffect(() => {
+    const h = getIstHour();
+    setIsOpenNow(h >= 10 && h < 20);
+  }, []);
+
+  useGsap(sectionRef, ({ reduced }) => {
+    revealOnScroll("[data-store-reveal]", { trigger: "[data-store-reveal]", reduced, y: 24, stagger: 0.1 });
+  });
+
+  const googleMapsUrl =
+    "https://www.google.com/maps/search/?api=1&query=Pro+Bikers+Perungudi+OMR+Chennai";
 
   return (
-    <section ref={sectionRef} className="py-16 md:py-24 bg-[#0d1117] text-white relative overflow-hidden">
-      {/* Subtle ambient lighting */}
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-10 w-96 h-96 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
+    <section
+      id="store"
+      ref={sectionRef}
+      aria-labelledby="store-showcase-title"
+      className="relative overflow-hidden bg-[#0b0f14] py-16 text-white md:py-24"
+    >
+      <div className="container relative z-10 mx-auto px-4 md:px-6">
+        <div data-store-reveal className="mb-12 grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* Store info & direct showroom actions */}
+          <div className="lg:col-span-5 space-y-6">
+            <div>
+              <div className="mb-3 inline-flex items-center gap-2.5">
+                <span className="h-px w-8 bg-[#00a6d6]" aria-hidden="true" />
+                <span className="font-heading text-xs font-extrabold uppercase tracking-[0.2em] text-primary">
+                  Visit Perungudi
+                </span>
+              </div>
 
-      <div data-story="container" className="container mx-auto px-4 md:px-6 relative z-10">
-        {/* Main 2-Column Content */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center mb-12">
-          {/* Left Column: Address & Details */}
-          <div data-story="scene-box" className="lg:col-span-5 space-y-6 relative">
-            <div data-story-reveal>
-              <p className="text-xs font-heading font-extrabold uppercase tracking-[0.2em] text-primary mb-2">
-                WHERE ARE WE?
-              </p>
-              <h2 className="text-3xl md:text-5xl font-display font-black uppercase tracking-tight text-white">
-                Visit Our Store
+              <h2
+                id="store-showcase-title"
+                className="font-heading text-3xl font-extrabold uppercase tracking-tight text-white md:text-4xl lg:text-[2.75rem]"
+              >
+                Visit Our <span className="text-primary">Store.</span>
               </h2>
             </div>
 
-            <div data-story-reveal className="space-y-2 pt-2">
-              <h3 className="text-lg md:text-xl font-heading font-bold text-slate-100">
-                Probikers Cycling Store & Workshop
-              </h3>
-              <p className="text-slate-400 text-sm md:text-base leading-relaxed font-body">
-                Plot No. 4, 1st Main Road,<br />
-                Perungudi, Chennai – 600096<br />
-                Tamil Nadu, India.
+            <div className="space-y-3 font-body text-slate-300">
+              <p className="text-lg font-semibold leading-snug text-white">
+                Pro-Bikers Cycling Store &amp; Workshop
+              </p>
+              <p className="text-sm leading-relaxed text-slate-400">
+                {STORE.addressLine}
+                <br />
+                {STORE.city} – {STORE.postalCode}, {STORE.region}
               </p>
             </div>
 
-            <div data-story-reveal className="space-y-3 pt-2">
-              <div className="flex items-center gap-3 text-slate-300 text-sm font-body">
-                <div className="w-8 h-8 rounded-full bg-primary/15 text-primary flex items-center justify-center shrink-0 border border-primary/30">
-                  <Car className="w-4 h-4" />
+            <div className="space-y-3 pt-1">
+              <div className="flex items-center gap-3 text-xs font-medium text-slate-300 md:text-sm">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#00a6d6]/30 bg-[#00a6d6]/15 text-primary">
+                  <Car className="h-4 w-4" />
                 </div>
-                <span>Easy parking available</span>
+                <span>Easy parking available on OMR for test rides &amp; drop-offs</span>
               </div>
-
-              <div className="flex items-center gap-3 text-slate-300 text-sm font-body">
-                <div className="w-8 h-8 rounded-full bg-primary/15 text-primary flex items-center justify-center shrink-0 border border-primary/30">
-                  <Train className="w-4 h-4" />
+              <div className="flex items-center gap-3 text-xs font-medium text-slate-300 md:text-sm">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#00a6d6]/30 bg-[#00a6d6]/15 text-primary">
+                  <Train className="h-4 w-4" />
                 </div>
-                <span>10 mins from OMR | Near Perungudi MRTS</span>
+                <span>Nehru Nagar · Near Perungudi MRTS</span>
               </div>
             </div>
 
-            <div data-story-reveal className="pt-4">
+            <div className="flex flex-wrap items-center gap-3 pt-2">
               <a
-                href="https://maps.google.com/?q=Pro-Bikers+Perungudi+Chennai"
+                href={googleMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2.5 bg-white hover:bg-white/90 text-[#111111] font-heading font-extrabold text-xs md:text-sm uppercase tracking-wider px-7 py-3.5 rounded-xl transition-all shadow-[0_4px_20px_rgba(0,0,0,0.35)] group"
+                className="group inline-flex items-center gap-3 rounded-xl bg-white px-7 py-3.5 font-heading text-xs font-extrabold uppercase tracking-[0.14em] text-[#0b0f14] transition-all duration-200 hover:bg-[#00a6d6] hover:text-white active:scale-[0.98]"
               >
-                <span>GET DIRECTIONS</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                <span
+                  aria-hidden="true"
+                  className="h-3.5 w-1 rounded-full bg-[#00a6d6] transition-colors duration-200 group-hover:bg-white"
+                />
+                <span>Get Directions</span>
               </a>
+              <ArrowCta variant="outline-light" to="/servicing">
+                Book Service
+              </ArrowCta>
             </div>
           </div>
 
-          {/* Right Column: Storefront Photo */}
-          <div data-story="card-box" className="lg:col-span-7 relative">
-            <div data-story="card" className="relative rounded-2xl md:rounded-3xl overflow-hidden border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.5)] group aspect-[16/10]">
-              <img
-                src={storefrontImg}
-                alt="ProBikers Storefront in Perungudi, Chennai"
-                width={1376}
-                height={768}
-                {...imageLoadingProps()}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
-              <div className="absolute bottom-4 left-4 bg-black/70 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/15 text-[11px] font-heading font-semibold uppercase tracking-wider text-slate-200">
-                📍 Chennai Flagship Showroom
+          {/* Exclusive Perungudi Showroom & Cannondale LAB71 Elite crew photograph */}
+          <div className="lg:col-span-7">
+            <figure className="group overflow-hidden rounded-xl border border-white/15 bg-[#141920]">
+              <div className="aspect-[16/10] w-full overflow-hidden bg-[#141920]">
+                <img
+                  src={showroomRealImg}
+                  alt="Pro-Bikers Perungudi OMR showroom team holding the limited edition Cannondale LAB71 SuperSix EVO toolkit box"
+                  className="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.02]"
+                  {...imageLoadingProps({ priority: true })}
+                />
               </div>
-            </div>
-            <ShopOutline />
+              <figcaption className="flex flex-wrap items-center justify-between gap-2 border-t border-white/12 bg-[#141920] px-5 py-3.5">
+                <span className="inline-flex items-center gap-2 font-heading text-[11px] font-bold uppercase tracking-[0.14em] text-slate-200">
+                  <span className="h-2 w-2 rounded-full bg-[#00a6d6]" aria-hidden="true" />
+                  Perungudi Flagship Showroom · OMR Chennai
+                </span>
+                <span className="font-heading text-[10px] font-extrabold uppercase tracking-[0.16em] text-primary">
+                  Cannondale LAB71 · No. 24 / 30 Worldwide
+                </span>
+              </figcaption>
+            </figure>
           </div>
         </div>
 
-        {/* Bottom Floating Info Pill Bar */}
+        {/* All 4 telemetry cells interactive with hover motion & direct action */}
         <div
-          data-story="pill-bar"
-          className="bg-[#161b22]/90 backdrop-blur-md border border-white/10 rounded-2xl md:rounded-full p-4 md:px-8 shadow-xl"
+          data-store-reveal
+          className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-white/12 bg-white/12 sm:grid-cols-2 lg:grid-cols-4"
         >
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8 divide-y md:divide-y-0 md:divide-x divide-white/10">
-            {/* Store Hours */}
-            <div data-story-pill className="flex items-center gap-3 pt-2 md:pt-0">
-              <Clock className="w-5 h-5 text-primary shrink-0" />
-              <div>
-                <p className="text-[11px] text-slate-400 font-heading uppercase tracking-wider">Monday – Sunday</p>
-                <p className="text-xs md:text-sm font-heading font-bold text-white">10:00 AM – 8:00 PM</p>
-              </div>
+          <a
+            href={googleMapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group flex items-center gap-3.5 bg-[#141920] p-5 transition-colors hover:bg-[#1a2029]"
+          >
+            <div className="relative shrink-0">
+              <Clock className="h-5 w-5 text-primary transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110" />
+              {isOpenNow && (
+                <span className="absolute -right-0.5 -top-0.5 flex h-2 w-2" aria-hidden="true">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#25D366] opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[#25D366]" />
+                </span>
+              )}
             </div>
-
-            {/* Workshop Hours */}
-            <div data-story-pill className="flex items-center gap-3 pt-2 md:pt-0 md:pl-6">
-              <Wrench className="w-5 h-5 text-primary shrink-0" />
-              <div>
-                <p className="text-[11px] text-slate-400 font-heading uppercase tracking-wider">Workshop Open</p>
-                <p className="text-xs md:text-sm font-heading font-bold text-white">9:00 AM – 7:00 PM</p>
-              </div>
+            <div>
+              <p className="font-heading text-[10px] uppercase tracking-wider text-slate-400">
+                Monday – Sunday · {isOpenNow ? "Open Now" : "Walk In"}
+              </p>
+              <p className="font-heading text-xs font-bold text-white transition-colors group-hover:text-primary md:text-sm">
+                10:00 AM – 8:00 PM
+              </p>
             </div>
+          </a>
 
-            {/* Call Us */}
-            <a
-              data-story-pill
-              href={STORE.telUrl()}
-              className="flex items-center gap-3 pt-2 md:pt-0 md:pl-6 group hover:opacity-90"
-            >
-              <Phone className="w-5 h-5 text-primary shrink-0 group-hover:scale-110 transition-transform" />
-              <div>
-                <p className="text-[11px] text-slate-400 font-heading uppercase tracking-wider">Call Us</p>
-                <p className="text-xs md:text-sm font-heading font-bold text-white group-hover:text-primary transition-colors">{STORE.phoneDisplay}</p>
-              </div>
-            </a>
+          <Link
+            to="/servicing"
+            className="group flex items-center gap-3.5 bg-[#141920] p-5 transition-colors hover:bg-[#1a2029]"
+          >
+            <Wrench className="h-5 w-5 shrink-0 text-primary transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110" />
+            <div>
+              <p className="font-heading text-[10px] uppercase tracking-wider text-slate-400">
+                Workshop · Book Slot
+              </p>
+              <p className="font-heading text-xs font-bold text-white transition-colors group-hover:text-primary md:text-sm">
+                9:00 AM – 7:00 PM
+              </p>
+            </div>
+          </Link>
 
-            {/* WhatsApp */}
-            <a
-              data-story-pill
-              href={STORE.whatsappUrl()}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-3 pt-2 md:pt-0 md:pl-6 group hover:opacity-90"
-            >
-              <MessageCircle className="w-5 h-5 text-[#25D366] shrink-0 group-hover:scale-110 transition-transform" />
-              <div>
-                <p className="text-[11px] text-slate-400 font-heading uppercase tracking-wider">WhatsApp</p>
-                <p className="text-xs md:text-sm font-heading font-bold text-[#25D366] group-hover:underline">Chat with Us</p>
-              </div>
-            </a>
-          </div>
+          <a
+            href={STORE.telUrl()}
+            className="group flex items-center gap-3.5 bg-[#141920] p-5 transition-colors hover:bg-[#1a2029]"
+          >
+            <Phone className="h-5 w-5 shrink-0 text-primary transition-transform duration-300 group-hover:scale-110" />
+            <div>
+              <p className="font-heading text-[10px] uppercase tracking-wider text-slate-400">
+                Call Us
+              </p>
+              <p className="font-heading text-xs font-bold text-white transition-colors group-hover:text-primary md:text-sm">
+                {STORE.phoneDisplay}
+              </p>
+            </div>
+          </a>
+
+          <a
+            href={STORE.whatsappUrl("Hi Pro-Bikers! I'd like bike advice from your showroom team.")}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group flex items-center gap-3.5 bg-[#141920] p-5 transition-colors hover:bg-[#1a2029]"
+          >
+            <WhatsAppIcon className="h-5 w-5 shrink-0 text-[#25D366] transition-transform duration-300 group-hover:scale-110" />
+            <div>
+              <p className="font-heading text-[10px] uppercase tracking-wider text-slate-400">
+                WhatsApp
+              </p>
+              <p className="font-heading text-xs font-bold text-[#25D366] transition-colors group-hover:text-white md:text-sm">
+                Chat with Us
+              </p>
+            </div>
+          </a>
         </div>
       </div>
     </section>

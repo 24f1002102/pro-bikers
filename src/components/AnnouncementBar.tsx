@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
 import { supabase, Sale } from "@/lib/supabase";
 
 const FALLBACK_TEXT =
@@ -37,22 +36,24 @@ const AnnouncementBar = () => {
   const repeated = [text, text, text];
 
   return (
-    <div className="bg-primary overflow-hidden border-b border-white/10 flex items-center h-[var(--announcement-height)]">
-      <motion.div
-        animate={{ x: [0, -1000] }}
-        transition={{
-          repeat: Infinity,
-          duration: 30,
-          ease: "linear",
-        }}
-        className="whitespace-nowrap flex gap-10 items-center"
+    <div
+      data-announcement-bar
+      className="pb-marquee bg-primary overflow-hidden border-b border-white/10 flex items-center h-[var(--announcement-height)]"
+    >
+      <div
+        data-announcement-track
+        className="pb-marquee-track flex w-max items-center whitespace-nowrap will-change-transform"
       >
-        {repeated.map((t, i) => (
-          <span key={i} className="text-white text-[11px] font-heading font-bold uppercase tracking-[0.15em]">
-            {t}
-          </span>
+        {[0, 1].map((copy) => (
+          <div key={copy} aria-hidden={copy === 1} className="flex shrink-0 items-center gap-10 pr-10">
+            {repeated.map((t, i) => (
+              <span key={i} className="text-white text-[11px] font-heading font-bold uppercase tracking-[0.15em]">
+                {t}
+              </span>
+            ))}
+          </div>
         ))}
-      </motion.div>
+      </div>
     </div>
   );
 };

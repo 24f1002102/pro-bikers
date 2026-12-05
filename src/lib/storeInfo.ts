@@ -27,7 +27,10 @@ export const STORE = {
    * YouTube icons that linked to "#". Fill these in with the real profile URLs to show them.
    */
   social: {
-    instagram: "",
+    instagram: "https://www.instagram.com/probikers.omr/",
+    instagramHandle: "@probikers.omr",
+    instagramFollowers: "15.3K+",
+    instagramPosts: "1,468",
     facebook: "",
     youtube: "",
   },

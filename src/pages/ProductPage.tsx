@@ -18,7 +18,6 @@ import {
   ShieldCheck,
   Truck,
   CreditCard,
-  MessageCircle,
   Users,
   Plus,
   Minus,
@@ -29,6 +28,7 @@ import { useState, useMemo, useEffect } from "react";
 import { Navigate, useNavigate, useParams, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { STORE } from "@/lib/storeInfo";
+import WhatsAppIcon from "@/components/icons/WhatsAppIcon";
 
 const ProductPage = () => {
   const { id } = useParams();
@@ -634,7 +634,7 @@ const ProductPage = () => {
                     className="enquire-now-button transition-all cursor-pointer flex items-center justify-center hover:bg-[#0b0f14] hover:text-white"
                     onClick={() => window.open(STORE.whatsappUrl(), "_blank")}
                   >
-                    <MessageCircle className="w-4.5 h-4.5 mr-2" />
+                    <WhatsAppIcon className="w-4 h-4 mr-2 text-[#25D366]" />
                     Enquire Now
                   </button>
                 </div>
