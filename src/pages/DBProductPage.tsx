@@ -10,6 +10,8 @@ import ReviewSection from "@/components/ReviewSection";
 import { DbProductCard, getPrimaryProductImage } from "@/components/DbProductCard";
 import TrimmedProductImage from "@/components/TrimmedProductImage";
 import ProductGallery from "@/components/product/ProductGallery";
+import CycleModelViewer from "@/components/product/CycleModelViewer";
+import { getBikeModelUrl } from "@/lib/bikeModels";
 import ProductHighlights from "@/components/product/ProductHighlights";
 import ProductSpecSheet from "@/components/product/ProductSpecSheet";
 import BikeSizeFinder from "@/components/product/BikeSizeFinder";
@@ -45,6 +47,7 @@ const DBProductPage = () => {
   const [quantity, setQuantity] = useState(1);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
+  const [is3dModalOpen, setIs3dModalOpen] = useState(false);
   const [showReviewForm, setShowReviewForm] = useState(false);
   const [similarProducts, setSimilarProducts] = useState<DbProduct[]>([]);
   const [complementaryPool, setComplementaryPool] = useState<DbProduct[]>([]);
@@ -221,7 +224,23 @@ const DBProductPage = () => {
 
   const inStock = Boolean(product) && (availableStock === null || availableStock > 0);
 
+  useEffect(() => {
+    setIs3dModalOpen(false);
+  }, [id]);
+
+  useEffect(() => {
+    if (!is3dModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIs3dModalOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [is3dModalOpen]);
+
   const images = useMemo(() => normalizeImages(product?.images), [product]);
+  const bikeModelUrl = useMemo(() => getBikeModelUrl(product), [product]);
   const allSpecs = useMemo(() => normalizeSpecs(product?.specifications), [product]);
   const keyFeatures = useMemo(() => parseKeyFeatures(allSpecs), [allSpecs]);
   const inTheBox = useMemo(() => parseInTheBox(allSpecs), [allSpecs]);
@@ -357,9 +376,11 @@ const DBProductPage = () => {
                 current={Math.min(currentImg, Math.max(0, images.length - 1))}
                 onSelect={setCurrentImg}
                 onOpen={openLightbox}
+                onOpen3d={() => setIs3dModalOpen(true)}
                 productName={product.name}
                 badge={product.tag || categoryLabel}
                 discountPercent={discount}
+                modelUrl={bikeModelUrl}
               />
             </div>
 
@@ -658,7 +679,7 @@ const DBProductPage = () => {
       </section>
 
       <StickyBuyBar
-        visible={showStickyBar && !isLightboxOpen}
+        visible={showStickyBar && !isLightboxOpen && !is3dModalOpen}
         name={product.name}
         price={product.price}
         summary={[selectedSize ? `Size: ${selectedSize}` : "", selectedColor].filter(Boolean).join(" · ")}
@@ -728,6 +749,41 @@ const DBProductPage = () => {
                 </button>
               )}
             </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Fullscreen 3D Model Modal */}
+      <AnimatePresence>
+        {is3dModalOpen && bikeModelUrl && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${product.name} 3D view`}
+            className="fixed inset-0 z-[9999] bg-white w-screen h-screen overflow-hidden"
+          >
+            <div className="relative w-full h-full">
+              <CycleModelViewer
+                modelUrl={bikeModelUrl}
+                poster={images[currentImg] || images[0]}
+                productName={product.name}
+              />
+            </div>
+
+            <button
+              type="button"
+              aria-label="Close 3D view"
+              onClick={(e) => {
+                e.stopPropagation();
+                setIs3dModalOpen(false);
+              }}
+              className="fixed bottom-6 left-1/2 -translate-x-1/2 z-10 w-12 h-12 rounded-full border border-gray-200 bg-white flex items-center justify-center text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-all shadow-sm cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
           </motion.div>
         )}
       </AnimatePresence>
