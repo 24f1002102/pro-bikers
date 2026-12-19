@@ -1,73 +1,75 @@
-# Welcome to your Lovable project
+# ProBikers (Pro Riders Hub)
 
-## Project info
+E-commerce storefront, workshop servicing, rental, and community platform for **Pro-Bikers** (Chennai cycling store).
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+Built with React, TypeScript, Vite, Tailwind CSS, shadcn/ui, `@google/model-viewer`, and Supabase (PostgreSQL, Auth, Storage, and Edge Functions).
 
-## How can I edit this code?
+> For complete migration notes, environment setup, service dependencies, and current project status, see [HANDOVER.md](./HANDOVER.md) and [ARCHITECTURE.md](./ARCHITECTURE.md).
 
-There are several ways of editing your application.
+## Tech Stack
 
-**Use Lovable**
+- **Frontend:** React 18, TypeScript, Vite (SWC), React Router DOM 6, TanStack React Query
+- **UI & Motion:** Tailwind CSS, shadcn/ui (Radix UI), Framer Motion, GSAP, Recharts, Sonner
+- **3D Product Viewer:** `@google/model-viewer` (22 bicycle `.glb` models in `public/models/`)
+- **Backend & Database:** Supabase (`@supabase/supabase-js` v2, PostgreSQL, Auth, Storage, pg_cron/Vault, Edge Functions)
+- **Payments:** Razorpay Checkout + Supabase Edge Functions (`razorpay-*`)
+- **Email:** Resend via Supabase `notification_outbox` + `send-notifications` / `resend-webhook` Edge Functions
+- **Testing:** Vitest (unit + PGlite SQL tests) and Puppeteer E2E suites (`tests/e2e/`)
+- **Hosting:** Vercel (`vercel.json` with SPA rewrites and strict `Content-Security-Policy`)
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+## Getting Started
 
-Changes made via Lovable will be committed automatically to this repo.
+### Prerequisites
 
-**Use your preferred IDE**
+- Node.js 18+ and npm
+- A Supabase project configured with the database SQL scripts in `supabase/sql/`
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+### Installation
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+git clone https://github.com/24f1002102/pro-bikers.git
+cd pro-bikers
+npm install
 ```
 
-**Edit a file directly in GitHub**
+### Environment Variables
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+Create `.env` in the repository root (see `.env.example` — never commit `.env`):
 
-**Use GitHub Codespaces**
+```env
+VITE_SUPABASE_URL=https://<your-project-ref>.supabase.co
+VITE_SUPABASE_ANON_KEY=<your-supabase-anon-key>
+# Optional alternative supported by src/lib/supabase.ts:
+# VITE_SUPABASE_PUBLISHABLE_KEY=<your-supabase-publishable-key>
+```
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+Edge Function secrets (for `send-notifications`, `resend-webhook`, and `razorpay-*`) are configured separately in Supabase Edge Function Secrets — see `supabase/functions/send-notifications/.env.example` and `HANDOVER.md`.
 
-## What technologies are used for this project?
+### Commands
 
-This project is built with:
+```sh
+# Start local development server (http://localhost:8080)
+npm run dev
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+# Run unit and SQL (PGlite) test suite
+npm test
 
-## How can I deploy this project?
+# Type-check TypeScript
+npx tsc -p tsconfig.app.json --noEmit
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+# Lint codebase
+npm run lint
 
-## Can I connect a custom domain to my Lovable project?
+# Build for production
+npm run build
 
-Yes, you can!
+# Preview production build
+npm run preview
+```
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+## Key Documentation
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+- [HANDOVER.md](./HANDOVER.md) — Technical handover, setup checklist, integrations, and status
+- [ARCHITECTURE.md](./ARCHITECTURE.md) — Application structure, routes, and provider tree
+- [docs/PRODUCTION_GO_LIVE.md](./docs/PRODUCTION_GO_LIVE.md) — Production database, auth, email, and Vercel rollout runbook
+- [docs/deployment/](./docs/deployment/) — Razorpay, Resend, and deployment guides
